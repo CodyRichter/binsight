@@ -1,0 +1,12 @@
+.body {
+  padding: 0 var(--bs-space-lg) var(--bs-space-lg);
+}
+
+/* Leaves room for the modal's title bar, its padding and the margin around it. */
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 10rem);
+  border-radius: var(--bs-radius-md);
+  object-fit: contain;
+}

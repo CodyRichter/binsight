@@ -64,6 +64,16 @@ test("an item that already has a photo does not offer Add photo on its thumbnail
   expect(screen.queryByLabelText("Item photo")).not.toBeInTheDocument();
 });
 
+test("an item's photo opens at its whole size from its thumbnail", async () => {
+  const { user } = renderHeader({ photo_url: "/api/attachments/photo-1/file" });
+  await user.click(screen.getByRole("button", { name: "View photo" }));
+  const view = await screen.findByRole("dialog", { name: "BMC Roadmachine Bike" });
+  expect(within(view).getByRole("img", { name: "BMC Roadmachine Bike" })).toHaveAttribute(
+    "src",
+    "/api/attachments/photo-1/file",
+  );
+});
+
 test("a deleted item omits the quantity stepper, Add photo button, and More", () => {
   renderHeader({ deleted_at: "2026-01-02T00:00:00Z" });
   expect(screen.getByRole("button", { name: "Restore" })).toBeVisible();

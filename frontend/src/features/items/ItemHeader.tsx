@@ -3,6 +3,7 @@ import { IconArrowBackUp, IconArrowsMove } from "@tabler/icons-react";
 import { useContext, useRef, useState } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { PageHeader } from "@/components/PageHeader";
+import { PhotoView } from "@/components/PhotoView";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { ItemMenu } from "./ItemMenu";
 import { ItemPhotoInput } from "./ItemPhotoInput";
@@ -40,6 +41,13 @@ function MoveButton({ item }: { item: Item }) {
   );
 }
 
+function headerThumbnail(item: Item, onAddPhoto: () => void, onViewPhoto: () => void) {
+  const photoUrl = item.photo_url ?? undefined;
+  if (photoUrl) return { photoUrl, action: { label: "View photo", onClick: onViewPhoto } };
+  if (item.deleted_at) return { photoUrl };
+  return { photoUrl, action: { label: "Add photo", onClick: onAddPhoto } };
+}
+
 interface ItemHeaderProps {
   item: Item;
   linkedIds: string[];
@@ -53,10 +61,16 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
   const restore = useRestoreItem();
   const lend = useLend();
   const [sheet, setSheet] = useState<"status" | "lend" | "link" | "merge">();
+  const [viewingPhoto, setViewingPhoto] = useState(false);
   const close = () => setSheet(undefined);
   const photoInput = useRef<HTMLInputElement>(null);
   const deleted = Boolean(item.deleted_at);
   const canAddPhoto = !deleted && !item.photo_url;
+  const thumbnail = headerThumbnail(
+    item,
+    () => photoInput.current?.click(),
+    () => setViewingPhoto(true),
+  );
   const actions = deleted ? (
     <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={() => restore(item)}>
       Restore
@@ -83,12 +97,7 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
         untitled="Unnamed"
         onRename={rename}
         parents={pathSegments(item.path)}
-        thumbnail={{
-          photoUrl: item.photo_url ?? undefined,
-          action: canAddPhoto
-            ? { label: "Add photo", onClick: () => photoInput.current?.click() }
-            : undefined,
-        }}
+        thumbnail={thumbnail}
         since={since(item)}
         status={{ status: item.status, lentTo: item.lent_to ?? undefined }}
         quantity={
@@ -98,6 +107,11 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
         menu={deleted ? undefined : menu}
       />
       {canAddPhoto && <ItemPhotoInput item={item} inputRef={photoInput} />}
+      <PhotoView
+        photoUrl={viewingPhoto ? thumbnail.photoUrl : undefined}
+        title={item.name || "Unnamed"}
+        onClose={() => setViewingPhoto(false)}
+      />
       <StatusSheet
         item={item}
         opened={sheet === "status"}
