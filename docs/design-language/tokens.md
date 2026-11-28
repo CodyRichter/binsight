@@ -57,7 +57,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
-| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, side navigation section headers and settings group labels (650). |
+| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, detail names and invitations, side navigation section headers and setting row buttons (650). |
 | `text-nav`         | 14 / 16     | 500    | Bottom bar labels and its count badge. Nowhere else. |
 | `code`             | 14 / 20     | 700    | A label code in a code chip (mono). |
 | `code-lg`          | 22 / 32     | 700    | The code in the header of a location's page (mono). |
@@ -73,6 +73,8 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
   rows, page headers and the side navigation.
 - The last segment of a path keeps `text-small`'s size and takes
   `text-body-strong`'s weight in `ink`: it answers "where is it?".
+  Under an item's title, where that is the page's answer, the path is
+  `text-body` with its last segment in `text-body-strong`.
 - Pick a style by what the text is, not by how it looks. The same kind of
   text is the same style on every page. No one-off sizes, weights or colors.
 - Hierarchy comes from weight and `muted`, not from size jumps.
@@ -88,12 +90,12 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | --------------------- | ----- | -------- |
 | `space-xs`            | 4px   | Icon to its text; lines of one group: header lines, a row's name and path, a value row's name and value. |
 | `space-sm`            | 8px   | Between sibling controls; the add bar and its action row; row vertical padding. |
-| `space-md`            | 12px  | Inside a field; thumbnail to its text. |
+| `space-md`            | 12px  | Inside a field; thumbnail to its text; a panel's edge to the rows inside it. |
 | `space-lg`            | 16px  | The page gutter, at every width; between one group and the next: header lines and buttons, the blocks of a page lead, a list with no header and what is above it. |
 | `space-xl`            | 24px  | Above a section header; one tree indent; dialog padding. |
 | `space-2xl`           | 32px  | Below the last block of a page. |
 | `radius-sm`           | 2px   | Stickers: code chips, status badges, tags, checkboxes. |
-| `radius-md`           | 6px   | Controls: buttons, fields, chips, thumbnails, menus, toasts. |
+| `radius-md`           | 6px   | Controls: buttons, fields, chips, thumbnails, menus, toasts; panels. |
 | `radius-lg`           | 12px  | Sheets and dialogs only. |
 | `touch-min`           | 48px  | Smallest height and width of anything tappable. |
 | `touch-min-mouse`     | 40px  | `touch-min` from 62em when the main pointer is a mouse. |
@@ -109,18 +111,19 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `shadow-overlay`      | `0 8px 24px` at 18% ink (50% black in dark) | Sheets, dialogs, menus, toasts, the selection bar. |
 
 - The page is flat. Only things that float cast a shadow. A thing has a
-  border or a shadow, never both for decoration. Never a box in a box.
+  border or a shadow, never both for decoration. A panel holds rows, never
+  another panel, and a sheet holds no panel.
 - No pills and no circles.
 - Tappable things keep at least `space-sm` between them. The most used
   actions sit in the lower half of a phone screen.
 - A control drawn smaller than `touch-min` (segmented control, filter chip,
-  stepper button, and controls inside a `bar-height` bar) keeps its drawn
+  stepper button, a setting row's button, and controls inside a `bar-height` bar) keeps its drawn
   size, and its tap area grows to `touch-min` in both directions.
 - **Mouse density.** From 62em, when the main pointer is a mouse (`hover:
   hover` and `pointer: fine`), `touch-min` is `touch-min-mouse`, and
   everything sized from it follows: buttons, fields, rows, thumbnails. A
-  location row's drag handle and add button, and an item row's Move, show
-  only while the row is hovered or holds focus. Touch screens, and every
+  location row's drag handle and add button show only while the row is
+  hovered or holds focus; an item row's Move always shows. Touch screens, and every
   width under 62em, keep `touch-min`. Print pages always use 48px.
   ([decision 0023](../decisions/0023-desktop-panes-and-mouse-density.md))
 
@@ -132,14 +135,13 @@ them: a page arranges components and sets no spacing of its own.
 | Interval | Token | Between |
 | -------- | ----- | ------- |
 | Tight   | `space-xs` | Lines of one group: path, title, summary, stamp and counts in a page header; a row's name and path; a value row's name and value |
-| Sibling | `space-sm` | Controls side by side; the add bar and its action row |
-| Group   | `space-lg` | The top bar and the first line; the page header's lines and its buttons; each block of the page lead and the next; a list with no header and what is above it |
-| Section | `space-xl` | Above every section header, on every page, except the first in a settings group, which takes `space-sm` under the group label |
-| Settings group | `space-2xl` | Above a settings group's label |
+| Sibling | `space-sm` | Controls side by side; the add bar and its action row; a section header and its panel |
+| Group   | `space-lg` | The top bar and the first line; the page header's lines and its buttons; each block of the page lead and the next; a panel with no header and what is above it |
+| Section | `space-xl` | Above every section header, on every page |
 | End     | `space-2xl` | Below the last block of a page, in the frame and in the task frame's work area |
 
-- A list with no header has a hairline above its first row, so it has a top
-  edge.
+- A panel's border is its edge: no hairline above its first row or below
+  its last.
 
 - Editable text keeps a `touch-min` tap area, but takes only its line
   height in the layout. Editable and plain text start at the same left edge.
@@ -155,14 +157,17 @@ At phone width, a location's page with a one-line title and path measures:
 | Top space | 16 | 72 |
 | Path, title with chip, summary, stamp, 4 apart | 20, 36, 24, 20 | 184 |
 | Space, buttons | 16, 48 | 248 |
-| Space, rule, space, add bar | 16, 1, 16, 56 | 337 |
-| Space, add actions | 8, 48 | 393 |
-| Section header (24 space, 48 row, rule) | 73 | 466 |
+| Space, add bar | 16, 56 | 320 |
+| Space, add actions | 8, 48 | 376 |
+| Section header (24 space, 24 heading, 8 space) | 56 | 432 |
+| Panel border, first item row | 1, 64 | 497 |
 
 Its page header is 192px. An item row with a path on one line is `row-min`
-(8, 24, 4, 20, 8) plus its hairline; a location row is `touch-min`; a text
-value row is 64px (8, 20, 4, 24, 8) plus its hairline, and one with its name
-beside the value is `touch-min`.
+(8, 24, 4, 20, 8) plus the hairline between rows; a location row is
+`touch-min`; a text value row is 64px (8, 20, 4, 24, 8), and one with its
+name beside the value is `touch-min`. A section header is its heading's
+24px line; its action keeps a `touch-min` tap area that reaches past the
+line instead of growing it.
 
 ## Icons and motion
 

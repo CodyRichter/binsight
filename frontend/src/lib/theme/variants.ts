@@ -20,7 +20,7 @@ const buttonKinds: Record<string, VariantColorResolverResult> = {
     color: token("ink"),
     border: controlBorder(token("control-border")),
   },
-  subtle: {
+  quiet: {
     background: "transparent",
     hover: token("hover"),
     color: token("ink"),

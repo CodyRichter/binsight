@@ -55,7 +55,7 @@ export function ViewRows({ view }: { view: ViewName }) {
           ))}
         </ListSection>
         {rows.hasNextPage && (
-          <Button variant="subtle" ml="lg" mt="xs" onClick={() => void rows.fetchNextPage()}>
+          <Button variant="quiet" ml="lg" mt="xs" onClick={() => void rows.fetchNextPage()}>
             Show more
           </Button>
         )}

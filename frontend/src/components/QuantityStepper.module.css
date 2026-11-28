@@ -1,12 +1,9 @@
 .stepper {
-  --step: calc(var(--bs-touch-min) - 3px);
+  --step: var(--bs-touch-min);
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
-  border: 1.5px solid var(--bs-control-border);
-  border-radius: var(--bs-radius-md);
-  background: var(--bs-surface);
 }
 
 .step,
@@ -17,7 +14,7 @@
   justify-content: center;
   height: var(--step);
   border: 0;
-  border-radius: var(--bs-radius-sm);
+  border-radius: var(--bs-radius-md);
   background: none;
   color: var(--bs-ink);
   cursor: pointer;
@@ -27,7 +24,7 @@
   width: var(--step);
 }
 
-/* Drawn inside the 1.5px border; the tap area grows outward to touch-min without covering the number. */
+/* The tap area is touch-min at every pointer, without covering the number. */
 .step::before {
   content: "";
   position: absolute;

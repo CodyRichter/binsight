@@ -9,8 +9,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--bs-space-lg);
-  padding: var(--bs-space-lg) var(--bs-space-lg) 0;
-  border-top: 1px solid var(--bs-hairline);
+  padding: 0 var(--bs-space-lg);
 }
 
 .controls > * {
@@ -35,13 +34,5 @@
   .filters {
     flex-wrap: wrap;
     overflow-x: visible;
-  }
-}
-
-/* Beside the title, the actions no longer leave a row that needs a rule to close it. */
-@media (min-width: 62em) {
-  .controls {
-    padding-top: 0;
-    border-top: 0;
   }
 }

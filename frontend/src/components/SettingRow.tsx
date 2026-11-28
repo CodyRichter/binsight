@@ -3,7 +3,7 @@ import classes from "./SettingRow.module.css";
 
 interface SettingRowProps {
   name: string;
-  /** A short muted line under the name, such as the account's role. */
+  /** A short muted word beside the name, such as the account's role. */
   detail?: string;
   /** The one control at the right: a button, a chosen value, or plain text. */
   children: ReactNode;

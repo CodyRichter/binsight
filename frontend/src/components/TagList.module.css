@@ -1,5 +1,6 @@
 .list {
   display: flex;
+  align-self: stretch;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bs-space-sm) var(--bs-space-lg);
@@ -44,4 +45,38 @@
 .remove:hover {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+/* An invitation drawn as an empty value's is: its hover fills the rest of the line, its tap area past it. */
+.add {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bs-muted);
+  font: inherit;
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-body-line-height);
+  cursor: pointer;
+}
+
+.add::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--bs-text-body-line-height) - var(--bs-touch-min)) / 2) 0;
+}
+
+.add::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--bs-space-xs) / 2) calc(-1 * var(--bs-space-xs));
+  border-radius: var(--bs-radius-sm);
+}
+
+.add:hover::after {
+  background: var(--bs-hover);
 }

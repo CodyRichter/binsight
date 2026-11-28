@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { IconArrowBackUp, IconArrowsMove } from "@tabler/icons-react";
+import { IconArrowBackUp, IconArrowsMove, IconCamera } from "@tabler/icons-react";
 import { useContext, useRef, useState } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { PageHeader } from "@/components/PageHeader";
@@ -45,7 +45,7 @@ function headerThumbnail(item: Item, onAddPhoto: () => void, onViewPhoto: () => 
   const photoUrl = item.photo_url ?? undefined;
   if (photoUrl) return { photoUrl, action: { label: "View photo", onClick: onViewPhoto } };
   if (item.deleted_at) return { photoUrl };
-  return { photoUrl, action: { label: "Add photo", onClick: onAddPhoto } };
+  return { photoUrl, icon: IconCamera, action: { label: "Add photo", onClick: onAddPhoto } };
 }
 
 interface ItemHeaderProps {
@@ -97,6 +97,7 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
         untitled="Unnamed"
         onRename={rename}
         parents={pathSegments(item.path)}
+        pathUnderTitle
         thumbnail={thumbnail}
         since={since(item)}
         status={{ status: item.status, lentTo: item.lent_to ?? undefined }}

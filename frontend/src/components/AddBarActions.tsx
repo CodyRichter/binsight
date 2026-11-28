@@ -17,7 +17,7 @@ export function AddBarActions({ several, inBar, onSwitch, onAdd }: AddBarActions
   return (
     <>
       {onSwitch && (
-        <Button variant="subtle" vars={vars} onClick={onSwitch}>
+        <Button variant="quiet" vars={vars} onClick={onSwitch}>
           {several ? "Add one" : "Add several"}
         </Button>
       )}

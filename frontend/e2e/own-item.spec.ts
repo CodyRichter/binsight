@@ -12,7 +12,8 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Track as an item" }).click();
   await expect(page.getByRole("status")).toContainText("Tracked as an item");
-  await page.getByRole("button", { name: "Price: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("menuitem", { name: "Price" }).click();
   const price = page.getByRole("textbox", { name: "Price" });
   await price.fill("1500");
   await price.press("Enter");

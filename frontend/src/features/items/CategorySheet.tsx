@@ -73,7 +73,7 @@ export function CategorySheet({ opened, current, onPick, onClose }: CategoryShee
       />
       {current !== null && (
         <Group>
-          <Button variant="subtle" onClick={() => pick(null)}>
+          <Button variant="quiet" onClick={() => pick(null)}>
             No category
           </Button>
         </Group>

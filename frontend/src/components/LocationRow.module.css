@@ -4,16 +4,18 @@
   align-items: center;
   gap: var(--bs-space-sm);
   min-height: var(--bs-touch-min);
-  padding: 0 var(--bs-space-lg);
+  padding: 0 var(--bs-row-inset, var(--bs-space-lg));
   border-bottom: 1px solid var(--bs-hairline);
   list-style: none;
 }
 
-/* The toggle is wider than its 20px glyph; this puts the glyph at the gutter. */
 .row[data-tree] {
-  padding-left: calc(
-    var(--bs-space-lg) - (var(--bs-touch-min) - 20px) / 2 + var(--depth) * var(--bs-space-xl)
-  );
+  padding-left: calc(var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--bs-space-xl));
+}
+
+/* The toggle is wider than its 20px glyph; pulling it into the padding puts the glyph at the edge. */
+.row[data-tree] > :is(.toggle, .toggleSpace) {
+  margin-left: calc((20px - var(--bs-touch-min)) / 2);
 }
 
 .row:hover {

@@ -4,7 +4,7 @@
   align-items: center;
   gap: var(--bs-space-md);
   min-height: var(--bs-touch-min);
-  padding: 0 var(--bs-space-lg);
+  padding: 0 var(--bs-row-inset, var(--bs-space-lg));
   border-bottom: 1px solid var(--bs-hairline);
   list-style: none;
 }
@@ -34,6 +34,10 @@
   content: "";
   position: absolute;
   inset: 0;
+}
+
+.name[data-empty] {
+  color: var(--bs-muted);
 }
 
 .name:focus-visible {

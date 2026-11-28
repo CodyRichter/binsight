@@ -32,7 +32,7 @@ export function ControlsSpecimen() {
           Mark found
         </Button>
         <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>
-        <Button variant="subtle">Add several</Button>
+        <Button variant="quiet">Add several</Button>
         <Button variant="danger">Delete forever</Button>
         <Button disabled>Move</Button>
       </Group>
@@ -40,7 +40,7 @@ export function ControlsSpecimen() {
         <ActionIcon aria-label="Scan">
           <IconScan aria-hidden />
         </ActionIcon>
-        <ActionIcon variant="default" aria-label="More">
+        <ActionIcon aria-label="More">
           <IconDotsVertical aria-hidden />
         </ActionIcon>
       </Group>

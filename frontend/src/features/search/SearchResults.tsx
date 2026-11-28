@@ -71,7 +71,7 @@ export function SearchResults({ action }: SearchResultsProps) {
       >
         <FoundList found={found} selection={selection} />
         {results.hasNextPage && (
-          <Button variant="subtle" ml="lg" mt="xs" onClick={() => void results.fetchNextPage()}>
+          <Button variant="quiet" ml="lg" mt="xs" onClick={() => void results.fetchNextPage()}>
             Show more
           </Button>
         )}

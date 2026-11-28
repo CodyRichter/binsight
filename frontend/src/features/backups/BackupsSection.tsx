@@ -15,7 +15,7 @@ export function BackupsSection() {
       <ListSection
         title="Backups"
         action={
-          <Button variant="subtle" onClick={backUpNow}>
+          <Button variant="quiet" onClick={backUpNow}>
             Back up now
           </Button>
         }

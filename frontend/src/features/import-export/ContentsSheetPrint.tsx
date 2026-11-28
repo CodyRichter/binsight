@@ -38,6 +38,7 @@ function SheetBody({ sheet }: { sheet: ContentsSheet }) {
           title={groupTitle(group, sheet)}
           count={group.items.length}
           action={<CodeChip code={group.location_id} />}
+          bare
         >
           {group.items.map((item) => (
             <PrintItem

@@ -11,11 +11,12 @@ interface ItemAdderProps {
   onChangeDestination?: () => void;
   autoFocus?: boolean;
   defaultName?: string;
+  narrow?: boolean;
 }
 
 /** The add bar for one destination: by name, several at once, by photo, or to an existing item. */
 export function ItemAdder(props: ItemAdderProps) {
-  const { home, onSettled, onChangeDestination, autoFocus, defaultName } = props;
+  const { home, onSettled, onChangeDestination, autoFocus, defaultName, narrow } = props;
   const [typed, setTyped] = useState(defaultName ?? "");
   const addItem = useAddItem(home, onSettled);
   const addItems = useAddItems(home, onSettled);
@@ -31,6 +32,7 @@ export function ItemAdder(props: ItemAdderProps) {
       onNameChange={setTyped}
       autoFocus={autoFocus}
       defaultName={defaultName}
+      narrow={narrow}
       suggestion={(clearName) =>
         home && <DuplicateOffer home={home} typed={typed} clearName={clearName} />
       }

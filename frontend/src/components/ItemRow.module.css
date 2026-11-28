@@ -6,7 +6,7 @@
   align-items: center;
   gap: var(--bs-space-sm) var(--bs-space-md);
   min-height: var(--bs-row-min);
-  padding: var(--bs-space-sm) var(--bs-space-lg);
+  padding: var(--bs-space-sm) var(--bs-row-inset, var(--bs-space-lg));
   border-bottom: 1px solid var(--bs-hairline);
   list-style: none;
 }
@@ -101,6 +101,15 @@
   z-index: 1;
 }
 
+/* Mantine sets the button's own color inline, so the quieter color goes on the glyph. */
+.move svg {
+  color: var(--bs-muted);
+}
+
+.move:hover svg {
+  color: var(--bs-ink);
+}
+
 @media (width < 48em) {
   .row[data-movable] .quantity {
     grid-row: 2;
@@ -125,22 +134,8 @@
   white-space: nowrap;
 }
 
-/* With a mouse the box gets its own column, drawn while the row is pointed at or picking. */
+/* With a mouse the box is drawn over the thumbnail only while the row is pointed at or picking. */
 @media (width >= 62em) and (hover: hover) and (pointer: fine) {
-  .row:not(:hover, :focus-within) .move {
-    opacity: 0;
-  }
-
-  .pick {
-    align-items: center;
-    gap: var(--bs-space-md);
-  }
-
-  .pickBox {
-    position: static;
-    order: -1;
-  }
-
   .row:not(:hover, :focus-within, [data-selected]) .pickBox {
     opacity: 0;
   }

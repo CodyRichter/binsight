@@ -52,7 +52,7 @@ export function ItemAttachments({ item, attaching, onAttaching }: ItemAttachment
           count={attachments.length}
           action={
             canEdit && (
-              <Button variant="subtle" onClick={() => onAttaching(true)}>
+              <Button variant="quiet" onClick={() => onAttaching(true)}>
                 Attach
               </Button>
             )

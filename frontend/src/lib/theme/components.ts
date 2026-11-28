@@ -39,7 +39,7 @@ export const components = {
   // A spinner takes the color of the text around it, so it reads on any button's fill.
   Loader: Loader.extend({ classNames: { root: classes.loader } }),
   ActionIcon: ActionIcon.extend({
-    defaultProps: { variant: "subtle" },
+    defaultProps: { variant: "quiet" },
     vars: () => ({ root: { "--ai-size": touchMin } }),
   }),
   Input: Input.extend({

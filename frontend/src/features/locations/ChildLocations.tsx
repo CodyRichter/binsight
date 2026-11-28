@@ -1,3 +1,4 @@
+import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@mantine/core";
 import { ListSection } from "@/components/ListSection";
 import { LocationRow } from "@/components/LocationRow";
@@ -19,7 +20,11 @@ export function ChildLocations({ locations, onAddLocation }: ChildLocationsProps
       count={locations.length}
       action={
         onAddLocation && (
-          <Button variant="subtle" onClick={onAddLocation}>
+          <Button
+            variant="quiet"
+            leftSection={<IconPlus aria-hidden size={20} />}
+            onClick={onAddLocation}
+          >
             Add location
           </Button>
         )

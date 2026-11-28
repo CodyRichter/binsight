@@ -14,18 +14,21 @@ bar with a `touch-min` tap area).
 | Kind    | Looks like | Use for |
 | ------- | ---------- | ------- |
 | Primary | `accent` fill, `accent-edge` border | The most likely action. At most one visible, not counting Add in the navigation. |
-| Default | `surface` fill, `control-border` | Every other action. |
-| Subtle  | Underlined `ink` text | A lesser action beside a default button; links in text. |
+| Default | `surface` fill, `control-border` | An action on the page's subject, or the one action of a setting row. |
+| Quiet   | `ink` text, no fill or border; `hover` fill on hover | A section's action, a lesser action beside a default button, Scan in the top bar, "Add detail". |
 | Danger  | `danger` fill | The confirming button in a dialog. Nowhere else. |
 
-An icon before the text is optional. No blocking spinner for add, move or
+A quiet button with an action that adds starts with `plus`; otherwise an
+icon before the text is optional. A link inside running text is underlined
+`ink`; no button is. The weight follows how often the action is wanted, not
+where it sits. No blocking spinner for add, move or
 quantity. Prefer an enabled button that explains a refusal in a toast over a
 disabled one.
 
 **Icon button** (`ActionIcon`). `touch-min` square (drawn 40px inside a
 `bar-height` bar with a `touch-min` tap area), 24px icon, only for the
-icons listed under Icons. Plain in bars and rows, bordered beside default
-buttons, `accent` only for Add.
+icons listed under Icons. Plain (quiet) everywhere, including More beside
+default buttons; `accent` only for Add.
 
 **Menu** (`Menu`). Opens beside its More button at every width. Holds what
 did not make the two header buttons. Verb-first rows with a 20px icon. A destructive
@@ -53,16 +56,21 @@ height is exactly `touch-min`, so it lines up with a button beside it; a
 segment's drawn size follows from that, and its tap area is the control's
 full height.
 
-**Filter chip** (`Chip`). Drawn 40px high, with a `touch-min` tap area.
-Pressed is `highlight` with an `ink` border and shows its value. Chips sit
+**Filter chip** (`Chip`). Drawn 40px high, with a `touch-min` tap area,
+`text-small`, so it never reads as a button: unpressed is `surface` with a
+hairline border and a 16px `chevron-down` after its word, since it opens a
+picker. Pressed is `highlight` with an `ink` border, shows its value and
+ends in a 16px `x`, since tapping clears it. Chips sit
 in one row under a List page's header, scroll sideways under 48em and wrap
 above it. Tapping an unpressed chip opens a sheet to pick its value;
 tapping a pressed one clears it.
 
 **Tag** (`Badge`, outline, arranged by `TagList`). `text-small`, `muted`,
 hairline box, `radius-sm`. Never colored. Tapping one searches for it;
-when editable, a `touch-min` remove button sits beside the tag and a
-subtle "Add tag" button follows the list.
+when editable, a `touch-min` remove button sits beside the tag and
+"Add tag" follows the list as an invitation, drawn as an empty value's
+is: `text-small`, `muted`, the same hover box, its tap area reaching past
+its line.
 
 **Toast** (`Notifications`). `inverse` background, action in `accent`, one
 at a time. Every reversible action shows one with Undo for 6 seconds; this
@@ -114,7 +122,7 @@ never holds more than one field.
 The category sheet is titled "Category". Its one field, "Search or make a
 category", narrows name rows of the categories items have, each with its
 count, up to five picked recently on this device first, then the rest; when the typed name matches none, the first row is "Make
-"{name}"", and Enter picks the typed name. A subtle "No category" follows
+"{name}"", and Enter picks the typed name. A quiet "No category" follows
 the field while the item has one. The tag sheet is titled "Add tag": one
 field, "Tag", a primary "Add", and name rows of the tags in use that the
 item lacks, narrowed as it is typed.
@@ -170,7 +178,7 @@ and on the right the brand mark above the code reversed out of one small
 rounded pill. Those are its only fills, because thermal printers fade wide
 solid areas.
 
-Settings has a "Label printer" section, for admins: one value, "Print
+Settings has a "Labels" section, for admins: one value, "Print
 address", edited where it is shown; clearing it turns Direct Print off.
 
 The move sheet is titled "Move to". Its one field, "Search locations or
@@ -232,10 +240,11 @@ place shows nothing.
 
 No other badges exist. Nothing is badged "New" or "Incomplete".
 
-**Quantity stepper.** Minus and plus either side of a tabular number. Its
+**Quantity stepper.** Minus and plus either side of a tabular number,
+with no outer border: the minus and plus are quiet icon buttons and the
+number is `text-body-strong`, so it reads as a count, not a field. Its
 outer height is exactly `touch-min`, so it lines up with a button beside it;
-the buttons' drawn size follows from that, and each has a `touch-min` tap
-area.
+each button has a `touch-min` tap area.
 On an item's page while not deleted; in a row only when the quantity is above one. A
 burst of taps is one change, one history entry, one Undo. Tapping the number
 types an exact value. Minus stops at 1. No "low" coloring.
@@ -243,7 +252,8 @@ types an exact value. Minus stops at 1. No "low" coloring.
 **Thumbnail.** A square, `radius-md`, hairline border: 48px in rows, 96px on
 an item or location page. Without a photo it is `surface` with a `muted`
 icon: `package` for an item, the location's icon for a location, with no
-plus sign or caption. On a location's page it is a button named "Change
+plus sign or caption. On an item's own page without a photo, the icon is
+`camera`, since tapping it adds one. On a location's page it is a button named "Change
 photo and icon"; on an item's page without a photo (and not deleted) it is a
 button named "Add photo" that opens the camera to add one, and with a photo a
 button named "View photo" that opens the photo view — each with the
@@ -257,13 +267,14 @@ item; no chevron. Inside a location's own contents the path is left out,
 and a Move icon button ends the row, so moving takes two taps: Move, then
 the destination. Search results end in Move too, with the path kept. Under 48em a row with both puts the stepper on its own
 line under the name.
-Full width on `ground`, hairline below, at least `row-min` high, and a path does not make it taller. Hovering the row
+In a panel, at least `row-min` high, and a path does not make it taller. Hovering the row
 fills it with `hover`; hovering Move, the stepper or the select box fills only that control, so the
-two targets never read as one. Move sits a `space-sm` in from the gutter. In a list that allows bulk edit, every row's thumbnail carries its
-select box, so the row keeps its layout. With a mouse from 62em, the box
-instead has its own column at the gutter, `space-md` before the thumbnail,
-drawn only while the row is hovered, holds focus or is selected, or while
-anything in the list is selected. Names wrap;
+two targets never read as one. Move is a quiet icon button in `muted`,
+`ink` on hover, `space-sm` in from the panel's inner edge. In a list that
+allows bulk edit, every row's thumbnail carries its select box, so the row
+keeps its layout. With a mouse from 62em the box is drawn only while the
+row is hovered, holds focus or is selected, or while anything in the list
+is selected; it never takes a column of its own. Names wrap;
 nothing is cut with an ellipsis. Matched search text is marked with
 `highlight`. No swipe gestures. An item added by photo and not named yet
 reads "Unnamed" in `muted`, here and as its page's title, which is edited in
@@ -274,7 +285,7 @@ place like any name; it is a fact, not a prompt.
 link), then the name over a `muted` `text-small` line with a file's size or
 a named link's site, then a `touch-min` "Remove" icon button (`x`). A photo
 without a filename reads "Photo", a link without a name its address. The
-whole row opens a photo in the photo view, and a file or link in a new tab. Full width on `ground`, hairline below, at
+whole row opens a photo in the photo view, and a file or link in a new tab. In a panel, at
 least `row-min` high.
 
 **Location row.** Expand toggle (only with children), type icon, name, code
@@ -303,13 +314,13 @@ section. A line saying what happened in `text-body` ("Added", "Quantity
 changed from 3 to 4"), and under it one `text-small`, `muted` line: when, in
 words ("3 weeks ago"), then who ("You" for this account, another
 account's username, "Claude" for MCP, "Someone" for a change from before
-accounts). Full width, hairline below, at least `row-min` high, and its text
+accounts). In a panel, at least `row-min` high, and its text
 wraps. Not tappable: no icon, no badge, no chevron.
 
 **View row** (`ViewRow`). A view or saved search on `/views`: a 20px
-`muted` icon at the gutter, the name in `text-body`, and its count in
-`muted` `text-small` at the right. `touch-min` high, hairline below; the
-whole row opens it.
+`muted` icon, the name in `text-body`, and its count in
+`muted` `text-small` at the right. A view with nothing in it has its name
+in `muted` too. `touch-min` high, in a panel; the whole row opens it.
 
 **Name row** (`NameRow`). A category or tag in a sheet: its name in
 `text-body`, and how many items have it in `muted` `text-small` at the
@@ -328,33 +339,44 @@ same invitation when empty, and tapping it opens the sheet.
 
 **Setting row** (`SettingRow`). An action or a short value in Settings, on
 one line: the name in `text-body-strong`, an optional `text-small` `muted`
-detail under it, `space-xs` apart, and one control at the right gutter: a
-default button, a chosen value, or plain `text-small` `muted` text.
-`touch-min` high, `space-sm` above and below, `space-md` between the text
-and the control, full width, hairline below. A long name wraps; the
-control never moves off screen. A long typed value, such as the print
-address, is a value row instead.
-
-**Settings group** (`SettingsGroup`). Sections of Settings that manage one
-thing, under a label in `text-small` 650 `muted`, sentence case, with
-`space-2xl` above. The first section header in a group takes `space-sm`
-above it instead of `space-xl`. No rule, box or count of its own.
+detail beside it after a `·` when it fits and under it when it does not,
+and one control at the panel's inner edge: a default button, a chosen
+value, or plain `text-small` `muted` text. `touch-min` high. Its button is
+drawn 32px high and at least 104px wide, its label in `text-small` at 650,
+so a column of them reads as one; its tap area grows to `touch-min`.
+`space-md` between the text and the control, in a panel. A
+long name wraps; the control never moves off screen. A long typed value,
+such as the print address, is a value row instead.
 
 **Value row.** A name and its value, for the Record and Settings templates.
-The name in bold `text-small` above the value, `space-xs` apart, with
-`space-sm` above and below; the value as editable text or one control. An
-editable text value takes its line height; a button or switch keeps
-`touch-min`. Full width, hairline below. In an item's Details, a long list
-of short values, the name sits beside the value instead: a 7.5rem `muted`
-column, `space-md` from the value, on the value's first line, and an empty
-value's invitation in `text-small`.
+The name in `text-small` `muted` above the value, `space-xs` apart, with
+`space-sm` above and below; the value in `ink` as editable text or one
+control. The name is never heavier than its value. An editable text value
+takes its line height; a button or switch keeps `touch-min`. In a panel. In
+an item's Details, a long list of short values, the name sits beside the
+value instead: a 7.5rem column, `space-md` from the value, on the value's
+first line, and an empty value's invitation in `text-small`.
 
 **List section.** A `text-heading` noun ("Items"), its count in
-`text-small`, at most one subtle action, over a 1px `ink` rule. `space-xl`
-above. Sections are separated by space and the rule, never boxes. An empty
-section is left out, unless it is the page's main list. The one list of a
-List page, and of `/`, has no header: the page title names it. A list with
-no header has `space-lg` above and a hairline above its first row.
+`text-small`, and at most one quiet action, over its rows in a panel
+`space-sm` below. The action's text ends at the panel's inner edge, where
+the rows' controls end. It is drawn 32px high, so its hover fill clears the
+panel, and its tap area grows to `touch-min`. No rule. `space-xl` above. An empty
+section is left out, unless it is the page's main list or its action is
+the only way to add to it: then its panel holds one row, the action as a
+quiet button with `plus` ("Add MCP credential") that is the whole row, so
+its hover fills the row; and the header has no action. "Add detail" ends
+its panel the same way. The one list of a List page, and of `/`, has no header: the page
+title names it, and its panel sits `space-lg` below what is above it.
+
+**Panel** (drawn by `ListSection`). The rows of one section, together: `surface`, a
+hairline border, `radius-md`, no shadow, its outer edges at the gutter.
+Rows inside keep `space-md` from its edges and have a hairline between
+them, none after the last. A row's hover, `highlight` and focus ring stay
+inside the panel: the fill follows its corners and the ring is drawn
+inset. A panel never holds another, and sheets, menus, the location pane
+and print pages hold bare rows instead. A panel is not tappable; its rows
+are.
 
 The Locations section's action is "Add location". On `/`, and on a location
 with no locations inside it, there is no Locations section to hold it, so
@@ -377,14 +399,15 @@ The destination, the camera and "Add several" are each present only where
 the page supports them; without "Add several" the row under the bar holds
 Add alone. A
 likely duplicate appears as a `DuplicateSuggestion` row beneath (`text-small`
-notice with subtle "Add to existing" at the right gutter) and never
+notice with quiet "Add to existing" at the right gutter) and never
 blocks Enter.
 
 The row `space-sm` under the bar holds "Add several" (or "Add one" while
 adding several) before the default Add button at the right edge and is
 `touch-min` high. From 62em there is no row under the bar: "Add several"
 and Add sit inside it, after the camera, Add last, drawn 40px high like
-the bar's other controls.
+the bar's other controls. In the Add sheet's dialog, which is narrower than
+the page, they keep the row under the bar at every width.
 
 Pasting more than one line into the one-name field switches to "Add
 several" with the pasted lines in it. A likely duplicate is an item already
@@ -393,7 +416,7 @@ in the destination with the typed name, ignoring case.
 The add sheet, opened by Add in the navigation, holds the add bar alone. Its
 destination starts as the location whose page is showing, or the inbox.
 Tapping the destination swaps the bar for "Add to", the tree of every
-location with a subtle "Inbox" action; tapping a row or "Inbox" picks it and
+location with a quiet "Inbox" action; tapping a row or "Inbox" picks it and
 brings the bar back.
 
 **Page header.** In order, leaving out any line with nothing in it: the
@@ -408,17 +431,17 @@ tap area.
 With a thumbnail (an item's or location's page), the thumbnail is at the
 left and the path, title, status badge and (on a live item) quantity
 stepper sit `space-md` to its right, top-aligned, at every width, with
-`space-sm` above the stepper so tappable controls stay separated. The
+`space-sm` above the stepper so tappable controls stay separated. On an
+item's page the path comes under the title instead of above it, since
+where the item is is what the page answers. The
 buttons and More run the column's full width, `space-lg` under the taller
 of the two. From 62em the buttons and More sit at the right of the header
 instead, top-aligned with it, so the page starts one row sooner.
 
 **Page lead.** The top of a page: the page header, then the controls that
 belong to the whole page (add bar, "Here / Everything inside", filter
-chips), each `space-lg` from the next. A hairline across the column, `space-lg`
-from the header and from the first control, keeps the thing apart from adding to it.
-From 62em, where the header's buttons sit beside its title, there is no
-hairline; the controls start `space-lg` under the header.
+chips), each `space-lg` from the next, with no rule between them: the add
+bar's white and its `accent` underline already set it apart.
 It gives its controls the gutter.
 The filter chip row is the exception: it runs edge to edge so it can scroll
 sideways, with the gutter inside the scroller. A page with no such controls

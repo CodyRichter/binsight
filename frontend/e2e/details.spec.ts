@@ -7,7 +7,8 @@ test("a serial number set on the item's page finds it in search", async ({ page 
   const name = uniqueName("Drill");
   const serial = uniqueName("SN").replace(/\s/g, "");
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, name, ids.bin)}`);
-  await page.getByRole("button", { name: "Serial number: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("menuitem", { name: "Serial number" }).click();
   const field = page.getByRole("textbox", { name: "Serial number" });
   await field.fill(serial);
   await field.press("Enter");
@@ -59,7 +60,8 @@ test("a warranty date is still there after a reload", async ({ page }) => {
     page,
     `/items/${await addItem(page.request, uniqueName("Kettle"), ids.bin)}`,
   );
-  await page.getByRole("button", { name: "Warranty ends: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("menuitem", { name: "Warranty ends" }).click();
   const field = page.getByLabel("Warranty ends");
   await field.fill("2027-03-01");
   await field.press("Enter");
@@ -67,4 +69,39 @@ test("a warranty date is still there after a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: /^Warranty ends: (?!empty)/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /2027/ })).toBeVisible();
+});
+
+test("Details lists only filled details, and one added but left empty goes away", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  await openAtPhoneWidth(
+    page,
+    `/items/${await addItem(page.request, uniqueName("Lamp"), ids.bin)}`,
+  );
+  await expect(page.getByRole("button", { name: /^Brand:/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("menuitem", { name: "Brand" }).click();
+  const field = page.getByRole("textbox", { name: "Brand" });
+  await expect(field).toBeFocused();
+  await field.press("Escape");
+  await expect(page.getByRole("textbox", { name: "Brand" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Brand:/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await expect(page.getByRole("menuitem", { name: "Brand" })).toBeVisible();
+});
+
+test("a detail cleared keeps its row until the page is opened again", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const item = await addItem(page.request, uniqueName("Lamp"), ids.bin);
+  await page.request.patch(`/api/items/${item}`, { data: { brand: "Ikea" } });
+  await openAtPhoneWidth(page, `/items/${item}`);
+  await page.getByRole("button", { name: "Brand: Ikea" }).click();
+  const field = page.getByRole("textbox", { name: "Brand" });
+  await field.fill("");
+  await field.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Changed brand");
+  await expect(page.getByRole("button", { name: /^Brand:/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^Brand:/ })).toHaveCount(0);
 });

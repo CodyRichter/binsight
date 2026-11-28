@@ -25,7 +25,7 @@ function AddSheetBody({ locationId, name }: { locationId?: string; name?: string
         heading={{
           title: "Add to",
           action: (
-            <Button variant="subtle" onClick={() => pick(null)}>
+            <Button variant="quiet" onClick={() => pick(null)}>
               Inbox
             </Button>
           ),
@@ -40,6 +40,7 @@ function AddSheetBody({ locationId, name }: { locationId?: string; name?: string
       onSettled={refreshTree}
       onChangeDestination={() => setChoosing(true)}
       autoFocus
+      narrow
       defaultName={name}
     />
   );

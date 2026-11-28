@@ -93,7 +93,7 @@ test("a View account sees the private details but nothing to change", async ({
   const ownRow = page.locator("#content li").filter({ hasText: viewer });
   await expect(ownRow).toContainText("View");
   await expect(ownRow.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Data" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Accounts" })).toHaveCount(0);
 });
 
