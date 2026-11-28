@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from app.core.database import create_database_engine
+from app.core.database import copy_database, create_database_engine
 from app.core.migrate import migrate_database
 from app.core.settings import Settings
 from app.features.auth import passwords
@@ -32,8 +32,29 @@ def settings(tmp_path: Path) -> Settings:
     )
 
 
+@pytest.fixture(scope="session")
+def migrated_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A database at the current schema, made once and copied into each test's data directory."""
+    directory = tmp_path_factory.mktemp("template")
+    template = Settings(
+        app_address="http://binsight.test",
+        data_directory=directory,
+        frontend_directory=directory,
+    )
+    database_engine = create_database_engine(template.database_path)
+    migrate_database(database_engine, template)
+    database_engine.dispose()
+    return template.database_path
+
+
+def _copy_template(template: Path, settings: Settings) -> None:
+    settings.data_directory.mkdir(parents=True, exist_ok=True)
+    copy_database(template, settings.database_path)
+
+
 @pytest.fixture
-def client(settings: Settings) -> Iterator[TestClient]:
+def client(settings: Settings, migrated_template: Path) -> Iterator[TestClient]:
+    _copy_template(migrated_template, settings)
     with TestClient(build_app(settings)) as test_client:
         yield test_client
 
@@ -46,10 +67,9 @@ def engine(tmp_path: Path) -> Iterator[Engine]:
 
 
 @pytest.fixture
-def migrated_engine(settings: Settings) -> Iterator[Engine]:
-    settings.data_directory.mkdir()
+def migrated_engine(settings: Settings, migrated_template: Path) -> Iterator[Engine]:
+    _copy_template(migrated_template, settings)
     database_engine = create_database_engine(settings.database_path)
-    migrate_database(database_engine, settings)
     yield database_engine
     database_engine.dispose()
 

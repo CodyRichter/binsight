@@ -5,7 +5,7 @@ The stack is in [README.md](README.md).
 
 ## Check your work
 
-Run `../scripts/check.sh`. For a faster loop while working, from
+Run `../scripts/check.sh --changed`. For a faster loop while working, from
 `frontend/`:
 
 ```
@@ -17,7 +17,9 @@ npm run format
 `scripts/check.sh`. `npm run dev` serves the app; `/design` shows every
 component and token. `npm run e2e` runs the Playwright tests against the
 development servers; `npm run e2e:container` runs them, all but `/design`,
-against the built container image and needs Docker. Continuous integration
+against the built container image and needs Docker; pass the spec files
+for the pages and flows you changed, plus `accessibility.spec.ts` when markup
+changes, and leave the full suite to continuous integration, which
 runs the container suite, and only `/design` against the development servers. There are no screenshot
 comparisons; they broke on every intended visual change. Lint rules are in `eslint.config.mjs`. A React
 component's length is governed by the 150-line file limit, not the 40-line

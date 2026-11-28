@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code hook: an agent may not finish while scripts/check.sh fails.
+# Claude Code hook: an agent may not finish while scripts/check.sh fails for what it changed.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 # Nothing changed since the last commit: nothing to check.
 [ -z "$(git status --porcelain 2>/dev/null)" ] && exit 0
 
-if ! output=$(scripts/check.sh 2>&1); then
+if ! output=$(scripts/check.sh --changed 2>&1); then
   {
     echo "scripts/check.sh failed. Fix this before finishing, or say plainly that it is failing:"
     echo "$output" | tail -40

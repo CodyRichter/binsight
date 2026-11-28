@@ -34,7 +34,12 @@ A change is done only when all of these are true:
 
 - `scripts/check.sh` passes. It runs lint, type checks, tests and a
   production build for both apps, and is the one command that says pass or
-  fail.
+  fail. While working, run `scripts/check.sh --changed`: it runs only the
+  steps for the side you touched and skips a tree that already passed.
+  Continuous integration runs every step.
+- End-to-end tests: locally, run only the specs for what you changed
+  (`npm run e2e:container -- e2e/settings.spec.ts`). The full suite runs in
+  continuous integration on every pull request, and its result counts.
 - New behavior has a test that fails without the change.
 - A new user action exists in both the web API and the MCP tools.
 - Every feature folder and page that exists is in the tables in
@@ -170,7 +175,7 @@ the authority; this table says where to look.
 | Design color tokens and type styles match the document; CSS only in `src/components/` and `src/lib/theme/`, with no hex colors | `scripts/check_repo.py` |
 | Frontend formatting                         | Prettier                  |
 | Every route has an MCP tool of the same name, and every tool a route | `backend/tests/mcp/test_parity.py` |
-| Formatting on edit; no finishing while checks fail; no reading `.env` or the data directory | `.claude/settings.json`, `.agents/hooks.json` |
+| Formatting on edit; no finishing while `check.sh --changed` fails; no reading `.env` or the data directory | `.claude/settings.json`, `.agents/hooks.json` |
 | The container builds and starts from an empty data directory and a copy of a used one | `scripts/check_container.sh` |
 | The browser tests pass against the built container image | `npm run e2e:container` in `frontend/` |
 | Everything above, on every pull request     | `.github/workflows/ci.yml` |

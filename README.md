@@ -155,7 +155,8 @@ and Antigravity hooks also need `jq`.
 
 ```
 scripts/setup.sh    # install tooling
-scripts/check.sh    # every check; must pass before any change is done
+scripts/check.sh            # every check; continuous integration runs this
+scripts/check.sh --changed  # only the checks for what differs from main
 ```
 
 ### Features

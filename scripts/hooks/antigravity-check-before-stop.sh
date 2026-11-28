@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Antigravity hook: an agent may not finish while scripts/check.sh fails.
+# Antigravity hook: an agent may not finish while scripts/check.sh fails for what it changed.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 input=$(cat)
@@ -14,7 +14,7 @@ turn=$(jq -r '.conversationId + "\n" + (.lastUserInput // "")' <<<"$input" | sha
 marker="${TMPDIR:-/tmp}/binsight-stop-blocked-$turn"
 [ -e "$marker" ] && { echo '{}'; exit 0; }
 
-if ! output=$(scripts/check.sh 2>&1); then
+if ! output=$(scripts/check.sh --changed 2>&1); then
   touch "$marker"
   reason=$(printf 'scripts/check.sh failed. Fix this before finishing, or say plainly that it is failing:\n%s' "$(tail -40 <<<"$output")")
   jq -cn --arg reason "$reason" '{decision: "continue", reason: $reason}'
