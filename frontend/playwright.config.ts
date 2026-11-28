@@ -5,7 +5,9 @@ import { defineConfig, devices, type Project } from "@playwright/test";
 import { signedInState } from "./e2e/owner";
 
 const inCi = Boolean(process.env.CI);
-const appAddress = "http://localhost:5173";
+// Not 8000 and 5173, so the tests run beside the development servers instead of reusing them.
+const backendPort = "8100";
+const appAddress = "http://localhost:5183";
 
 const signedIn = { ...devices["Desktop Chrome"], storageState: signedInState };
 
@@ -25,6 +27,7 @@ export const projects: Project[] = [
       "design.spec.ts",
       "designSpacing.spec.ts",
       "built.spec.ts",
+      "look.spec.ts",
     ],
     use: signedIn,
     dependencies: ["owner"],
@@ -36,20 +39,20 @@ export const projects: Project[] = [
     use: signedIn,
     dependencies: ["owner"],
   },
+  { name: "look", testMatch: "look.spec.ts", use: signedIn, dependencies: ["owner"] },
 ];
 
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: inCi,
-  reporter: inCi ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: inCi ? [["list"], ["html", { open: "never" }]] : "line",
   use: { baseURL: appAddress },
   projects,
   webServer: [
     {
-      command:
-        "uv run --directory ../backend --locked uvicorn app.main:create_app --factory --port 8000",
-      url: "http://localhost:8000/api/health",
-      reuseExistingServer: !inCi,
+      command: `uv run --directory ../backend --locked uvicorn app.main:create_app --factory --port ${backendPort} --log-level warning`,
+      url: `http://localhost:${backendPort}/api/health`,
+      reuseExistingServer: false,
       env: {
         BINSIGHT_APP_ADDRESS: appAddress,
         // Every run starts from an empty data directory, as a fresh install does.
@@ -57,9 +60,10 @@ export default defineConfig({
       },
     },
     {
-      command: "npm run dev -- --port 5173 --strictPort",
+      command: "npm run dev -- --port 5183 --strictPort",
       url: `${appAddress}/design`,
-      reuseExistingServer: !inCi,
+      reuseExistingServer: false,
+      env: { BINSIGHT_BACKEND_PORT: backendPort },
     },
   ],
 });

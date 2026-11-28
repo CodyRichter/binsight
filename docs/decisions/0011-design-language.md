@@ -12,7 +12,7 @@ over-explaining.
 
 ## Decision
 
-- [docs/design-language.md](../design-language.md) defines how the
+- [docs/design-language/](../design-language/README.md) defines how the
   interface looks, reads and is laid out: its tokens, text rules, frame,
   page templates and components.
 - The Mantine theme in `frontend/src/lib/theme/` implements the tokens. Feature code uses theme
