@@ -40,6 +40,7 @@ function AddSheetBody({ locationId, name }: { locationId?: string; name?: string
       onSettled={refreshTree}
       onChangeDestination={() => setChoosing(true)}
       autoFocus
+      narrow
       defaultName={name}
     />
   );

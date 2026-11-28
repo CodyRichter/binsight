@@ -49,6 +49,11 @@
   margin-right: calc(-1 * var(--bs-space-sm));
 }
 
+/* Over a panel the action ends where the rows' controls end, at the panel's inner edge. */
+.header:not(.ruled) {
+  padding-right: calc(var(--bs-space-lg) + var(--bs-space-md));
+}
+
 .rows {
   margin: 0;
   padding: 0;
@@ -75,7 +80,23 @@
 
 .actionRow {
   display: flex;
-  align-items: center;
   min-height: var(--bs-touch-min);
-  padding-inline: calc(var(--bs-row-inset, var(--bs-space-lg)) - var(--bs-space-sm));
+}
+
+/* The action is the whole row, so its hover fills the row as any row's does. */
+.actionRow > :global(.mantine-Button-root) {
+  flex: 1;
+  height: auto;
+  min-height: var(--bs-touch-min);
+  padding-inline: var(--bs-row-inset, var(--bs-space-lg));
+  border: 0;
+  border-radius: 0;
+}
+
+.actionRow > :global(.mantine-Button-root):focus-visible {
+  outline-offset: -2px;
+}
+
+.actionRow :global(.mantine-Button-inner) {
+  justify-content: flex-start;
 }

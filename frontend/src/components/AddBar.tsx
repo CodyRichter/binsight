@@ -19,6 +19,8 @@ interface AddBarProps {
   defaultName?: string;
   suggestion?: (clearName: () => void) => ReactNode;
   autoFocus?: boolean;
+  /** Drawn somewhere narrower than the page, such as a dialog, so its actions go on the line under it. */
+  narrow?: boolean;
 }
 
 function destination(code?: string, name?: string) {
@@ -41,6 +43,11 @@ function destinationButton(props: AddBarProps): ReactNode {
   );
 }
 
+function useActionsInBar(narrow?: boolean) {
+  const wide = useWiderThan("md");
+  return wide && !narrow;
+}
+
 function namesIn(text: string): string[] {
   return text
     .split("\n")
@@ -53,7 +60,7 @@ export function AddBar(props: AddBarProps) {
   const [switched, setSwitched] = useState(false);
   const [lines, setLines] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
-  const inBar = useWiderThan("md");
+  const inBar = useActionsInBar(props.narrow);
 
   function clearName() {
     if (nameInput.current) nameInput.current.value = "";

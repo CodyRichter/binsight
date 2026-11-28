@@ -45,3 +45,28 @@
   background: var(--bs-hover);
   color: var(--bs-ink);
 }
+
+/* An invitation, as an empty value's is: muted text whose tap area reaches past its line. */
+.add {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-sm);
+  background: none;
+  color: var(--bs-muted);
+  font: inherit;
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-body-line-height);
+  cursor: pointer;
+}
+
+.add::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--bs-text-body-line-height) - var(--bs-touch-min)) / 2)
+    calc(-1 * var(--bs-space-xs));
+}
+
+.add:hover {
+  background: var(--bs-hover);
+}

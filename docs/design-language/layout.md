@@ -321,7 +321,7 @@ location's page with "This bin is empty".
 3. Section "History", last: a list of history rows, newest first.
 
 When the column is at least 760px wide, the sections below the header
-(`RecordColumns`) split into two columns, two thirds and one third: Details on the left; Attachments, the link
+(`RecordColumns`) split into two columns, three fifths and two fifths, each panel at its own gutter: Details on the left; Attachments, the link
 sections and History on the right. Narrower, they stack in the order above.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing

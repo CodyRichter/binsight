@@ -67,8 +67,9 @@ tapping a pressed one clears it.
 
 **Tag** (`Badge`, outline, arranged by `TagList`). `text-small`, `muted`,
 hairline box, `radius-sm`. Never colored. Tapping one searches for it;
-when editable, a `touch-min` remove button sits beside the tag and a
-quiet "Add tag" button follows the list.
+when editable, a `touch-min` remove button sits beside the tag and
+"Add tag" follows the list as an invitation: `text-small`, `muted`, on the
+value's line, its tap area reaching past it.
 
 **Toast** (`Notifications`). `inverse` background, action in `accent`, one
 at a time. Every reversible action shows one with Undo for 6 seconds; this
@@ -339,8 +340,9 @@ same invitation when empty, and tapping it opens the sheet.
 one line: the name in `text-body-strong`, an optional `text-small` `muted`
 detail beside it after a `·` when it fits and under it when it does not,
 and one control at the panel's inner edge: a default button, a chosen
-value, or plain `text-small` `muted` text. `touch-min` high plus
-`space-xs` above and below, so a button clears the panel's hairlines;
+value, or plain `text-small` `muted` text. `touch-min` high. Its button is
+drawn 32px high and at least 104px wide, its label in `text-small` at 650,
+so a column of them reads as one; its tap area grows to `touch-min`.
 `space-md` between the text and the control, in a panel. A
 long name wraps; the control never moves off screen. A long typed value,
 such as the print address, is a value row instead.
@@ -355,12 +357,14 @@ value instead: a 7.5rem column, `space-md` from the value, on the value's
 first line, and an empty value's invitation in `text-small`.
 
 **List section.** A `text-heading` noun ("Items"), its count in
-`text-small`, and at most one quiet action at the right gutter, over its
-rows in a panel `space-sm` below. No rule. `space-xl` above. An empty
+`text-small`, and at most one quiet action, over its rows in a panel
+`space-sm` below. The action's text ends at the panel's inner edge, where
+the rows' controls end. No rule. `space-xl` above. An empty
 section is left out, unless it is the page's main list or its action is
 the only way to add to it: then its panel holds one row, the action as a
-quiet button with `plus` ("Add MCP credential"), and the header has no
-action. The one list of a List page, and of `/`, has no header: the page
+quiet button with `plus` ("Add MCP credential") that is the whole row, so
+its hover fills the row; and the header has no action. "Add detail" ends
+its panel the same way. The one list of a List page, and of `/`, has no header: the page
 title names it, and its panel sits `space-lg` below what is above it.
 
 **Panel** (drawn by `ListSection`). The rows of one section, together: `surface`, a
@@ -400,7 +404,8 @@ The row `space-sm` under the bar holds "Add several" (or "Add one" while
 adding several) before the default Add button at the right edge and is
 `touch-min` high. From 62em there is no row under the bar: "Add several"
 and Add sit inside it, after the camera, Add last, drawn 40px high like
-the bar's other controls.
+the bar's other controls. In the Add sheet's dialog, which is narrower than
+the page, they keep the row under the bar at every width.
 
 Pasting more than one line into the one-name field switches to "Add
 several" with the pasted lines in it. A likely duplicate is an item already

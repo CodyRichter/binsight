@@ -57,7 +57,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
-| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, detail names, side navigation section headers (650). |
+| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, detail names and invitations, side navigation section headers and setting row buttons (650). |
 | `text-nav`         | 14 / 16     | 500    | Bottom bar labels and its count badge. Nowhere else. |
 | `code`             | 14 / 20     | 700    | A label code in a code chip (mono). |
 | `code-lg`          | 22 / 32     | 700    | The code in the header of a location's page (mono). |
@@ -117,7 +117,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 - Tappable things keep at least `space-sm` between them. The most used
   actions sit in the lower half of a phone screen.
 - A control drawn smaller than `touch-min` (segmented control, filter chip,
-  stepper button, and controls inside a `bar-height` bar) keeps its drawn
+  stepper button, a setting row's button, and controls inside a `bar-height` bar) keeps its drawn
   size, and its tap area grows to `touch-min` in both directions.
 - **Mouse density.** From 62em, when the main pointer is a mouse (`hover:
   hover` and `pointer: fine`), `touch-min` is `touch-min-mouse`, and
