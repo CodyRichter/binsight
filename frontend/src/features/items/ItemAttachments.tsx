@@ -2,6 +2,7 @@ import { Button } from "@mantine/core";
 import { useState } from "react";
 import { AttachmentRow } from "@/components/AttachmentRow";
 import { ListSection } from "@/components/ListSection";
+import { PhotoView } from "@/components/PhotoView";
 import { AttachSheet } from "./AttachSheet";
 import { attachmentDetail } from "./attachmentDetail";
 import {
@@ -19,6 +20,15 @@ function hrefOf(attachment: Attachment): string {
   return attachment.file_url ?? attachment.url ?? "";
 }
 
+function photoUrlOf(attachment: Attachment): string | undefined {
+  return attachment.kind === "photo" ? (attachment.file_url ?? undefined) : undefined;
+}
+
+function viewOf(attachment: Attachment, view: (photoUrl: string) => void) {
+  const photoUrl = photoUrlOf(attachment);
+  return photoUrl ? () => view(photoUrl) : undefined;
+}
+
 interface ItemAttachmentsProps {
   item: Item;
   /** Whether the Attach sheet is open; More opens it too. */
@@ -32,6 +42,7 @@ export function ItemAttachments({ item, attaching, onAttaching }: ItemAttachment
   const attach = useAttach(item);
   const remove = useRemoveAttachment(item);
   const [addingLink, setAddingLink] = useState(false);
+  const [viewedPhoto, setViewedPhoto] = useState<string>();
   const { canEdit } = useAccess();
   return (
     <>
@@ -54,15 +65,19 @@ export function ItemAttachments({ item, attaching, onAttaching }: ItemAttachment
               name={attachmentName(attachment)}
               detail={attachmentDetail(attachment)}
               href={hrefOf(attachment)}
-              photoUrl={
-                attachment.kind === "photo" ? (attachment.file_url ?? undefined) : undefined
-              }
+              photoUrl={photoUrlOf(attachment)}
+              onView={viewOf(attachment, setViewedPhoto)}
               pdf={attachment.content_type === "application/pdf"}
               onRemove={canEdit ? () => remove(attachment) : undefined}
             />
           ))}
         </ListSection>
       )}
+      <PhotoView
+        photoUrl={viewedPhoto}
+        title={item.name || "Unnamed"}
+        onClose={() => setViewedPhoto(undefined)}
+      />
       <AttachSheet
         opened={attaching}
         onAttach={attach}

@@ -511,7 +511,8 @@ location's page with "This bin is empty".
    badge and the quantity stepper beside it; up to two default buttons
    and More under both. When the item has no photo, tapping the
    thumbnail opens the camera to add one, saying "Added a photo to
-   {name}" with Undo. The first button is Move.
+   {name}" with Undo; when it has one, tapping it opens the photo view.
+   The first button is Move.
    The second follows the status: "Mark missing" in place, which says
    "Marked {name} missing"; "Mark found" when missing, which opens the move
    sheet titled "Where is it now?" with the item's home first as "Where it
@@ -825,6 +826,10 @@ the thing and the number. Two verb buttons, the safe one first and focused:
 
 ### Binsight components
 
+**Photo view** (`PhotoView`, built on `Modal`). An item's photo at its whole
+size, fitted inside the screen, titled with the item's name. No other
+controls; ×, Escape or the scrim close it.
+
 **Editable text** (`EditableText`). Editing in place: a value shown on a
 page is edited where it is shown: plain text at rest, `hover` fill on hover,
 a focused field on tap, its border drawn around the text where it rests so
@@ -983,7 +988,8 @@ an item or location page. Without a photo it is `surface` with a `muted`
 icon: `package` for an item, the location's icon for a location, with no
 plus sign or caption. On a location's page it is a button named "Change
 photo and icon"; on an item's page without a photo (and not deleted) it is a
-button named "Add photo" that opens the camera to add one — both with the
+button named "Add photo" that opens the camera to add one, and with a photo a
+button named "View photo" that opens the photo view — each with the
 hover fill and focus ring of any button.
 
 **Item row.** Thumbnail, then the name over a line holding the path and any
@@ -1011,7 +1017,7 @@ place like any name; it is a fact, not a prompt.
 link), then the name over a `muted` `text-small` line with a file's size or
 a named link's site, then a `touch-min` "Remove" icon button (`x`). A photo
 without a filename reads "Photo", a link without a name its address. The
-whole row opens it in a new tab. Full width on `ground`, hairline below, at
+whole row opens a photo in the photo view, and a file or link in a new tab. Full width on `ground`, hairline below, at
 least `row-min` high.
 
 **Location row.** Expand toggle (only with children), type icon, name, code

@@ -102,3 +102,29 @@ test("tapping an item's placeholder thumbnail adds its photo beside the quantity
   await expect(header.locator('img[src^="/api/attachments/"]')).toBeVisible();
   await expect(addPhoto).toHaveCount(0);
 });
+
+test("an item's photo opens in the photo view from its thumbnail and its attachment row", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  const name = uniqueName("Gloves");
+  const itemId = await addItem(page.request, name, ids.bin);
+  await openAtPhoneWidth(page, `/items/${itemId}`);
+  const header = page.getByRole("main").locator("header");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    header.getByRole("button", { name: "Add photo" }).click(),
+  ]);
+  await chooser.setFiles({ name: "gloves.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByRole("status")).toContainText("Added a photo to");
+
+  const view = page.getByRole("dialog", { name });
+  await header.getByRole("button", { name: "View photo" }).click();
+  await expect(view.getByRole("img", { name })).toHaveAttribute("src", /^\/api\/attachments\//);
+  await page.keyboard.press("Escape");
+  await expect(view).toHaveCount(0);
+
+  await page.getByRole("button", { name: "gloves.png", exact: true }).click();
+  await expect(view.getByRole("img", { name })).toBeVisible();
+  expect(page.context().pages()).toHaveLength(1);
+});

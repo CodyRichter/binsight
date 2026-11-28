@@ -9,14 +9,31 @@ export interface AttachmentRowProps {
   name: string;
   /** Under the name, in muted text: a file's size, or a link's site. */
   detail?: string;
-  /** Where tapping opens it, in a new tab. */
-  href: string;
+  /** Where tapping opens it, in a new tab, when it has no `onView`. */
+  href?: string;
+  /** For a photo, opens it in the photo view in place of a new tab. */
+  onView?: () => void;
   /** For a photo, the photo itself in place of an icon. */
   photoUrl?: string;
   /** For a file, whether it is a PDF rather than an image. */
   pdf?: boolean;
   /** Left out for someone who may not change the item. */
   onRemove?: () => void;
+}
+
+function nameControl({ name, href, onView }: AttachmentRowProps) {
+  if (onView) {
+    return (
+      <button type="button" className={classes.name} onClick={onView}>
+        {name}
+      </button>
+    );
+  }
+  return (
+    <a className={classes.name} href={href} target="_blank" rel="noreferrer">
+      {name}
+    </a>
+  );
 }
 
 function iconOf({ kind, pdf }: AttachmentRowProps) {
@@ -26,14 +43,12 @@ function iconOf({ kind, pdf }: AttachmentRowProps) {
 
 /** One of an item's photos, files or web links: opened by tapping, removed with its button. */
 export function AttachmentRow(props: AttachmentRowProps) {
-  const { name, detail, href, photoUrl, onRemove } = props;
+  const { name, detail, photoUrl, onRemove } = props;
   return (
     <li className={classes.row}>
       <Thumbnail photoUrl={photoUrl} icon={iconOf(props)} />
       <div className={classes.main}>
-        <a className={classes.name} href={href} target="_blank" rel="noreferrer">
-          {name}
-        </a>
+        {nameControl(props)}
         {detail && <span className={classes.detail}>{detail}</span>}
       </div>
       {onRemove && (

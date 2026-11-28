@@ -3,13 +3,16 @@ import { IconListDetails, IconPhoto, IconScan, IconSearch, IconTrash } from "@ta
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LocationRow } from "@/components/LocationRow";
+import { PhotoView } from "@/components/PhotoView";
 import { Sheet } from "@/components/Sheet";
 import { showToast } from "@/lib/toast";
+import { samplePhoto } from "./samples";
 import { Specimen } from "./Specimen";
 
 export function OverlaysSpecimen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const undoToast = () => showToast({ message: "Moved to Power tools", onUndo: () => undefined });
   const moveTo = (destination: string) => {
     setSheetOpen(false);
@@ -25,6 +28,7 @@ export function OverlaysSpecimen() {
       <Group gap="sm">
         <Button onClick={() => setSheetOpen(true)}>Move</Button>
         <Button onClick={() => setDialogOpen(true)}>Revoke a credential</Button>
+        <Button onClick={() => setPhotoOpen(true)}>Photo view</Button>
         <Menu position="bottom-start">
           <Menu.Target>
             <Button>Menu</Button>
@@ -84,6 +88,11 @@ export function OverlaysSpecimen() {
         confirmLabel="Revoke"
         onCancel={() => setDialogOpen(false)}
         onConfirm={() => setDialogOpen(false)}
+      />
+      <PhotoView
+        photoUrl={photoOpen ? samplePhoto : undefined}
+        title="BMC Roadmachine Bike"
+        onClose={() => setPhotoOpen(false)}
       />
     </Specimen>
   );

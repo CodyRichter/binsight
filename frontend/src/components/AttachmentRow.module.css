@@ -22,7 +22,13 @@
 }
 
 .name {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--bs-ink);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
   font-size: var(--bs-text-body-strong-size);
   line-height: var(--bs-text-body-strong-line-height);
   font-weight: var(--bs-text-body-strong-weight);
