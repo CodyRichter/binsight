@@ -1,7 +1,7 @@
 import { Button } from "@mantine/core";
 import { ListSection } from "@/components/ListSection";
 import { PageState } from "@/components/PageState";
-import { ValueRow } from "@/components/ValueRow";
+import { SettingRow } from "@/components/SettingRow";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { sizeText, takenText } from "./backupWords";
 import { useBackUpNow, useBackups } from "./useBackups";
@@ -21,9 +21,9 @@ export function BackupsSection() {
         }
       >
         {backups.data?.backups.map((backup) => (
-          <ValueRow key={backup.name} name={takenText(backup.taken_at)}>
+          <SettingRow key={backup.name} name={takenText(backup.taken_at)}>
             {sizeText(backup.size)}
-          </ValueRow>
+          </SettingRow>
         ))}
       </ListSection>
     </PageState>

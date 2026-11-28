@@ -194,7 +194,7 @@ The frontend folder for `import_export` is named `import-export`.
 | `/views/{view}`     | A built-in view or saved search                         |
 | `/inbox`            | Items still missing a name or location                  |
 | `/scan`             | The in-app scanner                                      |
-| `/settings`         | Labels, export, backups, MCP credentials                |
+| `/settings`         | Your account, access, labels, reports, export, backups  |
 | `/insurance`        | The insurance list of the whole home, to print          |
 | `/locations/{id}/insurance` | The insurance list of one location, to print   |
 | `/locations/{id}/sheet` | A location's contents sheet, to print               |

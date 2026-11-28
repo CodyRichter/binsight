@@ -4,8 +4,9 @@ import { ChosenValue } from "@/components/ChosenValue";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ListSection } from "@/components/ListSection";
 import { PageState } from "@/components/PageState";
-import { ValueRow } from "@/components/ValueRow";
+import { SettingRow } from "@/components/SettingRow";
 import { pageStatusOf } from "@/lib/api/pageStatus";
+import { useAccess } from "@/lib/api/useAccess";
 import { showToast } from "@/lib/toast";
 import { AccountSheet } from "./AccountSheet";
 import { AddAccountSheet } from "./AddAccountSheet";
@@ -15,6 +16,7 @@ import { useAccounts, useDeleteAccount, type Account } from "./useAccounts";
 /** The household's accounts, for an admin to add, change and delete. */
 export function AccountsSection() {
   const accounts = useAccounts();
+  const signedIn = useAccess().account;
   const remove = useDeleteAccount();
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -39,14 +41,18 @@ export function AccountsSection() {
         }
       >
         {accounts.data?.map((account) => (
-          <ValueRow key={account.id} name={account.username}>
+          <SettingRow
+            key={account.id}
+            name={account.username}
+            detail={account.id === signedIn?.id ? "You" : undefined}
+          >
             <ChosenValue
               value={roleWord(account.role)}
               label={`${account.username}'s role`}
               invitation=""
               onChoose={() => setOpen(account.id)}
             />
-          </ValueRow>
+          </SettingRow>
         ))}
       </ListSection>
       <AddAccountSheet opened={adding} onClose={() => setAdding(false)} />

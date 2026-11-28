@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ListSection } from "@/components/ListSection";
 import { PageState } from "@/components/PageState";
-import { ValueRow } from "@/components/ValueRow";
+import { SettingRow } from "@/components/SettingRow";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { showToast } from "@/lib/toast";
 import { AddMcpCredentialSheet } from "./AddMcpCredentialSheet";
@@ -34,9 +34,9 @@ export function McpCredentialsSection() {
         }
       >
         {credentials.data?.map((credential) => (
-          <ValueRow key={credential.id} name={credential.name}>
+          <SettingRow key={credential.id} name={credential.name}>
             <Button onClick={() => setRevoking(credential)}>Revoke</Button>
-          </ValueRow>
+          </SettingRow>
         ))}
       </ListSection>
       <AddMcpCredentialSheet opened={adding} onClose={() => setAdding(false)} />

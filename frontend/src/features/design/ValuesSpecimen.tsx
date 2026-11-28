@@ -1,9 +1,11 @@
-import { Switch } from "@mantine/core";
+import { Button, Switch } from "@mantine/core";
 import { useState } from "react";
 import { ChosenValue } from "@/components/ChosenValue";
 import { EditableText } from "@/components/EditableText";
 import { ListSection } from "@/components/ListSection";
 import { QuantityStepper } from "@/components/QuantityStepper";
+import { SettingRow } from "@/components/SettingRow";
+import { SettingsGroup } from "@/components/SettingsGroup";
 import { ValueRow } from "@/components/ValueRow";
 import { Specimen } from "./Specimen";
 
@@ -55,6 +57,36 @@ export function ValuesSpecimen() {
           />
         </ValueRow>
       </ListSection>
+      <SettingsGroup label="Access">
+        <ListSection title="Accounts" action={<Button variant="subtle">Add account</Button>}>
+          <SettingRow name="sam" detail="You">
+            <ChosenValue
+              value="Admin"
+              label="sam's role"
+              invitation=""
+              onChoose={() => undefined}
+            />
+          </SettingRow>
+          <SettingRow name="dana">
+            <ChosenValue
+              value="View"
+              label="dana's role"
+              invitation=""
+              onChoose={() => undefined}
+            />
+          </SettingRow>
+        </ListSection>
+        <ListSection title="MCP credentials">
+          <SettingRow name="Claude Code">
+            <Button>Revoke</Button>
+          </SettingRow>
+        </ListSection>
+      </SettingsGroup>
+      <SettingsGroup label="Data">
+        <ListSection title="Backups kept">
+          <SettingRow name="Nov 18, 2026, 3:00 AM">12.4 MB</SettingRow>
+        </ListSection>
+      </SettingsGroup>
     </Specimen>
   );
 }
