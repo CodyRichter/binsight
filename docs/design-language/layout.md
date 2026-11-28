@@ -21,11 +21,14 @@ Four widths and one content column, with the location pane beside it from
 - The column is the only horizontal measure under 75em. The top bar's contents, the
   page, the toast and the bottom bar's slots share its edges. Inside it,
   every left edge is the gutter (`space-lg`): the search field or the Back
-  glyph, the path, the title, a section header, a thumbnail, a tree
-  chevron's glyph, a flat location row's type icon, a checkbox's box,
-  and in a sheet its title and rows. Every right edge is the
-  gutter: Scan or Add, counts, a section's action text, the add bar's Add
-  button, a sheet's Close glyph.
+  glyph, the path, the title, a section header, a panel's border, the add
+  bar, and in a sheet its title and rows. Every right edge is the
+  gutter: Scan or Add, a section's action, a panel's border, the add bar's
+  Add button, a sheet's Close glyph. Inside a panel, rows keep `space-md`
+  from its border: a thumbnail, a tree chevron's glyph, a flat location
+  row's type icon and a count all line up on that inner edge.
+- Nothing inside the column draws past its edges: no rule, hairline or
+  hover fill runs into the gutter or beyond the column.
 - The side navigation keeps its own text edge, 20px: an 8px inset plus 12px
   inside each entry. It is outside the column, so the gutter rule does not
   reach it.
@@ -283,7 +286,15 @@ location's page with "This bin is empty".
    value or are being added to. Details lists Category, Tags, Notes,
    Brand, Model, Serial number, Purchase date, Price, Order link,
    Warranty ends and Return by, in that order, as value rows with the name
-   beside the value, each empty one as the invitation "Add". Category is a chosen value that
+   beside the value. Category, Tags and Notes always show, an empty one as
+   its invitation ("Add a category", "Add tag", "Add notes"). Each of the
+   other eight shows only when it has a value, and the panel ends in a
+   quiet "Add detail" (`plus`) while any of them is empty. It opens a menu
+   of the empty ones in that order; picking one adds its row in its place,
+   already being edited (a date's calendar open). Leaving it empty takes
+   the row away again with nothing saved; a value cleared later keeps its
+   row until the page is opened again. Someone who may not change the item
+   sees only what has a value, and no "Add detail". Category is a chosen value that
    opens the category sheet; Tags holds the tag list, whose "Add tag"
    opens the tag sheet; the rest are editable text, the dates in the
    date field and the price typed as "24.99" and shown as a
@@ -310,7 +321,7 @@ location's page with "This bin is empty".
 3. Section "History", last: a list of history rows, newest first.
 
 When the column is at least 760px wide, the sections below the header
-(`RecordColumns`) split into two columns: Details on the left; Attachments, the link
+(`RecordColumns`) split into two columns, two thirds and one third: Details on the left; Attachments, the link
 sections and History on the right. Narrower, they stack in the order above.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing
@@ -328,19 +339,19 @@ goes back, or home when `/scan` was the first page.
    width of the column. A toast shows above it.
 
 **Settings** (`/settings`, signed in only). Header ("Settings"), then
-sections of setting rows, gathered after the first into settings groups by
-what they manage: "Access" (Accounts, MCP credentials), "Labels" (Label
-printer) and "Data" (Reports, Export and import, Backups). A group holding
-no section is left out. A section whose action is the only way to add to
-it shows even when empty: "MCP credentials", whose action is "Add MCP
-credential".
+list sections of setting rows, each on its panel, in this order: "Your
+account", "Accounts", "MCP credentials", "Labels", "Data" and "Backups".
+There are only two levels: the page title and its sections. A section with
+no rows for this account is left out, except "MCP credentials", whose
+action is the only way to add to it: empty, its panel holds the one row
+"Add MCP credential".
 
 "Your account" comes first, for every role: a row named by the username,
 its role ("Edit") as the detail, holding a default "Sign out"; then
 "Password" with a default "Change" button that opens the "Change password"
-sheet (current password, then the new one twice). "Reports", first in
-"Data", is for every role too: "Insurance list" holds a default "Open"
-button that opens `/insurance`. Every other section is an admin's only.
+sheet (current password, then the new one twice). "Data" starts with
+"Insurance list", for every role, holding a default "Open" button that
+opens `/insurance`. Everything else is an admin's only.
 
 "Accounts", whose action is "Add account": one setting row per account,
 its username as the name, "You" as the detail on the account signed in,
@@ -351,7 +362,7 @@ then a `danger` "Delete account", which closes the sheet and asks in a
 dialog. "Add account" opens a sheet with Username, the password twice and
 the three role rows, View checked, and a primary "Add".
 
-"Export and import", after "Reports", has two setting rows. "Export
+"Data" then has two more setting rows for an admin. "Export
 everything" holds a default "Download" button that downloads the zip.
 "Import from CSV" holds a default "Choose file" button that opens the file
 picker; the import runs at once and says "Imported {n} items into {m} new
@@ -360,9 +371,9 @@ can't be imported opens the "Can't import" sheet: one value row per
 problem, named "Row {n}" and holding "{column}: {message}", then a primary
 "Close". Any other refusal is the usual toast with Retry.
 
-"Label printer" holds one value row, "Print address" (below, under Labels).
+"Labels" holds one value row, "Print address" (below, under Labels).
 
-"Backups", after "Export and import", has the action "Back up now". Its
+"Backups", last, has the action "Back up now". Its
 setting rows are the backups kept, newest first, each named by when it was
 taken in the owner's date and time format ("Nov 18, 2026, 3:00 AM") and
 holding its size ("12.4 MB") as plain text. Backing up adds the new row at the top with

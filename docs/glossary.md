@@ -49,6 +49,7 @@ before naming it in code.
 | **Duplicate**     | Adding a copy of an item beside it, to record a similar thing: its name, category, tags and descriptive details, but not its serial number, attachments, links or status. |
 | **Category**      | The one kind of thing an item is, e.g. cable, tool.        |
 | **Tag**           | A keyword on an item. An item can have many.               |
+| **Detail**        | One of an item's optional facts: notes, brand, model, serial number, purchase date, price, order link, warranty end or return by date. |
 | **Link**          | A relationship between two items: `belongs_with` or `part_of`. |
 | **Own item**      | The item a location is itself, such as a desk, a cabinet or a toolbox, for its price, receipts and serial number. It lives in that location but is not among its contents. "Track as an item" makes one. |
 | **Selection**     | The items ticked in one list, for a bulk edit.             |

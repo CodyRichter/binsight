@@ -1,6 +1,6 @@
 # 0011: The interface follows one design language
 
-Status: Accepted
+Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md)
 
 ## Context
 
