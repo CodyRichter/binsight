@@ -15,24 +15,30 @@ npm run format
 
 `npm run typecheck`, `npm test` and `npm run build` are part of
 `scripts/check.sh`. `npm run dev` serves the app; `/design` shows every
-component and token. `npm run e2e` runs the Playwright tests against the
-development servers; `npm run e2e:container` runs them, all but `/design`,
-against the built container image and needs Docker; pass the spec files
-for the pages and flows you changed, plus `accessibility.spec.ts` when markup
-changes, and leave the full suite to continuous integration, which
-runs the container suite, and only `/design` against the development servers. There are no screenshot
-comparisons; they broke on every intended visual change. Lint rules are in `eslint.config.mjs`. A React
-component's length is governed by the 150-line file limit, not the 40-line
-function limit.
+component and token.
 
-For anything visible, also open it at phone width in light and dark mode
-and say that you did, or that you could not.
+`npm run e2e -- e2e/settings.spec.ts` runs the Playwright specs you name
+against development servers it starts on ports 8100 and 5183, beside any
+already running. Name the specs for the pages and flows you changed, plus
+`accessibility.spec.ts` when markup changes, and leave the full suite to
+continuous integration, which runs it against the container image
+(`npm run e2e:container`, which needs Docker). There are no screenshot
+comparisons; they broke on every intended visual change. Lint rules are in
+`eslint.config.mjs`. A React component's length is governed by the
+150-line file limit, not the 40-line function limit.
+
+For anything visible, also look at it at phone width in light and dark
+mode, and say that you did or that you could not.
+`LOOK="/settings /items/{item}" npm run look` prints the path of a picture
+of each, in both, on a small sample home (`{site}`, `{room}`, `{bin}` and
+`{item}` stand for its addresses); `LOOK_WIDTH=1280` looks at a desktop.
 
 ## How it looks
 
-Read [docs/design-language.md](../docs/design-language.md) before changing
-anything visible. Every page is one of its templates and every piece of
-interface is one of its components, built from its tokens. If what you need
+Read [the design language](../docs/design-language/README.md) before
+changing anything visible, then the part for what you change. Every page is
+one of its templates and every piece of interface is one of its
+components, built from its tokens. If what you need
 is not there, stop and ask; do not invent it on the page.
 
 ## Where code goes

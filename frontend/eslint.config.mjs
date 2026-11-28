@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 
 const sizeLimit = (max) => ["error", { max, skipBlankLines: true, skipComments: true }];
 
-const design = (section) => `docs/design-language.md, ${section}.`;
+const design = (part, section) => `docs/design-language/${part}.md, ${section}.`;
 
 const importPatterns = [
   {
@@ -23,59 +23,59 @@ const importPaths = [
   {
     name: "@mantine/core",
     importNames: ["Card", "Skeleton", "Stepper", "Accordion", "Tooltip", "Alert", "Blockquote"],
-    message: `The design has no place for this component: ${design("Building it with Mantine")}`,
+    message: `The design has no place for this component: ${design("mantine", "Building it with Mantine")}`,
   },
-  { name: "@mantine/carousel", message: design("Building it with Mantine") },
-  { name: "@mantine/spotlight", message: design("Building it with Mantine") },
+  { name: "@mantine/carousel", message: design("mantine", "Building it with Mantine") },
+  { name: "@mantine/spotlight", message: design("mantine", "Building it with Mantine") },
 ];
 
 const hexColor = "#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b";
 const hexColorRules = [
   {
     selector: `Literal[value=/${hexColor}/]`,
-    message: `Colors come from src/lib/theme/tokens.ts: ${design("Tokens")}`,
+    message: `Colors come from src/lib/theme/tokens.ts: ${design("tokens", "Color")}`,
   },
   {
     selector: `TemplateElement[value.raw=/${hexColor}/]`,
-    message: `Colors come from src/lib/theme/tokens.ts: ${design("Tokens")}`,
+    message: `Colors come from src/lib/theme/tokens.ts: ${design("tokens", "Color")}`,
   },
 ];
 
 const pageStyleRules = [
   {
     selector: "JSXAttribute[name.name=/^(style|fz|fw|lh|lts|gradient|description)$/]",
-    message: `Pages and features do not style text or add help text: ${design("Building it with Mantine")}`,
+    message: `Pages and features do not style text or add help text: ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector:
       "JSXOpeningElement[name.name=/^(Button|ActionIcon|TextInput|Textarea)$/] > JSXAttribute[name.name='size']",
-    message: `Buttons and inputs have one size, set in the theme: ${design("Building it with Mantine")}`,
+    message: `Buttons and inputs have one size, set in the theme: ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector: "JSXAttribute[name.name='variant'][value.value=/^(light|gradient)$/]",
-    message: `No light or gradient variants: ${design("Building it with Mantine")}`,
+    message: `No light or gradient variants: ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector: "JSXOpeningElement[name.name=/^Icon/] > JSXAttribute[name.name='stroke']",
-    message: `Icon stroke is set once in the theme: ${design("Icons and motion")}`,
+    message: `Icon stroke is set once in the theme: ${design("tokens", "Icons and motion")}`,
   },
   {
     selector:
       "JSXOpeningElement:not([name.object.name='Menu'][name.property.name='Item']) > JSXAttribute[name.name='color']",
-    message: `Only a destructive menu row takes a color, color="danger": ${design("Building it with Mantine")}`,
+    message: `Only a destructive menu row takes a color, color="danger": ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector:
       "JSXOpeningElement[name.object.name='Menu'][name.property.name='Item'] > JSXAttribute[name.name='color']:not([value.value='danger'])",
-    message: `Only a destructive menu row takes a color, color="danger": ${design("Building it with Mantine")}`,
+    message: `Only a destructive menu row takes a color, color="danger": ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector: "JSXAttribute Literal[value=/\\dpx/]",
-    message: `Use theme keys, not pixel sizes: ${design("Building it with Mantine")}`,
+    message: `Use theme keys, not pixel sizes: ${design("mantine", "Building it with Mantine")}`,
   },
   {
     selector: "JSXAttribute TemplateElement[value.raw=/\\dpx/]",
-    message: `Use theme keys, not pixel sizes: ${design("Building it with Mantine")}`,
+    message: `Use theme keys, not pixel sizes: ${design("mantine", "Building it with Mantine")}`,
   },
 ];
 
@@ -83,12 +83,12 @@ const layoutRules = [
   {
     selector:
       "JSXOpeningElement[name.name=/^(Stack|Box|Group|Flex|Grid|SimpleGrid|Container|Space|Center)$/]",
-    message: `Components own all spacing; a page arranges them: ${design("Vertical rhythm")}`,
+    message: `Components own all spacing; a page arranges them: ${design("tokens", "Vertical rhythm")}`,
   },
   {
     selector:
       "JSXAttribute[name.name=/^(gap|rowGap|columnGap|m|mx|my|mt|mb|ml|mr|ms|me|p|px|py|pt|pb|pl|pr|ps|pe)$/]",
-    message: `Components own all spacing; a page arranges them: ${design("Vertical rhythm")}`,
+    message: `Components own all spacing; a page arranges them: ${design("tokens", "Vertical rhythm")}`,
   },
 ];
 
@@ -159,7 +159,7 @@ export default tseslint.config(
             ...importPatterns,
             {
               group: ["*.css"],
-              message: `Custom CSS lives only in src/components/: ${design("Building it with Mantine")}`,
+              message: `Custom CSS lives only in src/components/: ${design("mantine", "Building it with Mantine")}`,
             },
           ],
         },

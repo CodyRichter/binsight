@@ -15,7 +15,7 @@ export default defineConfig({
   ...base,
   use: { ...base.use, baseURL: appAddress },
   projects: [
-    ...projects.filter((project) => project.name !== "design"),
+    ...projects.filter((project) => !["design", "look"].includes(project.name ?? "")),
     { ...signedIn, name: "built", testIgnore: [], testMatch: "built.spec.ts" },
   ],
   webServer: {

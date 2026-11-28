@@ -1,7 +1,7 @@
 # 0024: The selection bar floats over the content column
 
 Status: Accepted. Amends the bars rule of the
-[design language](../design-language.md) for this one bar.
+[design language](../design-language/README.md) for this one bar.
 
 ## Context
 

@@ -54,7 +54,7 @@ their own hardware.
   about, not built.
 - Every name uses `docs/glossary.md`.
 - How the interface looks, reads and is laid out is settled in
-  `docs/design-language.md` (decision 0011): tokens, text rules, frame, page
+  `docs/design-language/` (decision 0011): tokens, text rules, frame, page
   templates and components.
 - Stack: React + Mantine built by Vite, served by one FastAPI process with
   SQLite. See `docs/decisions/`.
@@ -63,7 +63,7 @@ their own hardware.
 ## Brand Commitments
 
 - The name is Binsight.
-- The voice and visual world are those of `docs/design-language.md`: black
+- The voice and visual world are those of `docs/design-language/`: black
   totes with yellow lids, white sticker labels, steel shelving; short,
   literal words, like labeling a bin.
 - There is no logo, app icon or tagline yet. Treat any placeholder as

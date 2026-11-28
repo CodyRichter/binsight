@@ -15,7 +15,7 @@ bottom bar's labels were 12px, the smallest text on the most used control.
 ## Decision
 
 - The frame has three widths: under 48em, 48em to 62em, and 62em and up,
-  as set out in [the design language](../design-language.md#the-frame).
+  as set out in [the design language](../design-language/layout.md#the-frame).
 - Every width has one content column, at most `content-max`. The top bar's
   contents, the page, the toast and the bottom bar's slots share its edges.
   From 48em to 62em it is centered; from 62em it sits beside a

@@ -60,13 +60,16 @@ function iconDrawings(): Plugin {
   };
 }
 
+// The browser tests start their own backend on another port, beside a running development one.
+const backendAddress = `http://localhost:${process.env.BINSIGHT_BACKEND_PORT ?? "8000"}`;
+
 export default defineConfig({
   plugins: [react(), iconIndex(), iconDrawings()],
   resolve: {
     alias: { "@": "/src" },
   },
   server: {
-    proxy: { "/api": "http://localhost:8000", "/mcp": "http://localhost:8000" },
+    proxy: { "/api": backendAddress, "/mcp": backendAddress },
   },
   test: {
     environment: "jsdom",

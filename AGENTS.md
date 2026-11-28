@@ -11,8 +11,8 @@ obvious to the next reader.
 
 ## Before you write anything
 
-1. Read [docs/requirements.md](docs/requirements.md). It is the source of
-   truth for what the app does.
+1. Read the parts of [docs/requirements.md](docs/requirements.md) that the
+   change touches. It is the source of truth for what the app does.
 2. If the behavior you were asked for is not in the requirements, or is
    listed under NON-GOALS or LATER, stop and ask. Do not build it and do not
    edit the requirements to make it fit.
@@ -26,7 +26,9 @@ obvious to the next reader.
 6. Treat [docs/decisions/](docs/decisions/README.md) as settled. To change
    one, propose a new decision; do not work around it.
 7. Search for existing code that already does the job. Extend it rather than
-   writing a second version.
+   writing a second version. `scripts/code_map.py [feature]` lists each
+   feature's functions, routes and exports with where they are; find the
+   lines with it or `grep -n`, then read those lines, not whole files.
 
 ## Done means
 
@@ -38,7 +40,7 @@ A change is done only when all of these are true:
   steps for the side you touched and skips a tree that already passed.
   Continuous integration runs every step.
 - End-to-end tests: locally, run only the specs for what you changed
-  (`npm run e2e:container -- e2e/settings.spec.ts`). The full suite runs in
+  (`npm run e2e -- e2e/settings.spec.ts`). The full suite runs in
   continuous integration on every pull request, and its result counts.
 - New behavior has a test that fails without the change.
 - A new user action exists in both the web API and the MCP tools.
