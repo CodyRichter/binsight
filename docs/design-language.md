@@ -125,7 +125,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
-| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, side navigation section headers (650). |
+| `text-small`       | 14 / 20     | 400    | Paths, counts, tags, field errors, side navigation section headers and settings group labels (650). |
 | `text-nav`         | 14 / 16     | 500    | Bottom bar labels and its count badge. Nowhere else. |
 | `code`             | 14 / 20     | 700    | A label code in a code chip (mono). |
 | `code-lg`          | 22 / 32     | 700    | The code in the header of a location's page (mono). |
@@ -194,7 +194,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 
 ### Vertical rhythm
 
-Five intervals, used the same way on every page. Components own all of
+Six intervals, used the same way on every page. Components own all of
 them: a page arranges components and sets no spacing of its own.
 
 | Interval | Token | Between |
@@ -202,7 +202,8 @@ them: a page arranges components and sets no spacing of its own.
 | Tight   | `space-xs` | Lines of one group: path, title, summary, stamp and counts in a page header; a row's name and path; a value row's name and value |
 | Sibling | `space-sm` | Controls side by side; the add bar and its action row |
 | Group   | `space-lg` | The top bar and the first line; the page header's lines and its buttons; each block of the page lead and the next; a list with no header and what is above it |
-| Section | `space-xl` | Above every section header, on every page |
+| Section | `space-xl` | Above every section header, on every page, except the first in a settings group, which takes `space-sm` under the group label |
+| Settings group | `space-2xl` | Above a settings group's label |
 | End     | `space-2xl` | Below the last block of a page, in the frame and in the task frame's work area |
 
 - A list with no header has a hairline above its first row, so it has a top
@@ -584,27 +585,31 @@ goes back, or home when `/scan` was the first page.
    width of the column. A toast shows above it.
 
 **Settings** (`/settings`, signed in only). Header ("Settings"), then
-sections of value rows, each with `space-xl` above its header like every
-section. A section whose action is the only way to add to it shows even when
-empty: "MCP credentials", whose action is "Add MCP credential".
+sections of setting rows, gathered after the first into settings groups by
+what they manage: "Access" (Accounts, MCP credentials), "Labels" (Label
+printer) and "Data" (Reports, Export and import, Backups). A group holding
+no section is left out. A section whose action is the only way to add to
+it shows even when empty: "MCP credentials", whose action is "Add MCP
+credential".
 
-"Your account" comes first, for every role: "Signed in as" ("sam · Edit"),
+"Your account" comes first, for every role: a row named by the username,
+its role ("Edit") as the detail, holding a default "Sign out"; then
 "Password" with a default "Change" button that opens the "Change password"
-sheet (current password, then the new one twice), and "This device" with
-"Sign out". The sections after it are an admin's only.
+sheet (current password, then the new one twice). "Reports", first in
+"Data", is for every role too: "Insurance list" holds a default "Open"
+button that opens `/insurance`. Every other section is an admin's only.
 
-"Accounts", whose action is "Add account": one value row per account, its
-username as the name and its role ("View", "Edit", "Admin") as a chosen
-value. Tapping the role opens a sheet titled with the username: the three
+"Accounts", whose action is "Add account": one setting row per account,
+its username as the name, "You" as the detail on the account signed in,
+and its role ("View", "Edit", "Admin") as a chosen value. Tapping the role opens a sheet titled with the username: the three
 roles as name rows, the current one checked, picking one changes it at
 once; then the new password twice and a default "Set password" button;
 then a `danger` "Delete account", which closes the sheet and asks in a
 dialog. "Add account" opens a sheet with Username, the password twice and
 the three role rows, View checked, and a primary "Add".
 
-"Export and import", after "MCP credentials", has three value rows. "Export
+"Export and import", after "Reports", has two setting rows. "Export
 everything" holds a default "Download" button that downloads the zip.
-"Insurance list" holds a default "Open" button that opens `/insurance`.
 "Import from CSV" holds a default "Choose file" button that opens the file
 picker; the import runs at once and says "Imported {n} items into {m} new
 locations" (or just "Imported {n} items"), with Undo. A file with rows that
@@ -612,10 +617,12 @@ can't be imported opens the "Can't import" sheet: one value row per
 problem, named "Row {n}" and holding "{column}: {message}", then a primary
 "Close". Any other refusal is the usual toast with Retry.
 
+"Label printer" holds one value row, "Print address" (below, under Labels).
+
 "Backups", after "Export and import", has the action "Back up now". Its
-value rows are the backups kept, newest first, each named by when it was
+setting rows are the backups kept, newest first, each named by when it was
 taken in the owner's date and time format ("Nov 18, 2026, 3:00 AM") and
-holding its size ("12.4 MB"). Backing up adds the new row at the top with
+holding its size ("12.4 MB") as plain text. Backing up adds the new row at the top with
 no toast, since there is nothing to undo. Restoring is not in the app; it
 is done on the server.
 
@@ -1055,6 +1062,20 @@ fill and is pressed. It shows at most 60; when more match, a `muted`
 **Chosen value** (`ChosenValue`). A value row's value that is picked in a
 sheet rather than typed: it reads as editable text does at rest, with the
 same invitation when empty, and tapping it opens the sheet.
+
+**Setting row** (`SettingRow`). An action or a short value in Settings, on
+one line: the name in `text-body-strong`, an optional `text-small` `muted`
+detail under it, `space-xs` apart, and one control at the right gutter: a
+default button, a chosen value, or plain `text-small` `muted` text.
+`touch-min` high, `space-sm` above and below, `space-md` between the text
+and the control, full width, hairline below. A long name wraps; the
+control never moves off screen. A long typed value, such as the print
+address, is a value row instead.
+
+**Settings group** (`SettingsGroup`). Sections of Settings that manage one
+thing, under a label in `text-small` 650 `muted`, sentence case, with
+`space-2xl` above. The first section header in a group takes `space-sm`
+above it instead of `space-xl`. No rule, box or count of its own.
 
 **Value row.** A name and its value, for the Record and Settings templates.
 The name in bold `text-small` above the value, `space-xs` apart, with

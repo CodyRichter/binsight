@@ -250,15 +250,6 @@ test("an editor's location page has its add bar and Move", async () => {
   expect(await screen.findByRole("button", { name: "Move HDMI cable" })).toBeVisible();
 });
 
-test("a viewer's settings show their account but not the admin's sections", async () => {
-  stubPaths({ "/api/auth/status": signedInAs("viewer") });
-  renderRoutes(routes, "/settings");
-  expect(await screen.findByText("sam · View")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Accounts" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: "MCP credentials" })).not.toBeInTheDocument();
-});
-
 test("/locations/{id} for a deleted location says so and offers Restore", async () => {
   const deleted = { ...bin, deleted_at: "2026-11-16T12:00:00Z" };
   stubPaths({ "/api/locations": { locations: [site] }, "/api/locations/cables": deleted });

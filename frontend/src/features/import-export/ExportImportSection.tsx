@@ -1,8 +1,7 @@
 import { Button } from "@mantine/core";
 import { useRef, useState, type ChangeEvent } from "react";
-import { Link } from "react-router";
 import { ListSection } from "@/components/ListSection";
-import { ValueRow } from "@/components/ValueRow";
+import { SettingRow } from "@/components/SettingRow";
 import { exportAddress } from "@/lib/api/exportAddress";
 import type { ImportProblem } from "./importProblems";
 import { ImportProblemsSheet } from "./ImportProblemsSheet";
@@ -21,17 +20,12 @@ export function ExportImportSection() {
   return (
     <>
       <ListSection title="Export and import">
-        <ValueRow name="Export everything">
+        <SettingRow name="Export everything">
           <Button component="a" href={exportAddress()} download>
             Download
           </Button>
-        </ValueRow>
-        <ValueRow name="Insurance list">
-          <Button component={Link} to="/insurance">
-            Open
-          </Button>
-        </ValueRow>
-        <ValueRow name="Import from CSV">
+        </SettingRow>
+        <SettingRow name="Import from CSV">
           <Button onClick={() => input.current?.click()}>Choose file</Button>
           <input
             ref={input}
@@ -41,7 +35,7 @@ export function ExportImportSection() {
             aria-label="CSV file"
             onChange={picked}
           />
-        </ValueRow>
+        </SettingRow>
       </ListSection>
       <ImportProblemsSheet problems={problems} onClose={() => setProblems([])} />
     </>

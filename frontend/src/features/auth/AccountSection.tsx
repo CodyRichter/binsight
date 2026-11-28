@@ -1,7 +1,7 @@
 import { Button } from "@mantine/core";
 import { useState } from "react";
 import { ListSection } from "@/components/ListSection";
-import { ValueRow } from "@/components/ValueRow";
+import { SettingRow } from "@/components/SettingRow";
 import { useAccess } from "@/lib/api/useAccess";
 import { showToast } from "@/lib/toast";
 import { ChangePasswordSheet } from "./ChangePasswordSheet";
@@ -22,15 +22,12 @@ export function AccountSection() {
   if (!account) return null;
   return (
     <ListSection title="Your account">
-      <ValueRow name="Signed in as">
-        {account.username} · {roleWord(account.role)}
-      </ValueRow>
-      <ValueRow name="Password">
-        <Button onClick={() => setChanging(true)}>Change</Button>
-      </ValueRow>
-      <ValueRow name="This device">
+      <SettingRow name={account.username} detail={roleWord(account.role)}>
         <Button onClick={signOutNow}>Sign out</Button>
-      </ValueRow>
+      </SettingRow>
+      <SettingRow name="Password">
+        <Button onClick={() => setChanging(true)}>Change</Button>
+      </SettingRow>
       <ChangePasswordSheet opened={changing} onClose={() => setChanging(false)} />
     </ListSection>
   );
