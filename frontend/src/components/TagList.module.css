@@ -1,5 +1,6 @@
 .list {
   display: flex;
+  align-self: stretch;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bs-space-sm) var(--bs-space-lg);
@@ -46,10 +47,12 @@
   color: var(--bs-ink);
 }
 
-/* An invitation drawn as an empty value's is: the same hover box and a tap area past its line. */
+/* An invitation drawn as an empty value's is: its hover fills the rest of the line, its tap area past it. */
 .add {
   position: relative;
   z-index: 0;
+  flex: 1;
+  text-align: left;
   padding: 0;
   border: 0;
   background: none;
