@@ -43,7 +43,7 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/check-before-stop.sh",
             "timeout": 300,
-            "statusMessage": "Running scripts/check.sh"
+            "statusMessage": "Running scripts/check.sh --changed"
           }
         ]
       }

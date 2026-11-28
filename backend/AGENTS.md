@@ -5,12 +5,12 @@ Stack and layout are in [README.md](README.md).
 
 ## Check your work
 
-Run `../scripts/check.sh`. For a faster loop while working, from the
+Run `../scripts/check.sh --changed`. For a faster loop while working, from the
 repository root:
 
 ```
 uv run --project backend ruff check .
-(cd backend && uv run mypy app tests && uv run pytest)
+(cd backend && uv run mypy app tests && uv run pytest -n auto)
 ```
 
 Lint rules are in `../ruff.toml`. Dependencies are added with `uv add`, so
