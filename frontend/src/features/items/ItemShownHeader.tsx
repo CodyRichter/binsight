@@ -15,6 +15,7 @@ export function ItemShownHeader({ item }: { item: Item }) {
         title={item.name ?? ""}
         untitled="Unnamed"
         parents={pathSegments(item.path)}
+        pathUnderTitle
         thumbnail={{
           photoUrl,
           action: photoUrl

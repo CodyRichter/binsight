@@ -9,6 +9,11 @@
   line-height: var(--bs-text-small-line-height);
 }
 
+.path[data-large] {
+  font-size: var(--bs-text-body-size);
+  line-height: var(--bs-text-body-line-height);
+}
+
 .link {
   position: relative;
 }

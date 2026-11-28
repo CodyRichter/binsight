@@ -21,6 +21,10 @@ interface EditableTextProps {
   display?: string;
   /** Left out for someone who may not change it: the value shows as plain text. */
   onSave?: (value: string) => void;
+  /** Opens already being edited, as a detail just added does. */
+  startEditing?: boolean;
+  /** Told what was left in the field whenever editing ends, saved or not. */
+  onLeave?: (typed: string) => void;
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -99,8 +103,10 @@ export function EditableText({
   inputMode,
   display,
   onSave,
+  startEditing,
+  onLeave,
 }: EditableTextProps) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing ?? false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
 
@@ -113,6 +119,7 @@ export function EditableText({
 
   function save(typed: string) {
     setEditing(false);
+    onLeave?.(typed.trim());
     if (typed.trim() !== value) onSave?.(typed.trim());
   }
 
@@ -141,7 +148,7 @@ export function EditableText({
         value={value}
         label={label}
         onSave={(picked) => ended(() => save(picked))}
-        onCancel={() => ended(() => setEditing(false))}
+        onCancel={() => ended(() => save(value))}
       />
     );
   }

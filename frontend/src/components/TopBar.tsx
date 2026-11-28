@@ -76,7 +76,12 @@ export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }:
       {wide ? (
         <>
           {onScan && (
-            <Button leftSection={<IconScan aria-hidden />} vars={barButtonVars} onClick={onScan}>
+            <Button
+              variant="quiet"
+              leftSection={<IconScan aria-hidden />}
+              vars={barButtonVars}
+              onClick={onScan}
+            >
               Scan
             </Button>
           )}

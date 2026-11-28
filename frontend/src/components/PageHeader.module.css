@@ -97,6 +97,11 @@
   margin-top: var(--bs-space-xs);
 }
 
+/* The stepper has no border, so its minus glyph lines up with the title instead of its button. */
+.quantity > * {
+  margin-left: calc((24px - var(--bs-touch-min)) / 2);
+}
+
 .thumbnailButton {
   flex: none;
   padding: 0;

@@ -1,16 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { addItem, addLocation, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
+import type { Locator } from "@playwright/test";
 import { box, open, settled } from "./measure";
 
-test("an item row with a path is row-min plus its hairline", async ({ page }) => {
+/** A panel's rows have a hairline between them but not after the last, so measure without it. */
+async function heightWithoutHairline(row: Locator) {
+  const hairline = await row.evaluate((element) =>
+    parseFloat(getComputedStyle(element).borderBottomWidth),
+  );
+  return (await box(row)).height - hairline;
+}
+
+// A panel's border sits at the 16px gutter, and its rows keep 12px inside it.
+const panelInnerEdge = 16 + 1 + 12;
+
+test("an item row with a path is row-min", async ({ page }) => {
   const shed = uniqueName("Shed");
   await addPhotoItem(page.request, await addLocation(page.request, shed, "site"));
   await open(page, "/inbox");
   const row = page.locator("#content li").filter({ hasText: shed });
-  expect((await box(row)).height).toBe(65);
+  expect(await heightWithoutHairline(row)).toBe(64);
 });
 
-test("a search result row with a path is row-min plus its hairline", async ({ page }) => {
+test("a search result row with a path is row-min", async ({ page }) => {
   const shed = uniqueName("Shed");
   const shedId = await addLocation(page.request, shed, "site");
   const item = await addPhotoItem(page.request, shedId);
@@ -18,14 +30,14 @@ test("a search result row with a path is row-min plus its hairline", async ({ pa
   await page.request.patch(`/api/items/${item}`, { data: { name } });
   await open(page, `/search?q=${encodeURIComponent(name)}`);
   const row = page.locator("#content li").filter({ hasText: name });
-  expect((await box(row)).height).toBe(65);
+  expect(await heightWithoutHairline(row)).toBe(64);
 });
 
-test("a flat location row puts its type icon at the gutter", async ({ page }) => {
+test("a flat location row puts its type icon at its panel's inner edge", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   await open(page, `/locations/${ids.site}`);
   const locations = page.locator("#content section").filter({ hasText: "Locations" });
-  expect((await box(locations.locator("li svg").first())).left).toBe(16);
+  expect((await box(locations.locator("li svg").first())).left).toBe(panelInnerEdge);
 });
 
 test("a move sheet's rows are flat, touch-min plus a hairline, with the type icon at the gutter", async ({
@@ -42,10 +54,11 @@ test("a move sheet's rows are flat, touch-min plus a hairline, with the type ico
   expect((await box(row.locator("svg").first())).left).toBe(16);
 });
 
-test("a tree puts the top level's toggle glyph at the gutter", async ({ page }) => {
-  await siteRoomBin(page.request);
+test("a tree puts the top level's toggle glyph at its panel's inner edge", async ({ page }) => {
+  const { names } = await siteRoomBin(page.request);
   await open(page, "/");
-  expect((await box(page.locator("#content li button svg").first())).left).toBe(16);
+  const toggle = page.getByRole("button", { name: `Expand ${names.site}` });
+  expect((await box(toggle.locator("svg"))).left).toBe(panelInnerEdge);
 });
 
 test("a sheet's Close is touch-min with its glyph at the gutter", async ({ page }) => {
@@ -95,24 +108,17 @@ test("hovering an item row fills the row, and hovering its Move fills only Move"
   await move.hover();
   await expect.poll(() => fill(row)).toBe(clear);
   await expect.poll(() => fill(move)).toBe(hovered);
-  expect((await box(row)).right - (await box(move)).right).toBe(16);
+  expect((await box(row)).right - (await box(move)).right).toBe(12);
 });
 
-test("a hairline across the column parts a location's header from its add bar", async ({
+test("a location's add bar sits a group's space under its header buttons, with no rule", async ({
   page,
 }) => {
   const { ids } = await siteRoomBin(page.request);
   await open(page, `/locations/${ids.bin}`);
   const buttons = await box(page.getByRole("button", { name: "Move", exact: true }));
   const field = page.getByRole("textbox", { name: "Add an item" });
-  // The rule is the top border of the nearest block around the add bar's own bordered box.
-  const gaps = await field.evaluate((input, above) => {
-    const barBox = input.parentElement;
-    let block = barBox?.parentElement;
-    while (block && getComputedStyle(block).borderTopWidth !== "1px") block = block.parentElement;
-    const bar = barBox?.getBoundingClientRect();
-    const rule = block?.getBoundingClientRect();
-    return rule && bar && { above: rule.top - above, below: bar.top - rule.top };
-  }, buttons.bottom);
-  expect(gaps).toEqual({ above: 16, below: 17 });
+  const bar = await field.evaluate((input) => input.parentElement?.getBoundingClientRect().top);
+  expect(bar).toBeDefined();
+  expect((bar ?? 0) - buttons.bottom).toBe(16);
 });

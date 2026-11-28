@@ -40,7 +40,7 @@ export function SavedSearchResults({ id }: { id: string }) {
             ))}
           </ListSection>
           {rows.hasNextPage && (
-            <Button variant="subtle" ml="lg" mt="xs" onClick={() => void rows.fetchNextPage()}>
+            <Button variant="quiet" ml="lg" mt="xs" onClick={() => void rows.fetchNextPage()}>
               Show more
             </Button>
           )}

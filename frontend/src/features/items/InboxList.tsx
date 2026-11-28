@@ -35,7 +35,7 @@ export function InboxList() {
           ))}
         </ListSection>
         {inbox.hasNextPage && (
-          <Button variant="subtle" ml="lg" mt="xs" onClick={() => void inbox.fetchNextPage()}>
+          <Button variant="quiet" ml="lg" mt="xs" onClick={() => void inbox.fetchNextPage()}>
             Show more
           </Button>
         )}

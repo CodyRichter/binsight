@@ -1,4 +1,5 @@
 import { Chip } from "@mantine/core";
+import { IconChevronDown, IconX } from "@tabler/icons-react";
 import { useContext, useState } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { useLocationTree } from "@/features/locations";
@@ -47,6 +48,11 @@ export function FilterChips({ search, onChange }: FilterChipsProps) {
           onChange={() => (search[name] ? set(name, undefined) : setPicking(name))}
         >
           {words[name] ?? filterTitles[name]}
+          {search[name] ? (
+            <IconX aria-hidden size={16} />
+          ) : (
+            <IconChevronDown aria-hidden size={16} />
+          )}
         </Chip>
       ))}
       {MoveSheet && (

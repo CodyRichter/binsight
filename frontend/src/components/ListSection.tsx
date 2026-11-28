@@ -1,35 +1,38 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import classes from "./ListSection.module.css";
 
 type ListSectionProps = {
   children: ReactNode;
+  /** Rows straight on the page with no panel: in sheets, the location pane and print pages. */
+  bare?: boolean;
+  /** One quiet action ending the panel, such as "Add detail". */
+  footer?: ReactNode;
 } & (
   | { title: string; count?: number; action?: ReactNode }
-  | {
-      title?: never;
-      count?: never;
-      action?: never;
-      /** Starts at the top of its container, with nothing above it to keep apart from. */
-      flush?: boolean;
-    }
+  | { title?: never; count?: never; action?: never }
 );
 
 export function ListSection(props: ListSectionProps) {
-  const { title, count, action, children } = props;
+  const { title, count, action, bare, footer, children } = props;
+  const rows = bare ? classes.rows : `${classes.rows} ${classes.panel}`;
   if (title === undefined) {
-    const spacing = props.flush ? "" : ` ${classes.bare}`;
-    return <ul className={`${classes.rows}${spacing}`}>{children}</ul>;
+    return <ul className={bare ? rows : `${rows} ${classes.untitled}`}>{children}</ul>;
   }
+  // A section shown while empty is one whose action is the only way to add to it.
+  const empty = Children.count(children) === 0;
   return (
-    <section>
-      <div className={classes.header}>
+    <section className={classes.section}>
+      <div className={bare ? `${classes.header} ${classes.ruled}` : classes.header}>
         <h2 className={classes.title}>
           {title}
           {count !== undefined && <small className={classes.count}>{count}</small>}
         </h2>
-        {action}
+        {!empty && action}
       </div>
-      <ul className={classes.rows}>{children}</ul>
+      <ul className={rows}>
+        {empty ? <li className={classes.actionRow}>{action}</li> : children}
+        {footer && <li className={classes.actionRow}>{footer}</li>}
+      </ul>
     </section>
   );
 }

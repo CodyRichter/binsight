@@ -15,7 +15,7 @@ export function DuplicateSuggestion({
   return (
     <div className={classes.row}>
       <span className={classes.message}>{message}</span>
-      <Button className={classes.action} variant="subtle" onClick={onAccept}>
+      <Button className={classes.action} variant="quiet" onClick={onAccept}>
         {actionLabel}
       </Button>
     </div>

@@ -37,7 +37,7 @@ export function OwnItemCard({ itemId }: { itemId: string }) {
     <ListSection
       title="As an item"
       action={
-        <Button variant="subtle" component={Link} to={`/items/${item.id}`}>
+        <Button variant="quiet" component={Link} to={`/items/${item.id}`}>
           Open item
         </Button>
       }

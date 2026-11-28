@@ -1,5 +1,5 @@
 import { Badge, Button } from "@mantine/core";
-import { IconX } from "@tabler/icons-react";
+import { IconX, IconPlus } from "@tabler/icons-react";
 import { Link } from "react-router";
 import classes from "./TagList.module.css";
 
@@ -35,7 +35,7 @@ export function TagList({ tags, tagHref, onRemoveTag, onAddTag }: TagListProps) 
         </span>
       ))}
       {onAddTag && (
-        <Button variant="subtle" onClick={onAddTag}>
+        <Button variant="quiet" leftSection={<IconPlus aria-hidden size={20} />} onClick={onAddTag}>
           Add tag
         </Button>
       )}

@@ -1,5 +1,5 @@
 import { ActionIcon, Menu, Title } from "@mantine/core";
-import { IconDotsVertical } from "@tabler/icons-react";
+import { IconDotsVertical, type Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { CodeChip } from "./CodeChip";
 import { EditableText } from "./EditableText";
@@ -14,6 +14,8 @@ interface PageThumbnail {
   photoUrl?: string;
   locationType?: LocationType;
   locationIcon?: string | null;
+  /** In place of the item's icon, such as the camera when tapping adds a photo. */
+  icon?: Icon;
   /** Makes the thumbnail a button with this name. */
   action?: { label: string; onClick: () => void };
 }
@@ -24,6 +26,8 @@ interface PageHeaderProps {
   untitled?: string;
   onRename?: (title: string) => void;
   parents?: PathSegment[];
+  /** The path under the title at body size, since where an item is is what its page answers. */
+  pathUnderTitle?: boolean;
   code?: string;
   /** Makes the code chip a button, named "Label {code}", that shows the label. */
   onCodeClick?: () => void;
@@ -102,7 +106,7 @@ function moreMenu(menu: ReactNode): ReactNode {
   return (
     <Menu position="bottom-end">
       <Menu.Target>
-        <ActionIcon variant="default" aria-label="More">
+        <ActionIcon aria-label="More">
           <IconDotsVertical aria-hidden />
         </ActionIcon>
       </Menu.Target>
@@ -115,28 +119,37 @@ function documentTitle({ title, untitled }: PageHeaderProps): string {
   return `${title || untitled} – Binsight`;
 }
 
+function identity(props: PageHeaderProps): ReactNode {
+  const { parents = [], pathUnderTitle, status, summary, quantity } = props;
+  const path = parents.length > 0 && <Path segments={parents} linked large={pathUnderTitle} />;
+  return (
+    <div className={classes.identity}>
+      {!pathUnderTitle && path}
+      {titleLine(props)}
+      {pathUnderTitle && path}
+      {status && <StatusBadge {...status} />}
+      {summary && (
+        <EditableText
+          value={summary.value}
+          label="Summary"
+          invitation="Add a summary"
+          onSave={summary.onSave}
+        />
+      )}
+      {metaLine(props)}
+      {quantity && <div className={classes.quantity}>{quantity}</div>}
+    </div>
+  );
+}
+
 export function PageHeader(props: PageHeaderProps) {
-  const { parents = [], thumbnail, status, summary, quantity, actions, menu } = props;
+  const { thumbnail, actions, menu } = props;
   return (
     <header className={classes.header}>
       <title>{documentTitle(props)}</title>
       <div className={classes.top}>
         {thumbnail && thumbnailControl(thumbnail)}
-        <div className={classes.identity}>
-          {parents.length > 0 && <Path segments={parents} linked />}
-          {titleLine(props)}
-          {status && <StatusBadge {...status} />}
-          {summary && (
-            <EditableText
-              value={summary.value}
-              label="Summary"
-              invitation="Add a summary"
-              onSave={summary.onSave}
-            />
-          )}
-          {metaLine(props)}
-          {quantity && <div className={classes.quantity}>{quantity}</div>}
-        </div>
+        {identity(props)}
       </div>
       {(actions || menu) && (
         <div className={classes.actions}>

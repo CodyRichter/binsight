@@ -9,7 +9,7 @@ export function LabelPrintingSection() {
   const save = useSetPrintAddress();
   if (!printAddress.isSuccess) return null;
   return (
-    <ListSection title="Label printer">
+    <ListSection title="Labels">
       <ValueRow name="Print address">
         <EditableText
           value={printAddress.data.print_address ?? ""}

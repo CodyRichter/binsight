@@ -1,3 +1,4 @@
+import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@mantine/core";
 import { useState } from "react";
 import { ChosenValue } from "@/components/ChosenValue";
@@ -35,7 +36,11 @@ export function AccountsSection() {
       <ListSection
         title="Accounts"
         action={
-          <Button variant="subtle" onClick={() => setAdding(true)}>
+          <Button
+            variant="quiet"
+            leftSection={<IconPlus aria-hidden size={20} />}
+            onClick={() => setAdding(true)}
+          >
             Add account
           </Button>
         }

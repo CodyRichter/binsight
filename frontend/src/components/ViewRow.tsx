@@ -14,7 +14,7 @@ export function ViewRow({ name, icon: ViewIcon, count, to }: ViewRowProps) {
   return (
     <li className={classes.row}>
       <ViewIcon aria-hidden size={20} className={classes.icon} />
-      <Link className={classes.name} to={to}>
+      <Link className={classes.name} to={to} data-empty={count === 0 || undefined}>
         {name}
       </Link>
       <span className={classes.count}>{count}</span>

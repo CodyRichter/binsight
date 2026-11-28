@@ -76,9 +76,11 @@ export function Tree(props: TreeProps) {
       shown.map((each) => row(each))
     );
   return heading ? (
-    <ListSection {...heading}>{rows}</ListSection>
+    <ListSection {...heading} bare>
+      {rows}
+    </ListSection>
   ) : (
-    <ListSection flush={compact}>{rows}</ListSection>
+    <ListSection bare={compact}>{rows}</ListSection>
   );
 }
 

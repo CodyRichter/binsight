@@ -339,8 +339,9 @@ same invitation when empty, and tapping it opens the sheet.
 one line: the name in `text-body-strong`, an optional `text-small` `muted`
 detail beside it after a `·` when it fits and under it when it does not,
 and one control at the panel's inner edge: a default button, a chosen
-value, or plain `text-small` `muted` text. `touch-min` high with no padding
-of its own, `space-md` between the text and the control, in a panel. A
+value, or plain `text-small` `muted` text. `touch-min` high plus
+`space-xs` above and below, so a button clears the panel's hairlines;
+`space-md` between the text and the control, in a panel. A
 long name wraps; the control never moves off screen. A long typed value,
 such as the print address, is a value row instead.
 
@@ -351,7 +352,7 @@ control. The name is never heavier than its value. An editable text value
 takes its line height; a button or switch keeps `touch-min`. In a panel. In
 an item's Details, a long list of short values, the name sits beside the
 value instead: a 7.5rem column, `space-md` from the value, on the value's
-first line.
+first line, and an empty value's invitation in `text-small`.
 
 **List section.** A `text-heading` noun ("Items"), its count in
 `text-small`, and at most one quiet action at the right gutter, over its
@@ -362,7 +363,7 @@ quiet button with `plus` ("Add MCP credential"), and the header has no
 action. The one list of a List page, and of `/`, has no header: the page
 title names it, and its panel sits `space-lg` below what is above it.
 
-**Panel** (`Panel`). The rows of one section, together: `surface`, a
+**Panel** (drawn by `ListSection`). The rows of one section, together: `surface`, a
 hairline border, `radius-md`, no shadow, its outer edges at the gutter.
 Rows inside keep `space-md` from its edges and have a hairline between
 them, none after the last. A row's hover, `highlight` and focus ring stay
