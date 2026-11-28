@@ -16,6 +16,21 @@
   margin-block: calc((var(--bs-text-heading-line-height) - var(--bs-touch-min)) / 2);
 }
 
+/* Drawn 32px so its hover fill stays clear of the panel below; ::after keeps touch-min. */
+.header:not(.ruled) > :global(.mantine-Button-root) {
+  position: relative;
+  overflow: visible;
+  height: 32px;
+  margin-block: calc((var(--bs-text-heading-line-height) - 32px) / 2);
+  padding-inline: var(--bs-space-sm);
+}
+
+.header:not(.ruled) > :global(.mantine-Button-root)::after {
+  content: "";
+  position: absolute;
+  inset: calc((32px - var(--bs-touch-min)) / 2) 0;
+}
+
 /* Bare rows, as on a printed page, keep the rule that closes the header. */
 .ruled {
   min-height: var(--bs-touch-min);

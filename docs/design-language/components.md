@@ -68,8 +68,9 @@ tapping a pressed one clears it.
 **Tag** (`Badge`, outline, arranged by `TagList`). `text-small`, `muted`,
 hairline box, `radius-sm`. Never colored. Tapping one searches for it;
 when editable, a `touch-min` remove button sits beside the tag and
-"Add tag" follows the list as an invitation: `text-small`, `muted`, on the
-value's line, its tap area reaching past it.
+"Add tag" follows the list as an invitation, drawn as an empty value's
+is: `text-small`, `muted`, the same hover box, its tap area reaching past
+its line.
 
 **Toast** (`Notifications`). `inverse` background, action in `accent`, one
 at a time. Every reversible action shows one with Undo for 6 seconds; this
@@ -359,7 +360,8 @@ first line, and an empty value's invitation in `text-small`.
 **List section.** A `text-heading` noun ("Items"), its count in
 `text-small`, and at most one quiet action, over its rows in a panel
 `space-sm` below. The action's text ends at the panel's inner edge, where
-the rows' controls end. No rule. `space-xl` above. An empty
+the rows' controls end. It is drawn 32px high, so its hover fill clears the
+panel, and its tap area grows to `touch-min`. No rule. `space-xl` above. An empty
 section is left out, unless it is the page's main list or its action is
 the only way to add to it: then its panel holds one row, the action as a
 quiet button with `plus` ("Add MCP credential") that is the whole row, so
