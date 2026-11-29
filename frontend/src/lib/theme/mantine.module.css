@@ -98,8 +98,14 @@ textarea.input {
     border-color 120ms;
 }
 
-.checkboxInput:hover:not(:checked) {
+.checkboxInput:active:not(:checked) {
   border-color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .checkboxInput:hover:not(:checked) {
+    border-color: var(--bs-ink);
+  }
 }
 
 .checkboxInput:focus-visible {
@@ -165,7 +171,8 @@ textarea.input {
 }
 
 .segmentedLabel[data-active],
-.segmentedLabel[data-active]:hover {
+.segmentedLabel[data-active]:hover,
+.segmentedLabel[data-active]:active {
   color: var(--bs-on-inverse);
   font-weight: var(--bs-text-body-strong-weight);
 }
@@ -202,7 +209,8 @@ textarea.input {
 }
 
 .chip[data-checked],
-.chip[data-checked]:hover {
+.chip[data-checked]:hover,
+.chip[data-checked]:active {
   padding-inline: var(--bs-space-md);
   border-color: var(--bs-ink);
   background: var(--bs-highlight);
@@ -293,11 +301,20 @@ textarea.input {
   font-variant-numeric: tabular-nums;
 }
 
-.calendarControl:hover,
-.calendarLevel:hover,
-.calendarDay:hover,
-.calendarPick:hover {
+.calendarControl:active,
+.calendarLevel:active,
+.calendarDay:active,
+.calendarPick:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .calendarControl:hover,
+  .calendarLevel:hover,
+  .calendarDay:hover,
+  .calendarPick:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .calendarDay[data-weekend] {
@@ -314,8 +331,10 @@ textarea.input {
 
 .calendarDay[data-selected],
 .calendarDay[data-selected]:hover,
+.calendarDay[data-selected]:active,
 .calendarPick[data-selected],
-.calendarPick[data-selected]:hover {
+.calendarPick[data-selected]:hover,
+.calendarPick[data-selected]:active {
   background: var(--bs-accent);
   color: var(--bs-on-accent);
   font-weight: var(--bs-text-body-strong-weight);

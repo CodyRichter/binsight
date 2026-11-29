@@ -1,6 +1,11 @@
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "@fontsource-variable/atkinson-hyperlegible-mono";
 
+/* Every control draws its own pressed fill, shaped to what a tap there does. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--bs-ground);
   color: var(--bs-ink);

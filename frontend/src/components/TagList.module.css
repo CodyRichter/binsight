@@ -16,8 +16,14 @@
   text-decoration: none;
 }
 
-.interactive:hover {
+.interactive:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .interactive:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .remove {
@@ -42,9 +48,16 @@
   inset: -10px -8px;
 }
 
-.remove:hover {
+.remove:active {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .remove:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
 }
 
 /* An invitation drawn as an empty value's is: its hover fills the rest of the line, its tap area past it. */
@@ -77,6 +90,12 @@
   border-radius: var(--bs-radius-sm);
 }
 
-.add:hover::after {
+.add:active::after {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .add:hover::after {
+    background: var(--bs-hover);
+  }
 }

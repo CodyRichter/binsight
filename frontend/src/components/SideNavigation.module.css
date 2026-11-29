@@ -65,9 +65,16 @@
   border-radius: var(--bs-radius-md);
 }
 
-.sectionLink:hover {
+.sectionLink:active {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .sectionLink:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
 }
 
 .sectionLink[aria-current="page"] {
@@ -108,9 +115,16 @@
   text-decoration: none;
 }
 
-.entry:hover {
+.entry:active {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .entry:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
 }
 
 /* The current entry is marked by ink and weight alone; yellow is kept for the pane's row. */

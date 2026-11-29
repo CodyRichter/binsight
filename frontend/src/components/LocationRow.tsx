@@ -37,14 +37,15 @@ function toggleControl({ name, tree, expanded, onToggle }: LocationRowProps): Re
   if (!onToggle) return tree ? <span className={classes.toggleSpace} /> : null;
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
   return (
-    <ActionIcon
+    <button
+      type="button"
       className={classes.toggle}
       aria-label={`${expanded ? "Collapse" : "Expand"} ${name}`}
       aria-expanded={expanded}
       onClick={onToggle}
     >
       <Chevron aria-hidden size={20} />
-    </ActionIcon>
+    </button>
   );
 }
 

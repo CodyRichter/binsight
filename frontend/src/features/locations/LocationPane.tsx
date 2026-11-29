@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from "react";
-import { PaneBranchesContext } from "./paneBranches";
+import { TreeBranchesContext } from "./treeBranchesContext";
 import { Tree } from "./LocationTree";
 import { ancestorIds } from "./treeRows";
 import { useLocationTree } from "./useLocations";
@@ -24,7 +24,7 @@ function useCurrentRowInView(current: string) {
 export function LocationPane({ current }: { current: string }) {
   const tree = useLocationTree();
   const ownBranches = useOpenBranches();
-  const branches = useContext(PaneBranchesContext) ?? ownBranches;
+  const branches = useContext(TreeBranchesContext) ?? ownBranches;
   const { openAll } = branches;
   const locations = tree.data;
   useEffect(() => {

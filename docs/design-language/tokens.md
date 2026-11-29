@@ -190,7 +190,12 @@ line instead of growing it.
 
 ## States
 
-Hover is a `hover` fill. Keyboard focus is the `focus` ring. Selected is a
+Hover is a `hover` fill, shown only where the pointer can hover; on a
+touch screen the same fill shows while a finger is down, and nothing stays
+lit after a tap. A fill covers exactly what a tap there does: over a control
+inside a row only that control fills, never the row as well, and two parts of
+one row that do different things each fill on their own. Keyboard focus is
+the `focus` ring. Selected is a
 `highlight` fill. Disabled (rare) is `ground` fill, `muted` text. Error is a
 `danger` border and one sentence. Loading keeps showing what was there:
 changes appear at once and roll back with a toast if refused.

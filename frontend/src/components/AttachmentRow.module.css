@@ -9,8 +9,15 @@
   list-style: none;
 }
 
-.row:hover {
+/* Over Remove only Remove fills, so the row and its button never look like one target. */
+.row:active:not(:has(.remove:active)) {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:has(.remove:hover)) {
+    background: var(--bs-hover);
+  }
 }
 
 .main {

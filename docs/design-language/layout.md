@@ -111,8 +111,8 @@ place.
 under the top bar. The page's location (an item's home location) is lit
 with `highlight` and marked as the current page; its branch opens, and its
 row scrolls into view, its name in `text-body-strong`. Rows open their
-location and toggles expand in place; branches opened stay open from page
-to page. No drag handles, no add button and no code chips; a name stays on
+location and toggles expand in place; branches opened, here or on `/`, stay
+open from page to page, and `/` shows the same ones. No drag handles, no add button and no code chips; a name stays on
 one line, cut with an ellipsis, its full name shown on hover, the one place
 a name is cut. The first row starts right under the top bar. `/` has none, since it is the tree. It follows the content in
 tab order, since the page comes first.

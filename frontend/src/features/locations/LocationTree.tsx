@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { ListSection } from "@/components/ListSection";
 import { LocationRow } from "@/components/LocationRow";
@@ -10,6 +10,7 @@ import { pageStatusOf } from "@/lib/api/pageStatus";
 import { AddLocationSheet } from "./AddLocationSheet";
 import { countWords } from "./countWords";
 import { newLocationType } from "./newLocationType";
+import { TreeBranchesContext } from "./treeBranchesContext";
 import { childrenOf, treeRows, type TreeRow } from "./treeRows";
 import { useOpenBranches, type OpenBranches } from "./useOpenBranches";
 import { useReorderLocation } from "./useLocationChanges";
@@ -25,7 +26,7 @@ interface TreeProps {
   onReorder?: (site: Location, index: number) => void;
   /** The location whose page is showing, lit in the tree. */
   current?: string;
-  /** Branches kept open outside the tree, as the location pane's are. */
+  /** Branches kept open outside the tree, so they stay open from page to page. */
   branches?: OpenBranches;
   /** One line per row with no codes, for the narrow location pane. */
   compact?: boolean;
@@ -89,6 +90,7 @@ function Sites({ locations }: { locations: Location[] }) {
   const create = useCreateLocation();
   const reorder = useReorderLocation();
   const { canEdit } = useAccess();
+  const branches = useContext(TreeBranchesContext);
   const sites = childrenOf(locations, null);
   const itemCount = sites.reduce((total, site) => total + site.item_count, 0);
   return (
@@ -102,7 +104,7 @@ function Sites({ locations }: { locations: Location[] }) {
         status={sites.length > 0 ? "ready" : "empty"}
         empty={{ statement: "No locations" }}
       >
-        <Tree locations={locations} onReorder={canEdit ? reorder : undefined} />
+        <Tree locations={locations} branches={branches} onReorder={canEdit ? reorder : undefined} />
       </PageState>
       <AddLocationSheet
         opened={adding}

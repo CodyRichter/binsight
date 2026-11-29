@@ -123,6 +123,25 @@ test("hovering an item row fills the row, and hovering its Move fills only Move"
   expect((await box(row)).right - (await box(move)).right).toBe(12);
 });
 
+test("a tree row's fold area and the rest of the row each fill on their own", async ({ page }) => {
+  const { names } = await siteRoomBin(page.request);
+  await open(page, "/");
+  const link = page.getByRole("link", { name: names.site });
+  const row = page.locator("#content li").filter({ has: link });
+  const toggle = row.getByRole("button", { name: `Expand ${names.site}` });
+  const fill = (locator: Locator, pseudo: string | null = null) =>
+    locator.evaluate((element, part) => getComputedStyle(element, part).backgroundColor, pseudo);
+  const clear = await fill(toggle);
+  await toggle.hover();
+  await expect.poll(() => fill(toggle)).not.toBe(clear);
+  expect(await fill(link, "::after")).toBe(clear);
+  await link.hover();
+  await expect.poll(() => fill(link, "::after")).not.toBe(clear);
+  await expect.poll(() => fill(toggle)).toBe(clear);
+  expect((await box(toggle)).left).toBe((await box(row)).left);
+  expect((await box(toggle)).height).toBe(await heightWithoutHairline(row));
+});
+
 test("a location's add bar sits a group's space under its header buttons, with no rule", async ({
   page,
 }) => {

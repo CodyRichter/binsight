@@ -39,6 +39,36 @@ test("locations are added from the tree and from each location's page", async ({
   }
 });
 
+test("left of a tree row's icon folds it, and the icon and right of it open the location", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  await openAtPhoneWidth(page, "/");
+  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
+  await treeRow(page, names.room).click({ position: { x: 4, y: 20 } });
+  await expect(page.getByRole("button", { name: `Collapse ${names.room}` })).toBeVisible();
+  const bin = treeRow(page, names.bin);
+  await bin.scrollIntoViewIfNeeded();
+  const binBox = await bin.boundingBox();
+  const icon = await bin.locator("svg").first().boundingBox();
+  if (!binBox || !icon) throw new Error("The bin's row is not on screen");
+  await page.mouse.click(binBox.x + 4, binBox.y + binBox.height / 2);
+  await expect(page.getByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
+  await page.mouse.click(icon.x + icon.width / 2, icon.y + icon.height / 2);
+  await expect(page).toHaveURL(new RegExp(`/locations/${ids.bin}$`));
+});
+
+test("branches opened on the tree are still open after visiting a location", async ({ page }) => {
+  const { names } = await siteRoomBin(page.request);
+  await openAtPhoneWidth(page, "/");
+  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
+  await page.getByRole("button", { name: `Expand ${names.room}` }).click();
+  await page.getByRole("link", { name: names.bin }).click();
+  await expect(page.getByRole("heading", { level: 1, name: names.bin })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("link", { name: names.bin })).toBeVisible();
+});
+
 test("an item added in a bin shows at once and raises the counts", async ({ page }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);

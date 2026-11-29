@@ -16,8 +16,14 @@
 }
 
 /* Over Move only Move fills, so the row and its button never look like one target. */
-.row:hover:not(:has(.move:hover, .quantity:hover, .pick:hover)) {
+.row:active:not(:has(.move:active, .quantity:active, .pick:active)) {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:has(.move:hover, .quantity:hover, .pick:hover)) {
+    background: var(--bs-hover);
+  }
 }
 
 .main {
@@ -106,8 +112,14 @@
   color: var(--bs-muted);
 }
 
-.move:hover svg {
+.move:active svg {
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .move:hover svg {
+    color: var(--bs-ink);
+  }
 }
 
 @media (width < 48em) {

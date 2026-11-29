@@ -34,8 +34,14 @@
   color: var(--bs-on-inverse);
 }
 
-.bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):hover {
+.bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):active {
   background: color-mix(in srgb, var(--bs-on-inverse) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):hover {
+    background: color-mix(in srgb, var(--bs-on-inverse) 14%, transparent);
+  }
 }
 
 .bar :global(.mantine-Button-root) {

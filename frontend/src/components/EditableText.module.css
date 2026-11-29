@@ -29,8 +29,14 @@
   border-radius: var(--bs-radius-sm);
 }
 
-.text:hover::after {
+.text:active::after {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .text:hover::after {
+    background: var(--bs-hover);
+  }
 }
 
 .text[data-empty] {

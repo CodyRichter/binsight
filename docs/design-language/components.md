@@ -295,8 +295,11 @@ chip, count of every item inside in `muted` at the right.
 row keeps the toggle's room, each level indents `space-xl`, and at the top
 level the toggle's glyph sits at the gutter. In a flat list (a location's
 "Locations" section, search results, the move sheet) there is no toggle and
-the type icon sits at the gutter. The list says which it is. The toggle
-expands in place; the rest of the row opens the location. No summary in the
+the type icon sits at the gutter. The list says which it is. In a tree,
+everything left of the type icon, the indent included, is the fold area: it
+expands or collapses in place, and on a row with nothing inside it does
+nothing. The icon and everything right of it opens the location. Each part
+fills on its own, the row's full height. No summary in the
 tree. On `/search` the matched parts of its name are marked with
 `highlight`, as in an item row.
 
