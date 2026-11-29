@@ -45,7 +45,8 @@ export const projects: Project[] = [
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: inCi,
-  reporter: inCi ? [["list"], ["html", { open: "never" }]] : "line",
+  // Piped output (an agent's) gets one character a test; failures print in full either way.
+  reporter: inCi ? [["list"], ["html", { open: "never" }]] : process.stdout.isTTY ? "line" : "dot",
   use: { baseURL: appAddress },
   projects,
   webServer: [

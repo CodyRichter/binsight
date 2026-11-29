@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
@@ -56,6 +58,8 @@ Binsight backs itself up daily: see list_backups."""
 def add_mcp_server(app: FastAPI) -> MCPServer:
     """Serve the MCP tools at /mcp; its session manager must run inside the app's lifespan."""
     server = MCPServer(name="Binsight", instructions=INSTRUCTIONS)
+    # MCPServer sets the root log level to INFO; this puts it back to uvicorn's --log-level.
+    logging.root.setLevel(logging.getLogger("uvicorn.error").getEffectiveLevel())
     add_location_tools(server, app)
     add_location_housekeeping_tools(server, app)
     add_item_tools(server, app)

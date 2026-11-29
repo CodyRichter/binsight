@@ -1,7 +1,9 @@
+#!/usr/bin/env python3
 """Print where the code for each feature is, so it can be found without reading every file.
 
 scripts/code_map.py           every feature, page and shared component
 scripts/code_map.py items     one feature, both sides
+scripts/code_map.py components  each shared component's CSS classes and who uses it
 """
 
 import ast
@@ -18,6 +20,9 @@ TS_EXPORT = re.compile(
 NAME = re.compile(r"\w+")
 ROUTE_METHODS = {"get", "post", "patch", "put", "delete"}
 FEATURE_IMPORT = re.compile(r"import \{([^}]+)\} from \"@/(features/[\w-]+|components/\w+)\"")
+COMPONENT_IMPORT = re.compile(r"from \"@/components/(\w+)\"")
+SIBLING_IMPORT = re.compile(r"from \"\./(\w+)\"")
+CSS_CLASS = re.compile(r"^\.([\w-]+)", re.M)
 
 
 def route_of(function: ast.FunctionDef) -> str:
@@ -81,10 +86,43 @@ def pages() -> list[str]:
     return lines
 
 
-def components() -> list[str]:
+def component_names() -> list[str]:
     names = sorted(path.stem for path in (FRONTEND / "components").glob("*.tsx"))
-    shown = [name for name in names if not name.endswith(".test")]
-    return ["# shared components (frontend/src/components)", f"  {', '.join(shown)}"]
+    return [name for name in names if not name.endswith(".test")]
+
+
+def components() -> list[str]:
+    return [
+        "# shared components (frontend/src/components); classes and users: code_map.py components",
+        f"  {', '.join(component_names())}",
+    ]
+
+
+def component_users() -> dict[str, list[str]]:
+    """Each shared component's name, with the source files that import it."""
+    users: dict[str, list[str]] = {}
+    for path in sorted(FRONTEND.rglob("*.ts*")):
+        if ".test." in path.name:
+            continue
+        source = path.read_text()
+        imported = COMPONENT_IMPORT.findall(source)
+        if path.parent.name == "components":
+            imported += SIBLING_IMPORT.findall(source)
+        for name in set(imported):
+            users.setdefault(name, []).append(str(path.relative_to(FRONTEND).with_suffix("")))
+    return users
+
+
+def component_lines() -> list[str]:
+    """Each shared component with its CSS module's classes and the files that use it."""
+    lines = ["# shared components (frontend/src/components): classes — used by"]
+    users = component_users()
+    for name in component_names():
+        styles = FRONTEND / "components" / f"{name}.module.css"
+        found = CSS_CLASS.findall(styles.read_text()) if styles.exists() else []
+        classes = " ".join(f".{each}" for each in dict.fromkeys(found))
+        lines.append(f"  {name}: {classes or '-'} — {', '.join(users.get(name, [])) or 'nothing'}")
+    return lines
 
 
 def feature_names() -> list[str]:
@@ -94,6 +132,9 @@ def feature_names() -> list[str]:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["components"]:
+        sys.stdout.write("\n".join(component_lines()) + "\n")
+        return 0
     wanted = [arg.replace("-", "_") for arg in sys.argv[1:]]
     for name in wanted or feature_names():
         sys.stdout.write("\n".join([f"# {name}", *backend_feature(name), *frontend_feature(name)]))

@@ -32,6 +32,9 @@ mode, and say that you did or that you could not.
 `LOOK="/settings /items/{item}" npm run look` prints the path of a picture
 of each, in both, on a small sample home (`{site}`, `{room}`, `{bin}` and
 `{item}` stand for its addresses); `LOOK_WIDTH=1280` looks at a desktop.
+Each picture costs tokens: while iterating, take only what you changed
+(`LOOK_SCHEME=light`, `LOOK_CLIP="#content section"` for one element) and
+read each picture once.
 
 ## How it looks
 

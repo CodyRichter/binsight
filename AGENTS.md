@@ -26,9 +26,10 @@ obvious to the next reader.
 6. Treat [docs/decisions/](docs/decisions/README.md) as settled. To change
    one, propose a new decision; do not work around it.
 7. Search for existing code that already does the job. Extend it rather than
-   writing a second version. `scripts/code_map.py [feature]` lists each
-   feature's functions, routes and exports with where they are; find the
-   lines with it or `grep -n`, then read those lines, not whole files.
+   writing a second version. `scripts/code_map.py [feature | components]`
+   says where each function, route, export and component is. Find lines
+   with it or `grep -n`, read them with Read's offset and limit, not whole
+   files, and change them with Edit, not scripts, so the format hooks run.
 
 ## Done means
 
