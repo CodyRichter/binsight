@@ -60,7 +60,8 @@ PLACES
   rack can look like a rack. Without one, the type's icon shows.
 - Drill-down pages for each location showing what's directly in it, what's in
   its children, and item counts.
-- Tree view of the whole home with counts. Collapse or expand any branch.
+- Tree view of the whole home with counts. Collapse or expand any branch;
+  an open location lists the items kept in it.
 - Moving a location moves everything inside it, e.g. moving a bin to another
   shelf.
 - Optional photo per location, so "Shelf 2" is easy to recognize.

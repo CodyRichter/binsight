@@ -112,8 +112,14 @@
   inset: -4px 0;
 }
 
-.destination:hover {
+.destination:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .destination:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .below {

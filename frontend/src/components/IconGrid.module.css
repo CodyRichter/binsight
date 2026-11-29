@@ -27,8 +27,14 @@
   cursor: pointer;
 }
 
-.icon:hover {
+.icon:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .icon:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .icon[aria-pressed="true"] {

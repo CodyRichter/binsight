@@ -1,5 +1,6 @@
 .row {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--bs-space-sm);
@@ -9,23 +10,45 @@
   list-style: none;
 }
 
+/* The fold area runs from the row's edge to the type icon; its glyph lands where the indent puts it. */
 .row[data-tree] {
-  padding-left: calc(var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--bs-space-xl));
+  --fold: calc(
+    var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--indent, var(--bs-space-xl)) +
+      (20px + var(--bs-touch-min)) / 2
+  );
+  padding-left: 0;
 }
 
-/* The toggle is wider than its 20px glyph; pulling it into the padding puts the glyph at the edge. */
-.row[data-tree] > :is(.toggle, .toggleSpace) {
-  margin-left: calc((20px - var(--bs-touch-min)) / 2);
+/* Taps on the icon, chip and count fall through to the link drawn under them. */
+.row > :not(button, a) {
+  pointer-events: none;
 }
 
-.row:hover {
-  background: var(--bs-hover);
+.toggle,
+.toggleSpace {
+  flex: none;
+  align-self: stretch;
+  width: var(--fold);
 }
 
 .toggle {
-  position: relative;
-  z-index: 1;
-  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 calc((var(--bs-touch-min) - 20px) / 2) 0 0;
+  border: 0;
+  background: none;
+  color: var(--bs-ink);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.toggle:active {
+  background: var(--bs-hover);
+}
+
+.toggle:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Pulled into the row's padding by the room around its glyph, so the glyph sits at the gutter. */
@@ -51,11 +74,6 @@
 .row[data-dragging] {
   z-index: 2;
   background: var(--bs-surface);
-}
-
-.toggleSpace {
-  flex: none;
-  width: var(--bs-touch-min);
 }
 
 .type {
@@ -85,10 +103,17 @@
   overflow-wrap: anywhere;
 }
 
+/* Drawn under the row's contents, so its fill sits behind the icon, chip and count. */
 .name::after {
   content: "";
   position: absolute;
-  inset: 0;
+  z-index: -1;
+  inset: 0 0 0 var(--fold, 0px);
+  transition: background-color 120ms ease-out;
+}
+
+.name:active::after {
+  background: var(--bs-hover);
 }
 
 .name:focus-visible {
@@ -124,12 +149,29 @@
   font-weight: var(--bs-text-body-strong-weight);
 }
 
+/* A narrower step in the pane leaves deep branches room for their names. */
+.row[data-compact] {
+  --indent: var(--bs-space-lg);
+}
+
 .row[data-compact] .name {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow-wrap: normal;
+}
+
+/* An item's photo, at the size of a location's icon, so names line up down the tree. */
+.photo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--bs-radius-sm);
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .toggle:hover,
+  .name:hover::after {
+    background: var(--bs-hover);
+  }
 }
 
 @media (width >= 62em) and (hover: hover) and (pointer: fine) {

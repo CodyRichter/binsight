@@ -65,9 +65,16 @@
   border-radius: var(--bs-radius-md);
 }
 
-.sectionLink:hover {
+.sectionLink:active {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .sectionLink:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
 }
 
 .sectionLink[aria-current="page"] {
@@ -77,19 +84,21 @@
 .pinned {
   display: flex;
   flex: none;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--bs-space-xs);
   padding: var(--bs-space-sm);
   border-top: 1px solid var(--bs-hairline);
 }
 
-.pinned > .list {
-  flex: 1;
-}
-
+/* An entry, as Settings above it, so its glyph and word say which way it goes. */
 .toggle {
-  flex: none;
-  color: var(--bs-muted);
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 /* Padding centers the first line in a touch-min row, so a wrapped name grows downward. */
@@ -108,9 +117,16 @@
   text-decoration: none;
 }
 
-.entry:hover {
+.entry:active {
   background: var(--bs-hover);
   color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .entry:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
 }
 
 /* The current entry is marked by ink and weight alone; yellow is kept for the pane's row. */
@@ -167,13 +183,4 @@
 .navigation[data-collapsed] .sectionTitle {
   min-height: 0;
   padding: 0;
-}
-
-.navigation[data-collapsed] .pinned {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.navigation[data-collapsed] .toggle {
-  align-self: center;
 }

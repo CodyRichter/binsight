@@ -23,7 +23,7 @@ type LocationRowProps = {
   sortable?: SortableRowParts;
   /** The location whose page is showing, lit in the location pane. */
   current?: boolean;
-  /** Keeps the name to one line, cut short with its full name on hover. */
+  /** No code chip and a narrower indent, for the narrow location pane. */
   compact?: boolean;
   /** In a list with item rows, so its icon sits in a thumbnail-wide slot and the names line up. */
   alongItems?: boolean;
@@ -37,25 +37,21 @@ function toggleControl({ name, tree, expanded, onToggle }: LocationRowProps): Re
   if (!onToggle) return tree ? <span className={classes.toggleSpace} /> : null;
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
   return (
-    <ActionIcon
+    <button
+      type="button"
       className={classes.toggle}
       aria-label={`${expanded ? "Collapse" : "Expand"} ${name}`}
       aria-expanded={expanded}
       onClick={onToggle}
     >
       <Chevron aria-hidden size={20} />
-    </ActionIcon>
+    </button>
   );
 }
 
 function nameControl(props: LocationRowProps, shownName: ReactNode): ReactNode {
   return props.to !== undefined ? (
-    <Link
-      className={classes.name}
-      to={props.to}
-      aria-current={props.current ? "page" : undefined}
-      title={props.compact ? props.name : undefined}
-    >
+    <Link className={classes.name} to={props.to} aria-current={props.current ? "page" : undefined}>
       {shownName}
     </Link>
   ) : (

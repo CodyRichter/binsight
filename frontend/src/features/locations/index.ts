@@ -3,6 +3,6 @@ export { LocationContents, LocationView } from "./LocationContents";
 export { LocationTree } from "./LocationTree";
 export { locationCode } from "./locationCode";
 export { LocationPane } from "./LocationPane";
-export { LocationPaneBranches } from "./LocationPaneBranches";
+export { TreeBranches } from "./TreeBranches";
 export { useLocationTree, useRefreshLocationTree, type Location } from "./useLocations";
 export { MoveSheet } from "./MoveSheet";

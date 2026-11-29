@@ -122,8 +122,14 @@
   cursor: pointer;
 }
 
-.thumbnailButton:hover > span {
+.thumbnailButton:active > span {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .thumbnailButton:hover > span {
+    background: var(--bs-hover);
+  }
 }
 
 .thumbnailButton:focus-visible {

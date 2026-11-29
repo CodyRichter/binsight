@@ -1,6 +1,6 @@
 # 0023: Wide screens get a location pane, and a mouse gets denser controls
 
-Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md). Replaces part of [0012](0012-three-width-frame.md) for
+Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md) and [0028](0028-tree-lists-items-and-the-pane-resizes.md). Replaces part of [0012](0012-three-width-frame.md) for
 widths of 62em and up.
 
 ## Context

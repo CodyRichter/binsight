@@ -52,8 +52,14 @@
   cursor: pointer;
 }
 
-.row:hover {
+.row:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .rowIcon {

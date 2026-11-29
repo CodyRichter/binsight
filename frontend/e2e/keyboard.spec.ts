@@ -61,7 +61,9 @@ test("moving an item and undoing it by keyboard", async ({ page }) => {
   );
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: first })).toHaveCount(0);
-  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: "Undo" }));
+  // The toast is the page's last stop, so backwards reaches it however many rows the page holds.
+  await expect(sheet).toBeHidden();
+  await pressUntilFocused(page, "Shift+Tab", page.getByRole("button", { name: "Undo" }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: first })).toBeVisible();
 });

@@ -106,7 +106,9 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `frame-max`           | 1280px | Widest the content column gets from 62em, the location pane included. |
 | `nav-width`           | 264px | Side navigation on wide screens. |
 | `nav-width-rail`      | 64px  | Side navigation collapsed to its icons. |
-| `pane-width`          | 320px | The location pane. |
+| `pane-width`          | 320px | The location pane, until the owner drags its edge. |
+| `pane-width-min`      | 240px | The narrowest the pane can be dragged. |
+| `pane-width-max`      | 560px | The widest the pane can be dragged. |
 | `gate-width`          | 360px | The Gate's column. |
 | `shadow-overlay`      | `0 8px 24px` at 18% ink (50% black in dark) | Sheets, dialogs, menus, toasts, the selection bar. |
 
@@ -190,7 +192,12 @@ line instead of growing it.
 
 ## States
 
-Hover is a `hover` fill. Keyboard focus is the `focus` ring. Selected is a
+Hover is a `hover` fill, shown only where the pointer can hover; on a
+touch screen the same fill shows while a finger is down, and nothing stays
+lit after a tap. A fill covers exactly what a tap there does: over a control
+inside a row only that control fills, never the row as well, and two parts of
+one row that do different things each fill on their own. Keyboard focus is
+the `focus` ring. Selected is a
 `highlight` fill. Disabled (rare) is `ground` fill, `muted` text. Error is a
 `danger` border and one sentence. Loading keeps showing what was there:
 changes appear at once and roll back with a toast if refused.

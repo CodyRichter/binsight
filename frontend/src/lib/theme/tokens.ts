@@ -81,6 +81,8 @@ export const sizes = {
   "nav-width": "264px",
   "nav-width-rail": "64px",
   "pane-width": "320px",
+  "pane-width-min": "240px",
+  "pane-width-max": "560px",
   "gate-width": "360px",
 } as const;
 

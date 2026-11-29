@@ -19,6 +19,8 @@ interface AppFrameProps {
   addTo?: string;
   /** The location lit in the location pane; the pane shows only when this is given. */
   paneLocation?: string;
+  /** The item whose page this is, lit in the location pane among its location's items. */
+  paneItem?: string;
   /** Shown in the bottom bar's place while rows are selected. */
   selectionBar?: ReactNode;
   /** Who may open the page; anyone, by default, sees it read-only when signed out. */
@@ -83,7 +85,12 @@ export function AppFrame(props: AppFrameProps) {
       destination={destination}
       parent={parent}
       selectionBar={selectionBar}
-      pane={LocationPane && props.paneLocation && <LocationPane current={props.paneLocation} />}
+      pane={
+        LocationPane &&
+        props.paneLocation && (
+          <LocationPane current={props.paneLocation} currentItem={props.paneItem} />
+        )
+      }
     >
       <SessionCheck audience={props.audience ?? "anyone"}>
         {children}

@@ -23,7 +23,9 @@ export function canMoveTo(location: Location, currentId: string | null, movingId
 /** The locations a move sheet offers: recently used first, then the rest in tree order. */
 export function moveDestinations(locations: Location[], choices: Choices): Location[] {
   const everyId = new Set(locations.map((location) => location.id));
-  const inTreeOrder = treeRows(locations, everyId).map((row) => row.location);
+  const inTreeOrder = treeRows(locations, everyId).flatMap((row) =>
+    row.kind === "location" ? [row.location] : [],
+  );
   const offered = inTreeOrder.filter(
     (location) =>
       canMoveTo(location, choices.currentId, choices.movingId) && matches(location, choices.query),

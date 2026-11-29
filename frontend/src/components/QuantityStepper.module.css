@@ -45,9 +45,16 @@
   inset: calc((var(--step) - var(--bs-touch-min)) / 2) 0;
 }
 
-.step:hover,
-.number:hover {
+.step:active,
+.number:active {
   background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .step:hover,
+  .number:hover {
+    background: var(--bs-hover);
+  }
 }
 
 .step:disabled {

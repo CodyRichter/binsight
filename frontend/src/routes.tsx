@@ -11,7 +11,7 @@ import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAd
 import { RouteError } from "@/components/RouteError";
 import { developmentRoutes, page } from "@/developmentRoutes";
 import { useInboxCount } from "@/features/items";
-import { AddSheet, LocationPane, LocationPaneBranches, MoveSheet } from "@/features/locations";
+import { AddSheet, LocationPane, TreeBranches, MoveSheet } from "@/features/locations";
 import { useViewsSection } from "@/features/views";
 
 function AppError() {
@@ -60,9 +60,9 @@ const frameAdditions: FrameAdditions = {
 function AppPages() {
   return (
     <FrameAdditionsContext.Provider value={frameAdditions}>
-      <LocationPaneBranches>
+      <TreeBranches>
         <Outlet />
-      </LocationPaneBranches>
+      </TreeBranches>
     </FrameAdditionsContext.Provider>
   );
 }

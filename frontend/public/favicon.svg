@@ -2,7 +2,9 @@
   <style>
     .body {
       fill: #14171a;
-      stroke: none;
+      stroke: #e9ebe6;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
     }
     .lid {
       fill: #ffd21f;
@@ -10,15 +12,9 @@
     .label {
       fill: #ffffff;
     }
-    @media (prefers-color-scheme: dark) {
+    @media (prefers-color-scheme: light) {
       .body {
-        fill: #2c3136;
-        stroke: #6b757e;
-        stroke-width: 1.25;
-        stroke-linejoin: round;
-      }
-      .label {
-        fill: #e9ebe6;
+        stroke: none;
       }
     }
   </style>

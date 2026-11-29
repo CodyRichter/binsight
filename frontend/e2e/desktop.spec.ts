@@ -26,17 +26,11 @@ test("a location's page lights it in the pane, and a pane row opens its location
   await expect(page.getByRole("heading", { level: 1, name: names.room })).toBeVisible();
 });
 
-test("an item's page lights its home in the pane and puts its sections side by side", async ({
-  page,
-}) => {
-  const { names, ids } = await siteRoomBin(page.request);
+test("an item's page puts its sections side by side", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Drill");
   const item = await addItem(page.request, name, ids.bin);
   await page.goto(`/items/${item}`);
-  await expect(pane(page).getByRole("link", { name: names.bin })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
   const details = await page.getByRole("heading", { name: "Details" }).boundingBox();
   const history = await page.getByRole("heading", { name: "History" }).boundingBox();
   expect(history?.x).toBeGreaterThan((details?.x ?? 0) + (details?.width ?? 0));
@@ -116,20 +110,58 @@ test("a location's actions sit on its title's row, and Add sits inside the add b
   expect(Math.abs(middle(add) - middle(field))).toBeLessThan(2);
 });
 
-test("collapsing the navigation widens the page, and stays collapsed after a reload", async ({
+test("the navigation starts collapsed, and expanding it moves the page and is kept after a reload", async ({
   page,
 }) => {
   await page.goto("/");
   const heading = page.getByRole("heading", { level: 1, name: "Locations" });
-  const before = await heading.boundingBox();
-  await page.getByRole("button", { name: "Collapse navigation" }).click();
-  const after = await heading.boundingBox();
-  expect(after?.x).toBeLessThan(before?.x ?? 0);
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }),
   ).toBeVisible();
+  const before = await heading.boundingBox();
+  await page.getByRole("button", { name: "Expand navigation" }).click();
+  const after = await heading.boundingBox();
+  expect(after?.x).toBeGreaterThan(before?.x ?? 0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Collapse navigation" })).toHaveText("Collapse");
+});
+
+test("an item's page lights it in the pane beside the other items in its bin", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const first = uniqueName("Drill");
+  const next = uniqueName("Saw");
+  const firstId = await addItem(page.request, first, ids.bin);
+  await addItem(page.request, next, ids.bin);
+  await page.goto(`/items/${firstId}`);
+  await expect(pane(page).getByRole("link", { name: first })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await pane(page).getByRole("link", { name: next }).click();
+  await expect(page.getByRole("heading", { level: 1, name: next })).toBeVisible();
+});
+
+test("dragging the pane's edge widens it and moves the page, and the width is kept", async ({
+  page,
+}) => {
+  const { ids, names } = await siteRoomBin(page.request);
+  await page.goto(`/locations/${ids.bin}`);
+  const heading = page.getByRole("heading", { level: 1, name: names.bin });
+  const before = await heading.boundingBox();
+  const edge = await page.getByRole("separator", { name: "Resize locations" }).boundingBox();
+  if (!edge || !before) throw new Error("The pane's edge is not on screen");
+  await page.mouse.move(edge.x + edge.width / 2, edge.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + edge.width / 2 + 120, edge.y + 200, { steps: 4 });
+  await page.mouse.up();
+  const after = await heading.boundingBox();
+  expect(after?.x).toBeCloseTo(before.x + 120, -1);
+  expect((await pane(page).boundingBox())?.width).toBeCloseTo(440, -1);
+  await page.reload();
+  await expect(page.getByRole("separator", { name: "Resize locations" })).toHaveAttribute(
+    "aria-valuenow",
+    "440",
+  );
 });
 
 test("selecting items floats a shadowed bar over the items' column, clear of the pane", async ({

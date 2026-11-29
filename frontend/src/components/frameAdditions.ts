@@ -32,7 +32,7 @@ export interface FrameAdditions {
   AddSheet?: ComponentType<AddSheetProps>;
   MoveSheet?: ComponentType<MoveSheetProps>;
   /** The location tree beside a page on a wide screen, with the location given lit. */
-  LocationPane?: ComponentType<{ current: string }>;
+  LocationPane?: ComponentType<{ current: string; currentItem?: string }>;
   useInboxCount: () => number | undefined;
   /** The navigation's Views section, given the view showing and whether /views is. */
   useViewsSection: (currentView: string | undefined, onViews: boolean) => NavSection | undefined;

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
-import { PaneBranchesContext } from "./paneBranches";
-import { Tree } from "./LocationTree";
+import { TreeBranchesContext } from "./treeBranchesContext";
+import { Tree } from "./Tree";
 import { ancestorIds } from "./treeRows";
 import { useLocationTree } from "./useLocations";
 import { useOpenBranches } from "./useOpenBranches";
@@ -20,21 +20,38 @@ function useCurrentRowInView(current: string) {
   return pane;
 }
 
-/** Every location as a tree beside a page, with the page's location lit and its branch open. */
-export function LocationPane({ current }: { current: string }) {
+interface LocationPaneProps {
+  current: string;
+  /** On an item's page, the item, lit among the items in its open location. */
+  currentItem?: string;
+}
+
+/** Every location as a tree beside a page, with the page's location (or item) lit and its branch open. */
+export function LocationPane({ current, currentItem }: LocationPaneProps) {
   const tree = useLocationTree();
   const ownBranches = useOpenBranches();
-  const branches = useContext(PaneBranchesContext) ?? ownBranches;
+  const branches = useContext(TreeBranchesContext) ?? ownBranches;
   const { openAll } = branches;
   const locations = tree.data;
   useEffect(() => {
-    if (locations) openAll(ancestorIds(locations, current));
-  }, [locations, current, openAll]);
-  const pane = useCurrentRowInView(current);
+    if (!locations) return;
+    const above = ancestorIds(locations, current);
+    openAll(currentItem ? [current, ...above] : above);
+  }, [locations, current, currentItem, openAll]);
+  const pane = useCurrentRowInView(currentItem ?? current);
   const onKeyDown = usePaneKeyboard(pane);
   return (
     <div ref={pane} onKeyDown={onKeyDown}>
-      {locations && <Tree locations={locations} current={current} branches={branches} compact />}
+      {locations && (
+        <Tree
+          locations={locations}
+          current={current}
+          currentItem={currentItem}
+          branches={branches}
+          listItems
+          compact
+        />
+      )}
     </div>
   );
 }
