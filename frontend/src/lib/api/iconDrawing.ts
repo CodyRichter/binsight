@@ -7,5 +7,7 @@ export async function fetchIconDrawing(name: string): Promise<IconNode> {
   if (!response.ok || !response.headers.get("Content-Type")?.includes("json")) {
     throw new Error(`There is no icon named ${name}.`);
   }
-  return (await response.json()) as IconNode;
+  const drawing = (await response.json()) as IconNode;
+  // React wants a key on each shape; Tabler's bundled icons carry the same ones.
+  return drawing.map(([tag, attributes], index) => [tag, { ...attributes, key: `svg-${index}` }]);
 }
