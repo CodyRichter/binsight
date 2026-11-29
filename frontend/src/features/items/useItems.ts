@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
 
@@ -57,6 +57,22 @@ export function useLocationItems(locationId: string, everythingInside: boolean) 
     queryKey: itemListKey(locationId, everythingInside),
     queryFn: ({ signal }) => everyItem(locationId, everythingInside, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The items kept directly in each of these locations, once each has been read. */
+export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
+  return useQueries({
+    queries: locationIds.map((locationId) => ({
+      queryKey: itemListKey(locationId, false),
+      queryFn: ({ signal }: { signal: AbortSignal }) => everyItem(locationId, false, signal),
+    })),
+    combine: (results) =>
+      new Map(
+        results.flatMap((result, index) =>
+          result.data ? [[locationIds[index], result.data] as const] : [],
+        ),
+      ),
   });
 }
 

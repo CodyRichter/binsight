@@ -58,6 +58,7 @@ export function ItemRecord() {
       current="home"
       parent={home ? `/locations/${home}` : "/"}
       paneLocation={home ?? undefined}
+      paneItem={id}
     >
       <PageState status={pageStatusOf(item)} onRetry={() => void item.refetch()}>
         {item.data && <ItemBody key={item.data.id} item={item.data} />}

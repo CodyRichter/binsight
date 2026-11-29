@@ -1,9 +1,8 @@
-import { ActionIcon } from "@mantine/core";
 import {
+  IconChevronsLeft,
+  IconChevronsRight,
   IconHome,
   IconInbox,
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarLeftExpand,
   IconLogin,
   IconSettings,
 } from "@tabler/icons-react";
@@ -71,15 +70,20 @@ function sectionGroup(section: NavSection, collapsed: boolean) {
 
 function collapseToggle({ collapsed = false, onCollapsedChange }: SideNavigationProps) {
   if (!onCollapsedChange) return null;
-  const Glyph = collapsed ? IconLayoutSidebarLeftExpand : IconLayoutSidebarLeftCollapse;
+  const Glyph = collapsed ? IconChevronsRight : IconChevronsLeft;
+  const label = collapsed ? "Expand navigation" : "Collapse navigation";
   return (
-    <ActionIcon
-      className={classes.toggle}
-      aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+    <button
+      type="button"
+      className={`${classes.entry} ${classes.toggle}`}
+      aria-label={label}
+      aria-expanded={!collapsed}
+      title={collapsed ? label : undefined}
       onClick={() => onCollapsedChange(!collapsed)}
     >
-      <Glyph aria-hidden size={20} />
-    </ActionIcon>
+      <Glyph aria-hidden size={20} className={classes.icon} />
+      <span className={classes.name}>Collapse</span>
+    </button>
   );
 }
 

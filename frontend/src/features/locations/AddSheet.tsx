@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { AddSheetProps } from "@/components/frameAdditions";
 import { Sheet } from "@/components/Sheet";
 import { ItemAdder } from "@/features/items";
-import { Tree } from "./LocationTree";
+import { Tree } from "./Tree";
 import { useLocationTree, useRefreshLocationTree } from "./useLocations";
 
 function AddSheetBody({ locationId, name }: { locationId?: string; name?: string }) {

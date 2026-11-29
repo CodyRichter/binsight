@@ -13,7 +13,7 @@
 /* The fold area runs from the row's edge to the type icon; its glyph lands where the indent puts it. */
 .row[data-tree] {
   --fold: calc(
-    var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--bs-space-xl) +
+    var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--indent, var(--bs-space-xl)) +
       (20px + var(--bs-touch-min)) / 2
   );
   padding-left: 0;
@@ -149,12 +149,22 @@
   font-weight: var(--bs-text-body-strong-weight);
 }
 
+/* A narrower step in the pane leaves deep branches room for their names. */
+.row[data-compact] {
+  --indent: var(--bs-space-lg);
+}
+
 .row[data-compact] .name {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow-wrap: normal;
+}
+
+/* An item's photo, at the size of a location's icon, so names line up down the tree. */
+.photo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--bs-radius-sm);
+  object-fit: cover;
 }
 
 @media (hover: hover) {

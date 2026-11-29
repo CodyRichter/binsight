@@ -289,7 +289,7 @@ without a filename reads "Photo", a link without a name its address. The
 whole row opens a photo in the photo view, and a file or link in a new tab. In a panel, at
 least `row-min` high.
 
-**Location row.** Expand toggle (only with children), type icon, name, code
+**Location row.** Expand toggle (only with something inside), type icon, name, code
 chip, count of every item inside in `muted` at the right.
 `touch-min` high. In a tree (a list where a row can expand, as on `/`) every
 row keeps the toggle's room, each level indents `space-xl`, and at the top
@@ -302,6 +302,15 @@ nothing. The icon and everything right of it opens the location. Each part
 fills on its own, the row's full height. No summary in the
 tree. On `/search` the matched parts of its name are marked with
 `highlight`, as in an item row.
+
+**Tree item row** (`TreeItemRow`). On `/` and in the location pane, an open
+location lists the items kept directly in it after the locations inside it,
+one level deeper. The row is a location row's shape: the empty fold area,
+the item's photo at 20px with `radius-sm` (or, with none, a `point-filled` dot in
+`muted`, since `package` would pass for a bin), the
+name, and the quantity as "×3" in `muted` at the right when it is more than
+one. Everything right of the fold area opens the item. A location with items
+but no locations inside can be expanded, to show them.
 
 In a location's "Locations" section, and on `/` while every branch is
 closed (so the rows are just the sites), each row ends in a drag handle:

@@ -109,3 +109,40 @@
     margin-left: var(--bs-pane-width);
   }
 }
+
+/* Laid over the pane's hairline, wider than it so a pointer can find it; the pane scrolls apart. */
+.paneEdge {
+  position: fixed;
+  top: var(--app-shell-header-offset, 0rem);
+  bottom: var(--app-shell-footer-offset, 0rem);
+  left: calc(var(--app-shell-navbar-offset, 0rem) + var(--bs-pane-width) - 6px);
+  z-index: calc(var(--mantine-z-index-app) + 1);
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.paneEdge::after {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  transition: background-color 120ms ease-out;
+}
+
+.paneEdge:active::after {
+  background: var(--bs-control-border);
+}
+
+.paneEdge:focus-visible::after {
+  background: var(--bs-focus);
+}
+
+.paneEdge:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .paneEdge:hover::after {
+    background: var(--bs-control-border);
+  }
+}

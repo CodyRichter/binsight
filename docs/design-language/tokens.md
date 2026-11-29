@@ -106,7 +106,9 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `frame-max`           | 1280px | Widest the content column gets from 62em, the location pane included. |
 | `nav-width`           | 264px | Side navigation on wide screens. |
 | `nav-width-rail`      | 64px  | Side navigation collapsed to its icons. |
-| `pane-width`          | 320px | The location pane. |
+| `pane-width`          | 320px | The location pane, until the owner drags its edge. |
+| `pane-width-min`      | 240px | The narrowest the pane can be dragged. |
+| `pane-width-max`      | 560px | The widest the pane can be dragged. |
 | `gate-width`          | 360px | The Gate's column. |
 | `shadow-overlay`      | `0 8px 24px` at 18% ink (50% black in dark) | Sheets, dialogs, menus, toasts, the selection bar. |
 

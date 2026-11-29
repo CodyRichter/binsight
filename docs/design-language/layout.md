@@ -10,7 +10,7 @@ Four widths and one content column, with the location pane beside it from
 | Region          | Under 48em | 48em to 62em | 62em to 75em | 75em and up |
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
-| Location pane   | None | None | None | On location and item pages, `pane-width`, between the navigation and the column |
+| Location pane   | None | None | None | On location and item pages, `pane-width` until dragged, between the navigation and the column |
 | Content column  | Full width | `content-max`, centered | The width beside the navigation, up to `frame-max` | The same; on location and item pages the pane is part of it |
 | Top bar         | Back, search field, Scan, full width | The same, held to the column | Search field, Scan and Add, held to the column, right of the navigation | The same, held to the pane and the column |
 | Bottom bar slots | Full width | Held to the column, centered | None | None |
@@ -108,13 +108,20 @@ place.
 **Location pane** (`LocationPane`). From 75em, beside `/locations/{id}`,
 `/l/{code}` and `/items/{id}`: every location as a tree, as on `/`, on
 `ground` with a hairline at its right edge, scrolling apart from the page
-under the top bar. The page's location (an item's home location) is lit
-with `highlight` and marked as the current page; its branch opens, and its
-row scrolls into view, its name in `text-body-strong`. Rows open their
-location and toggles expand in place; branches opened, here or on `/`, stay
-open from page to page, and `/` shows the same ones. No drag handles, no add button and no code chips; a name stays on
-one line, cut with an ellipsis, its full name shown on hover, the one place
-a name is cut. The first row starts right under the top bar. `/` has none, since it is the tree. It follows the content in
+under the top bar. Open locations list their items, as on `/`. The page's
+location is lit with `highlight` and marked as the current page; its branch
+opens, and its row scrolls into view, its name in `text-body-strong`. On an
+item's page the item is lit instead, and its location opens too, so the
+items beside it are one tap away. Rows open their location or item and
+toggles expand in place; branches opened, here or on `/`, stay open from
+page to page, and `/` shows the same ones. No drag handles, no add button
+and no code chips; each level indents `space-lg`, and a long name wraps.
+The hairline is the pane's edge: dragging it, or the left and right arrows
+while it has focus, makes the pane wider or narrower, between
+`pane-width-min` and `pane-width-max`, and the column beside it gives up or
+takes the room. Hovering or dragging it draws it 4px wide in
+`control-border`; with focus, in `focus`. A double-click or Home puts it
+back to `pane-width`. Each device remembers the width. The first row starts right under the top bar. `/` has none, since it is the tree. It follows the content in
 tab order, since the page comes first.
 
 **Side navigation.** Top to bottom: the Binsight bin mark and "Binsight" in
@@ -131,14 +138,14 @@ visitor has no Inbox, and "Sign in" in Settings' place.
   `text-body-strong` in `ink`, with no fill or bar, so `highlight` stays
   for the location pane's lit row. Hovering an entry gives it the `hover`
   fill and `ink`. Collapsed, the current icon is the one in `ink`.
-- A collapse button (`layout-sidebar-left-collapse`, named "Collapse
-  navigation") at the bottom, after Settings, narrows it to
-  `nav-width-rail`: only icons, each centered, its name and count shown on hover as the
-  link's title and kept in the link's name. Section headers leave
-  only their hairline, but one that links to a page shows its icon (Views:
-  `list-details`). The brand shows only its mark. Expanding uses
-  `layout-sidebar-left-expand`, "Expand navigation". Each device remembers
-  the choice. A long name wraps; its icon and count stay on the first
+- It starts collapsed to `nav-width-rail`: only icons, each centered, its
+  name and count shown on hover as the link's title and kept in the link's
+  name. Section headers leave only their hairline, but one that links to a
+  page shows its icon (Views: `list-details`). The brand shows only its
+  mark. The last entry, under Settings, is "Expand navigation", a
+  `chevrons-right` glyph that points the way the navigation will open.
+  Expanded, it reads "Collapse" beside `chevrons-left`, styled as an
+  entry. Each device remembers the choice. A long name wraps; its icon and count stay on the first
   line.
 - A section header is bold `text-small` in `muted` (sentence case, no
   all-caps or letter spacing) and `touch-min` high when it links to a page.
@@ -146,7 +153,10 @@ visitor has no Inbox, and "Sign in" in Settings' place.
   Inbox is not repeated among the views.
 - The Binsight bin mark (`BrandMark` and favicon) sits on a transparent
   ground with an `accent` lid and `label` sticker: an `ink` body in light
-  mode, and `inverse` with a `control-border` outline in dark mode.
+  mode, and a `control-border` body in dark mode, so the bin's shape shows
+  against the dark ground. A browser that cannot show the SVG favicon gets
+  `favicon.png`: the bin alone, no tile, its body outlined in `label` so it
+  reads on light and dark tab bars.
 
 ## Page templates
 

@@ -1,27 +1,59 @@
+import type { Item } from "@/features/items";
 import type { Location } from "./useLocations";
 
-export interface TreeRow {
+export interface LocationTreeRow {
+  kind: "location";
   location: Location;
   depth: number;
   hasChildren: boolean;
   expanded: boolean;
 }
 
+export interface ItemTreeRow {
+  kind: "item";
+  item: Item;
+  depth: number;
+}
+
+export type TreeRow = LocationTreeRow | ItemTreeRow;
+
 /** The locations directly inside a parent, or the sites when there is none. */
 export function childrenOf(locations: Location[], parentId: string | null): Location[] {
   return locations.filter((location) => location.parent_id === parentId);
 }
 
-/** The rows a tree shows: the sites, and inside each open location the locations it holds. */
-export function treeRows(locations: Location[], open: Set<string>): TreeRow[] {
+/**
+ * The rows a tree shows: the sites, and inside each open location the locations it holds,
+ * then, when the tree lists items, the items kept there.
+ */
+export function treeRows(
+  locations: Location[],
+  open: Set<string>,
+  itemsIn?: Map<string, Item[]>,
+): TreeRow[] {
   const rowsUnder = (parentId: string | null, depth: number): TreeRow[] =>
     childrenOf(locations, parentId).flatMap((location) => {
-      const hasChildren = locations.some((other) => other.parent_id === location.id);
+      const hasChildren =
+        locations.some((other) => other.parent_id === location.id) ||
+        (itemsIn !== undefined && location.direct_item_count > 0);
       const expanded = hasChildren && open.has(location.id);
-      const row = { location, depth, hasChildren, expanded };
-      return expanded ? [row, ...rowsUnder(location.id, depth + 1)] : [row];
+      const row: TreeRow = { kind: "location", location, depth, hasChildren, expanded };
+      if (!expanded) return [row];
+      const items = (itemsIn?.get(location.id) ?? []).map((item): TreeRow => ({
+        kind: "item",
+        item,
+        depth: depth + 1,
+      }));
+      return [row, ...rowsUnder(location.id, depth + 1), ...items];
     });
   return rowsUnder(null, 0);
+}
+
+/** The open locations whose own items a tree lists. */
+export function openWithItems(locations: Location[], open: Set<string>): string[] {
+  return locations
+    .filter((location) => open.has(location.id) && location.direct_item_count > 0)
+    .map((location) => location.id);
 }
 
 /** The locations above one, from its parent up to its site. */

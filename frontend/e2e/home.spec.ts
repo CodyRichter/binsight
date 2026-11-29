@@ -58,6 +58,21 @@ test("left of a tree row's icon folds it, and the icon and right of it open the 
   await expect(page).toHaveURL(new RegExp(`/locations/${ids.bin}$`));
 });
 
+test("an open location lists the items kept in it, and an item row opens the item", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  const item = { name: uniqueName("Drill"), id: "" };
+  item.id = await addItem(page.request, item.name, ids.bin);
+  await openAtPhoneWidth(page, "/");
+  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
+  await page.getByRole("button", { name: `Expand ${names.room}` }).click();
+  await expect(page.getByRole("link", { name: item.name })).toBeHidden();
+  await page.getByRole("button", { name: `Expand ${names.bin}` }).click();
+  await page.getByRole("link", { name: item.name }).click();
+  await expect(page).toHaveURL(new RegExp(`/items/${item.id}$`));
+});
+
 test("branches opened on the tree are still open after visiting a location", async ({ page }) => {
   const { names } = await siteRoomBin(page.request);
   await openAtPhoneWidth(page, "/");

@@ -43,6 +43,7 @@ function openWindow(em: number, address: string) {
   stubPaths({
     "/api/locations": { locations: [site, bin, garage, shelf] },
     "/api/items": { items: [cable], next_cursor: null },
+    "/api/items/hdmi": cable,
   });
   return renderRoutes(routes, address);
 }
@@ -107,13 +108,40 @@ test("the pane names its rows without their codes", async () => {
   expect(within(pane).queryByText("cables")).not.toBeInTheDocument();
 });
 
-test("the navigation collapses to its icons, keeps their names, and stays collapsed", async () => {
+test("the navigation starts collapsed to its icons, keeping their names, and stays expanded once opened", async () => {
   vi.stubGlobal("localStorage", memoryStorage());
   const { unmount } = openWindow(70, "/");
-  await userEvent.click(await screen.findByRole("button", { name: "Collapse navigation" }));
+  const expand = await screen.findByRole("button", { name: "Expand navigation" });
+  expect(expand).toHaveAttribute("aria-expanded", "false");
   const navigation = screen.getByRole("navigation", { name: "Main" });
   expect(within(navigation).getByRole("link", { name: "Home" })).toBeInTheDocument();
+  await userEvent.click(expand);
   unmount();
   openWindow(70, "/");
-  expect(await screen.findByRole("button", { name: "Expand navigation" })).toBeInTheDocument();
+  const collapse = await screen.findByRole("button", { name: "Collapse navigation" });
+  expect(collapse).toHaveAttribute("aria-expanded", "true");
+});
+
+test("on an item's page the pane lights the item among its location's items", async () => {
+  openWindow(90, "/items/hdmi");
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  const current = await within(pane).findByRole("link", { name: "HDMI cable" });
+  expect(current).toHaveAttribute("aria-current", "page");
+  expect(within(pane).getByRole("link", { name: "Cables" })).not.toHaveAttribute("aria-current");
+  expect(within(pane).getByRole("button", { name: "Collapse Cables" })).toBeVisible();
+});
+
+test("the pane's edge widens it from the keyboard, and the width is kept", async () => {
+  vi.stubGlobal("localStorage", memoryStorage());
+  const { unmount } = openWindow(90, "/locations/cables");
+  const edge = await screen.findByRole("separator", { name: "Resize locations" });
+  expect(edge).toHaveAttribute("aria-valuenow", "320");
+  edge.focus();
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  expect(edge).toHaveAttribute("aria-valuenow", "352");
+  unmount();
+  openWindow(90, "/locations/cables");
+  const after = await screen.findByRole("separator", { name: "Resize locations" });
+  expect(after).toHaveAttribute("aria-valuenow", "352");
+  expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("352px");
 });

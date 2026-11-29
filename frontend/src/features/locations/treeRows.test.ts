@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { treeRows } from "./treeRows";
+import type { Item } from "@/features/items";
+import { treeRows, type TreeRow } from "./treeRows";
 import type { Location } from "./useLocations";
 
 function location(id: string, parentId: string | null): Location {
@@ -27,7 +28,15 @@ const home = [
 ];
 
 function shown(open: string[]) {
-  return treeRows(home, new Set(open)).map((row) => [row.location.id, row.depth, row.expanded]);
+  return treeRows(home, new Set(open)).map((row) => [nameOf(row), row.depth, expandedOf(row)]);
+}
+
+function nameOf(row: TreeRow) {
+  return row.kind === "location" ? row.location.id : (row.item.name ?? "");
+}
+
+function expandedOf(row: TreeRow) {
+  return row.kind === "location" && row.expanded;
 }
 
 test("a closed tree shows only the sites", () => {
@@ -55,8 +64,26 @@ test("a location inside a closed one stays hidden even when open itself", () => 
 
 test("only a location holding others can expand", () => {
   const rows = treeRows(home, new Set(["cabin"]));
-  expect(rows.map((row) => [row.location.id, row.hasChildren, row.expanded])).toEqual([
-    ["home", true, false],
-    ["cabin", false, false],
+  expect(rows.map((row) => [nameOf(row), row.kind === "location" && row.hasChildren])).toEqual([
+    ["home", true],
+    ["cabin", false],
+  ]);
+});
+
+test("listing items, an open location shows its items after the locations inside it", () => {
+  const stocked = [...home.slice(0, 3), { ...location("cabin", null), direct_item_count: 1 }];
+  stocked[1] = { ...stocked[1], direct_item_count: 1 };
+  const itemsIn = new Map([
+    ["garage", [{ name: "Drill" } as Item]],
+    ["cabin", [{ name: "Kettle" } as Item]],
+  ]);
+  const rows = treeRows(stocked, new Set(["home", "garage", "cabin"]), itemsIn);
+  expect(rows.map((row) => [row.kind, nameOf(row), row.depth])).toEqual([
+    ["location", "home", 0],
+    ["location", "garage", 1],
+    ["location", "shelf", 2],
+    ["item", "Drill", 2],
+    ["location", "cabin", 0],
+    ["item", "Kettle", 1],
   ]);
 });

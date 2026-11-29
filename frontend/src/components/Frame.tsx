@@ -5,6 +5,7 @@ import { BottomBar } from "./BottomBar";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { shellConfig, useNavCollapsed, useWiderThan } from "./frameWidths";
 import type { Destination, NavSection } from "./navigation";
+import { PaneAside } from "./PaneAside";
 import { SideNavigation } from "./SideNavigation";
 import { TopBar } from "./TopBar";
 import { useTitleFocusAfterNavigating } from "./useTitleFocusAfterNavigating";
@@ -40,15 +41,6 @@ function useFocusSearch(): boolean {
 /** The location pane, only in the widest arrangement. */
 function useShownPane(pane: ReactNode): ReactNode {
   return useWiderThan("lg") ? pane : undefined;
-}
-
-function PaneAside({ pane }: { pane: ReactNode }) {
-  if (!pane) return null;
-  return (
-    <aside className={classes.pane} aria-label="Locations">
-      {pane}
-    </aside>
-  );
 }
 
 export function Frame(props: FrameProps) {
