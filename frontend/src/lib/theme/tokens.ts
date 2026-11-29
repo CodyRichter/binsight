@@ -77,7 +77,7 @@ export const sizes = {
   "bar-height": "56px",
   "nav-height": "64px",
   "content-max": "720px",
-  "content-max-wide": "960px",
+  "frame-max": "1280px",
   "nav-width": "264px",
   "nav-width-rail": "64px",
   "pane-width": "320px",

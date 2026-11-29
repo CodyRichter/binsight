@@ -15,7 +15,9 @@ layout moved onto a computer.
 
 - From 75em, location and item pages show a location pane between the side
   navigation and the content: the location tree, the current location lit
-  and its branch open. The content column grows to `content-max-wide`.
+  and its branch open. The content column fills the window up to
+  `frame-max`, the pane included (as amended by
+  [0027](0027-grouped-panels-and-quiet-controls.md)).
   `/` has no pane, since it is already the tree.
 - An item's record splits into two columns when its column is at least
   760px wide: Details on the left; attachments, links and history on the

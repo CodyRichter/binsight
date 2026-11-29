@@ -40,6 +40,18 @@ test("a flat location row puts its type icon at its panel's inner edge", async (
   expect((await box(locations.locator("li svg").first())).left).toBe(panelInnerEdge);
 });
 
+test("in search results a location's name starts where an item's name does", async ({ page }) => {
+  const word = uniqueName("Spanner");
+  const site = await addLocation(page.request, `${word} shelf`, "site");
+  await addItem(page.request, `${word} set`, site);
+  await open(page, `/search?q=${encodeURIComponent(word)}`);
+  const item = await box(page.locator("#content li").getByRole("link", { name: `${word} set` }));
+  const location = await box(
+    page.locator("#content li").getByRole("link", { name: `${word} shelf` }),
+  );
+  expect(location.left).toBe(item.left);
+});
+
 test("a move sheet's rows are flat, touch-min plus a hairline, with the type icon at the gutter", async ({
   page,
 }) => {

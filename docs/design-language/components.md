@@ -56,10 +56,10 @@ height is exactly `touch-min`, so it lines up with a button beside it; a
 segment's drawn size follows from that, and its tap area is the control's
 full height.
 
-**Filter chip** (`Chip`). Drawn 40px high, with a `touch-min` tap area,
-`text-small`, so it never reads as a button: unpressed is `surface` with a
-hairline border and a 16px `chevron-down` after its word, since it opens a
-picker. Pressed is `highlight` with an `ink` border, shows its value and
+**Filter chip** (`Chip`). Drawn 32px high, lower than any button, with a
+`touch-min` tap area, `text-small`, so it never reads as a button:
+unpressed is `surface` with a hairline border and a 16px `muted`
+`chevron-down` after its word, since it opens a picker. Pressed is `highlight` with an `ink` border, shows its value and
 ends in a 16px `x`, since tapping clears it. Chips sit
 in one row under a List page's header, scroll sideways under 48em and wrap
 above it. Tapping an unpressed chip opens a sheet to pick its value;
@@ -245,7 +245,8 @@ with no outer border: the minus and plus are quiet icon buttons and the
 number is `text-body-strong`, so it reads as a count, not a field. Its
 outer height is exactly `touch-min`, so it lines up with a button beside it;
 each button has a `touch-min` tap area.
-On an item's page while not deleted; in a row only when the quantity is above one. A
+On an item's page while not deleted, after the word "Quantity" in `muted`
+`text-small`; in a row only when the quantity is above one. A
 burst of taps is one change, one history entry, one Undo. Tapping the number
 types an exact value. Minus stops at 1. No "low" coloring.
 
@@ -359,7 +360,9 @@ first line, and an empty value's invitation in `text-small`.
 
 **List section.** A `text-heading` noun ("Items"), its count in
 `text-small`, and at most one quiet action, over its rows in a panel
-`space-sm` below. The action's text ends at the panel's inner edge, where
+`space-sm` below. The action leads with a 20px icon for its verb: `plus`
+to add, `paperclip` to attach, `database-export` to back up, `arrow-right`
+to open. The action's text ends at the panel's inner edge, where
 the rows' controls end. It is drawn 32px high, so its hover fill clears the
 panel, and its tap area grows to `touch-min`. No rule. `space-xl` above. An empty
 section is left out, unless it is the page's main list or its action is
@@ -421,8 +424,10 @@ brings the bar back.
 
 **Page header.** In order, leaving out any line with nothing in it: the
 parent path; the title and large code chip; the summary, edited in place;
-the counts; at most two default buttons and a More icon button. No
-eyebrow above the title. It scrolls with the page. The lines before the
+the counts; at most two buttons and a More icon button. No
+eyebrow above the title. The first is default; the second is default when
+it undoes a state the thing is in (Mark found, Mark returned, Back in
+place) and quiet when it only anticipates one (Mark missing). It scrolls with the page. The lines before the
 buttons are one group, `space-xs` apart; the buttons sit `space-lg` below.
 It sets the document title. On a location's page the large code chip is a
 button named "Label {code}" that opens the label sheet, with a `touch-min`

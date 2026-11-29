@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconArrowRight } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { ListSection } from "@/components/ListSection";
 import { ValueRow } from "@/components/ValueRow";
@@ -37,7 +38,12 @@ export function OwnItemCard({ itemId }: { itemId: string }) {
     <ListSection
       title="As an item"
       action={
-        <Button variant="quiet" component={Link} to={`/items/${item.id}`}>
+        <Button
+          variant="quiet"
+          component={Link}
+          to={`/items/${item.id}`}
+          leftSection={<IconArrowRight aria-hidden size={20} />}
+        >
           Open item
         </Button>
       }

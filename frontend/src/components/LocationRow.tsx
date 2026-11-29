@@ -25,6 +25,8 @@ type LocationRowProps = {
   current?: boolean;
   /** Keeps the name to one line, cut short with its full name on hover. */
   compact?: boolean;
+  /** In a list with item rows, so its icon sits in a thumbnail-wide slot and the names line up. */
+  alongItems?: boolean;
 } & ({ to: string; onPick?: never } | { onPick: () => void; to?: never }) &
   (
     | { tree: true; depth: number; expanded?: boolean; onToggle?: () => void }
@@ -80,18 +82,25 @@ function endControls({ name, onAddInside, sortable }: LocationRowProps): ReactNo
   );
 }
 
+function rowFlags({ tree, sortable, current, compact, alongItems }: LocationRowProps) {
+  return {
+    "data-tree": tree || undefined,
+    "data-dragging": sortable?.dragging || undefined,
+    "data-current": current || undefined,
+    "data-compact": compact || undefined,
+    "data-along-items": alongItems || undefined,
+  };
+}
+
 export function LocationRow(props: LocationRowProps) {
-  const { name, code, itemCount, tree, depth = 0 } = props;
+  const { name, code, itemCount, depth = 0 } = props;
   const shownName = markedText(name, props.marks, classes.match);
   const { sortable } = props;
   return (
     <li
       ref={sortable?.rowRef}
       className={classes.row}
-      data-tree={tree || undefined}
-      data-dragging={sortable?.dragging || undefined}
-      data-current={props.current || undefined}
-      data-compact={props.compact || undefined}
+      {...rowFlags(props)}
       style={{ "--depth": depth, ...sortable?.rowStyle } as CSSProperties}
     >
       {toggleControl(props)}

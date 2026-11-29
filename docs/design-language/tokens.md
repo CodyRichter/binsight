@@ -102,8 +102,8 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `row-min`             | 64px  | Smallest height of an item row. |
 | `bar-height`          | 56px  | Top bar, task frame header, and add bar. |
 | `nav-height`          | 64px  | Bottom bar on a phone. |
-| `content-max`         | 720px | Widest the content column gets under 75em. |
-| `content-max-wide`    | 960px | Widest the content column gets beside the location pane. |
+| `content-max`         | 720px | Widest the content column gets under 62em, and a task or print page at every width. |
+| `frame-max`           | 1280px | Widest the content column gets from 62em, the location pane included. |
 | `nav-width`           | 264px | Side navigation on wide screens. |
 | `nav-width-rail`      | 64px  | Side navigation collapsed to its icons. |
 | `pane-width`          | 320px | The location pane. |
