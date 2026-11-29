@@ -39,7 +39,7 @@ test("locations are added from the tree and from each location's page", async ({
   }
 });
 
-test("left of a tree row's icon folds it, and the icon and right of it open the location", async ({
+test("left of a tree row's icon folds it, and with nothing to fold the whole row opens it", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
@@ -51,11 +51,8 @@ test("left of a tree row's icon folds it, and the icon and right of it open the 
   // Raw clicks skip Playwright's covered-element check, and the phone's bottom bar can cover a low row.
   await bin.evaluate((row) => row.scrollIntoView({ block: "center" }));
   const binBox = await bin.boundingBox();
-  const icon = await bin.locator("svg").first().boundingBox();
-  if (!binBox || !icon) throw new Error("The bin's row is not on screen");
+  if (!binBox) throw new Error("The bin's row is not on screen");
   await page.mouse.click(binBox.x + 4, binBox.y + binBox.height / 2);
-  await expect(page.getByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  await page.mouse.click(icon.x + icon.width / 2, icon.y + icon.height / 2);
   await expect(page).toHaveURL(new RegExp(`/locations/${ids.bin}$`));
 });
 

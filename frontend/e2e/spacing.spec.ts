@@ -142,6 +142,40 @@ test("a tree row's fold area and the rest of the row each fill on their own", as
   expect((await box(toggle)).height).toBe(await heightWithoutHairline(row));
 });
 
+test("a tree item row fills from its left edge on hover, and the lit row stays one fill", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  const item = uniqueName("Drill");
+  const itemId = await addItem(page.request, item, ids.bin);
+  await open(page, "/");
+  for (const name of [names.site, names.room, names.bin]) {
+    await page.getByRole("button", { name: `Expand ${name}` }).click();
+  }
+  const link = page.getByRole("link", { name: item });
+  const row = page.locator("#content li").filter({ has: link });
+  const fill = () =>
+    link.evaluate((element) => getComputedStyle(element, "::after").backgroundColor);
+  const clear = await fill();
+  // Raw pointer moves skip Playwright's covered-element check, and the phone's bottom bar can cover a low row.
+  await row.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const rowBox = await box(row);
+  await page.mouse.move(rowBox.left + 4, rowBox.top + rowBox.height / 2);
+  await expect.poll(fill).not.toBe(clear);
+  expect(await link.evaluate((element) => getComputedStyle(element, "::after").left)).toBe("0px");
+  await page.mouse.click(rowBox.left + 4, rowBox.top + rowBox.height / 2);
+  await expect(page).toHaveURL(new RegExp(`/items/${itemId}$`));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const lit = page
+    .getByRole("complementary", { name: "Locations" })
+    .getByRole("link", { name: item });
+  await expect(lit).toHaveAttribute("aria-current", "page");
+  await lit.hover();
+  expect(
+    await lit.evaluate((element) => getComputedStyle(element, "::after").backgroundColor),
+  ).toBe(clear);
+});
+
 test("a location's add bar sits a group's space under its header buttons, with no rule", async ({
   page,
 }) => {
