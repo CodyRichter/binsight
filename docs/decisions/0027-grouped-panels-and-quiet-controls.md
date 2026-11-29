@@ -44,6 +44,9 @@ every page built, the owner found it clunky to use and hard to read:
 - From 62em with a mouse, the select box sits over the thumbnail as it
   does on a touch screen, and an item row's Move stays visible, `muted`.
   The location row's drag handle and add button stay hover-only.
+- From 62em the content column fills the window up to `frame-max`
+  (1280px), the location pane included, so every page and the top bar end
+  at one right edge. It replaces `content-max-wide`.
 
 ## Why
 
@@ -58,6 +61,8 @@ every page built, the owner found it clunky to use and hard to read:
   answer neither, and listing them made the filled ones hard to find.
 - A control hidden until hover, or a column reserved for one, costs a
   mouse user the same discoverability and room the phone never loses.
+- A column capped short of the window left a strip on some pages and not
+  others, so the right edge moved as you went between them.
 
 ## Cost
 

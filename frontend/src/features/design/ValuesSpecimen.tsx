@@ -1,4 +1,5 @@
 import { Button, Switch } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { ChosenValue } from "@/components/ChosenValue";
 import { EditableText } from "@/components/EditableText";
@@ -56,7 +57,14 @@ export function ValuesSpecimen() {
           />
         </ValueRow>
       </ListSection>
-      <ListSection title="Accounts" action={<Button variant="quiet">Add account</Button>}>
+      <ListSection
+        title="Accounts"
+        action={
+          <Button variant="quiet" leftSection={<IconPlus aria-hidden size={20} />}>
+            Add account
+          </Button>
+        }
+      >
         <SettingRow name="sam" detail="You">
           <ChosenValue value="Admin" label="sam's role" invitation="" onChoose={() => undefined} />
         </SettingRow>
@@ -66,7 +74,11 @@ export function ValuesSpecimen() {
       </ListSection>
       <ListSection
         title="MCP credentials"
-        action={<Button variant="quiet">Add MCP credential</Button>}
+        action={
+          <Button variant="quiet" leftSection={<IconPlus aria-hidden size={20} />}>
+            Add MCP credential
+          </Button>
+        }
       >
         {[]}
       </ListSection>

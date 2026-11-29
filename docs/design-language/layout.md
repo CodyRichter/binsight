@@ -11,7 +11,7 @@ Four widths and one content column, with the location pane beside it from
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
 | Location pane   | None | None | None | On location and item pages, `pane-width`, between the navigation and the column |
-| Content column  | Full width | `content-max`, centered | `content-max`, left-aligned beside the navigation | Up to `content-max-wide`, beside the pane or the navigation |
+| Content column  | Full width | `content-max`, centered | The width beside the navigation, up to `frame-max` | The same; on location and item pages the pane is part of it |
 | Top bar         | Back, search field, Scan, full width | The same, held to the column | Search field, Scan and Add, held to the column, right of the navigation | The same, held to the pane and the column |
 | Bottom bar slots | Full width | Held to the column, centered | None | None |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
@@ -19,7 +19,9 @@ Four widths and one content column, with the location pane beside it from
 | Selection bar   | Floating above the bottom bar, in the column | The same | Floating at the bottom of the column | The same, beside the pane |
 
 - The column is the only horizontal measure under 75em. The top bar's contents, the
-  page, the toast and the bottom bar's slots share its edges. Inside it,
+  page, the toast and the bottom bar's slots share its edges. From 62em it
+  fills the window up to `frame-max`, pane included, so every page and the
+  top bar end at one right edge. Inside it,
   every left edge is the gutter (`space-lg`): the search field or the Back
   glyph, the path, the title, a section header, a panel's border, the add
   bar, and in a sheet its title and rows. Every right edge is the

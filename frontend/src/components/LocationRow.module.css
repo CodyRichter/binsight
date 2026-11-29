@@ -63,6 +63,12 @@
   color: var(--bs-muted);
 }
 
+/* Centered where an item row's thumbnail is, with the thumbnail's gap after it. */
+.row[data-along-items] .type {
+  margin-inline: calc((var(--bs-touch-min) - 20px) / 2);
+  margin-right: calc((var(--bs-touch-min) - 20px) / 2 + var(--bs-space-md) - var(--bs-space-sm));
+}
+
 .name {
   min-width: 0;
   padding: calc((var(--bs-touch-min) - var(--bs-text-body-line-height)) / 2) 0;

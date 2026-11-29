@@ -33,6 +33,7 @@ export function SearchResult({ result, selection, onMove }: SearchResultProps) {
       itemCount={location.item_count}
       to={`/locations/${location.id}`}
       marks={result.marks}
+      alongItems
     />
   );
 }

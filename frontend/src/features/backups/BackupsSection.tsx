@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconDatabaseExport } from "@tabler/icons-react";
 import { ListSection } from "@/components/ListSection";
 import { PageState } from "@/components/PageState";
 import { SettingRow } from "@/components/SettingRow";
@@ -15,7 +16,11 @@ export function BackupsSection() {
       <ListSection
         title="Backups"
         action={
-          <Button variant="quiet" onClick={backUpNow}>
+          <Button
+            variant="quiet"
+            leftSection={<IconDatabaseExport aria-hidden size={20} />}
+            onClick={backUpNow}
+          >
             Back up now
           </Button>
         }

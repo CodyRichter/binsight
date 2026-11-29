@@ -115,10 +115,6 @@ function moreMenu(menu: ReactNode): ReactNode {
   );
 }
 
-function documentTitle({ title, untitled }: PageHeaderProps): string {
-  return `${title || untitled} – Binsight`;
-}
-
 function identity(props: PageHeaderProps): ReactNode {
   const { parents = [], pathUnderTitle, status, summary, quantity } = props;
   const path = parents.length > 0 && <Path segments={parents} linked large={pathUnderTitle} />;
@@ -137,7 +133,12 @@ function identity(props: PageHeaderProps): ReactNode {
         />
       )}
       {metaLine(props)}
-      {quantity && <div className={classes.quantity}>{quantity}</div>}
+      {quantity && (
+        <div className={classes.quantity}>
+          <span aria-hidden>Quantity</span>
+          {quantity}
+        </div>
+      )}
     </div>
   );
 }
@@ -146,7 +147,7 @@ export function PageHeader(props: PageHeaderProps) {
   const { thumbnail, actions, menu } = props;
   return (
     <header className={classes.header}>
-      <title>{documentTitle(props)}</title>
+      <title>{`${props.title || props.untitled} – Binsight`}</title>
       <div className={classes.top}>
         {thumbnail && thumbnailControl(thumbnail)}
         {identity(props)}

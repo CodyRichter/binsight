@@ -4,6 +4,7 @@ import { addItem, siteRoomBin, uniqueName } from "./homeData";
 type Box = { y: number; height: number } | null;
 const middle = (box: Box) => (box ? box.y + box.height / 2 : 0);
 const bottom = (box: Box) => (box ? box.y + box.height : 0);
+const right = (box: { x: number; width: number } | null) => (box ? box.x + box.width : 0);
 
 const pane = (page: import("@playwright/test").Page) =>
   page.getByRole("complementary", { name: "Locations" });
@@ -39,6 +40,23 @@ test("an item's page lights its home in the pane and puts its sections side by s
   const details = await page.getByRole("heading", { name: "Details" }).boundingBox();
   const history = await page.getByRole("heading", { name: "History" }).boundingBox();
   expect(history?.x).toBeGreaterThan((details?.x ?? 0) + (details?.width ?? 0));
+});
+
+test("every page ends at the top bar's right edge, with or without the pane", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
+  const edges: number[] = [];
+  for (const path of ["/views", "/settings", `/items/${item}`]) {
+    await page.goto(path);
+    const add = await page.getByRole("banner").getByRole("button", { name: "Add" }).boundingBox();
+    await page.waitForLoadState("networkidle");
+    const edge = await page
+      .locator("#content ul")
+      .evaluateAll((lists) => Math.max(...lists.map((list) => list.getBoundingClientRect().right)));
+    expect(edge).toBeCloseTo(right(add), 0);
+    edges.push(Math.round(edge));
+  }
+  expect(new Set(edges).size).toBe(1);
 });
 
 test("the home page, already the tree, has no pane", async ({ page }) => {

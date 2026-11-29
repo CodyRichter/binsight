@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconPaperclip } from "@tabler/icons-react";
 import { useState } from "react";
 import { AttachmentRow } from "@/components/AttachmentRow";
 import { ListSection } from "@/components/ListSection";
@@ -52,7 +53,11 @@ export function ItemAttachments({ item, attaching, onAttaching }: ItemAttachment
           count={attachments.length}
           action={
             canEdit && (
-              <Button variant="quiet" onClick={() => onAttaching(true)}>
+              <Button
+                variant="quiet"
+                leftSection={<IconPaperclip aria-hidden size={20} />}
+                onClick={() => onAttaching(true)}
+              >
                 Attach
               </Button>
             )

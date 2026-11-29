@@ -49,7 +49,9 @@ export function HeaderSpecimen() {
         actions={
           <>
             <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>
-            <Button leftSection={<IconZoomQuestion aria-hidden />}>Mark missing</Button>
+            <Button variant="quiet" leftSection={<IconZoomQuestion aria-hidden />}>
+              Mark missing
+            </Button>
           </>
         }
       />

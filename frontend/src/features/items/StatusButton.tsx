@@ -49,7 +49,11 @@ export function StatusButton({ item }: { item: Item }) {
     );
   }
   return (
-    <Button leftSection={<IconZoomQuestion aria-hidden />} onClick={() => markMissing(item)}>
+    <Button
+      variant="quiet"
+      leftSection={<IconZoomQuestion aria-hidden />}
+      onClick={() => markMissing(item)}
+    >
       Mark missing
     </Button>
   );

@@ -82,6 +82,10 @@
   .selection > .column {
     padding-inline: var(--bs-space-lg);
   }
+
+  .column {
+    max-width: var(--bs-frame-max);
+  }
 }
 
 /* After the content in the page, so Tab reaches the page first; drawn at its left. */
@@ -98,16 +102,10 @@
 }
 
 @media (width >= 75em) {
-  .column {
-    max-width: var(--bs-content-max-wide);
-  }
-
-  .frame[data-pane] .header .column {
-    max-width: calc(var(--bs-pane-width) + var(--bs-content-max-wide));
-  }
-
+  /* The pane counts toward frame-max, so a pane page ends at the same edge as any other. */
   .frame[data-pane] :is(.main, .footer, .selection) > .column {
     width: calc(100% - var(--bs-pane-width));
+    max-width: calc(var(--bs-frame-max) - var(--bs-pane-width));
     margin-left: var(--bs-pane-width);
   }
 }
