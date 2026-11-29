@@ -112,8 +112,18 @@
   transition: background-color 120ms ease-out;
 }
 
+/* With nothing to fold, the fold area opens the row too, so the fill covers what a tap there does. */
+.toggleSpace ~ .name::after {
+  left: 0;
+}
+
 .name:active::after {
   background: var(--bs-hover);
+}
+
+/* The lit row is the page already showing, so hovering it keeps one even fill. */
+.row[data-current] .name:is(:hover, :active)::after {
+  background: none;
 }
 
 .name:focus-visible {

@@ -297,19 +297,20 @@ level the toggle's glyph sits at the gutter. In a flat list (a location's
 "Locations" section, search results, the move sheet) there is no toggle and
 the type icon sits at the gutter. The list says which it is. In a tree,
 everything left of the type icon, the indent included, is the fold area: it
-expands or collapses in place, and on a row with nothing inside it does
-nothing. The icon and everything right of it opens the location. Each part
-fills on its own, the row's full height. No summary in the
+expands or collapses in place. The icon and everything right of it opens the
+location, and on a row with nothing to fold so does the fold area, so the whole
+row opens it. Each part fills on its own, the row's full height. The lit
+(`highlight`) row keeps that one fill on hover. No summary in the
 tree. On `/search` the matched parts of its name are marked with
 `highlight`, as in an item row.
 
 **Tree item row** (`TreeItemRow`). On `/` and in the location pane, an open
 location lists the items kept directly in it after the locations inside it,
-one level deeper. The row is a location row's shape: the empty fold area,
+one level deeper. The row is a location row's shape: the fold area with nothing to fold,
 the item's photo at 20px with `radius-sm` (or, with none, a `point-filled` dot in
 `muted`, since `package` would pass for a bin), the
 name, and the quantity as "×3" in `muted` at the right when it is more than
-one. Everything right of the fold area opens the item. A location with items
+one. The whole row opens the item, the fold area included. A location with items
 but no locations inside can be expanded, to show them.
 
 In a location's "Locations" section, and on `/` while every branch is
