@@ -151,12 +151,14 @@ visitor has no Inbox, and "Sign in" in Settings' place.
   all-caps or letter spacing) and `touch-min` high when it links to a page.
 - Views is lit on `/views`. On `/views/{view}` only that view is lit. The
   Inbox is not repeated among the views.
-- The Binsight bin mark (`BrandMark` and favicon) sits on a transparent
-  ground with an `accent` lid and `label` sticker: an `ink` body in light
-  mode, and a `control-border` body in dark mode, so the bin's shape shows
-  against the dark ground. A browser that cannot show the SVG favicon gets
-  `favicon.png`: the bin alone, no tile, its body outlined in `label` so it
-  reads on light and dark tab bars.
+- The Binsight bin mark (`BrandMark`) sits on a transparent ground with an
+  `accent` lid and `label` sticker: an `ink` body in light mode, and a
+  `control-border` body in dark mode, so the bin's shape shows against the
+  dark ground.
+- The favicon is the same bin with no tile, its `ink` body outlined in
+  `label` so it reads on a dark tab bar; in light mode the outline is
+  dropped. `favicon.png` draws the outlined bin for browsers that cannot
+  show an SVG favicon.
 
 ## Page templates
 
