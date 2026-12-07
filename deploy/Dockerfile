@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Built from the repository root: docker build -f deploy/Dockerfile .
 
-FROM node:26.13.1-slim AS frontend
+FROM node:26.14.0-slim AS frontend
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
