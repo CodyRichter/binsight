@@ -19,10 +19,16 @@ test.each([
     expect(screen.getByText("sam")).toBeVisible();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Data" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/insurance");
-    for (const admins of ["Accounts", "MCP credentials", "Labels", "Backups"]) {
+    expect(screen.getByRole("link", { name: "Insurance list" })).toHaveAttribute(
+      "href",
+      "/insurance",
+    );
+    for (const admins of ["Labels", "Backups"]) {
       expect(screen.queryByRole("heading", { name: admins })).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole("button", { name: "Choose file" })).not.toBeInTheDocument();
+    for (const admins of ["Add account", "Add MCP credential", "Import from CSV"]) {
+      expect(screen.queryByRole("button", { name: admins })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole("link", { name: "Export everything" })).not.toBeInTheDocument();
   },
 );

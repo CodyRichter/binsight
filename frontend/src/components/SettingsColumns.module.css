@@ -1,0 +1,27 @@
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  max-width: calc(1440px + 2 * var(--bs-gutter));
+  padding: var(--bs-space-xl) var(--bs-gutter) 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  min-width: 0;
+}
+
+.column:empty {
+  display: none;
+}
+
+@media (width >= 75em) {
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 80px;
+    align-items: start;
+  }
+}

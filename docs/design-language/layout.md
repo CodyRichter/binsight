@@ -336,46 +336,45 @@ goes back, or home when `/scan` was the first page.
    width of the column. A toast shows above it.
 
 **Settings** (`/settings`, signed in only). Header ("Settings"), then
-list sections of setting rows, each on its panel, in this order: "Your
-account", "Accounts", "MCP credentials", "Labels", "Data" and "Backups".
-There are only two levels: the page title and its sections. A section with
-no rows for this account is left out, except "MCP credentials", whose
-action is the only way to add to it: empty, its panel holds the one row
-"Add MCP credential".
+sections: "Access" and "Data", then "Backups" and "Labels", in two equal
+columns 80px apart from 75em and one after the other below it, 44px between
+sections. Each part shows a picture of the thing, how it is now, and what
+can be done to it, all touching (Setting state). Nothing opens a sheet: a
+form opens in place under the button that asks for it, and the same button
+or Cancel closes it. "Access" and "Data" are for every role; the rest is an
+admin's only.
 
-"Your account" comes first, for every role: a row named by the username,
-its role ("Edit") as the detail, holding a default "Sign out"; then
-"Password" with a default "Change" button that opens the "Change password"
-sheet (current password, then the new one twice). "Data" starts with
-"Insurance list", for every role, holding a default "Open" button that
-opens `/insurance`. Everything else is an admin's only.
+"Access" starts with this account: a large mark, the username, its role
+("Edit") and slim "Change password" and "Sign out". The password form holds
+the current password and the new one. For an admin a fold list follows, of
+everyone else and then the MCP credentials. An account's detail is its role;
+it unfolds to the role as a segmented control, which changes it at once,
+"Set password", which opens a form, and "Delete account". A credential's
+detail is "MCP credential" and it unfolds to "Revoke". Deleting and revoking
+ask in a dialog first. Under the list, quiet "Add account" (Username,
+Password and the role, View chosen) and "Add MCP credential" (Name, then the
+command, shown once).
 
-"Accounts", whose action is "Add account": one setting row per account,
-its username as the name, "You" as the detail on the account signed in,
-and its role ("View", "Edit", "Admin") as a chosen value. Tapping the role opens a sheet titled with the username: the three
-roles as name rows, the current one checked, picking one changes it at
-once; then the new password twice and a default "Set password" button;
-then a `danger` "Delete account", which closes the sheet and asks in a
-dialog. "Add account" opens a sheet with Username, the password twice and
-the three role rows, View checked, and a primary "Add".
+"Data" is one row of default buttons: "Insurance list", for every role,
+which opens `/insurance`; and for an admin "Export everything", which
+downloads the zip, and "Import from CSV", which opens the file picker. The
+import runs at once and says "Imported {n} items into {m} new locations" (or
+just "Imported {n} items"), with Undo. A file with rows that can't be
+imported opens the "Can't import" sheet: one value row per problem, named
+"Row {n}" and holding "{column}: {message}", then a strong "Close". Any other
+refusal is the usual toast with Retry.
 
-"Data" then has two more setting rows for an admin. "Export
-everything" holds a default "Download" button that downloads the zip.
-"Import from CSV" holds a default "Choose file" button that opens the file
-picker; the import runs at once and says "Imported {n} items into {m} new
-locations" (or just "Imported {n} items"), with Undo. A file with rows that
-can't be imported opens the "Can't import" sheet: one value row per
-problem, named "Row {n}" and holding "{column}: {message}", then a primary
-"Close". Any other refusal is the usual toast with Retry.
+"Backups" is a day grid of the last 14 days, the newest backup's day chosen,
+beside "Backed up today, 9:20 PM" ("Backed up Nov 18, 2026, 3:00 AM" for
+another day) and its size ("12.4 MB"). Earlier ones from the same day are
+each a line, "Also 3:00 AM, 12.4 MB". Slim "Back up now" takes one, which
+then shows as the newest, with no toast, since there is nothing to undo.
+With none it says "No backups yet". Restoring is not in the app; it is done
+on the server.
 
-"Labels" holds one value row, "Print address" (below, under Labels).
-
-"Backups", last, has the action "Back up now". Its
-setting rows are the backups kept, newest first, each named by when it was
-taken in the owner's date and time format ("Nov 18, 2026, 3:00 AM") and
-holding its size ("12.4 MB") as plain text. Backing up adds the new row at the top with
-no toast, since there is nothing to undo. Restoring is not in the app; it
-is done on the server.
+"Labels" is a label from the home as it prints, a bin's if there is one,
+beside "Print address". Slim "Save" and "Cancel" are there only while the
+address differs from the saved one.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
 `/locations/{id}/sheet`). A page made to be printed, outside the frame: no

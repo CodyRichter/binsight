@@ -13,15 +13,15 @@ function listTools(request: APIRequestContext, secret: string) {
 }
 
 function credentialRow(page: Page, name: string) {
-  return page.locator("#content li").filter({ hasText: name });
+  return page.getByRole("listitem").filter({ hasText: name });
 }
 
 async function addCredential(page: Page, name: string): Promise<string> {
   await page.getByRole("button", { name: "Add MCP credential" }).click();
-  const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Name").fill(name);
-  await sheet.getByRole("button", { name: "Add" }).click();
-  const command = await sheet.getByLabel("Command").inputValue();
+  const form = page.getByRole("form", { name: "Add MCP credential" });
+  await form.getByLabel("Name").fill(name);
+  await form.getByRole("button", { name: "Add MCP credential" }).click();
+  const command = await page.getByLabel("Command").inputValue();
   const secret = /Bearer ([^"]+)"/.exec(command)?.[1];
   expect(command).toContain("/mcp ");
   expect(secret).toBeTruthy();
@@ -40,6 +40,7 @@ test("an MCP credential lets Claude in until it is revoked", async ({ page }) =>
   await expect(credentialRow(page, name)).toBeVisible();
   await expect(page.getByText(secret)).toHaveCount(0);
 
+  await credentialRow(page, name).getByText(name).click();
   await credentialRow(page, name).getByRole("button", { name: "Revoke" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
   await expect(credentialRow(page, name)).toHaveCount(0);
@@ -48,13 +49,13 @@ test("an MCP credential lets Claude in until it is revoked", async ({ page }) =>
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 });
 
-test("an MCP credential with no name keeps the sheet open with the field's error", async ({
+test("an MCP credential with no name keeps the form open with the field's error", async ({
   page,
 }) => {
   await openAtPhoneWidth(page, "/settings");
   await page.getByRole("button", { name: "Add MCP credential" }).click();
-  const sheet = page.getByRole("dialog");
-  await sheet.getByRole("button", { name: "Add" }).click();
-  await expect(sheet.getByLabel("Name")).toHaveAccessibleDescription(/\S/);
-  await expect(sheet.getByLabel("Name")).toBeVisible();
+  const form = page.getByRole("form", { name: "Add MCP credential" });
+  await form.getByRole("button", { name: "Add MCP credential" }).click();
+  await expect(form.getByLabel("Name")).toHaveAccessibleDescription(/\S/);
+  await expect(form.getByLabel("Name")).toBeVisible();
 });

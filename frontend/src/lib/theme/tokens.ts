@@ -50,6 +50,7 @@ export const fontFamilies = {
 export const typeStyles = {
   "text-title": { size: "1.75rem", lineHeight: "2.25rem", weight: 700 },
   "text-title-phone": { size: "1.625rem", lineHeight: "2rem", weight: 700 },
+  "text-state": { size: "1.25rem", lineHeight: "1.75rem", weight: 650 },
   "text-heading": { size: "1.125rem", lineHeight: "1.5rem", weight: 700 },
   "text-body-strong": { size: "1rem", lineHeight: "1.5rem", weight: 650 },
   "text-body": { size: "1rem", lineHeight: "1.5rem", weight: 400 },

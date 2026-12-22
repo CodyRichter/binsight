@@ -90,11 +90,12 @@ test("a View account sees the private details but nothing to change", async ({
   await expect(page.getByRole("button", { name: "Name: HDMI cable" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Move" })).toHaveCount(0);
   await page.goto("/settings");
-  const ownRow = page.locator("#content li").filter({ hasText: viewer });
-  await expect(ownRow).toContainText("View");
-  await expect(ownRow.getByRole("button", { name: "Sign out" })).toBeVisible();
+  const access = page.getByRole("region", { name: "Access" });
+  await expect(access.getByText(viewer)).toBeVisible();
+  await expect(access.getByText("View", { exact: true })).toBeVisible();
+  await expect(access.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Data" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Accounts" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add account" })).toHaveCount(0);
 });
 
 test("an admin adds an Edit account, which can add to a bin and is named in its history", async ({
@@ -112,13 +113,12 @@ test("an admin adds an Edit account, which can add to a bin and is named in its 
   const admin = await adminContext.newPage();
   await openAtPhoneWidth(admin, "/settings");
   await admin.getByRole("button", { name: "Add account" }).click();
-  const sheet = admin.getByRole("dialog", { name: "Add account" });
-  await sheet.getByLabel("Username").fill(editor);
-  await sheet.getByLabel("Password", { exact: true }).fill(accountPassword);
-  await sheet.getByLabel("Repeat password").fill(accountPassword);
-  await sheet.getByRole("button", { name: "Edit", exact: true }).click();
-  await sheet.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(admin.getByRole("button", { name: `${editor}'s role: Edit` })).toBeVisible();
+  const form = admin.getByRole("form", { name: "Add account" });
+  await form.getByLabel("Username").fill(editor);
+  await form.getByLabel("Password", { exact: true }).fill(accountPassword);
+  await form.getByText("Edit", { exact: true }).click();
+  await form.getByRole("button", { name: "Add account" }).click();
+  await expect(admin.getByRole("listitem").filter({ hasText: editor })).toContainText("Edit");
 
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
   await page.getByRole("link", { name: "Sign in" }).click();
@@ -139,4 +139,37 @@ test("an admin adds an Edit account, which can add to a bin and is named in its 
   await admin.goto(drill);
   await expect(admin.getByText(new RegExp(`· ${editor}$`))).toBeVisible();
   await adminContext.close();
+});
+
+test("an admin changes someone's role and password in place, and deletes the account after asking", async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
+  const username = await addAccount(admin, "viewer");
+  await page.context().addCookies((await admin.storageState()).cookies);
+  await admin.dispose();
+  await openAtPhoneWidth(page, "/settings");
+  const person = page.getByRole("listitem").filter({ hasText: username });
+  await person.getByText(username).click();
+  await person.getByText("Edit", { exact: true }).click();
+  await expect(person.getByText("Edit", { exact: true })).toHaveCount(2);
+  await person.getByRole("button", { name: "Set password" }).click();
+  const form = person.getByRole("form", { name: "Set password" });
+  await form.getByLabel("New password").fill("another long horse");
+  await form.getByRole("button", { name: "Show password" }).click();
+  await expect(form.getByLabel("New password")).toHaveAttribute("type", "text");
+  await form.getByRole("button", { name: "Set password" }).click();
+  await expect(form).toHaveCount(0);
+  const signedIn = await playwright.request.newContext({ baseURL });
+  const answer = await signedIn.post("/api/auth/sign-in", {
+    data: { username, password: "another long horse" },
+  });
+  expect(((await answer.json()) as { account: { role: string } }).account.role).toBe("editor");
+  await signedIn.dispose();
+
+  await person.getByRole("button", { name: "Delete account" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(person).toHaveCount(0);
 });

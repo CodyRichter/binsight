@@ -33,6 +33,7 @@ export function ControlsSpecimen() {
         </Button>
         <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>
         <Button variant="quiet">Add several</Button>
+        <Button variant="risky">Delete account</Button>
         <Button variant="danger">Delete forever</Button>
         <Button disabled>Move</Button>
       </Group>

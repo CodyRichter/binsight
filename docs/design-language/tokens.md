@@ -26,7 +26,7 @@ theme in the same change, before it is used.
 | `inverse`        | `#14171a` | `#eef0f1` | The strong button, a ticked box, a pressed chip, toasts, the selection bar, count badges. |
 | `on-inverse`     | `#ffffff` | `#1b1e21` | Text and icons on `inverse`. |
 | `label`          | `#ffffff` | `#e9ebe6` | The label on the brand mark's bin. Stays paper-white in dark. |
-| `danger`         | `#b3261e` | `#ff8a80` | Missing status, field errors, destructive menu items. Also the fill of the destructive dialog button. |
+| `danger`         | `#b3261e` | `#ff8a80` | Missing status, field errors, destructive menu items and buttons. Also the fill of the destructive dialog button. |
 | `on-danger`      | `#ffffff` | `#14171a` | Text on a `danger` fill. |
 | `out`            | `#1f5fbf` | `#8ab4ff` | Out status. |
 | `scrim`          | `rgba(20,23,26,0.45)` | `rgba(0,0,0,0.6)` | Dimmed page behind a sheet or dialog. |
@@ -53,6 +53,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-title`       | 28 / 36     | 700    | The page title, once per page: the thing's own name. |
 | `text-title-phone` | 26 / 32     | 700    | The same under 48em. |
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
+| `text-state`       | 20 / 28     | 650    | What a part of Settings is now: who is signed in, the last backup. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
 | `text-tree`        | 15 / 20     | 400    | Names in the location pane, and nowhere else. |

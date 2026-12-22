@@ -8,6 +8,7 @@ import {
   RowsSpecimen,
   TilesSpecimen,
   TokensSpecimen,
+  SettingsSpecimen,
   ValuesSpecimen,
 } from "@/features/design";
 
@@ -22,6 +23,7 @@ export function DesignPage() {
       <RowsSpecimen />
       <HeaderSpecimen />
       <ValuesSpecimen />
+      <SettingsSpecimen />
       <PageStatesSpecimen />
     </DesignFrame>
   );

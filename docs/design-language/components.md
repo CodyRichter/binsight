@@ -16,6 +16,7 @@ parts; they live in `frontend/src/components/`.
 | Strong  | `inverse` fill | The page's main action, or the one that finishes a form. At most one in sight, not counting Add. |
 | Default | `fill` | Every other action on the page's subject. |
 | Quiet   | `ink` text, no fill until hovered | An action on one part of a page, Cancel, Scan in the top bar, "Add detail". |
+| Risky   | `danger` text on `fill` | Something that can't be undone, in Settings. It asks in a dialog first. |
 | Danger  | `danger` fill | The confirming button in a dialog. Nowhere else. |
 
 A quiet button with an action that adds starts with `plus`; otherwise an
@@ -190,10 +191,10 @@ allow the camera in the browser's settings. Only a label address counts as
 a code.
 
 A value shown only once, such as an MCP credential's secret, is a read-only
-text field holding what the owner will paste, with a default "Copy" button
+text field holding what the owner will paste, with a strong "Copy" button
 (left out where the browser has no clipboard), the single small line in
-settings saying it is not shown again, and a primary "Done". Copy's label
-becomes "Copied" until the sheet closes: the one narration allowed, since a
+settings saying it is not shown again, and "Done". Copy's label
+becomes "Copied" until the form closes: the one narration allowed, since a
 copy changes nothing on screen.
 
 The title sits at the gutter and Close is a `touch-min` icon button with its
@@ -332,33 +333,47 @@ gutter, each a 24px `ink` icon with no word under it, named by its words
 fill and is pressed. It shows at most 60; when more match, a `muted`
 `text-small` line under it says "60 of {n} shown. Keep typing to narrow."
 
-**Chosen value** (`ChosenValue`). A value row's value that is picked in a
-sheet rather than typed: it reads as editable text does at rest, with the
-same invitation when empty, and tapping it opens the sheet.
+**Setting state** (`SettingState`). One part of Settings: a picture of it
+(an account's mark, the day grid, a label), and beside it how it is now in
+`text-state`, any more in `text-small` `muted`, then its slim buttons or its
+field. `space-xl` between picture and words. Under 48em the picture sits
+above the words, except a mark, which stays beside them `space-lg` away.
 
-**Setting row** (`SettingRow`). An action or a short value in Settings, on
-one line: the name in `text-body-strong`, an optional `text-small` `muted`
-detail beside it after a `·` when it fits and under it when it does not,
-and one control at the row's right edge: a default button, a chosen
-value, or plain `text-small` `muted` text. `touch-min` high. Its button is
-drawn 32px high and at least 104px wide, its label in `text-small` at 650,
-so a column of them reads as one; its tap area grows to `touch-min`.
-`space-md` between the text and the control. A
-long name wraps; the control never moves off screen. A long typed value,
-such as the print address, is a value row instead.
+**Mark** (`Mark`). Stands for a person or a credential, which have no photo:
+the first letter in capitals, or a 22px icon, on a `fill` square, 48px with
+the photo radius, or 88px with a 36px letter for the account signed in.
 
-**Value row.** A name and its value, for the Record and Settings templates.
+**Fold list** (`FoldList`, `Fold`). Names that unfold in place to what can be
+done to each: a mark, the name in `text-body-strong` over a `text-small`
+`muted` detail, and an 18px `chevron-down` right after the words that turns
+when open. The fill on hover reaches past the mark, which sits at the
+section's edge; what unfolds lines up with the name.
+
+**In-place form** (`InPlaceForm`). A few fields opened under the button that
+asks for them, at most 340px wide, with a slim strong button that says what
+it does and a quiet Cancel. Its first field is focused.
+
+**Password field** (`PasswordField`). A new password typed once, with "Show"
+at the field's right, which becomes "Hide". The first admin's is typed twice
+instead, since nobody else could set it again.
+
+**Day grid** (`DayGrid`). The last two weeks as two rows of 40px squares
+under their weekdays, `space-xs` apart, filling the width on a phone. A day
+that holds something is a `fill` button, the chosen one `inverse`; a day that
+holds nothing is a plain `muted` number and can't be picked.
+
+**Value row** (`ValueRow`). A name and its value, in a list of them, such as an
+import's problems.
 The name in `text-small` `muted` above the value, `space-xs` apart, with
 `space-sm` above and below; the value in `ink` as editable text or one
 control. The name is never heavier than its value. An editable text value
 takes its line height; a button or switch keeps `touch-min`.
 
 **List section** (`ListSection`). Rows on a page: a `text-heading` noun
-("Items"), its count in `text-small` and at most one quiet action, all side
-by side, over the rows. A row's text starts at the gutter and its fill reaches
+("Items") and its count in `text-small`, side by side, over the rows; a printed
+group's code is at the other end of that line. A row's text starts at the gutter and its fill reaches
 `space-md` past it on both sides, with `radius-md` and no hairline. Rows stop
-at `list-max`. An empty section is left out, unless its action is the only
-way to add to it: then the action is its one row and the header has none. The
+at `list-max`. An empty section is left out, except on a print page. The
 one list of a List page has no header, since the page title names it. Inside
 a sheet or a section, rows start at its edge in the same way. In a sheet's own rows, the location pane and on a print page the rows are bare: they keep
 the place's own edges, with hairlines between them, but for the pane's.

@@ -8,3 +8,4 @@ export { RowsSpecimen } from "./RowsSpecimen";
 export { TilesSpecimen } from "./TilesSpecimen";
 export { TokensSpecimen } from "./TokensSpecimen";
 export { ValuesSpecimen } from "./ValuesSpecimen";
+export { SettingsSpecimen } from "./SettingsSpecimen";

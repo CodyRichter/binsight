@@ -16,12 +16,10 @@ export function ListSection(props: ListSectionProps) {
   const { title, count, action, bare, inset, children } = props;
   const edges = inset ? classes.inset : classes.open;
   const rows = bare ? classes.rows : `${classes.rows} ${edges}`;
-  const empty = Children.count(children) === 0;
   if (title === undefined) {
-    if (empty) return null;
+    if (Children.count(children) === 0) return null;
     return <ul className={rows}>{children}</ul>;
   }
-  // A section shown while empty is one whose action is the only way to add to it.
   return (
     <section className={classes.section}>
       <div className={bare ? `${classes.header} ${classes.ruled}` : classes.header}>
@@ -29,9 +27,9 @@ export function ListSection(props: ListSectionProps) {
           {title}
           {count !== undefined && <small className={classes.count}>{count}</small>}
         </h2>
-        {!empty && action}
+        {action}
       </div>
-      <ul className={rows}>{empty ? <li className={classes.actionRow}>{action}</li> : children}</ul>
+      <ul className={rows}>{children}</ul>
     </section>
   );
 }

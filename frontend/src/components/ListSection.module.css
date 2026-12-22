@@ -2,7 +2,6 @@
   padding-top: var(--bs-space-2xl);
 }
 
-/* The heading is its 24px line; an action keeps its touch-min tap area by reaching past it. */
 .header {
   display: flex;
   align-items: center;
@@ -10,21 +9,6 @@
   min-height: var(--bs-text-heading-line-height);
   margin-bottom: var(--bs-space-sm);
   padding: 0 var(--bs-gutter);
-}
-
-/* Beside the title it belongs to, never across the page from it. */
-.header:not(.ruled) > :global(.mantine-Button-root) {
-  position: relative;
-  overflow: visible;
-  height: 32px;
-  margin-block: calc((var(--bs-text-heading-line-height) - 32px) / 2);
-  padding-inline: var(--bs-space-sm);
-}
-
-.header:not(.ruled) > :global(.mantine-Button-root)::after {
-  content: "";
-  position: absolute;
-  inset: calc((32px - var(--bs-touch-min)) / 2) 0;
 }
 
 /* On a printed page a rule closes the header. */
@@ -77,14 +61,4 @@
 /* With no header, the rows follow the page's. */
 :not(.section) > .open {
   margin-top: var(--bs-space-lg);
-}
-
-.actionRow {
-  display: flex;
-  min-height: var(--bs-touch-min);
-  padding-inline: calc(var(--bs-row-inset, var(--bs-space-lg)) - var(--bs-space-sm));
-}
-
-.actionRow > :global(.mantine-Button-root) {
-  padding-inline: var(--bs-space-sm);
 }

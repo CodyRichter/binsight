@@ -38,6 +38,12 @@ const buttonKinds: Record<string, VariantColorResolverResult> = {
     hoverColor: token("on-inverse"),
     border: "none",
   },
+  risky: {
+    background: token("fill"),
+    hover: token("hover"),
+    color: token("danger"),
+    border: "none",
+  },
   danger: {
     background: token("danger"),
     hover: `color-mix(in srgb, ${token("danger")} 86%, ${token("surface")})`,

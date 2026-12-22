@@ -8,27 +8,39 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("an admin adds the print address where it is shown", async () => {
-  const fetchMock = vi.fn((_path: string, init?: RequestInit) =>
-    Promise.resolve(
-      answer(200, {
-        print_address: init?.method === "PATCH" ? "http://printer.local/print" : null,
-      }),
-    ),
-  );
+function stubBackend() {
+  const fetchMock = vi.fn((path: string, init?: RequestInit) => {
+    if (path === "/api/locations") return Promise.resolve(answer(200, { locations: [] }));
+    const saved = init?.method === "PATCH" ? "http://printer.local/print" : null;
+    return Promise.resolve(answer(200, { print_address: saved }));
+  });
   vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+test("an admin saves the print address where it is shown", async () => {
+  const fetchMock = stubBackend();
   const { user } = renderWithTheme(<LabelPrintingSection />);
-  await user.click(
-    await screen.findByRole("button", {
-      name: "Print address: Add, to print labels from the app",
-    }),
+  const field = await screen.findByRole("textbox", { name: "Print address" });
+  expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  await user.type(field, "http://printer.local/print");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await vi.waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument(),
   );
-  await user.type(
-    screen.getByRole("textbox", { name: "Print address" }),
-    "http://printer.local/print{Enter}",
+  expect(screen.getByRole("textbox", { name: "Print address" })).toHaveValue(
+    "http://printer.local/print",
   );
-  expect(await screen.findByText("http://printer.local/print")).toBeVisible();
-  const [, init] = fetchMock.mock.calls.at(-1) ?? [];
-  expect(init?.method).toBe("PATCH");
+  const [, init] = fetchMock.mock.calls.find(([, sent]) => sent?.method === "PATCH") ?? [];
   expect(JSON.parse(String(init?.body))).toEqual({ print_address: "http://printer.local/print" });
+});
+
+test("Cancel puts the saved print address back without sending anything", async () => {
+  const fetchMock = stubBackend();
+  const { user } = renderWithTheme(<LabelPrintingSection />);
+  const field = await screen.findByRole("textbox", { name: "Print address" });
+  await user.type(field, "http://wrong");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(field).toHaveValue("");
+  expect(fetchMock.mock.calls.every(([, init]) => init?.method !== "PATCH")).toBe(true);
 });

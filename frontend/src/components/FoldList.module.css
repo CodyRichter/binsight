@@ -1,0 +1,72 @@
+/* The fill reaches past the mark, so the mark starts at the section's edge. */
+.list {
+  margin: 0 0 0 calc(-1 * var(--bs-space-sm));
+  padding: 0;
+  list-style: none;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-md);
+  max-width: 100%;
+  padding: var(--bs-space-sm) 14px var(--bs-space-sm) var(--bs-space-sm);
+  border-radius: var(--bs-radius-lg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:active {
+  background: var(--bs-fill);
+}
+
+@media (hover: hover) {
+  .summary:hover {
+    background: var(--bs-fill);
+  }
+
+  .summary:hover > :first-child {
+    background: var(--bs-surface);
+  }
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  display: block;
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+.detail {
+  display: block;
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+}
+
+.chevron {
+  flex: none;
+  color: var(--bs-muted);
+  transition: transform 120ms ease-out;
+}
+
+.fold[open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Under the name, past the mark and its gap. */
+.inside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bs-space-md);
+  padding: var(--bs-space-xs) 0 var(--bs-space-md)
+    calc(48px + var(--bs-space-sm) + var(--bs-space-md));
+}
