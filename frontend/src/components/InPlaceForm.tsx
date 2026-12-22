@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import type { FormEvent, ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ButtonRow } from "./ButtonRow";
 import classes from "./InPlaceForm.module.css";
 
@@ -13,8 +13,20 @@ interface InPlaceFormProps {
   children: ReactNode;
 }
 
+/** Gives focus back to what had it before the form opened, unless it has moved elsewhere since. */
+function useFocusBack() {
+  const [opener] = useState(() => document.activeElement);
+  useEffect(
+    () => () => {
+      if (document.activeElement === document.body && opener instanceof HTMLElement) opener.focus();
+    },
+    [opener],
+  );
+}
+
 /** A few fields opened under the button that asks for them, with their own two buttons. */
 export function InPlaceForm({ label, submit, onSubmit, onCancel, children }: InPlaceFormProps) {
+  useFocusBack();
   const send = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();

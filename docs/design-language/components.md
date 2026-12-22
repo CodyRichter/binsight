@@ -351,7 +351,8 @@ section's edge; what unfolds lines up with the name.
 
 **In-place form** (`InPlaceForm`). A few fields opened under the button that
 asks for them, at most 340px wide, with a slim strong button that says what
-it does and a quiet Cancel. Its first field is focused.
+it does and a quiet Cancel. Its first field is focused, and closing it gives
+focus back to the button.
 
 **Password field** (`PasswordField`). A new password typed once, with "Show"
 at the field's right, which becomes "Hide". The first admin's is typed twice
