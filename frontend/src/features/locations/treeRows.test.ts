@@ -1,23 +1,16 @@
 import { expect, test } from "vitest";
 import type { Item } from "@/features/items";
+import { sampleLocation } from "@/lib/testing/sampleLocation";
 import { treeRows, type TreeRow } from "./treeRows";
 import type { Location } from "./useLocations";
 
 function location(id: string, parentId: string | null): Location {
-  return {
-    id,
-    name: id,
-    type: parentId ? "bin" : "site",
-    parent_id: parentId,
-    summary: null,
-    icon: null,
-    own_item_id: null,
-    path: [],
-    direct_item_count: 0,
-    photo_url: null,
-    deleted_at: null,
-    item_count: 0,
-  };
+  return sampleLocation({ id, type: parentId ? "bin" : "site", parent_id: parentId });
+}
+
+/** The rows in the order they read down the tree. */
+function down(rows: TreeRow[]): TreeRow[] {
+  return rows.flatMap((row) => (row.kind === "location" ? [row, ...down(row.inside)] : [row]));
 }
 
 const home = [
@@ -28,7 +21,11 @@ const home = [
 ];
 
 function shown(open: string[]) {
-  return treeRows(home, new Set(open)).map((row) => [nameOf(row), row.depth, expandedOf(row)]);
+  return down(treeRows(home, new Set(open))).map((row) => [
+    nameOf(row),
+    row.depth,
+    expandedOf(row),
+  ]);
 }
 
 function nameOf(row: TreeRow) {
@@ -77,7 +74,7 @@ test("listing items, an open location shows its items after the locations inside
     ["garage", [{ name: "Drill" } as Item]],
     ["cabin", [{ name: "Kettle" } as Item]],
   ]);
-  const rows = treeRows(stocked, new Set(["home", "garage", "cabin"]), itemsIn);
+  const rows = down(treeRows(stocked, new Set(["home", "garage", "cabin"]), itemsIn));
   expect(rows.map((row) => [row.kind, nameOf(row), row.depth])).toEqual([
     ["location", "home", 0],
     ["location", "garage", 1],

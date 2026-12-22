@@ -17,19 +17,7 @@
   align-items: center;
   gap: var(--bs-space-sm);
   height: var(--bs-bar-height);
-  padding-inline: calc(var(--bs-space-lg) - (40px - 24px) / 2) var(--bs-space-lg);
-  border-bottom: 1px solid var(--bs-hairline);
-}
-
-.bar :global(.mantine-ActionIcon-root) {
-  position: relative;
-  overflow: visible;
-}
-
-.bar :global(.mantine-ActionIcon-root)::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
+  padding-inline: calc(var(--bs-space-lg) + (24px - var(--bs-touch-min)) / 2) var(--bs-space-lg);
 }
 
 .work {
@@ -54,6 +42,5 @@
   left: 0;
   padding: var(--bs-space-lg) var(--bs-space-lg)
     calc(var(--bs-space-lg) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--bs-hairline);
-  background: var(--bs-ground);
+  background: var(--bs-surface);
 }

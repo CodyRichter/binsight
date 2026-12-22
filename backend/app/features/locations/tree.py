@@ -1,4 +1,6 @@
 from collections import defaultdict
+from collections.abc import Iterator, Mapping
+from itertools import islice
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,6 +9,8 @@ from app import models
 from app.core.errors import AppError
 from app.features.attachments import service as attachments
 from app.features.locations.schemas import Location, PathStep
+
+TILE_PHOTOS = 3
 
 
 def location_record(session: Session, location_id: str) -> models.Location:
@@ -40,6 +44,19 @@ def path(session: Session, location: models.Location) -> list[PathStep]:
     return steps[::-1]
 
 
+def _tile_photos(
+    row: models.Location,
+    children: Mapping[str, list[models.Location]],
+    pictures: attachments.LocationPictures,
+) -> Iterator[str]:
+    """The location's own picture, then those of its items, then of the locations inside it."""
+    if own := pictures.of(row.id):
+        yield own
+    yield from pictures.items.get(row.id, [])
+    for child in children[row.id]:
+        yield from _tile_photos(child, children, pictures)
+
+
 def all_locations(session: Session) -> list[Location]:
     """Every location, deleted ones included, siblings in their order."""
     # Counts are computed on load, so rows already in the session are reloaded.
@@ -49,7 +66,7 @@ def all_locations(session: Session) -> list[Location]:
         .execution_options(populate_existing=True)
     )
     rows = list(session.scalars(query))
-    photos = attachments.location_photo_urls(session)
+    pictures = attachments.location_pictures(session)
     children: defaultdict[str, list[models.Location]] = defaultdict(list)
     for row in rows:
         if row.parent_id is not None and row.deleted_at is None:
@@ -72,7 +89,10 @@ def all_locations(session: Session) -> list[Location]:
             path=path(session, row),
             direct_item_count=row.direct_item_count,
             item_count=item_count(row),
-            photo_url=photos.get(row.id),
+            photo_url=pictures.photos.get(row.id),
+            picture_url=pictures.of(row.id),
+            tile_photo_urls=list(islice(_tile_photos(row, children, pictures), TILE_PHOTOS)),
+            direct_photo_urls=pictures.items.get(row.id, [])[:TILE_PHOTOS],
             deleted_at=row.deleted_at,
         )
         for row in rows

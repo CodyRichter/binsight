@@ -9,7 +9,7 @@ import { categoriesKey, tagsKey } from "./useNames";
 export function useDetailChange(item: Item): (changes: ItemChanges, message: string) => void {
   const queryClient = useQueryClient();
   const undo = useUndo();
-  const { mutate } = useSendChange();
+  const { mutateAsync } = useSendChange();
   const show = (shown: Partial<Item>) =>
     queryClient.setQueryData<Item>(
       itemKey(item.id),
@@ -18,21 +18,19 @@ export function useDetailChange(item: Item): (changes: ItemChanges, message: str
   const change = (changes: ItemChanges, message: string) => {
     const before = queryClient.getQueryData<Item>(itemKey(item.id)) ?? item;
     show(changes as Partial<Item>);
-    mutate(
-      { id: item.id, changes },
-      {
-        onSuccess: (updated) =>
-          showToast({ message, onUndo: () => undo(updated.history_entry_id) }),
-        onError: (error) => {
+    // The control that asked can leave the page at once, and callbacks given to mutate leave with it.
+    void mutateAsync({ id: item.id, changes })
+      .then(
+        (updated) => showToast({ message, onUndo: () => undo(updated.history_entry_id) }),
+        (error: Error) => {
           show(before);
           showToast({ message: error.message, onRetry: () => change(changes, message) });
         },
-        onSettled: () => {
-          void queryClient.invalidateQueries({ queryKey: categoriesKey });
-          void queryClient.invalidateQueries({ queryKey: tagsKey });
-        },
-      },
-    );
+      )
+      .finally(() => {
+        void queryClient.invalidateQueries({ queryKey: categoriesKey });
+        void queryClient.invalidateQueries({ queryKey: tagsKey });
+      });
   };
   return change;
 }

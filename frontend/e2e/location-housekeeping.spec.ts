@@ -35,7 +35,7 @@ test("renaming a location and giving it a summary, in place", async ({ page }) =
   await page.getByRole("textbox", { name: "Name" }).press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(renamed);
   await expect(page.getByRole("status").filter({ hasText: `Renamed to ${renamed}` })).toBeVisible();
-  await page.getByRole("button", { name: /^Summary/ }).click();
+  await page.getByRole("button", { name: "Add summary" }).click();
   await page.getByRole("textbox", { name: "Summary" }).fill("spare network cables");
   await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await expect(page.getByRole("status").filter({ hasText: "Summary changed" })).toBeVisible();
@@ -98,24 +98,39 @@ test("a deleted bin's label says so and restores it", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Move", exact: true })).toBeVisible();
 });
 
-test("dragging a bin above another keeps the new order", async ({ page }) => {
+test("dragging a bin above another in the tree, or Alt with the arrows, keeps the new order", async ({
+  page,
+}) => {
   const { shelf, fullName, otherName } = await shelfOfTwoBins(page);
-  await openAtPhoneWidth(page, `/locations/${shelf}`);
-  const names = page.getByRole("list").getByRole("link", { name: /Cables|Tools/ });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/locations/${shelf}`);
+  const tree = page.getByRole("complementary", { name: "Locations" });
+  const shelfRow = tree.getByRole("listitem").filter({
+    has: page.locator('[aria-current="page"]'),
+  });
+  await shelfRow.getByRole("button", { name: /^Expand/ }).click();
+  const names = tree.getByRole("link", { name: new RegExp(`^(${fullName}|${otherName})$`) });
   await expect(names).toHaveText([fullName, otherName]);
-  const handle = page.getByRole("button", { name: `Reorder ${otherName}` });
-  await handle.focus();
-  const spoken = (words: string) => page.getByRole("status").filter({ hasText: words });
-  await page.keyboard.press("Space");
-  await expect(handle).toHaveAttribute("aria-pressed", "true");
-  // dnd-kit measures the rows just after pickup and ignores a key pressed before then.
-  await expect(async () => {
-    await page.keyboard.press("ArrowUp");
-    await expect(spoken(`${otherName} is now at place 1`)).toBeAttached({ timeout: 500 });
-  }).toPass();
-  await page.keyboard.press("Space");
+  const row = tree.getByRole("listitem").filter({ hasText: otherName });
+  await row.hover();
+  const from = await row.boundingBox();
+  const to = await tree.getByRole("listitem").filter({ hasText: fullName }).boundingBox();
+  if (!from || !to) throw new Error("The bins are not on screen");
+  await page.mouse.move(from.x + from.width - 12, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width - 12, to.y + to.height / 4, { steps: 6 });
+  await page.mouse.up();
   await expect(page.getByRole("status").filter({ hasText: `Moved ${otherName}` })).toBeVisible();
   await expect(names).toHaveText([otherName, fullName]);
+  await tree.getByRole("link", { name: otherName }).focus();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(names).toHaveText([fullName, otherName]);
+  await expect(tree.getByRole("link", { name: otherName })).toBeFocused();
+  const moved = page.waitForResponse((answer) => answer.url().endsWith("/reorder"));
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(names).toHaveText([otherName, fullName]);
+  await moved;
   await page.reload();
+  await shelfRow.getByRole("button", { name: /^Expand/ }).click();
   await expect(names).toHaveText([otherName, fullName]);
 });

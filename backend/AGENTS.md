@@ -80,4 +80,5 @@ Lint rules are in `../ruff.toml`. Dependencies are added with `uv add`, so
 - Add Postgres support, or a layer for swapping databases.
 - Run more than one backend process, or move the MCP server into its own.
 - Add background workers, queues or caches. One process and SQLite are fast
-  enough at this scale.
+  enough at this scale. The one kept copy is a photo's smaller sizes
+  ([decision 0031](../docs/decisions/0031-photo-sizes.md)).

@@ -1,0 +1,86 @@
+import { Checkbox } from "@mantine/core";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { LocationCode } from "./LocationCode";
+import { Photo } from "./Photo";
+import classes from "./PhotoTile.module.css";
+
+interface PhotoTileProps {
+  /** Null for an item added by photo and not named yet; it reads "Unnamed". */
+  name: string | null;
+  to: string;
+  /** Up to three; the first is the largest. */
+  photoUrls: string[];
+  /** What shows with no photo. */
+  icon: ReactNode;
+  /** The words under the name: a count, a code, a status. */
+  children?: ReactNode;
+  /** A location's code after the words, from 48em. */
+  code?: string;
+  /** Under the words, such as a quantity stepper. */
+  controls?: ReactNode;
+  /** One icon button over the photo's corner. */
+  action?: ReactNode;
+  /** Its photo steps back, as for an item that is out. */
+  dimmed?: boolean;
+  /** For bulk edit; while picking, the whole tile picks instead of opening. */
+  select?: { selected: boolean; picking: boolean; onChange: (selected: boolean) => void };
+}
+
+function pickBox(name: string, select: PhotoTileProps["select"]): ReactNode {
+  if (!select) return null;
+  return (
+    <label className={classes.pick} data-picking={select.picking || undefined}>
+      <Checkbox
+        size="sm"
+        aria-label={`Select ${name}`}
+        checked={select.selected}
+        onChange={(event) => select.onChange(event.currentTarget.checked)}
+      />
+    </label>
+  );
+}
+
+function photos({ photoUrls, icon }: PhotoTileProps): ReactNode {
+  if (photoUrls.length === 0) return icon;
+  return photoUrls.map((url) => (
+    <Photo key={url} className={classes.photo} photoUrl={url} size="tile" />
+  ));
+}
+
+function caption({ name, to, children, code }: PhotoTileProps): ReactNode {
+  return (
+    <div className={classes.caption}>
+      <Link className={classes.name} to={to} data-unnamed={name === null || undefined}>
+        {name ?? "Unnamed"}
+      </Link>
+      {children}
+      {code && (
+        <span className={classes.code}>
+          <LocationCode code={code} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** A thing shown by its photos: its name and a few words under them, all opening its page. */
+export function PhotoTile(props: PhotoTileProps) {
+  const { photoUrls, controls, action, dimmed, select } = props;
+  return (
+    <li
+      className={classes.tile}
+      data-dimmed={dimmed || undefined}
+      data-picking={select?.picking || undefined}
+      data-selected={select?.selected || undefined}
+    >
+      <div className={classes.photos} data-count={photoUrls.length}>
+        {photos(props)}
+      </div>
+      {caption(props)}
+      {controls && <div className={classes.controls}>{controls}</div>}
+      {action && <div className={classes.corner}>{action}</div>}
+      {pickBox(props.name ?? "Unnamed", select)}
+    </li>
+  );
+}

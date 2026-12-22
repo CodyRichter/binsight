@@ -22,11 +22,7 @@ test("the insurance list opens from settings with each item's details and the to
   const csv = `name,quantity,price,location,serial_number\nCamera,2,450.00,${site} > Bin 1,SN-77\n`;
   await imported(page.request, site, csv);
   await openAtPhoneWidth(page, "/settings");
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: "Insurance list" })
-    .getByRole("link", { name: "Open" })
-    .click();
+  await page.getByRole("link", { name: "Insurance list" }).click();
   await expect(page).toHaveURL(/\/insurance$/);
   const camera = page.getByRole("listitem").filter({ hasText: "Camera" });
   await expect(camera).toContainText("SN-77");

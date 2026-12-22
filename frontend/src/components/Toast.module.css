@@ -3,8 +3,11 @@
   align-items: center;
   gap: var(--bs-space-sm);
   min-height: var(--bs-touch-min);
+  width: fit-content;
+  max-width: min(100%, var(--bs-content-max));
+  margin-inline: auto;
   padding: 0 var(--bs-space-xs) 0 var(--bs-space-lg);
-  border-radius: var(--bs-radius-md);
+  border-radius: var(--bs-radius-photo);
   background: var(--bs-inverse);
   color: var(--bs-on-inverse);
   box-shadow: var(--bs-shadow-overlay);
@@ -12,7 +15,6 @@
 
 .icon {
   flex: none;
-  color: var(--bs-accent);
 }
 
 .message {
@@ -28,11 +30,13 @@
   border: 0;
   border-radius: var(--bs-radius-sm);
   background: none;
-  color: var(--bs-accent);
+  color: inherit;
   font: inherit;
   font-size: var(--bs-text-body-strong-size);
   line-height: var(--bs-text-body-strong-line-height);
   font-weight: var(--bs-text-body-strong-weight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
@@ -57,6 +61,6 @@
 
 .action:focus-visible,
 .close:focus-visible {
-  outline: 2px solid var(--bs-focus);
+  outline: 2px solid var(--bs-on-inverse);
   outline-offset: -2px;
 }

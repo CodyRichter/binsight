@@ -30,7 +30,7 @@ test("a deleted item's page says so, and Restore puts it back in its bin", async
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByText(`Restored ${name}`)).toBeVisible();
   await expect(page.getByRole("button", { name: "Move" })).toBeVisible();
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Restored");
   await page.goto(`/locations/${ids.bin}`);
   await expect(page.getByRole("link", { name })).toBeVisible();

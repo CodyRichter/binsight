@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 import { useUndo } from "@/features/history";
 import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
@@ -11,20 +10,17 @@ type NewOwnItem = components["schemas"]["NewOwnItem"];
 type ItemCreated = components["schemas"]["ItemCreated"];
 type ItemUpdated = components["schemas"]["ItemUpdated"];
 
-/** Tracks a location as an item, then opens the item so its price can be typed straight away. */
+/** Tracks a location as an item, whose details its page then shows. */
 export function useMakeOwnItem(locationId: string): () => void {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const undo = useUndo();
   const { mutate } = useMutation({
     mutationFn: () =>
       api.post<ItemCreated>("/api/items/own-item", {
         location_id: locationId,
       } satisfies NewOwnItem),
-    onSuccess: (made) => {
-      void navigate(`/items/${made.id}`);
-      showToast({ message: "Tracked as an item", onUndo: () => undo(made.history_entry_id) });
-    },
+    onSuccess: (made) =>
+      showToast({ message: "Tracked as an item", onUndo: () => undo(made.history_entry_id) }),
     onError: (error) => showToast({ message: error.message, onRetry: () => mutate() }),
     // The location's own item is the locations feature's to show.
     onSettled: () =>

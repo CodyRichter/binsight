@@ -7,7 +7,7 @@ html {
 }
 
 body {
-  background: var(--bs-ground);
+  background: var(--bs-surface);
   color: var(--bs-ink);
 }
 
@@ -18,8 +18,8 @@ body {
 }
 
 ::selection {
-  background: var(--bs-highlight);
-  color: var(--bs-ink);
+  background: var(--bs-accent);
+  color: var(--bs-on-accent);
 }
 
 .tabler-icon {
@@ -30,10 +30,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Doubled so it outranks the :root variables Mantine writes at runtime; paper keeps thumb sizes. */
+/* Doubled, here and below, so it outranks the :root variables Mantine writes at runtime. */
+:root:root {
+  --bs-slim: var(--bs-touch-min);
+  --bs-title-size: var(--bs-text-title-phone-size);
+  --bs-title-line-height: var(--bs-text-title-phone-line-height);
+}
+
+@media (width >= 48em) {
+  :root:root {
+    --bs-gutter: var(--bs-gutter-wide);
+    --bs-title-size: var(--bs-text-title-size);
+    --bs-title-line-height: var(--bs-text-title-line-height);
+  }
+}
+
+/* Paper keeps thumb sizes. */
 @media (width >= 62em) and (hover: hover) and (pointer: fine) {
   :root:root:not(:has([data-frame="print"])) {
     --bs-touch-min: var(--bs-touch-min-mouse);
+    --bs-slim: var(--bs-slim-mouse);
   }
 }
 

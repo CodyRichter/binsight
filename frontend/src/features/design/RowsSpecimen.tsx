@@ -1,8 +1,8 @@
 import { Button, Group, Stack } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
-import { CodeChip } from "@/components/CodeChip";
+import { LocationCode } from "@/components/LocationCode";
 import { EmptyState } from "@/components/EmptyState";
-import { HistoryRow } from "@/components/HistoryRow";
+import { HistoryLines } from "@/components/HistoryLines";
 import { IconGrid } from "@/components/IconGrid";
 import { LocationIcon } from "@/components/LocationIcon";
 import { ListSection } from "@/components/ListSection";
@@ -25,8 +25,8 @@ export function RowsSpecimen() {
           <Thumbnail />
           <Thumbnail locationType="bin" />
           <Thumbnail locationType="furniture" locationIcon="bike" />
-          <Thumbnail photoUrl={samplePhoto} large />
-          <CodeChip code="K7Q-4MZ" />
+          <Thumbnail photoUrl={samplePhoto} />
+          <LocationCode code="K7Q-4MZ" />
         </Group>
         <Group gap="sm">
           <StatusBadge status="out" />
@@ -43,13 +43,15 @@ export function RowsSpecimen() {
           total={212}
           onPick={() => undefined}
         />
+        <HistoryLines
+          lines={[
+            { id: "2", happened: "Quantity changed from 3 to 4", at: daysAgo(0), by: "You" },
+            { id: "1", happened: "Added", at: daysAgo(21), by: "Claude" },
+          ]}
+        />
       </Stack>
       <LocationTreeDemo />
       <ItemListDemo />
-      <ListSection title="History">
-        <HistoryRow happened="Quantity changed from 3 to 4" at={daysAgo(0)} by="You" />
-        <HistoryRow happened="Added" at={daysAgo(21)} by="Claude" />
-      </ListSection>
       <ListSection title="Name rows">
         <NameRow name={'Make "Adapters"'} onPick={() => undefined} />
         <NameRow name="Cables" itemCount={12} onPick={() => undefined} />
@@ -64,7 +66,7 @@ export function RowsSpecimen() {
         statement='Nothing matches "multimeter"'
         action={
           <Button
-            variant="primary"
+            variant="strong"
             leftSection={<IconPlus aria-hidden />}
             onClick={() =>
               showToast({ message: "Added multimeter to Inbox", onUndo: () => undefined })

@@ -34,7 +34,7 @@ export function SignInForm() {
         }}
         error={signIn.error?.message}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Sign in
       </Button>
     </Stack>

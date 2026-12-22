@@ -87,7 +87,7 @@ export function Frame(props: FrameProps) {
         </div>
       </AppShell.Header>
       {wide && (
-        <AppShell.Navbar>
+        <AppShell.Navbar className={classes.navigation}>
           <SideNavigation
             sections={sections}
             {...navigation}

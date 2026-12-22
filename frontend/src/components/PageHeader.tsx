@@ -1,163 +1,82 @@
-import { ActionIcon, Menu, Title } from "@mantine/core";
-import { IconDotsVertical, type Icon } from "@tabler/icons-react";
+import { Title } from "@mantine/core";
 import type { ReactNode } from "react";
-import { CodeChip } from "./CodeChip";
+import { Link } from "react-router";
+import { LocationCode } from "./LocationCode";
 import { EditableText } from "./EditableText";
 import { Path, type PathSegment } from "./Path";
 import { StatusBadge, type Status } from "./StatusBadge";
-import type { LocationType } from "./locationIcons";
-import { Thumbnail } from "./Thumbnail";
 import { timeAgo } from "./timeAgo";
 import classes from "./PageHeader.module.css";
-
-interface PageThumbnail {
-  photoUrl?: string;
-  locationType?: LocationType;
-  locationIcon?: string | null;
-  /** In place of the item's icon, such as the camera when tapping adds a photo. */
-  icon?: Icon;
-  /** Makes the thumbnail a button with this name. */
-  action?: { label: string; onClick: () => void };
-}
 
 interface PageHeaderProps {
   title: string;
   /** What an empty title reads, in muted text, such as "Unnamed". */
   untitled?: string;
   onRename?: (title: string) => void;
+  /** What the title opens, when the page is only its overview: a site on the home page. */
+  to?: string;
+  /** The path above the title, on a printed page. */
   parents?: PathSegment[];
-  /** The path under the title at body size, since where an item is is what its page answers. */
-  pathUnderTitle?: boolean;
+  /** After the status: what kind of thing it is, changed by tapping it. */
+  category?: ReactNode;
   code?: string;
-  /** Makes the code chip a button, named "Label {code}", that shows the label. */
-  onCodeClick?: () => void;
-  thumbnail?: PageThumbnail;
-  status?: { status: Status; outWith?: string };
-  summary?: { value: string; onSave?: (summary: string) => void };
+  status?: { status: Status; outWith?: string; count?: number };
   counts?: string[];
   /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */
   since?: { words: string; at: Date };
-  quantity?: ReactNode;
   actions?: ReactNode;
-  menu?: ReactNode;
+  /** In place of a row of actions, one slim button beside the words. */
+  beside?: ReactNode;
 }
 
-function metaLine({ counts = [], since }: PageHeaderProps): ReactNode {
+function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
   const words = since ? [...counts, `${since.words} ${timeAgo(since.at)}`] : counts;
   if (words.length === 0) return null;
   return (
-    <div className={classes.meta}>
+    <>
       {words.map((word) => (
         <span key={word} className={classes.count}>
           {word}
         </span>
       ))}
-    </div>
+    </>
   );
 }
 
-function codeChip({ code, onCodeClick }: PageHeaderProps): ReactNode {
-  if (!code) return null;
-  if (!onCodeClick) return <CodeChip code={code} large />;
-  return (
-    <button
-      type="button"
-      className={classes.codeButton}
-      aria-label={`Label ${code}`}
-      onClick={onCodeClick}
-    >
-      <CodeChip code={code} large />
-    </button>
-  );
+function titleWords({ title, untitled, onRename, to }: PageHeaderProps): ReactNode {
+  if (onRename) {
+    return <EditableText value={title} label="Name" invitation={untitled} onSave={onRename} />;
+  }
+  if (to) return <Link to={to}>{title}</Link>;
+  return title || untitled;
 }
 
 function titleLine(props: PageHeaderProps): ReactNode {
-  const { title, untitled, onRename } = props;
+  const { status, category, code } = props;
   return (
     <div className={classes.title}>
       <Title order={1} tabIndex={-1}>
-        {onRename ? (
-          <EditableText value={title} label="Name" invitation={untitled} onSave={onRename} />
-        ) : (
-          title || untitled
-        )}
+        {titleWords(props)}
       </Title>
-      {codeChip(props)}
-    </div>
-  );
-}
-
-function thumbnailControl({ action, ...picture }: PageThumbnail): ReactNode {
-  const shown = <Thumbnail {...picture} large />;
-  if (!action) return shown;
-  return (
-    <button
-      type="button"
-      className={classes.thumbnailButton}
-      aria-label={action.label}
-      onClick={action.onClick}
-    >
-      {shown}
-    </button>
-  );
-}
-
-function moreMenu(menu: ReactNode): ReactNode {
-  return (
-    <Menu position="bottom-end">
-      <Menu.Target>
-        <ActionIcon aria-label="More">
-          <IconDotsVertical aria-hidden />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>{menu}</Menu.Dropdown>
-    </Menu>
-  );
-}
-
-function identity(props: PageHeaderProps): ReactNode {
-  const { parents = [], pathUnderTitle, status, summary, quantity } = props;
-  const path = parents.length > 0 && <Path segments={parents} linked large={pathUnderTitle} />;
-  return (
-    <div className={classes.identity}>
-      {!pathUnderTitle && path}
-      {titleLine(props)}
-      {pathUnderTitle && path}
       {status && <StatusBadge {...status} />}
-      {summary && (
-        <EditableText
-          value={summary.value}
-          label="Summary"
-          invitation="Add a summary"
-          onSave={summary.onSave}
-        />
-      )}
-      {metaLine(props)}
-      {quantity && (
-        <div className={classes.quantity}>
-          <span aria-hidden>Quantity</span>
-          {quantity}
-        </div>
-      )}
+      {metaWords(props)}
+      {category}
+      {code && <LocationCode code={code} />}
+      {props.beside}
     </div>
   );
 }
 
 export function PageHeader(props: PageHeaderProps) {
-  const { thumbnail, actions, menu } = props;
+  const { parents = [], actions } = props;
   return (
     <header className={classes.header}>
       <title>{`${props.title || props.untitled} – Binsight`}</title>
-      <div className={classes.top}>
-        {thumbnail && thumbnailControl(thumbnail)}
-        {identity(props)}
+      <div className={classes.identity}>
+        {parents.length > 0 && <Path segments={parents} linked />}
+        {titleLine(props)}
       </div>
-      {(actions || menu) && (
-        <div className={classes.actions}>
-          {actions}
-          {menu && moreMenu(menu)}
-        </div>
-      )}
+      {actions && <div className={classes.actions}>{actions}</div>}
     </header>
   );
 }

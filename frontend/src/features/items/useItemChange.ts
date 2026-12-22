@@ -27,21 +27,19 @@ export function useSendChange() {
 export function useAddToExisting(): (item: Item) => void {
   const queryClient = useQueryClient();
   const undo = useUndo();
-  const { mutate } = useSendChange();
+  const { mutateAsync } = useSendChange();
   const addOneMore = (item: Item) => {
     showQuantity(queryClient, item.id, item.quantity + 1);
-    mutate(
-      { id: item.id, changes: { quantity: item.quantity + 1 } },
-      {
-        onSuccess: (updated) =>
-          showToast({
-            message: `Added 1 more ${itemName(updated.name)}`,
-            onUndo: () => undo(updated.history_entry_id),
-          }),
-        onError: (error) => {
-          showQuantity(queryClient, item.id, item.quantity);
-          showToast({ message: error.message, onRetry: () => addOneMore(item) });
-        },
+    // Not mutate's own callbacks: those are dropped when the page is left before the answer.
+    void mutateAsync({ id: item.id, changes: { quantity: item.quantity + 1 } }).then(
+      (updated) =>
+        showToast({
+          message: `Added 1 more ${itemName(updated.name)}`,
+          onUndo: () => undo(updated.history_entry_id),
+        }),
+      (error: Error) => {
+        showQuantity(queryClient, item.id, item.quantity);
+        showToast({ message: error.message, onRetry: () => addOneMore(item) });
       },
     );
   };
@@ -52,24 +50,21 @@ export function useAddToExisting(): (item: Item) => void {
 export function useRename(item: Item): (name: string) => void {
   const queryClient = useQueryClient();
   const undo = useUndo();
-  const { mutate } = useSendChange();
+  const { mutateAsync } = useSendChange();
   const showName = (name: string | null) =>
     queryClient.setQueryData<Item>(itemKey(item.id), (shown) => shown && { ...shown, name });
   const rename = (name: string) => {
     if (!name) return;
     showName(name);
-    mutate(
-      { id: item.id, changes: { name } },
-      {
-        onSuccess: (updated) =>
-          showToast({
-            message: `Named ${itemName(updated.name)}`,
-            onUndo: () => undo(updated.history_entry_id),
-          }),
-        onError: (error) => {
-          showName(item.name);
-          showToast({ message: error.message, onRetry: () => rename(name) });
-        },
+    void mutateAsync({ id: item.id, changes: { name } }).then(
+      (updated) =>
+        showToast({
+          message: `Named ${itemName(updated.name)}`,
+          onUndo: () => undo(updated.history_entry_id),
+        }),
+      (error: Error) => {
+        showName(item.name);
+        showToast({ message: error.message, onRetry: () => rename(name) });
       },
     );
   };

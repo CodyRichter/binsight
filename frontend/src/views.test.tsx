@@ -74,7 +74,8 @@ test("the home page lists what is out, with one tap to put it back", async () =>
     "/api/items/bulk/status": { items: [cable], history_entry_id: "entry" },
   });
   renderRoutes(routes, "/");
-  expect(await screen.findByRole("heading", { level: 2, name: /^Out/ })).toBeVisible();
+  const strip = await screen.findByRole("region", { name: "Out" });
+  expect(strip).toHaveTextContent(/from Cables, Home/);
   await userEvent.click(screen.getByRole("button", { name: "Put back HDMI cable" }));
   expect(statusesSent(fetched)).toEqual([{ item_ids: ["hdmi"], status: "in_place" }]);
 });
@@ -82,8 +83,8 @@ test("the home page lists what is out, with one tap to put it back", async () =>
 test("the home page says nothing about Out while everything is home", async () => {
   stubPaths({ "/api/locations": { locations: [site, bin] } });
   renderRoutes(routes, "/");
-  expect(await screen.findByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  expect(screen.queryByRole("heading", { level: 2, name: /^Out/ })).not.toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Out" })).not.toBeInTheDocument();
 });
 
 test("an empty view says what it would list", async () => {

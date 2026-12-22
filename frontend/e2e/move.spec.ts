@@ -72,28 +72,30 @@ test("moving an item takes it out of the bin, and Undo puts it back", async ({ p
   await moved;
   await page.goto(`/locations/${ids.tools}`);
   await page.getByRole("link", { name: charger }).click();
-  await expect(page.getByRole("navigation", { name: "Path" })).toContainText(toolsName);
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(toolsName);
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Moved");
 });
 
 test("moving a bin by scanning the destination's label takes everything in it along", async ({
   page,
 }) => {
-  const { names, ids, toolsCode, toolsName } = await shelfOfBins(page);
+  const { names, ids, toolsCode, toolsName, cablesName } = await shelfOfBins(page);
   await cameraSees(page, toolsCode);
   await openAtPhoneWidth(page, `/locations/${ids.cables}`);
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await page.getByRole("button", { name: "Scan destination" }).click();
   await expect(page.getByText(`Moved to ${toolsName}`)).toBeVisible();
-  const path = page.getByRole("navigation", { name: "Path" });
-  await expect(path).toContainText(toolsName);
+  const home = page.getByRole("region", { name: "Lives in" });
+  await home.getByRole("link", { name: toolsName }).click();
   await page.getByText(/^Everything inside/).click();
   const cable = page.locator("#content li").filter({ hasText: "HDMI cable" });
-  await expect(cable).toContainText(toolsName);
+  await expect(cable).toContainText(cablesName);
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(path).not.toContainText(toolsName);
-  await expect(path).toContainText(names.room);
+  await expect(cable).toHaveCount(0);
+  await page.goto(`/locations/${ids.cables}`);
+  await expect(home).toContainText(names.room);
+  await expect(home).not.toContainText(toolsName);
 });
 
 test("scanning a label inside the bin being moved says it can't go there", async ({ page }) => {
@@ -106,7 +108,7 @@ test("scanning a label inside the bin being moved says it can't go there", async
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: cablesName })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Path" })).not.toContainText(boxName);
+  await expect(page.getByRole("region", { name: "Lives in" })).not.toContainText(boxName);
 });
 
 test("/scan opens a scanned label's page", async ({ page }) => {

@@ -4,36 +4,27 @@ Part of the [design language](README.md), which says how Binsight looks, reads a
 
 ## The frame
 
-Four widths and one content column, with the location pane beside it from
-75em. Design the narrow one first.
+Four widths. Design the narrow one first.
 
 | Region          | Under 48em | 48em to 62em | 62em to 75em | 75em and up |
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
-| Location pane   | None | None | None | On location and item pages, `pane-width` until dragged, between the navigation and the column |
-| Content column  | Full width | `content-max`, centered | The width beside the navigation, up to `frame-max` | The same; on location and item pages the pane is part of it |
-| Top bar         | Back, search field, Scan, full width | The same, held to the column | Search field, Scan and Add, held to the column, right of the navigation | The same, held to the pane and the column |
-| Bottom bar slots | Full width | Held to the column, centered | None | None |
+| Location pane   | None | None | None | On the home page and location and item pages, `pane-width` until dragged, full height, between the navigation and the page |
+| Page            | Full width, `gutter` at each side | Full width, `gutter-wide` | The width beside the navigation, `gutter-wide` | The width beside the pane, `gutter-wide` |
+| Top bar         | Back, search field, Scan | The same | Search field, then Scan and Add at the right | The same, over the page only |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
-| Toast           | Above the bottom bar, in the column | The same | Bottom of the column | The same, beside the pane |
-| Selection bar   | Floating above the bottom bar, in the column | The same | Floating at the bottom of the column | The same, beside the pane |
+| Toast           | Above the bottom bar, centered | The same | At the foot of the page, centered | The same |
+| Selection bar   | Floating above the bottom bar | The same | Floating at the foot of the page, centered | The same |
 
-- The column is the only horizontal measure under 75em. The top bar's contents, the
-  page, the toast and the bottom bar's slots share its edges. From 62em it
-  fills the window up to `frame-max`, pane included, so every page and the
-  top bar end at one right edge. Inside it,
-  every left edge is the gutter (`space-lg`): the search field or the Back
-  glyph, the path, the title, a section header, a panel's border, the add
-  bar, and in a sheet its title and rows. Every right edge is the
-  gutter: Scan or Add, a section's action, a panel's border, the add bar's
-  Add button, a sheet's Close glyph. Inside a panel, rows keep `space-md`
-  from its border: a thumbnail, a tree chevron's glyph, a flat location
-  row's type icon and a count all line up on that inner edge.
-- Nothing inside the column draws past its edges: no rule, hairline or
-  hover fill runs into the gutter or beyond the column.
+- The page is `surface` from the navigation or the pane to the window's
+  right edge, and everything on it starts at the gutter. Nothing is centered
+  and there is no widest page; each thing on it stops where it stops being
+  easy to read: rows at `list-max`, a record's two columns at 1400px, the
+  search field at 480px.
+- A row's or a link's hover fill may reach past the gutter so its words line
+  up with everything else.
 - The side navigation keeps its own text edge, 20px: an 8px inset plus 12px
-  inside each entry. It is outside the column, so the gutter rule does not
-  reach it.
+  inside each entry.
 - Only one navigation is in the page at a time. The other is not rendered,
   not hidden.
 - Nothing animates when the arrangement changes.
@@ -43,7 +34,8 @@ Four widths and one content column, with the location pane beside it from
 - The top bar holds only those things. A page's own actions live in its
   page header.
 - No title bar, footer, floating action button or right-hand panel. Bars
-  are `ground` with a hairline edge, never shadowed or blurred. The
+  have no edge, shadow or blur: the top bar is the page's `surface`, the
+  bottom bar and the navigation are `ground`. The
   selection bar is the one exception: it floats, like a toast, only while
   rows are selected.
 - A wide screen shows the same content with more room. Its only additions
@@ -59,12 +51,12 @@ Four widths and one content column, with the location pane beside it from
   scroll goes to the top, or back to where it was on Back, and focus moves
   to the page title, once it shows if the page is still loading.
 - A control's name includes the words it shows: an empty value reads
-  "{label}: {invitation}", such as "Category: Add a category".
+  "{label}: {invitation}", such as "Summary: Add a summary".
 - Every page, sheet and menu passes WCAG 2.1 AA in light and dark, as the
   accessibility end-to-end test checks with axe.
 
 **Installed.** Added to the home screen, Binsight opens standalone with
-the `ground` color behind its status bar and splash. Its icon is the bin
+the `surface` color behind its status bar and splash. Its icon is the bin
 mark; the maskable one keeps the mark inside the safe zone on `ground`.
 Long-pressing the icon offers Scan (`/scan`), Add (`/?add`, which opens the
 Add sheet over the location tree; closing it drops `?add`) and Search
@@ -86,60 +78,52 @@ column, then Scan and Add when available.
   field always shows the current query, and has a Close icon button to
   clear it when not empty. On `/search`, Back returns to where the search
   began.
-- Controls in the bar are drawn 40px high (with a `touch-min` tap area)
-  and kept `space-sm` apart at every width. Because `bar-height` stays 56px
-  including its hairline, 48px drawn controls leave only 3–4px vertically
-  and clip the 2px focus ring (`2px` offset); drawing them 40px high
-  leaves clear margin for focus rings without growing the bar.
+- Controls in the bar are `touch-min` high and `space-sm` apart.
 
 **Bottom bar.** Exactly five slots: Home, Views, Add, Inbox, Settings.
 Someone who may not change the home has no Add; a visitor, not signed in,
 sees three: Home, Views, and "Sign in" (`login`) in Inbox and Settings'
 place.
 
-- Add is its only `accent` item. The current destination gets a
-  `highlight` block behind its icon and its label in 650; pages below a
-  destination keep their parent lit.
+- Add is its only `accent` item. The current destination is `ink`, its label
+  in 650; pages below a destination keep their parent lit.
 - Labels are `text-nav`. Inbox's count badge is `text-nav` in a 20px
   `inverse` box.
 - While rows are selected, the selection bar floats above it, and a toast
   floats above both.
 
-**Location pane** (`LocationPane`). From 75em, beside `/locations/{id}`,
-`/l/{code}` and `/items/{id}`: every location as a tree, as on `/`, on
-`ground` with a hairline at its right edge, scrolling apart from the page
-under the top bar. Open locations list their items, as on `/`. The page's
-location is lit with `highlight` and marked as the current page; its branch
-opens, and its row scrolls into view, its name in `text-body-strong`. On an
-item's page the item is lit instead, and its location opens too, so the
-items beside it are one tap away. Rows open their location or item and
-toggles expand in place; branches opened, here or on `/`, stay open from
-page to page, and `/` shows the same ones. No drag handles, no add button
-and no code chips; each level indents `space-lg`, and a long name wraps.
-The hairline is the pane's edge: dragging it, or the left and right arrows
-while it has focus, makes the pane wider or narrower, between
-`pane-width-min` and `pane-width-max`, and the column beside it gives up or
-takes the room. Hovering or dragging it draws it 4px wide in
-`control-border`; with focus, in `focus`. A double-click or Home puts it
-back to `pane-width`. Each device remembers the width. The first row starts right under the top bar. `/` has none, since it is the tree. It follows the content in
-tab order, since the page comes first.
+**Location pane** (`LocationPane`). From 75em, beside `/`, `/locations/{id}`,
+`/l/{code}` and `/items/{id}`: every location as a tree on `ground`, from the
+top of the window to its foot, scrolling apart from the page. Open locations
+list their items after the locations inside them. The page's location is
+`lit`, its name in 650, and marked as the current page; its branch opens and
+its row scrolls into view. On an item's page the item is lit instead, and its
+location opens too, so the items beside it are one tap away. On `/` nothing
+is lit. Rows open their location or item and toggles expand in place;
+branches opened stay open from page to page. No add button and no codes;
+names are `text-tree`, each level indents `space-lg`, and a long name wraps.
+The pane's right edge can be dragged, or moved with the left and right arrows
+while it has focus, between `pane-width-min` and `pane-width-max`. Hovering
+or dragging it draws it 4px wide in `control-border`; with focus, in `focus`.
+A double-click or Home puts it back to `pane-width`. Each device remembers the
+width. It follows the content in tab order, since the page comes first.
 
 **Side navigation.** Top to bottom: the Binsight bin mark and "Binsight" in
 `text-heading`, centered in
 a `bar-height` band so it lines up with the top bar; primary links (`Home`,
 and `Inbox` with its count when present); extensible grouped sections
-separated by a hairline (such as `Views`, with its header linking to
+separated by a gap (such as `Views`, with its header linking to
 `/views` and underneath each view that lists something, with its count); then
 `Settings`, pinned to the bottom while the entries above it scroll. A
 visitor has no Inbox, and "Sign in" in Settings' place.
 
 - An entry is `text-body` in `muted`, its icon too; the current one is
-  `text-body-strong` in `ink`, with no fill or bar, so `highlight` stays
-  for the location pane's lit row. Hovering an entry gives it the `hover`
+  `text-body-strong` in `ink`, with no fill or bar, which are for the
+  location pane's lit row. Hovering an entry gives it the `hover`
   fill and `ink`. Collapsed, the current icon is the one in `ink`.
 - It starts collapsed to `nav-width-rail`: only icons, each centered, its
   name and count shown on hover as the link's title and kept in the link's
-  name. Section headers leave only their hairline, but one that links to a
+  name. Section headers leave only their gap, but one that links to a
   page shows its icon (Views: `list-details`). The brand shows only its
   mark. The last entry, under Settings, is "Expand navigation", a
   `chevrons-right` glyph that points the way the navigation will open.
@@ -161,72 +145,88 @@ visitor has no Inbox, and "Sign in" in Settings' place.
 
 ## Page templates
 
-Every page is one of seven templates. "Header" is the page header component.
+Every page is one of eight templates. "Header" is the page header component.
 
-**Browse** (`/`, `/l/{code}`, `/locations/{id}`, `/views`)
+**Browse** (`/`, `/views`)
 
-1. Header: the parent path; the title and large code chip; the summary; the
-   counts; up to two default buttons and More. A
-   location always has the 96px thumbnail beside the title: its photo,
-   shown nowhere larger, or else its icon. Tapping the thumbnail opens the
-   photo and icon sheet. On a location the button is Move ("Add
-   location" in place of Move on a site); tapping the large code chip opens
-   the label sheet. More holds, in
-   groups split by rules: "Add location" when there is no Locations section
-   (not on a site); "Contents sheet" and "Insurance list", which open the
-   location's print pages; "Photo and icon…" (`photo`), which opens the
-   photo and icon sheet; then, when it has no own item, "Track as an item"
-   (`armchair`), which makes its own item and opens that item's page,
-   saying "Tracked as an item", and "Use an existing item…"
-   (`list-search`), which opens a sheet of item search results to pick
-   one from, saying the same; then "Merge into…" (`arrow-merge`) and "Delete
-   location" (`trash`, `danger`) last. A photo says
-   "Added a photo to {place}" or "Removed the photo", with Undo; the type and
-   icon sheet says "Changed to {type}", "Icon changed" or "Icon reset",
-   with Undo. The title
-   and the summary ("Add a summary" when empty) are edited in place, saying
-   "Renamed to {name}" or "Summary changed", with Undo. "Merge into…" opens
-   the move sheet titled "Merge into", then goes to the location picked,
-   saying "Merged {name} into {name}". "Delete location" deletes an empty
-   location at once; one with items or locations in it first opens the move
-   sheet titled "Move contents to". Either way it goes to the parent (`/`
-   for a site), saying "Deleted {name}". Both offer Undo and no dialog.
-2. The add bar, on a location only. The page's one accent.
-3. "Here / Everything inside", only when the location contains other
-   locations.
-4. Section "As an item", only when the location has an own item, with its
-   one action "Open item". Its rows are value rows with the name beside
-   the value: the item's status when out or archived, then whichever of
-   brand, model, serial number, purchase date, price and warranty end are
-   filled, read-only. With none filled, one row "Details: None yet".
-5. Section "Locations" with its count and its one action, "Add location";
-   then section "Items" with its count. An empty section is left out. A
-   location with neither shows the empty state "This bin is empty", using
-   its type's word, under the add bar.
+`/` shows the home as photos, one site after another; the navigation item
+stays "Home". Every name of a place opens that place's page.
 
-On a bin's or a box's page the buttons are Take and Move, as on an item's.
-Take makes everything inside out, its own item with it, saying "Took {n}
-items"; once nothing inside is in its place it reads Put back, which says
-"Put back {n} items" and leaves out whatever a person has. While some things
-are out and some are not, the button is Take and More starts with "Put
-everything back". An empty one has Move alone.
+1. Header: the first site's name, its count, and on the same line a slim "Add
+   location", which adds to that site.
+2. What is out, only while anything is: the out strip with the three items out
+   longest. With more, a quiet "Show all {n} out" under it opens `/views/out`.
+3. A section for each room that has locations in it: its name and count, over
+   a tile for each of those locations with its code. What is kept in the room
+   itself is behind one last tile, "In the room" ("In the shelf"), which opens
+   the room's page.
+4. The rooms with no locations in them, as tiles together with no heading,
+   ending in "In the site" when it holds items itself.
+5. Every other site: a rule, its name at `text-title` with its count and its
+   own "Add location", then its rooms as above.
+6. A quiet "Add site".
 
-`/` is titled "Locations" and shows the sites as one list with no section
-header; the navigation item stays "Home". While anything is out, the section
-"Out" with its count comes before the sites: the five items out longest, as
-item rows with their paths and since when, and its one action "Show all",
-which opens `/views/out`. With nothing out the section is left out. `/views` is a header ("Views")
+A new install shows the title "Home", "Add site" and "No locations". From
+75em the location pane sits beside it with every site open and no row lit.
+
+`/views` is a header ("Views")
 and one list of view rows, every built-in view in this order with its
 count: Out (`package-export`), Missing (`zoom-question`), Warranty expiring soon
 (`shield-check`), Recently added
 (`square-plus`), Recently moved (`arrows-move`), Possible duplicates (`copy`) and Archive (`archive`). `/l/{code}` opens
 `/locations/{code}`, since a location's code is its identifier.
 
+**Location** (`/l/{code}`, `/locations/{id}`)
+
+1. Header: the name, "{n} out" (or "Out" once everything is), and the code;
+   then Take or Put back on a bin or a box that holds something, Move ("Add
+   location" on a site), Label (`qrcode`), and More. The name is edited in
+   place, saying "Renamed to {name}" with Undo.
+2. Lives in: the location it is in. Left out on a site.
+3. Inside, with its count: "2 locations, 9 items", or "This bin is empty",
+   using its type's word. Tiles: the add tile, then the locations in it in
+   their own order, then its items. "Here / Everything inside" sits beside
+   the title when a location in it holds items; Everything inside lists items
+   alone, each saying where in this location it is, the nearest first. An item just added comes first, beside
+   the add tile, until the page is left. On a touch screen a quiet "Select"
+   starts bulk edit.
+4. Its photo, or its own item's, and that item's other attachments. Left out
+   with neither.
+5. Details: the summary, then what is known of its own item, each part edited
+   where it stands as on an item's page. "Add summary" when there is none.
+   With no own item, "Track as an item", but on a room or a site only in
+   More: the page then shows that item's details, saying "Tracked as an
+   item" with Undo.
+
+On a phone this is one column in this order, so where a label was scanned and
+the add tile's field both show on a 375 by 667 screen. From 760px of page
+there are two: Inside, and beside it a 320px column holding the photo, Lives
+in and Details. The page is at most 1480px wide.
+
+Take makes everything inside out, its own item with it, saying "Took {n}
+items"; once nothing inside is in its place it reads Put back, which says
+"Put back {n} items" and leaves out whatever a person has.
+
+More holds, in groups split by rules: "Put everything back" while some things
+are out and some are not, and "Add location" (not on a site); "Contents
+sheet" and "Insurance list", which open the location's print pages; "Photo and
+icon…" (`photo`), which opens the photo and icon sheet, then "Open item"
+(`arrow-right`), or with no own item "Track as an item" (`armchair`) and "Use an
+existing item…" (`list-search`), which opens a sheet of item search results to
+pick one from; then "Merge into…" (`arrow-merge`) and "Delete location"
+(`trash`, `danger`) last. A photo says "Added a photo to {place}" or "Removed
+the photo", with Undo; the sheet's other choices say "Changed to {type}", "Icon
+changed" or "Icon reset", with Undo. "Merge into…" opens the move sheet titled
+"Merge into", then goes to the location picked, saying "Merged {name} into
+{name}". "Delete location" deletes an empty location at once; one with items or
+locations in it first opens the move sheet titled "Move contents to". Either
+way it goes to the parent (`/` for a site), saying "Deleted {name}". Both offer
+Undo and no dialog.
+
 A deleted location's page, reached at `/locations/{id}` or from its label,
-is its header alone: the parent path, the title and code chip, "Deleted
-{time ago}" in `muted`, and the one default button "Restore"
-(`arrow-back-up`), which says "Restored {name}" with Undo. No More, no add
-bar, no sections. Restoring brings it back empty, so the page becomes the
+is its header, "Deleted {time ago}" in `muted` beside the name and the one
+default button "Restore" (`arrow-back-up`), which says "Restored {name}" with
+Undo; then "Lived in". Restoring brings it back empty, so the page becomes the
 location's page with "This bin is empty".
 
 **List** (`/search`, `/views/{view}`, `/inbox`)
@@ -264,70 +264,62 @@ location's page with "This bin is empty".
 
 **Record** (`/items/{id}`)
 
-1. Header: the 96px thumbnail, with the path, the title, the status
-   badge and the quantity stepper beside it; up to two default buttons
-   and More under both. When the item has no photo, tapping the
-   thumbnail opens the camera to add one, saying "Added a photo to
-   {name}" with Undo; when it has one, tapping it opens the photo view.
-   The first button is Take, which says "Took {name}"; once the item is out,
-   missing or archived it is Put back, which says "Put back {name}". The
-   second is Move, which opens the move sheet and puts an item that was out
-   or missing in place where it went. More holds, in groups split by rules:
-   while not archived, "Out with…" (`user-share`), which opens the Out with
-   sheet and says "{name} is out with {person}", "Mark missing"
-   (`zoom-question`, not while missing), "Sold" (`cash`), "Given away"
-   (`gift`) and "Thrown away" (`trash-x`), which say "Marked {name} sold" and
-   so on; then "Attach…", which opens the Attach sheet, and
-   "Duplicate" (`copy`), which opens the copy's page, saying "Duplicated
-   {name}", and, on a location's own item, "Stop tracking as the location"
-   (`link-off`), saying "No longer tracked as an item"; then "Merge into…" (`arrow-merge`), which opens the merge sheet
-   and goes to the item picked, saying "Merged {name} into {name}"; then
-   "Delete item", which goes to the item's location
-   (or `/inbox`) with the toast "Deleted {name}". Every one offers Undo. An item that
-   is out, archived or deleted reads when, as a `muted`
-   `text-small` line under the title: "Taken 2 weeks ago", "Sold 3 days
-   ago", "Deleted {time ago}". A deleted item's page has the default button
-   "Restore" in place of Take and Move, and no quantity stepper, no clickable
-   thumbnail and no More; restoring says "Restored
-   {name}" with Undo. History says "Taken", "Out with {person}", "Put back",
-   "Marked missing", "Sold", "Given away" or "Thrown away"; a
-   merge says "Merged into another item" on the item folded in and
-   "Another item merged into this" on the other.
-2. Sections of value rows: "Details", then others only when they hold a
-   value or are being added to. Details lists Category, Tags, Notes,
-   Brand, Model, Serial number, Purchase date, Price, Order link and
-   Warranty ends, in that order, as value rows with the name
-   beside the value. Category, Tags and Notes always show, an empty one as
-   its invitation ("Add a category", "Add tag", "Add notes"). Each of the
-   other seven shows only when it has a value, and the panel ends in a
-   quiet "Add detail" (`plus`) while any of them is empty. It opens a menu
-   of the empty ones in that order; picking one adds its row in its place,
-   already being edited (a date's calendar open). Leaving it empty takes
-   the row away again with nothing saved; a value cleared later keeps its
-   row until the page is opened again. Someone who may not change the item
-   sees only what has a value, and no "Add detail". Category is a chosen value that
-   opens the category sheet; Tags holds the tag list, whose "Add tag"
-   opens the tag sheet; the rest are editable text, the dates in the
-   date field and the price typed as "24.99" and shown as a
-   plain number, since an install has one currency. A price that isn't
-   one is not saved. Each change says "Changed {detail}", "Category set to
-   {name}", "Removed category", "Tagged {tag}" or "Removed tag {tag}", with
-   Undo, and history says "{Detail} changed", "Tagged {tag}", "Tag {tag}
-   removed", or "Details changed" for several at once. A deleted item's
-   page has no Details section.
-   Then "Attachments", only when the item has any: attachment rows, photos
-   first and then files and web links in the order added, with the
-   section action "Attach". Attaching says "Added a photo to {name}",
-   "Attached {filename}" or "Attached link to {name}", and the row's
-   "Remove" icon button says "Removed {name}", each with Undo; history says
-   "Added a photo", "Attached {filename}", "Attached a link" or "Removed
-   {name}". A file can be a receipt, a manual or anything else: its
-   filename says which. A deleted item's page has none.
-3. Section "History", last: a list of history rows, newest first.
+1. Header: the name, edited in place; the status and since when ("Out",
+   "Taken 2 weeks ago", "Sold 3 days ago"); the category, which opens
+   Category when tapped. Under it, everything that acts on the item: Take
+   (strong), Move, the quantity stepper and More. Nothing on this page acts
+   on the location the item is in.
+   Take says "Took {name}"; once the item is out, missing or archived it is
+   Put back, which says "Put back {name}". Move puts an item that was out or
+   missing in place where it went. More holds, in groups split by rules:
+   while not archived, "Out with…" (`user-share`), which says "{name} is out
+   with {person}", "Mark missing" (`zoom-question`, not while missing),
+   "Sold" (`cash`), "Given away" (`gift`) and "Thrown away" (`trash-x`),
+   which say "Marked {name} sold" and so on; then "Duplicate" (`copy`),
+   which opens the copy's page, saying "Duplicated {name}", and, on a
+   location's own item, "Stop tracking as the location" (`link-off`), saying
+   "No longer tracked as an item"; then "Merge into…" (`arrow-merge`), which
+   opens the merge sheet and goes to the item picked, saying "Merged {name}
+   into {name}"; then "Delete item", which goes to the item's location (or
+   `/inbox`) with the toast "Deleted {name}". Every one offers Undo.
+2. The large photo, with the other attachments under it, photos first and
+   then files and web links in the order added. Attaching says "Added a
+   photo to {name}", "Attached {filename}" or "Attached link to {name}", and
+   removing says "Removed {name}", each with Undo. A file can be a receipt,
+   a manual or anything else: its filename says which.
+3. "Lives in": the item's home location, or the inbox. "Lived in" once it is
+   archived. A location's own item says "Is the location" there.
+4. "Details": the notes as text, then the facts that have a value (Brand,
+   Model, Serial number, Purchase date, Price, Order link, Warranty ends),
+   the short ones two to a line and then the long ones, then the tags with
+   "Add tag". Each is changed where it stands: text in place, a date in the
+   date field, a price typed as "24.99" and shown as a plain number, since
+   an install has one currency. A price that isn't one is not saved.
+   Then a quiet row, "Add detail" (`plus`) and "Attach" (`paperclip`). Each
+   shows its choices under it as slim buttons, and pressing it again hides
+   them. Add detail offers what has no value yet, Category and Tag first:
+   those two ask under their button, and any other appears in its place
+   already being edited. Leaving it empty takes it away again with nothing
+   saved; a value cleared later stays until the page is opened again. Attach
+   offers "Photo", which opens the camera, "File", which takes a PDF, JPEG,
+   PNG or WebP, and "Web link".
+   Each change says "Changed {detail}", "Category set to {name}", "Removed
+   category", "Tagged {tag}" or "Removed tag {tag}", with Undo.
+5. The history lines. They say "Added", "Taken", "Out with {person}", "Put
+   back", "Marked missing", "Sold", "Given away" or "Thrown away"; "{Detail}
+   changed", "Tagged {tag}", "Tag {tag} removed", or "Details changed" for
+   several at once; "Added a photo", "Attached {filename}", "Attached a
+   link" or "Removed {name}"; and for a merge "Merged into another item" on
+   the item folded in and "Another item merged into this" on the other.
 
-When the column is at least 760px wide, the sections below the header
-(`RecordColumns`) split into two columns, three fifths and two fifths, each panel at its own gutter: Details on the left; Attachments
-and History on the right. Narrower, they stack in the order above.
+A page at least 680px wide is two columns (`RecordColumns`), seven twelfths
+for the pictures and five for the rest. Narrower, they stack in the order
+above. With no picture and no way to add one there is one column.
+
+Someone who may not change the item sees the same page with only what has a
+value, a quantity above one in words, and no controls. A deleted item's page
+says "Deleted {time ago}" and has "Restore" as its one control, which says
+"Restored {name}" with Undo.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing
 is tapped by mistake.
@@ -344,46 +336,45 @@ goes back, or home when `/scan` was the first page.
    width of the column. A toast shows above it.
 
 **Settings** (`/settings`, signed in only). Header ("Settings"), then
-list sections of setting rows, each on its panel, in this order: "Your
-account", "Accounts", "MCP credentials", "Labels", "Data" and "Backups".
-There are only two levels: the page title and its sections. A section with
-no rows for this account is left out, except "MCP credentials", whose
-action is the only way to add to it: empty, its panel holds the one row
-"Add MCP credential".
+sections: "Access" and "Data", then "Backups" and "Labels", in two equal
+columns 80px apart from 75em and one after the other below it, 44px between
+sections. Each part shows a picture of the thing, how it is now, and what
+can be done to it, all touching (Setting state). Nothing opens a sheet: a
+form opens in place under the button that asks for it, and the same button
+or Cancel closes it. "Access" and "Data" are for every role; the rest is an
+admin's only.
 
-"Your account" comes first, for every role: a row named by the username,
-its role ("Edit") as the detail, holding a default "Sign out"; then
-"Password" with a default "Change" button that opens the "Change password"
-sheet (current password, then the new one twice). "Data" starts with
-"Insurance list", for every role, holding a default "Open" button that
-opens `/insurance`. Everything else is an admin's only.
+"Access" starts with this account: a large mark, the username, its role
+("Edit") and slim "Change password" and "Sign out". The password form holds
+the current password and the new one. For an admin a fold list follows, of
+everyone else and then the MCP credentials. An account's detail is its role;
+it unfolds to the role as a segmented control, which changes it at once,
+"Set password", which opens a form, and "Delete account". A credential's
+detail is "MCP credential" and it unfolds to "Revoke". Deleting and revoking
+ask in a dialog first. Under the list, quiet "Add account" (Username,
+Password and the role, View chosen) and "Add MCP credential" (Name, then the
+command, shown once).
 
-"Accounts", whose action is "Add account": one setting row per account,
-its username as the name, "You" as the detail on the account signed in,
-and its role ("View", "Edit", "Admin") as a chosen value. Tapping the role opens a sheet titled with the username: the three
-roles as name rows, the current one checked, picking one changes it at
-once; then the new password twice and a default "Set password" button;
-then a `danger` "Delete account", which closes the sheet and asks in a
-dialog. "Add account" opens a sheet with Username, the password twice and
-the three role rows, View checked, and a primary "Add".
+"Data" is one row of default buttons: "Insurance list", for every role,
+which opens `/insurance`; and for an admin "Export everything", which
+downloads the zip, and "Import from CSV", which opens the file picker. The
+import runs at once and says "Imported {n} items into {m} new locations" (or
+just "Imported {n} items"), with Undo. A file with rows that can't be
+imported opens the "Can't import" sheet: one value row per problem, named
+"Row {n}" and holding "{column}: {message}", then a strong "Close". Any other
+refusal is the usual toast with Retry.
 
-"Data" then has two more setting rows for an admin. "Export
-everything" holds a default "Download" button that downloads the zip.
-"Import from CSV" holds a default "Choose file" button that opens the file
-picker; the import runs at once and says "Imported {n} items into {m} new
-locations" (or just "Imported {n} items"), with Undo. A file with rows that
-can't be imported opens the "Can't import" sheet: one value row per
-problem, named "Row {n}" and holding "{column}: {message}", then a primary
-"Close". Any other refusal is the usual toast with Retry.
+"Backups" is a day grid of the last 14 days, the newest backup's day chosen,
+beside "Backed up today, 9:20 PM" ("Backed up Nov 18, 2026, 3:00 AM" for
+another day) and its size ("12.4 MB"). Earlier ones from the same day are
+each a line, "Also 3:00 AM, 12.4 MB". Slim "Back up now" takes one, which
+then shows as the newest, with no toast, since there is nothing to undo.
+With none it says "No backups yet". Restoring is not in the app; it is done
+on the server.
 
-"Labels" holds one value row, "Print address" (below, under Labels).
-
-"Backups", last, has the action "Back up now". Its
-setting rows are the backups kept, newest first, each named by when it was
-taken in the owner's date and time format ("Nov 18, 2026, 3:00 AM") and
-holding its size ("12.4 MB") as plain text. Backing up adds the new row at the top with
-no toast, since there is nothing to undo. Restoring is not in the app; it
-is done on the server.
+"Labels" is a label from the home as it prints, a bin's if there is one,
+beside "Print address". Slim "Save" and "Cancel" are there only while the
+address differs from the saved one.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
 `/locations/{id}/sheet`). A page made to be printed, outside the frame: no
@@ -433,8 +424,8 @@ an account; it is never in the way of reading the home.
 | Path              | Template | Lit navigation item |
 | ----------------- | -------- | ------------------- |
 | `/`               | Browse   | Home     |
-| `/l/{code}`       | Browse   | Home     |
-| `/locations/{id}` | Browse   | Home     |
+| `/l/{code}`       | Location | Home     |
+| `/locations/{id}` | Location | Home     |
 | `/items/{id}`     | Record   | Home     |
 | `/search`         | List     | None     |
 | `/views`          | Browse   | Views    |
@@ -465,7 +456,7 @@ specimen, which is then deleted
 | Backend unreachable | The empty state "Can't reach Binsight" with a "Try again" button, inside the frame whenever possible. Changes already on screen roll back with a refusal toast. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
 | Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
-| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add bar, Add, Take, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. The code chip's label sheet and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
+| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add tile, Add, Take, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. A location's Label and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
 | Long content | Names and paths wrap. A 60-character name and a six-segment path never push a row's controls off screen or overlap them. |
 
 ## Sheets and the keyboard
@@ -479,15 +470,16 @@ flow 2 is called done.
 
 ## Where things go on a page
 
-1. Identity: the page header says what this is and where it is.
-2. The fastest action: on a location, the add bar.
-3. Contents, in list sections. Locations inside come before items.
-4. History and rarely used details.
+1. Identity: the page header says what this is.
+2. What is done to it: the row of controls under its name.
+3. What it looks like or holds: an item's photo, a location's contents.
+   Locations inside come before items.
+4. Where it is, what is known of it, and what happened to it.
 
 Actions on the page's subject live in the page header. Actions on one row
 live on that row or on its page. Actions on many rows appear in the selection
-bar while rows are selected. One decision opens
-a sheet. Something that cannot be undone opens a dialog. Everything else
+bar while rows are selected. One short question
+opens under the button that asks it, and a longer choice opens a sheet. Something that cannot be undone opens a dialog. Everything else
 happens in place and reports with a toast.
 
 ## Adding to the layout

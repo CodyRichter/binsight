@@ -17,8 +17,8 @@ interface AppFrameProps {
   currentView?: string;
   /** The location whose page this is, so Add starts there. */
   addTo?: string;
-  /** The location lit in the location pane; the pane shows only when this is given. */
-  paneLocation?: string;
+  /** The location lit in the location pane, or null for none; without it there is no pane. */
+  paneLocation?: string | null;
   /** The item whose page this is, lit in the location pane among its location's items. */
   paneItem?: string;
   /** Shown in the bottom bar's place while rows are selected. */
@@ -87,7 +87,7 @@ export function AppFrame(props: AppFrameProps) {
       selectionBar={selectionBar}
       pane={
         LocationPane &&
-        props.paneLocation && (
+        props.paneLocation !== undefined && (
           <LocationPane current={props.paneLocation} currentItem={props.paneItem} />
         )
       }

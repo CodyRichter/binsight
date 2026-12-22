@@ -16,6 +16,12 @@
   border: 1px solid var(--bs-hairline);
 }
 
+.frame[data-sample] {
+  width: 204px;
+  margin: 0;
+  border: 1px solid var(--bs-hairline);
+}
+
 .image {
   display: block;
   width: 100%;

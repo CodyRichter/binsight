@@ -1788,6 +1788,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
         };
@@ -1827,6 +1833,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1855,6 +1867,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1891,6 +1909,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1924,6 +1948,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1952,6 +1982,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1988,6 +2024,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2016,6 +2058,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2065,6 +2113,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2238,6 +2292,12 @@ export interface components {
             name: string;
             type: components["schemas"]["LocationType"];
         };
+        /**
+         * PhotoWidth
+         * @description The widths a photo is served in besides its own: for a row, a tile and a page.
+         * @enum {integer}
+         */
+        PhotoWidth: 160 | 640 | 1280;
         /**
          * PrintAddress
          * @description Where Direct Print sends a label's PNG; null when no printer is set up.
@@ -3234,7 +3294,9 @@ export interface operations {
     };
     get_attachment_file: {
         parameters: {
-            query?: never;
+            query?: {
+                width?: components["schemas"]["PhotoWidth"] | null;
+            };
             header?: never;
             path: {
                 attachment_id: string;
@@ -3273,13 +3335,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

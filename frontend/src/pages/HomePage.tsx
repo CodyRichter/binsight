@@ -1,6 +1,6 @@
-import { LocationTree } from "@/features/locations";
+import { LocationsHome } from "@/features/locations";
 import { OutSection } from "@/features/views";
 
 export function HomePage() {
-  return <LocationTree lead={<OutSection />} />;
+  return <LocationsHome lead={<OutSection />} />;
 }

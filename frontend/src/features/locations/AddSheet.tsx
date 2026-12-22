@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { useState } from "react";
 import type { AddSheetProps } from "@/components/frameAdditions";
+import { Section } from "@/components/Section";
 import { Sheet } from "@/components/Sheet";
 import { ItemAdder } from "@/features/items";
 import { Tree } from "./Tree";
@@ -20,18 +21,16 @@ function AddSheetBody({ locationId, name }: { locationId?: string; name?: string
   };
   if (choosing && tree.data) {
     return (
-      <Tree
-        locations={tree.data}
-        heading={{
-          title: "Add to",
-          action: (
-            <Button variant="quiet" onClick={() => pick(null)}>
-              Inbox
-            </Button>
-          ),
-        }}
-        onPick={(location) => pick(location.id)}
-      />
+      <Section
+        title="Add to"
+        controls={
+          <Button variant="quiet" onClick={() => pick(null)}>
+            Inbox
+          </Button>
+        }
+      >
+        <Tree locations={tree.data} onPick={(location) => pick(location.id)} />
+      </Section>
     );
   }
   return (

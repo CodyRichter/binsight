@@ -66,7 +66,12 @@ async function auditLocationOverlays(page: Page) {
   await expect(page.getByRole("dialog", { name: "Move to" })).toBeVisible();
   expect(await violations(page), "Move").toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Change photo and icon" }).click();
+  await page.getByRole("button", { name: "Label", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Label" })).toBeVisible();
+  expect(await violations(page), "Label").toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Photo and icon…" }).click();
   await expect(page.getByRole("dialog", { name: "Photo and icon" })).toBeVisible();
   expect(await violations(page), "Photo and icon").toEqual([]);
   await page.keyboard.press("Escape");
@@ -80,7 +85,8 @@ async function auditLocationOverlays(page: Page) {
 async function auditItemOverlays(page: Page) {
   const { itemId } = await home(page);
   await openAtPhoneWidth(page, `/items/${itemId}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
   await expect(sheet).toBeVisible();
   expect(await violations(page), "Category").toEqual([]);

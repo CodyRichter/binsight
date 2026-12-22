@@ -1,5 +1,4 @@
 .stepper {
-  --step: var(--bs-touch-min);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -12,7 +11,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--step);
+  height: var(--bs-touch-min);
   border: 0;
   border-radius: var(--bs-radius-md);
   background: none;
@@ -21,39 +20,18 @@
 }
 
 .step {
-  width: var(--step);
-}
-
-/* The tap area is touch-min at every pointer, without covering the number. */
-.step::before {
-  content: "";
-  position: absolute;
-  inset: calc((var(--step) - var(--bs-touch-min)) / 2) 0;
-}
-
-.step:first-child::before {
-  left: calc(var(--step) - var(--bs-touch-min));
-}
-
-.step:last-child::before {
-  right: calc(var(--step) - var(--bs-touch-min));
-}
-
-.number::before {
-  content: "";
-  position: absolute;
-  inset: calc((var(--step) - var(--bs-touch-min)) / 2) 0;
+  width: var(--bs-touch-min);
 }
 
 .step:active,
 .number:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .step:hover,
   .number:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
@@ -79,7 +57,7 @@
 .typed {
   width: calc(var(--digits, 2) * 1ch + 2 * var(--bs-space-sm) + 2px);
   field-sizing: content;
-  height: var(--step);
+  height: var(--bs-touch-min);
   border: 0;
   background: none;
   color: var(--bs-ink);
@@ -90,4 +68,41 @@
 .typed:focus-visible {
   outline: 2px solid var(--bs-focus);
   outline-offset: -2px;
+}
+
+.stepper[data-named] {
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+}
+
+.stepper[data-named] .step {
+  width: 40px;
+}
+
+.stepper[data-named] :is(.number, .typed) {
+  min-width: 32px;
+  padding-inline: var(--bs-space-xs);
+}
+
+.stepper[data-named] :is(.step, .number):not(:disabled):active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .stepper[data-named] :is(.step, .number):not(:disabled):hover {
+    background: var(--bs-hover);
+  }
+}
+
+.word {
+  padding: 0 var(--bs-space-xs) 0 var(--bs-space-md);
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+}
+
+@media (width < 48em) {
+  .word {
+    display: none;
+  }
 }

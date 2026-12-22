@@ -11,6 +11,13 @@ test("a search result is taken in one tap, shows on the home page, and is put ba
 }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("USB-C charger");
+  // The home page shows three, so with these out longer, the rest are behind "Show all".
+  const longerOut = await Promise.all(
+    ["Tent", "Stove", "Lantern"].map((each) => addItem(page.request, each, ids.bin)),
+  );
+  await page.request.post("/api/items/bulk/status", {
+    data: { item_ids: longerOut, status: "out" },
+  });
   await addItem(page.request, name, ids.bin);
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(name)}`);
   await page.getByRole("button", { name: `Take ${name}` }).click();
@@ -19,7 +26,8 @@ test("a search result is taken in one tap, shows on the home page, and is put ba
   await page.goto(`/locations/${ids.bin}`);
   await expect(rowOf(page, name)).toContainText("Out");
   await page.goto("/");
-  await page.getByRole("link", { name: "Show all" }).click();
+  await expect(page.getByRole("region", { name: "Out" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("link", { name: /^Show all \d+ out$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out" })).toBeVisible();
   await page.getByRole("button", { name: `Put back ${name}` }).click();
   await expect(page.getByRole("status")).toContainText(`Put back ${name}`);
@@ -60,7 +68,7 @@ test("out with someone by name, put back, and Undo gives it to them again", asyn
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Out with…" }).click();
   const sheet = page.getByRole("dialog", { name: "Out with" });
-  await sheet.getByRole("textbox", { name: "Name" }).fill(person);
+  await sheet.getByRole("textbox", { name: "Who has it?" }).fill(person);
   await sheet.getByRole("button", { name: "Take", exact: true }).click();
   await expect(sheet).toBeHidden();
   await expect(page.getByRole("status")).toContainText(`${name} is out with ${person}`);
@@ -87,7 +95,7 @@ test("a missing item found somewhere else is moved there, and is in place", asyn
   await sheet.getByRole("textbox", { name: "Search locations" }).fill(shelf);
   await sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }).click();
   await expect(page.getByText("Missing", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Path" })).toContainText(shelf);
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(shelf);
   await expect(page.getByRole("button", { name: "Take", exact: true })).toBeVisible();
 });
 

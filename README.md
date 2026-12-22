@@ -130,7 +130,7 @@ The frontend folder for `import_export` is named `import-export`.
 
 | Path                | Page                                                    |
 | ------------------- | ------------------------------------------------------- |
-| `/`                 | What is out, and the tree of the whole home; `/?add` opens Add, the home screen shortcut |
+| `/`                 | What is out, and every room as photos of what is in it; `/?add` opens Add, the home screen shortcut |
 | `/l/{code}`         | Where a scanned QR code lands, e.g. `/l/K7Q-4MZ`; opens `/locations/{code}` |
 | `/locations/{id}`   | A location and its contents                             |
 | `/items/{id}`       | An item                                                 |

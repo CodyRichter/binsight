@@ -6,11 +6,20 @@
   padding-inline: var(--bs-space-sm);
 }
 
+/* An icon at the size of the word it stands beside, on every button. */
+.buttonSection {
+  margin-inline: 0 var(--bs-space-sm);
+}
+
+.buttonSection svg {
+  width: 20px;
+  height: 20px;
+}
+
 .button:disabled,
 .button[data-disabled] {
-  background: var(--bs-ground);
+  background: var(--bs-fill);
   color: var(--bs-muted);
-  border: 1.5px solid var(--bs-hairline);
 }
 
 .loader {
@@ -87,8 +96,8 @@ textarea.input {
 
 .checkboxInput:checked,
 .switchInput:checked + .switchTrack {
-  border-color: var(--bs-accent-edge);
-  background: var(--bs-accent);
+  border-color: var(--bs-inverse);
+  background: var(--bs-inverse);
 }
 
 .checkboxInput {
@@ -115,6 +124,7 @@ textarea.input {
 
 /* The tick fades in rather than Mantine's slide, as every state change does. */
 .checkboxIcon {
+  color: var(--bs-on-inverse);
   transform: none;
   transition: opacity 120ms;
 }
@@ -131,13 +141,12 @@ textarea.input {
 }
 
 .switchInput:checked + .switchTrack > .switchThumb {
-  background: var(--bs-on-accent);
+  background: var(--bs-on-inverse);
 }
 
 .segmented {
   padding: 3px;
-  border: 1.5px solid var(--bs-control-border);
-  background: var(--bs-surface);
+  background: var(--bs-fill);
 }
 
 .segmentedInput:focus:focus-visible + .segmentedLabel {
@@ -146,34 +155,34 @@ textarea.input {
 }
 
 .segmentedIndicator {
-  background: var(--bs-inverse);
+  background: var(--bs-surface);
   box-shadow: none;
 }
 
 .segmentedLabel {
   position: relative;
-  min-height: calc(var(--bs-touch-min) - 2 * (3px + 1.5px));
+  min-height: calc(var(--bs-slim) - 2 * 3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--bs-space-lg);
-  color: var(--bs-ink);
+  padding-inline: var(--bs-space-md);
+  color: var(--bs-muted);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);
   font-weight: var(--bs-text-small-weight);
 }
 
-/* The control is touch-min high outside; a segment's tap area reaches that outer edge. */
+/* A segment's tap area is touch-min high at every pointer. */
 .segmentedLabel::before {
   content: "";
   position: absolute;
-  inset: calc(-3px - 1.5px) 0;
+  inset: calc((var(--bs-slim) - var(--bs-touch-min)) / 2 - 3px) 0;
 }
 
 .segmentedLabel[data-active],
 .segmentedLabel[data-active]:hover,
 .segmentedLabel[data-active]:active {
-  color: var(--bs-on-inverse);
+  color: var(--bs-ink);
   font-weight: var(--bs-text-body-strong-weight);
 }
 
@@ -184,12 +193,28 @@ textarea.input {
   gap: var(--bs-space-xs);
   height: 32px;
   padding-inline: var(--bs-space-md);
-  border: 1px solid var(--bs-hairline);
-  background: var(--bs-surface);
+  border: 0;
+  background: var(--bs-fill);
   color: var(--bs-ink);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);
   font-weight: var(--bs-text-small-weight);
+}
+
+.chip:active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--bs-hover);
+  }
+}
+
+/* The word and its icon share one line, so the icon sits at the word's middle. */
+.chip > span:last-child {
+  display: inline-flex;
+  align-items: center;
 }
 
 .chip svg {
@@ -199,7 +224,7 @@ textarea.input {
 }
 
 .chip[data-checked] svg {
-  color: var(--bs-ink);
+  color: var(--bs-on-inverse);
 }
 
 .chip::after {
@@ -212,8 +237,8 @@ textarea.input {
 .chip[data-checked]:hover,
 .chip[data-checked]:active {
   padding-inline: var(--bs-space-md);
-  border-color: var(--bs-ink);
-  background: var(--bs-highlight);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
   font-weight: var(--bs-text-body-strong-weight);
 }
 
@@ -224,10 +249,10 @@ textarea.input {
 .tag {
   height: auto;
   padding: 1px var(--bs-space-sm);
-  border: 1px solid var(--bs-hairline);
-  border-radius: var(--bs-radius-sm);
-  background: transparent;
-  color: var(--bs-muted);
+  border: 0;
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);
   font-weight: var(--bs-text-body-weight);
@@ -236,7 +261,7 @@ textarea.input {
 
 .menu {
   min-width: 220px;
-  padding: var(--bs-space-xs);
+  padding: 6px;
   border: 1px solid var(--bs-hairline);
   background: var(--bs-surface);
 }
@@ -249,6 +274,10 @@ textarea.input {
   line-height: var(--bs-text-body-line-height);
   font-weight: var(--bs-text-body-weight);
   color: var(--menu-item-color, var(--bs-ink));
+}
+
+.menuItem:is([data-hovered], :active) {
+  background: var(--bs-fill);
 }
 
 .menuDivider {
@@ -305,7 +334,7 @@ textarea.input {
 .calendarLevel:active,
 .calendarDay:active,
 .calendarPick:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
@@ -313,7 +342,7 @@ textarea.input {
   .calendarLevel:hover,
   .calendarDay:hover,
   .calendarPick:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
@@ -335,8 +364,8 @@ textarea.input {
 .calendarPick[data-selected],
 .calendarPick[data-selected]:hover,
 .calendarPick[data-selected]:active {
-  background: var(--bs-accent);
-  color: var(--bs-on-accent);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
   font-weight: var(--bs-text-body-strong-weight);
 }
 
@@ -382,11 +411,13 @@ textarea.input {
   pointer-events: auto;
 }
 
+/* As wide as the page beside the navigation and the pane, with the toast centered in it. */
 .toasts[data-position="bottom-left"] {
   --toast-above: calc(var(--bs-nav-height) + var(--bs-space-sm));
+  --toast-beside: 0px;
   bottom: calc(var(--toast-above) + env(safe-area-inset-bottom));
-  left: var(--bs-space-lg);
-  width: calc(100% - 2 * var(--bs-space-lg));
+  left: calc(var(--toast-beside) + var(--bs-space-lg));
+  width: calc(100% - var(--toast-beside) - 2 * var(--bs-space-lg));
   max-width: none;
 }
 
@@ -398,13 +429,6 @@ textarea.input {
   --toast-above: var(--bs-space-lg);
 }
 
-@media (min-width: 48em) {
-  .toasts[data-position="bottom-left"] {
-    left: calc((100% - var(--bs-content-max)) / 2 + var(--bs-space-lg));
-    width: calc(var(--bs-content-max) - 2 * var(--bs-space-lg));
-  }
-}
-
 /* While rows are selected the toast rises above the floating selection bar. */
 :global(body:has([data-frame="app"][data-selecting])) .toasts[data-position="bottom-left"] {
   --toast-above: calc(
@@ -414,11 +438,8 @@ textarea.input {
 
 @media (min-width: 62em) {
   :global(body:has([data-frame="app"])) .toasts[data-position="bottom-left"] {
-    --toast-above: var(--bs-space-lg);
-    left: calc(var(--app-shell-navbar-offset, 0rem) + var(--bs-space-lg));
-    width: calc(
-      min(var(--bs-frame-max), 100% - var(--app-shell-navbar-offset, 0rem)) - 2 * var(--bs-space-lg)
-    );
+    --toast-above: var(--bs-space-xl);
+    --toast-beside: var(--app-shell-navbar-offset, 0rem);
   }
 
   :global(body:has([data-frame="app"][data-selecting])) .toasts[data-position="bottom-left"] {
@@ -428,13 +449,8 @@ textarea.input {
   }
 }
 
-/* The toast keeps to the content column, which the pane pushes right. */
 @media (min-width: 75em) {
   :global(body:has([data-frame="app"][data-pane])) .toasts[data-position="bottom-left"] {
-    left: calc(var(--app-shell-navbar-offset, 0rem) + var(--bs-pane-width) + var(--bs-space-lg));
-    width: calc(
-      min(var(--bs-frame-max), 100% - var(--app-shell-navbar-offset, 0rem)) - var(--bs-pane-width) -
-        2 * var(--bs-space-lg)
-    );
+    --toast-beside: calc(var(--app-shell-navbar-offset, 0rem) + var(--bs-pane-width));
   }
 }

@@ -86,11 +86,12 @@ test("taking an item from a list says it is out before the answer comes", async 
   );
 });
 
-test("a bin's move sheet leaves out what is inside it, and a scanned label moves it there", async () => {
+test("a bin's Move leaves out what is inside it, and a scanned label moves it there", async () => {
   const moved = home();
   renderRoutes(routes, "/locations/cables");
   await userEvent.click(await screen.findByRole("button", { name: "Move" }));
   const sheet = await screen.findByRole("dialog", { name: "Move to" });
+  expect(await within(sheet).findByRole("button", { name: /^Tools/ })).toBeEnabled();
   expect(within(sheet).queryByRole("button", { name: /^Small box/ })).toBeNull();
   detect.mockResolvedValue([{ rawValue: "https://binsight.example/l/B0X-016" }]);
   await userEvent.click(within(sheet).getByRole("button", { name: "Scan destination" }));

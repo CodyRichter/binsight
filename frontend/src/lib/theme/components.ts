@@ -27,7 +27,11 @@ const closeButton = { size: sizes["touch-min"], iconSize: 24, "aria-label": "Clo
 export const components = {
   Button: Button.extend({
     defaultProps: { variant: "default" },
-    classNames: { root: classes.button, label: classes.buttonLabel },
+    classNames: {
+      root: classes.button,
+      label: classes.buttonLabel,
+      section: classes.buttonSection,
+    },
     vars: () => ({
       root: {
         "--button-height": touchMin,
@@ -67,7 +71,7 @@ export const components = {
     }),
   }),
   Switch: Switch.extend({
-    defaultProps: { radius: "sm" },
+    defaultProps: { radius: "sm", withThumbIndicator: false },
     classNames: {
       body: classes.checkboxBody,
       input: classes.switchInput,
@@ -85,7 +89,7 @@ export const components = {
     }),
   }),
   SegmentedControl: SegmentedControl.extend({
-    vars: () => ({ root: { "--sc-color": "var(--bs-inverse)" } }),
+    vars: () => ({ root: { "--sc-color": "var(--bs-surface)" } }),
     classNames: {
       root: classes.segmented,
       input: classes.segmentedInput,
@@ -117,7 +121,7 @@ export const components = {
   }),
   Menu: Menu.extend({
     // The placeholder is a focusable child a menu may not hold, so screen readers trip on it.
-    defaultProps: { shadow: "md", withInitialFocusPlaceholder: false },
+    defaultProps: { shadow: "md", radius: "photo", withInitialFocusPlaceholder: false },
     classNames: { dropdown: classes.menu, item: classes.menuItem, divider: classes.menuDivider },
   }),
   Modal: Modal.extend({

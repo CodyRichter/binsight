@@ -1,0 +1,8 @@
+.code {
+  color: var(--bs-muted);
+  font-family: var(--bs-font-mono);
+  font-size: var(--bs-code-size);
+  line-height: var(--bs-code-line-height);
+  font-weight: var(--bs-code-weight);
+  white-space: nowrap;
+}

@@ -28,17 +28,18 @@
 }
 
 .icon:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .icon:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
 .icon[aria-pressed="true"] {
-  background: var(--bs-highlight);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
 }
 
 .icon:focus-visible {

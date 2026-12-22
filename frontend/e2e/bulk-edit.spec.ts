@@ -44,6 +44,27 @@ test("selecting items in a bin floats the bar above the bottom bar, and Close en
   await expect(page.getByRole("checkbox", { name: `Select ${first}` })).not.toBeChecked();
 });
 
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("Select turns taps on tiles into picks, and Close gives them back", async ({ page }) => {
+    const { ids, first, second, firstId } = await twoItemsInABin(page);
+    await page.goto(`/locations/${ids.bin}`);
+    await page.getByRole("button", { name: "Select", exact: true }).tap();
+    await expect(bar(page)).toContainText("Tap items to select");
+    for (const name of [first, second]) {
+      await page
+        .locator("#content li")
+        .filter({ hasText: name })
+        .tap({ position: { x: 80, y: 60 } });
+    }
+    await expect(bar(page)).toContainText("2 selected");
+    await bar(page).getByRole("button", { name: "Close" }).tap();
+    await page.getByRole("link", { name: first }).tap();
+    await expect(page).toHaveURL(new RegExp(`/items/${firstId}$`));
+  });
+});
+
 test("moving two items from a bin at once, and Undo puts both back", async ({ page }) => {
   const { ids, first, second } = await twoItemsInABin(page);
   const otherName = uniqueName("Tools");

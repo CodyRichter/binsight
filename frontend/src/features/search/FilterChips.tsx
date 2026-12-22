@@ -32,7 +32,7 @@ function useChipWords(search: Search): Record<FilterName, string | undefined> {
 
 /** The search filters as chips: an unpressed one opens its choices, a pressed one clears it. */
 export function FilterChips({ search, onChange }: FilterChipsProps) {
-  const { MoveSheet } = useContext(FrameAdditionsContext);
+  const { MoveQuestion } = useContext(FrameAdditionsContext);
   const [picking, setPicking] = useState<FilterName | null>(null);
   const words = useChipWords(search);
   const choiceFilter = picking === "location_id" ? null : picking;
@@ -55,8 +55,8 @@ export function FilterChips({ search, onChange }: FilterChipsProps) {
           )}
         </Chip>
       ))}
-      {MoveSheet && (
-        <MoveSheet
+      {MoveQuestion && (
+        <MoveQuestion
           opened={picking === "location_id"}
           onClose={() => setPicking(null)}
           currentId={null}

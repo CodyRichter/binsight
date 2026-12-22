@@ -36,7 +36,7 @@ export function CreateFirstAdminForm() {
           create.reset();
         }}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Create account
       </Button>
     </Stack>

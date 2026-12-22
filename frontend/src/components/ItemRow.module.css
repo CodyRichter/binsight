@@ -17,12 +17,12 @@
 
 /* Over its button only the button fills, so the row and its button never look like one target. */
 .row:active:not(:has(.action:active, .quantity:active, .pick:active)) {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .row:hover:not(:has(.action:hover, .quantity:hover, .pick:hover)) {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
@@ -89,9 +89,15 @@
   outline-offset: -2px;
 }
 
+/* The rest of a matched name steps back, so what matched stands out without a color. */
+.name:has(.match) {
+  font-weight: var(--bs-text-body-weight);
+}
+
 .match {
-  background: var(--bs-highlight);
+  background: none;
   color: inherit;
+  font-weight: var(--bs-text-title-weight);
 }
 
 .meta {

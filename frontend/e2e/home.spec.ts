@@ -1,58 +1,76 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addItem, siteRoomBin, uniqueName } from "./homeData";
+import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
-/** Adds a location from the page's Add location button, or from More on a room or bin with nothing inside. */
-async function addLocationNamed(page: Page, name: string, fromMore = false) {
-  if (fromMore) {
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add location" }).click();
-  } else {
-    await page.getByRole("button", { name: "Add location" }).first().click();
-  }
-  const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Name").fill(name);
-  await sheet.getByRole("button", { name: "Add" }).click();
+/** Answers the question "Add location" or "Add site" asks, already open. */
+async function answerWith(page: Page, name: string) {
+  const question = page.getByRole("dialog", { name: /^Add (location|site)$/ });
+  await question.getByRole("textbox", { name: /^New / }).fill(name);
+  await question.getByRole("button", { name: /^Add/ }).click();
+}
+
+function pane(page: Page) {
+  return page.getByRole("complementary", { name: "Locations" });
 }
 
 function treeRow(page: Page, name: string) {
-  return page.locator("#content li").filter({ has: page.getByRole("link", { name }) });
+  return pane(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name }) });
 }
 
-test("locations are added from the tree and from each location's page", async ({ page }) => {
+async function openOnAComputer(page: Page, path: string) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(path);
+}
+
+test("a site is added on the home page, a room beside its name, and a bin from the room", async ({
+  page,
+}) => {
   const [site, room, bin] = [uniqueName("Home"), uniqueName("Garage"), uniqueName("Cables")];
   await openAtPhoneWidth(page, "/");
-  await addLocationNamed(page, site);
-  await page.getByRole("link", { name: site }).click();
-  await expect(page.getByRole("heading", { level: 1, name: site })).toBeVisible();
-
-  await addLocationNamed(page, room);
-  await page.getByRole("link", { name: room }).click();
-  await addLocationNamed(page, bin, true);
+  await page.getByRole("button", { name: "Add site" }).click();
+  await answerWith(page, site);
+  const place = page.locator("#content section").filter({
+    has: page.getByRole("heading", { name: site }),
+  });
+  await place.getByRole("button", { name: "Add location" }).click();
+  await answerWith(page, room);
+  await place.getByRole("link", { name: room }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Add location" }).click();
+  await answerWith(page, bin);
   await expect(page.getByRole("link", { name: bin })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("button", { name: `Expand ${site}` }).click();
-  await page.getByRole("button", { name: `Expand ${room}` }).click();
-  for (const name of [site, room, bin]) {
-    await expect(treeRow(page, name)).toHaveText(new RegExp(`^${name}[A-Z0-9]{3}-[A-Z0-9]{3}0$`));
-  }
+  await place.getByRole("region", { name: room }).getByRole("link", { name: bin }).click();
+  await expect(page.getByRole("heading", { level: 1, name: bin })).toBeVisible();
+});
+
+test("a room shows what stands in it by photo, and what lies loose behind one tile", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  await addPhotoItem(page.request, ids.bin);
+  await addItem(page.request, "Ladder", ids.room);
+  await openAtPhoneWidth(page, "/");
+  const room = page.getByRole("region", { name: names.room });
+  const bin = room.getByRole("listitem").filter({ hasText: names.bin });
+  await expect(bin).toContainText("1 item");
+  await expect(bin.locator("img")).toBeVisible();
+  await room.getByRole("link", { name: "In the room" }).click();
+  await expect(page).toHaveURL(new RegExp(`/locations/${ids.room}$`));
+  await expect(page.getByRole("link", { name: "Ladder" })).toBeVisible();
 });
 
 test("left of a tree row's icon folds it, and with nothing to fold the whole row opens it", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
-  await openAtPhoneWidth(page, "/");
-  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
+  await openOnAComputer(page, "/");
   await treeRow(page, names.room).click({ position: { x: 4, y: 20 } });
   await expect(page.getByRole("button", { name: `Collapse ${names.room}` })).toBeVisible();
-  const bin = treeRow(page, names.bin);
-  // Raw clicks skip Playwright's covered-element check, and the phone's bottom bar can cover a low row.
-  await bin.evaluate((row) => row.scrollIntoView({ block: "center" }));
-  const binBox = await bin.boundingBox();
-  if (!binBox) throw new Error("The bin's row is not on screen");
-  await page.mouse.click(binBox.x + 4, binBox.y + binBox.height / 2);
+  await treeRow(page, names.bin).click({ position: { x: 4, y: 20 } });
   await expect(page).toHaveURL(new RegExp(`/locations/${ids.bin}$`));
 });
 
@@ -62,59 +80,64 @@ test("an open location lists the items kept in it, and an item row opens the ite
   const { names, ids } = await siteRoomBin(page.request);
   const item = { name: uniqueName("Drill"), id: "" };
   item.id = await addItem(page.request, item.name, ids.bin);
-  await openAtPhoneWidth(page, "/");
-  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
-  await page.getByRole("button", { name: `Expand ${names.room}` }).click();
-  await expect(page.getByRole("link", { name: item.name })).toBeHidden();
-  await page.getByRole("button", { name: `Expand ${names.bin}` }).click();
-  await page.getByRole("link", { name: item.name }).click();
+  await openOnAComputer(page, "/");
+  await pane(page)
+    .getByRole("button", { name: `Expand ${names.room}` })
+    .click();
+  await expect(pane(page).getByRole("link", { name: item.name })).toBeHidden();
+  await pane(page)
+    .getByRole("button", { name: `Expand ${names.bin}` })
+    .click();
+  await pane(page).getByRole("link", { name: item.name }).click();
   await expect(page).toHaveURL(new RegExp(`/items/${item.id}$`));
 });
 
-test("branches opened on the tree are still open after visiting a location", async ({ page }) => {
+test("branches opened on the home page are still open after visiting a location", async ({
+  page,
+}) => {
   const { names } = await siteRoomBin(page.request);
-  await openAtPhoneWidth(page, "/");
-  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
-  await page.getByRole("button", { name: `Expand ${names.room}` }).click();
-  await page.getByRole("link", { name: names.bin }).click();
-  await expect(page.getByRole("heading", { level: 1, name: names.bin })).toBeVisible();
+  await openOnAComputer(page, "/");
+  await pane(page)
+    .getByRole("button", { name: `Expand ${names.room}` })
+    .click();
+  await pane(page).getByRole("link", { name: names.site }).click();
+  await expect(page.getByRole("heading", { level: 1, name: names.site })).toBeVisible();
+  await expect(pane(page).getByRole("link", { name: names.bin })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("link", { name: names.bin })).toBeVisible();
+  await expect(pane(page).getByRole("link", { name: names.bin })).toBeVisible();
 });
 
 test("an item added in a bin shows at once and raises the counts", async ({ page }) => {
   const { names, ids } = await siteRoomBin(page.request);
-  await openAtPhoneWidth(page, `/locations/${ids.bin}`);
+  await openOnAComputer(page, `/locations/${ids.bin}`);
   await expect(page.getByText(`This bin is empty`)).toBeVisible();
   const field = page.getByRole("textbox", { name: "Add an item" });
   await field.fill("HDMI cable");
   await field.press("Enter");
-  await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
+  await expect(page.locator("#content").getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(field).toBeFocused();
-  await expect(page.locator("#content header")).toContainText("1 item");
-
-  await page.goto("/");
-  await page.getByRole("button", { name: `Expand ${names.site}` }).click();
-  await expect(treeRow(page, names.site)).toHaveText(`${names.site}${ids.site}1`);
-  await expect(treeRow(page, names.room)).toHaveText(`${names.room}${ids.room}1`);
+  await expect(page.getByRole("region", { name: "Inside" })).toContainText("1 item");
+  await expect(treeRow(page, names.site)).toHaveText(`${names.site}1`);
+  await expect(treeRow(page, names.room)).toHaveText(`${names.room}1`);
 });
 
-test("an item's page shows its path, and a burst of taps is one history entry", async ({
+test("an item's page says where it lives, and a burst of taps is one history entry", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
   const itemId = await addItem(page.request, "HDMI cable", ids.bin);
   await openAtPhoneWidth(page, `/items/${itemId}`);
-  await expect(page.getByRole("navigation", { name: "Path" })).toHaveText(
-    `${names.site}${names.room}${names.bin}`,
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
+    `${names.bin}${names.room}, ${names.site}`,
   );
   const more = page.getByRole("button", { name: "One more" });
   await more.click();
   await more.click();
   await expect(page.getByRole("button", { name: "Quantity 3, type a number" })).toBeVisible();
 
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Quantity changed from 1 to 3");
+  await history.first().getByRole("button").click();
   await expect(history).toHaveCount(2);
   await expect(history.last()).toContainText("Added");
 });

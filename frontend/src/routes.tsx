@@ -11,7 +11,13 @@ import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAd
 import { RouteError } from "@/components/RouteError";
 import { developmentRoutes, page } from "@/developmentRoutes";
 import { useInboxCount } from "@/features/items";
-import { AddSheet, LocationPane, TreeBranches, MoveSheet } from "@/features/locations";
+import {
+  AddSheet,
+  LocationPane,
+  MoveQuestion,
+  TreeBranches,
+  useKnownLocation,
+} from "@/features/locations";
 import { useViewsSection } from "@/features/views";
 
 function AppError() {
@@ -51,9 +57,10 @@ function RootError() {
 
 const frameAdditions: FrameAdditions = {
   AddSheet,
-  MoveSheet,
+  MoveQuestion,
   LocationPane,
   useInboxCount,
+  useKnownLocation,
   useViewsSection,
 };
 

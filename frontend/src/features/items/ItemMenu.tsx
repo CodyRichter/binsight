@@ -3,7 +3,6 @@ import {
   IconArrowMerge,
   IconCopy,
   IconLinkOff,
-  IconPaperclip,
   IconTrash,
   IconUserShare,
 } from "@tabler/icons-react";
@@ -18,12 +17,11 @@ import { useStatusChange } from "./useStatusChange";
 interface ItemMenuProps {
   item: Item;
   onOutWith: () => void;
-  onAttach: () => void;
   onMerge: () => void;
 }
 
 /** What an item page's More menu holds: its status, then adding to it, then removing it. */
-export function ItemMenu({ item, onOutWith, onAttach, onMerge }: ItemMenuProps) {
+export function ItemMenu({ item, onOutWith, onMerge }: ItemMenuProps) {
   const deleteItem = useDeleteItem();
   const duplicate = useDuplicateItem();
   const ownItemOf = useOwnItemOf();
@@ -50,9 +48,6 @@ export function ItemMenu({ item, onOutWith, onAttach, onMerge }: ItemMenuProps) 
           <Menu.Divider />
         </>
       )}
-      <Menu.Item leftSection={<IconPaperclip {...icon} />} onClick={onAttach}>
-        Attach…
-      </Menu.Item>
       <Menu.Item leftSection={<IconCopy {...icon} />} onClick={() => duplicate(item)}>
         Duplicate
       </Menu.Item>

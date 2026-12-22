@@ -6,9 +6,8 @@
   width: var(--bs-touch-min);
   height: var(--bs-touch-min);
   overflow: hidden;
-  border: 1px solid var(--bs-hairline);
   border-radius: var(--bs-radius-md);
-  background: var(--bs-surface);
+  background: var(--bs-fill);
   color: var(--bs-muted);
 }
 

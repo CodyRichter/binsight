@@ -54,6 +54,9 @@ PLACES
   Bin > Sub-bin.
 - More than one top-level place: the home, a storage unit, a car, a relative's
   house.
+- The home page shows each room by photos of what is in it. On a computer the
+  tree of every location sits beside it and beside each location and item;
+  that is where locations are put in order.
 - Location types (site, room, furniture, shelf, bin, drawer, box) with matching
   icons. A fixed built-in list, not user-defined. A location's type can be
   changed later.
