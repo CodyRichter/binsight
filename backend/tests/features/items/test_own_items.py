@@ -135,7 +135,7 @@ def test_deleting_the_own_item_ends_the_link(signed_in: TestClient, home: Accept
 
 def test_archiving_the_own_item_keeps_the_link(signed_in: TestClient, home: AcceptanceHome) -> None:
     made = _make(signed_in, home.tools)
-    _ok(signed_in.post(f"{ITEMS}/{made['id']}/status", json={"status": "sold"}))
+    _ok(signed_in.post(f"{ITEMS}/bulk/status", json={"item_ids": [made["id"]], "status": "sold"}))
     assert _location(signed_in, home.tools)["own_item_id"] == made["id"]
     assert _location(signed_in, home.shelf)["item_count"] == 2
 

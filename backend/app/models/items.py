@@ -9,8 +9,7 @@ from app.models.base import Model
 
 class ItemStatus(StrEnum):
     in_place = "in_place"
-    in_use = "in_use"
-    lent_out = "lent_out"
+    out = "out"
     missing = "missing"
     sold = "sold"
     given_away = "given_away"
@@ -33,7 +32,8 @@ class Item(Model):
         CheckConstraint("quantity >= 0", name="quantity_not_negative"),
         CheckConstraint("price_cents >= 0", name="price_not_negative"),
         CheckConstraint(
-            "(status = 'lent_out') = (lent_to IS NOT NULL)", name="lent_to_only_when_lent_out"
+            "status = 'out' OR (out_with IS NULL AND out_at IS NULL)",
+            name="out_fields_only_when_out",
         ),
         CheckConstraint(
             "own_item_of IS NULL OR own_item_of = home_location_id", name="own_item_at_home"
@@ -64,9 +64,8 @@ class Item(Model):
     price_cents: Mapped[int | None]
     order_link: Mapped[str | None]
     warranty_ends: Mapped[date | None]
-    return_ends: Mapped[date | None]
-    lent_to: Mapped[str | None]
-    lent_at: Mapped[datetime | None]
+    out_with: Mapped[str | None]
+    out_at: Mapped[datetime | None]
     retired_at: Mapped[datetime | None]
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]

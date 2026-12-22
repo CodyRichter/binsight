@@ -19,7 +19,10 @@ test("pictures of each page asked for, in light and dark", async ({ page }) => {
   const room = await addLocation(page.request, "Garage", "room", site);
   const bin = await addLocation(page.request, "Cables", "bin", room);
   const item = await addItem(page.request, "HDMI cable", bin);
-  await addItem(page.request, "Label printer", bin);
+  const printer = await addItem(page.request, "Label printer", bin);
+  await page.request.post("/api/items/bulk/status", {
+    data: { item_ids: [printer], status: "out" },
+  });
   await addPhotoItem(page.request, bin);
   const placeholders: Record<string, string> = { site, room, bin, item };
   for (const path of paths) {

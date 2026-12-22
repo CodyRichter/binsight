@@ -102,7 +102,7 @@ test("typing a multi-digit quantity expands the stepper input without clipping",
   expect(overflows).toBe(false);
 });
 
-test("hovering an item row fills the row, and hovering its Move fills only Move", async ({
+test("hovering an item row fills the row, and hovering its Take fills only Take", async ({
   page,
 }) => {
   const { ids } = await siteRoomBin(page.request);
@@ -110,17 +110,17 @@ test("hovering an item row fills the row, and hovering its Move fills only Move"
   await addItem(page.request, name, ids.bin);
   await open(page, `/locations/${ids.bin}`);
   const row = page.locator("#content li").filter({ hasText: name });
-  const move = row.getByRole("button", { name: `Move ${name}` });
+  const take = row.getByRole("button", { name: `Take ${name}` });
   const fill = (locator: typeof row) =>
     locator.evaluate((element) => getComputedStyle(element).backgroundColor);
   const clear = await fill(row);
   await row.getByRole("link", { name }).hover();
   const hovered = await fill(row);
   expect(hovered).not.toBe(clear);
-  await move.hover();
+  await take.hover();
   await expect.poll(() => fill(row)).toBe(clear);
-  await expect.poll(() => fill(move)).toBe(hovered);
-  expect((await box(row)).right - (await box(move)).right).toBe(12);
+  await expect.poll(() => fill(take)).toBe(hovered);
+  expect((await box(row)).right - (await box(take)).right).toBe(12);
 });
 
 test("a tree row's fold area and the rest of the row each fill on their own", async ({ page }) => {

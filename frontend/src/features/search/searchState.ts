@@ -16,7 +16,7 @@ export interface Filters {
 
 export type FilterName = keyof Filters;
 
-/** The words typed and the filters set, as the address and a saved search hold them. */
+/** The words typed and the filters set, as the address holds them. */
 export interface Search extends Filters {
   query: string;
 }
@@ -25,8 +25,7 @@ export const filterNames: FilterName[] = ["location_id", "category", "tag", "sta
 
 export const statusWords: Record<Status, string> = {
   in_place: "In place",
-  in_use: "In use",
-  lent_out: "Lent out",
+  out: "Out",
   missing: "Missing",
   sold: "Sold",
   given_away: "Given away",

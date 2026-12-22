@@ -129,8 +129,7 @@ tab order, since the page comes first.
 a `bar-height` band so it lines up with the top bar; primary links (`Home`,
 and `Inbox` with its count when present); extensible grouped sections
 separated by a hairline (such as `Views`, with its header linking to
-`/views` and underneath each built-in view that lists something, then each
-pinned saved search with `pin`, all with their counts); then
+`/views` and underneath each view that lists something, with its count); then
 `Settings`, pinned to the bottom while the entries above it scroll. A
 visitor has no Inbox, and "Sign in" in Settings' place.
 
@@ -197,7 +196,7 @@ Every page is one of seven templates. "Header" is the page header component.
    locations.
 4. Section "As an item", only when the location has an own item, with its
    one action "Open item". Its rows are value rows with the name beside
-   the value: the item's status when lent or archived, then whichever of
+   the value: the item's status when out or archived, then whichever of
    brand, model, serial number, purchase date, price and warranty end are
    filled, read-only. With none filled, one row "Details: None yet".
 5. Section "Locations" with its count and its one action, "Add location";
@@ -205,14 +204,22 @@ Every page is one of seven templates. "Header" is the page header component.
    location with neither shows the empty state "This bin is empty", using
    its type's word, under the add bar.
 
+On a bin's or a box's page the buttons are Take and Move, as on an item's.
+Take makes everything inside out, its own item with it, saying "Took {n}
+items"; once nothing inside is in its place it reads Put back, which says
+"Put back {n} items" and leaves out whatever a person has. While some things
+are out and some are not, the button is Take and More starts with "Put
+everything back". An empty one has Move alone.
+
 `/` is titled "Locations" and shows the sites as one list with no section
-header; the navigation item stays "Home". `/views` is a header ("Views")
+header; the navigation item stays "Home". While anything is out, the section
+"Out" with its count comes before the sites: the five items out longest, as
+item rows with their paths and since when, and its one action "Show all",
+which opens `/views/out`. With nothing out the section is left out. `/views` is a header ("Views")
 and one list of view rows, every built-in view in this order with its
-count: Lent out (`user`), Missing (`zoom-question`), Warranty expiring soon
-(`shield-check`), Return window closing (`receipt-refund`), Recently added
-(`square-plus`), Recently moved (`arrows-move`), Possible duplicates (`copy`) and Archive (`archive`). Then
-section "Saved searches" with its count, pinned ones first (`pin`, the rest
-`search`), left out when there are none. `/l/{code}` opens
+count: Out (`package-export`), Missing (`zoom-question`), Warranty expiring soon
+(`shield-check`), Recently added
+(`square-plus`), Recently moved (`arrows-move`), Possible duplicates (`copy`) and Archive (`archive`). `/l/{code}` opens
 `/locations/{code}`, since a location's code is its identifier.
 
 A deleted location's page, reached at `/locations/{id}` or from its label,
@@ -246,23 +253,14 @@ location's page with "This bin is empty".
    their counts; "Filter by status" and "Filter by warranty", the fixed
    words); picking presses it, showing "In {place}", the category, the tag,
    the status's word, or "Warranty ending soon". Tapping a pressed chip
-   clears it. Once there are words or a filter, the header's default
-   button "Save search" opens the "Save search" sheet: one field "Name",
-   starting as the words, and a primary "Save". It says "Saved {name}"
-   with Undo.
-   `/views/{view}` lists a built-in view: item rows with their paths. Lent
-   out and Archive rows add how long ago after the badge, `muted`
-   `text-small`. The count reads "3 items". The empty states: "Nothing is lent out",
-   "Nothing is missing", "No warranties end in the next 30 days", "No
-   return windows close in the next 30 days", "Nothing added in the last
+   clears it.
+   `/views/{view}` lists a view: item rows with their paths. Out and
+   Archive rows add how long ago after the badge, `muted` `text-small`.
+   Out lists the longest out first, and its one button "Put all back" puts
+   back everything but what a person has; it is left out when a person has
+   everything. The count reads "3 items". The empty states: "Nothing is out",
+   "Nothing is missing", "No warranties end in the next 30 days", "Nothing added in the last
    30 days", "Nothing moved in the last 30 days", "No possible duplicates", "The archive is empty".
-   A saved search at `/views/{id}` is titled with its name, counts its
-   results and lists them as `/search` does, without chips. Its default
-   button is "Pin" (`pin`) or "Unpin" (`pinned-off`), saying "Pinned
-   {name}" or "Unpinned {name}"; More holds "Rename…", which opens the
-   "Rename" sheet (field "Name", primary "Rename") and says "Renamed to
-   {name}", and "Delete saved search", which goes back to `/views` and says
-   "Deleted {name}". Each offers Undo.
 
 **Record** (`/items/{id}`)
 
@@ -271,38 +269,37 @@ location's page with "This bin is empty".
    and More under both. When the item has no photo, tapping the
    thumbnail opens the camera to add one, saying "Added a photo to
    {name}" with Undo; when it has one, tapping it opens the photo view.
-   The first button is Move.
-   The second follows the status: "Mark missing" in place, which says
-   "Marked {name} missing"; "Mark found" when missing, which opens the move
-   sheet titled "Where is it now?" with the item's home first as "Where it
-   was" and says "Found {name} in {place}"; "Mark returned" when lent out,
-   which says "Returned {name}"; and "Back in place" when in use or
-   archived, which says "{name} is back in place". More holds, in groups
-   split by rules: "Change status…" (`status-change`, not while archived),
-   which opens the status sheet; then "Link an item", which opens
-   the link sheet, "Attach…", which opens the Attach sheet, and
+   The first button is Take, which says "Took {name}"; once the item is out,
+   missing or archived it is Put back, which says "Put back {name}". The
+   second is Move, which opens the move sheet and puts an item that was out
+   or missing in place where it went. More holds, in groups split by rules:
+   while not archived, "Out with…" (`user-share`), which opens the Out with
+   sheet and says "{name} is out with {person}", "Mark missing"
+   (`zoom-question`, not while missing), "Sold" (`cash`), "Given away"
+   (`gift`) and "Thrown away" (`trash-x`), which say "Marked {name} sold" and
+   so on; then "Attach…", which opens the Attach sheet, and
    "Duplicate" (`copy`), which opens the copy's page, saying "Duplicated
    {name}", and, on a location's own item, "Stop tracking as the location"
    (`link-off`), saying "No longer tracked as an item"; then "Merge into…" (`arrow-merge`), which opens the merge sheet
    and goes to the item picked, saying "Merged {name} into {name}"; then
    "Delete item", which goes to the item's location
-   (or `/inbox`) with the toast "Deleted {name}". Every one offers Undo. A
-   lent-out, archived or deleted item's page reads when, as a `muted`
-   `text-small` line under the title: "Lent 2 weeks ago", "Sold 3 days
+   (or `/inbox`) with the toast "Deleted {name}". Every one offers Undo. An item that
+   is out, archived or deleted reads when, as a `muted`
+   `text-small` line under the title: "Taken 2 weeks ago", "Sold 3 days
    ago", "Deleted {time ago}". A deleted item's page has the default button
-   "Restore" in place of Move, and no quantity stepper, no clickable
+   "Restore" in place of Take and Move, and no quantity stepper, no clickable
    thumbnail and no More; restoring says "Restored
-   {name}" with Undo. History says "Lent to {person}", "Returned", "Marked
-   in use", "Back in place", "Sold", "Given away" or "Thrown away"; a
+   {name}" with Undo. History says "Taken", "Out with {person}", "Put back",
+   "Marked missing", "Sold", "Given away" or "Thrown away"; a
    merge says "Merged into another item" on the item folded in and
    "Another item merged into this" on the other.
 2. Sections of value rows: "Details", then others only when they hold a
    value or are being added to. Details lists Category, Tags, Notes,
-   Brand, Model, Serial number, Purchase date, Price, Order link,
-   Warranty ends and Return by, in that order, as value rows with the name
+   Brand, Model, Serial number, Purchase date, Price, Order link and
+   Warranty ends, in that order, as value rows with the name
    beside the value. Category, Tags and Notes always show, an empty one as
    its invitation ("Add a category", "Add tag", "Add notes"). Each of the
-   other eight shows only when it has a value, and the panel ends in a
+   other seven shows only when it has a value, and the panel ends in a
    quiet "Add detail" (`plus`) while any of them is empty. It opens a menu
    of the empty ones in that order; picking one adds its row in its place,
    already being edited (a date's calendar open). Leaving it empty takes
@@ -326,17 +323,11 @@ location's page with "This bin is empty".
    "Added a photo", "Attached {filename}", "Attached a link" or "Removed
    {name}". A file can be a receipt, a manual or anything else: its
    filename says which. A deleted item's page has none.
-   Then "Belongs with", "Part of" and "Parts", each only when it has
-   linked items: item rows, each ending in a "Remove link" icon button that
-   says "Removed link to {name}" with Undo. Linking says "Linked {name}".
-   Both items' history says "Linked: belongs with", "Linked: part of" or
-   "Linked: a part" from its own side, or "Link removed"; history keeps no
-   names, so the sections say which item. A deleted item's page has none.
 3. Section "History", last: a list of history rows, newest first.
 
 When the column is at least 760px wide, the sections below the header
-(`RecordColumns`) split into two columns, three fifths and two fifths, each panel at its own gutter: Details on the left; Attachments, the link
-sections and History on the right. Narrower, they stack in the order above.
+(`RecordColumns`) split into two columns, three fifths and two fifths, each panel at its own gutter: Details on the left; Attachments
+and History on the right. Narrower, they stack in the order above.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing
 is tapped by mistake.
@@ -424,7 +415,7 @@ under the header so the paper scans like the bin, and has one section per
 location: the location itself, then each one inside it, parents first,
 titled by its path below the sheet's location, with its code chip and a
 count; an empty one is its header with 0. Rows on both read "{quantity} ×
-{name}", with "In use", "Lent out" or "Missing" after the name.
+{name}", with "Out" or "Missing" after the name.
 
 **Print item row** (`PrintItem`). An item on a printed page: the quantity
 and name, a muted status word, then its details as `text-small` name and
@@ -474,7 +465,7 @@ specimen, which is then deleted
 | Backend unreachable | The empty state "Can't reach Binsight" with a "Try again" button, inside the frame whenever possible. Changes already on screen roll back with a refusal toast. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
 | Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
-| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add bar, Add, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. The code chip's label sheet and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
+| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add bar, Add, Take, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. The code chip's label sheet and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
 | Long content | Names and paths wrap. A 60-character name and a six-segment path never push a row's controls off screen or overlap them. |
 
 ## Sheets and the keyboard

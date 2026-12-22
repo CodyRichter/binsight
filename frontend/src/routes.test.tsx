@@ -239,7 +239,7 @@ test("signed out, a location's page reads without its add bar, Move or More's ch
   expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
 });
 
-test("an editor's location page has its add bar and Move", async () => {
+test("an editor's location page has its add bar and Take", async () => {
   stubPaths({
     "/api/auth/status": signedInAs("editor"),
     "/api/locations": { locations: [site, bin] },
@@ -247,7 +247,7 @@ test("an editor's location page has its add bar and Move", async () => {
   });
   renderRoutes(routes, "/locations/cables");
   expect(await screen.findByRole("textbox", { name: "Add an item" })).toBeVisible();
-  expect(await screen.findByRole("button", { name: "Move HDMI cable" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Take HDMI cable" })).toBeVisible();
 });
 
 test("/locations/{id} for a deleted location says so and offers Restore", async () => {

@@ -16,7 +16,7 @@ before naming it in code.
 | **Parent**        | The location that directly contains a location.            |
 | **Path**          | A location's chain of names from its site down, e.g. `Garage > Shelf 2 > Cables`. |
 | **Summary**       | An optional one-line description of a location's contents, for locations not worth itemizing. |
-| **Move**          | Changing an item's home location, or a location's parent. A location moves with everything inside it. |
+| **Move**          | Changing an item's home location, or a location's parent. A location moves with everything inside it. Moving an item that is out or missing also puts it in place. |
 | **Recently used** | The last few locations things were moved to on this device, offered first when moving. |
 
 ## Labels
@@ -37,27 +37,29 @@ before naming it in code.
 | ----------------- | ---------------------------------------------------------- |
 | **Item**          | A thing being tracked.                                     |
 | **Quantity**      | How many of an item there are. A plain count, possibly approximate. |
-| **Home location** | The location an item lives in and returns to. An item keeps it while in use, lent out or missing. |
-| **Status**        | Where an item is in its life: `in_place`, `in_use`, `lent_out`, `missing`, `sold`, `given_away`, `thrown_away`. |
-| **Lent to**       | The name of whoever has a lent-out item. Free text.        |
+| **Home location** | The location an item lives in and returns to. An item keeps it while out or missing. |
+| **Status**        | Where an item is in its life: `in_place`, `out`, `missing`, `sold`, `given_away`, `thrown_away`. |
+| **Out**           | The status of an item away from its home location and coming back, since a moment: in use, on a trip or lent. |
+| **Out with**      | The name of whoever has an item that is out, when that is a person. Free text, optional. |
+| **Take**          | Making items out: one, several, or everything in a location with its own item. |
+| **Put back**      | Making items that are out or missing in place again, at their home location. |
 | **Archive**       | Items whose status is `sold`, `given_away` or `thrown_away`. Still searchable. |
 | **Inbox**         | Items missing a name or a home location.                   |
 | **Add several**   | Adding several items at once by name, one per line, as one change. |
 | **Add by photo**  | Adding an item with a photo and no name; it is named later. |
 | **Likely duplicate** | An item already in the destination with the name being typed, ignoring case. |
 | **Add to existing** | Raising a likely duplicate's quantity by one instead of adding a second item. |
-| **Duplicate**     | Adding a copy of an item beside it, to record a similar thing: its name, category, tags and descriptive details, but not its serial number, attachments, links or status. |
+| **Duplicate**     | Adding a copy of an item beside it, to record a similar thing: its name, category, tags and descriptive details, but not its serial number, attachments or status. |
 | **Category**      | The one kind of thing an item is, e.g. cable, tool.        |
 | **Tag**           | A keyword on an item. An item can have many.               |
-| **Detail**        | One of an item's optional facts: notes, brand, model, serial number, purchase date, price, order link, warranty end or return by date. |
-| **Link**          | A relationship between two items: `belongs_with` or `part_of`. |
+| **Detail**        | One of an item's optional facts: notes, brand, model, serial number, purchase date, price, order link or warranty end. |
 | **Own item**      | The item a location is itself, such as a desk, a cabinet or a toolbox, for its price, receipts and serial number. It lives in that location but is not among its contents. "Track as an item" makes one. |
 | **Selection**     | The items ticked in one list, for a bulk edit.             |
 | **Bulk edit**     | Moving, tagging, recategorizing or changing the status of a selection in one change. |
 | **Attachment**    | A photo, file or web link stored against an item or location. |
 | **Photo**         | An attachment that is an image shown as the item's or location's picture. |
 | **File**          | An attachment that is a PDF or image kept as it was sent, such as a receipt or a manual. |
-| **Web link**      | An attachment that is a web address, such as a manual's page; not a Link between items. |
+| **Web link**      | An attachment that is a web address, such as a manual's page. |
 | **Upload**        | A photo or file Claude sent to a short-lived upload address, waiting to be attached by MCP tools; not yet an attachment. |
 
 ## Changes
@@ -69,9 +71,9 @@ before naming it in code.
 | **Undo**          | Reversing a history entry.                                 |
 | **Delete**        | Removing an item or location from view. Deleted things can be restored. Different from archive. |
 | **Restore**       | Bringing a deleted item or location back into view, where it was. A restored location comes back empty. |
-| **Merge**         | Folding one location into another: its items, the locations inside it and, if the other has none, its label move across, then it is deleted. Folding one item into another, when it was recorded twice: its quantity is added, its tags joined, its details fill only what the other lacks, its attachments and links move across, then it is deleted. |
+| **Merge**         | Folding one location into another: its items, the locations inside it and, if the other has none, its label move across, then it is deleted. Folding one item into another, when it was recorded twice: its quantity is added, its tags joined, its details fill only what the other lacks, its attachments move across, then it is deleted. |
 | **Reorder**       | Changing where a location comes among the locations beside it. |
-| **Preview**       | What an MCP tool returns in place of acting, when the action deletes, merges or changes many records. |
+| **Preview**       | What an MCP tool returns in place of acting, when the action deletes, merges, retires or changes many records. |
 | **Confirmation**  | The single-use token returned with a preview, sent back to make the action happen. |
 
 ## Finding
@@ -82,10 +84,8 @@ before naming it in code.
 | **Search result** | One item or location a search found, with the parts of its name that matched (its **marks**). |
 | **Typo tolerance** | Search still matching a word typed with a letter wrong, missing, extra or swapped. |
 | **Filter**       | A condition a search keeps items to: location (and everything inside it), category, tag, status or warranty. |
-| **View**         | A built-in list across the whole home: Lent out, Missing, Warranty expiring soon, Return window closing, Recently added, Recently moved, Possible duplicates, Archive. |
+| **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
 | **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. |
-| **Saved search** | A search the owner has kept and may pin.                    |
-| **Pin**          | Putting a saved search first on `/views` and in the navigation. |
 | **Location pane** | The location tree shown beside a location's or item's page on a wide screen, with the current location lit. |
 
 ## Access and running
@@ -119,3 +119,5 @@ before naming it in code.
 | ID, number (for what is on a label)   | code                 | A location's code is its identifier; other records' identifiers are never shown. |
 | user, member, login (for a person)    | account              | One word for who signed in. |
 | remove (when it can be restored)      | delete, or archive   | They are different actions. |
+| in use, lent, borrowed, checked out   | out                  | One status for a thing away from its place. |
+| return, mark found                    | put back, or move    | Home again, or a new home.  |

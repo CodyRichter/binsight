@@ -56,7 +56,7 @@ test("a scanned label opens its bin read-only to a visitor, who can sign in to c
   await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(page.getByText("×3")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Add an item" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Move HDMI cable" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Take HDMI cable" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "HDMI cable" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();

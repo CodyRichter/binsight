@@ -35,7 +35,8 @@ def test_a_sheet_groups_everything_inside_by_location_parents_first(
 def test_a_bin_sheet_is_its_items_leaving_out_the_archive_and_deleted(
     signed_in: TestClient, home: AcceptanceHome
 ) -> None:
-    signed_in.post(f"/api/items/{home.hdmi_cable}/status", json={"status": "given_away"})
+    given_away = {"item_ids": [home.hdmi_cable], "status": "given_away"}
+    signed_in.post("/api/items/bulk/status", json=given_away)
     signed_in.delete(f"/api/items/{home.usb_c_charger}")
     signed_in.post("/api/items", json={"name": "Adapter", "home_location_id": home.cables})
     sheet = _sheet(signed_in, home.cables)

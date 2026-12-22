@@ -45,8 +45,9 @@ Lint rules are in `../ruff.toml`. Dependencies are added with `uv add`, so
   it is a bug even if it works.
 - Every user action has an MCP tool calling the same service function as its
   route, with the same name as the route's operation name.
-- MCP tools that delete, merge or touch many items at once go through the
-  confirmation step.
+- MCP tools that delete, merge, retire or touch many items at once go
+  through the confirmation step. Taking and putting back do not
+  ([decision 0029](../docs/decisions/0029-out-take-and-put-back.md)).
 - Anything returning an item includes its full location path.
 - Items are archived, never removed. Deleted items stay restorable.
 - Label codes and the `/l/{code}` address are permanent

@@ -15,13 +15,13 @@
   grid-row: 1;
 }
 
-/* Over Move only Move fills, so the row and its button never look like one target. */
-.row:active:not(:has(.move:active, .quantity:active, .pick:active)) {
+/* Over its button only the button fills, so the row and its button never look like one target. */
+.row:active:not(:has(.action:active, .quantity:active, .pick:active)) {
   background: var(--bs-hover);
 }
 
 @media (hover: hover) {
-  .row:hover:not(:has(.move:hover, .quantity:hover, .pick:hover)) {
+  .row:hover:not(:has(.action:hover, .quantity:hover, .pick:hover)) {
     background: var(--bs-hover);
   }
 }
@@ -102,28 +102,28 @@
 }
 
 .quantity,
-.move {
+.action {
   position: relative;
   z-index: 1;
 }
 
 /* Mantine sets the button's own color inline, so the quieter color goes on the glyph. */
-.move svg {
+.action svg {
   color: var(--bs-muted);
 }
 
-.move:active svg {
+.action:active svg {
   color: var(--bs-ink);
 }
 
 @media (hover: hover) {
-  .move:hover svg {
+  .action:hover svg {
     color: var(--bs-ink);
   }
 }
 
 @media (width < 48em) {
-  .row[data-movable] .quantity {
+  .row[data-action] .quantity {
     grid-row: 2;
     grid-column: 2;
     justify-self: start;

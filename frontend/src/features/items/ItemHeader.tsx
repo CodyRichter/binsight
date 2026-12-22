@@ -7,17 +7,16 @@ import { PhotoView } from "@/components/PhotoView";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { ItemMenu } from "./ItemMenu";
 import { ItemPhotoInput } from "./ItemPhotoInput";
-import { LendSheet } from "./LendSheet";
-import { LinkSheet } from "./LinkSheet";
 import { MergeSheet } from "./MergeSheet";
+import { putBack, taken } from "./newStatus";
+import { OutWithSheet } from "./OutWithSheet";
 import { pathSegments } from "./pathSegments";
-import { StatusButton } from "./StatusButton";
-import { StatusSheet } from "./StatusSheet";
+import { TakeButton } from "./TakeButton";
 import { useRename } from "./useItemChange";
 import { useMoveItem } from "./useMoveItem";
 import { useQuantity } from "./useQuantity";
 import { useRestoreItem } from "./useRestoreItem";
-import { useLend } from "./useStatusChange";
+import { useStatusChange } from "./useStatusChange";
 import type { Item } from "./useItems";
 import { since } from "./itemSince";
 
@@ -41,6 +40,27 @@ function MoveButton({ item }: { item: Item }) {
   );
 }
 
+function HeaderButtons({ item }: { item: Item }) {
+  const restore = useRestoreItem();
+  const changeStatus = useStatusChange().act;
+  if (item.deleted_at) {
+    return (
+      <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={() => restore(item)}>
+        Restore
+      </Button>
+    );
+  }
+  return (
+    <>
+      <TakeButton
+        onTake={item.status === "in_place" ? () => changeStatus(item, taken) : undefined}
+        onPutBack={() => changeStatus(item, putBack)}
+      />
+      <MoveButton item={item} />
+    </>
+  );
+}
+
 function headerThumbnail(item: Item, onAddPhoto: () => void, onViewPhoto: () => void) {
   const photoUrl = item.photo_url ?? undefined;
   if (photoUrl) return { photoUrl, action: { label: "View photo", onClick: onViewPhoto } };
@@ -50,17 +70,15 @@ function headerThumbnail(item: Item, onAddPhoto: () => void, onViewPhoto: () => 
 
 interface ItemHeaderProps {
   item: Item;
-  linkedIds: string[];
   onAttach: () => void;
 }
 
 /** An item page's header: its path, name, status, quantity, buttons, and More. */
-export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
+export function ItemHeader({ item, onAttach }: ItemHeaderProps) {
   const rename = useRename(item);
   const changeQuantity = useQuantity(item);
-  const restore = useRestoreItem();
-  const lend = useLend();
-  const [sheet, setSheet] = useState<"status" | "lend" | "link" | "merge">();
+  const changeStatus = useStatusChange().act;
+  const [sheet, setSheet] = useState<"outWith" | "merge">();
   const [viewingPhoto, setViewingPhoto] = useState(false);
   const close = () => setSheet(undefined);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -71,21 +89,10 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
     () => photoInput.current?.click(),
     () => setViewingPhoto(true),
   );
-  const actions = deleted ? (
-    <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={() => restore(item)}>
-      Restore
-    </Button>
-  ) : (
-    <>
-      <MoveButton item={item} />
-      <StatusButton item={item} />
-    </>
-  );
   const menu = (
     <ItemMenu
       item={item}
-      onChangeStatus={() => setSheet("status")}
-      onLink={() => setSheet("link")}
+      onOutWith={() => setSheet("outWith")}
       onAttach={onAttach}
       onMerge={() => setSheet("merge")}
     />
@@ -100,11 +107,11 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
         pathUnderTitle
         thumbnail={thumbnail}
         since={since(item)}
-        status={{ status: item.status, lentTo: item.lent_to ?? undefined }}
+        status={{ status: item.status, outWith: item.out_with ?? undefined }}
         quantity={
           deleted ? undefined : <QuantityStepper value={item.quantity} onChange={changeQuantity} />
         }
-        actions={actions}
+        actions={<HeaderButtons item={item} />}
         menu={deleted ? undefined : menu}
       />
       {canAddPhoto && <ItemPhotoInput item={item} inputRef={photoInput} />}
@@ -113,14 +120,11 @@ export function ItemHeader({ item, linkedIds, onAttach }: ItemHeaderProps) {
         title={item.name || "Unnamed"}
         onClose={() => setViewingPhoto(false)}
       />
-      <StatusSheet
-        item={item}
-        opened={sheet === "status"}
+      <OutWithSheet
+        opened={sheet === "outWith"}
+        onTake={(outWith) => changeStatus(item, { ...taken, out_with: outWith })}
         onClose={close}
-        onLend={() => setSheet("lend")}
       />
-      <LendSheet opened={sheet === "lend"} onLend={(name) => lend(item, name)} onClose={close} />
-      <LinkSheet opened={sheet === "link"} item={item} linkedIds={linkedIds} onClose={close} />
       <MergeSheet opened={sheet === "merge"} item={item} onClose={close} />
     </>
   );

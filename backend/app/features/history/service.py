@@ -17,13 +17,12 @@ from app.models import Actor
 def list_item_history(
     session: Session, item_id: str, limit: int, cursor: str | None
 ) -> Page[HistoryEntry]:
-    """List the changes made to one item, its links and its attachments, newest first."""
+    """List the changes made to one item and its attachments, newest first."""
     change = models.HistoryChange
     touching_item = select(change.entry_id).where(
         or_(
             and_(change.record_type == "item", change.record_id == item_id),
-            and_(change.record_type == "link", _names_item(item_id, LINK_ENDS)),
-            and_(change.record_type == "attachment", _names_item(item_id, ("$.item_id",))),
+            and_(change.record_type == "attachment", _names_item(item_id)),
         )
     )
     newest_first = (
@@ -46,25 +45,10 @@ def list_item_history(
     )
 
 
-LINK_ENDS = ("$.item_id", "$.other_item_id")
-
-
-def _names_item(item_id: str, ends: tuple[str, ...]) -> ColumnElement[bool]:
-    # A link or attachment change holds its item's identifier, after when made, before when removed.
+def _names_item(item_id: str) -> ColumnElement[bool]:
+    # An attachment change holds its item's identifier, after when added, before when removed.
     sides = (models.HistoryChange.before, models.HistoryChange.after)
-    return or_(*(func.json_extract(side, end) == item_id for side in sides for end in ends))
-
-
-def lent_to_names(session: Session) -> list[str]:
-    """Every name an item has been lent to, most recently lent first, each once."""
-    name = func.json_extract(models.HistoryChange.after, "$.lent_to")
-    query = (
-        select(name)
-        .join(models.HistoryEntry, models.HistoryEntry.id == models.HistoryChange.entry_id)
-        .where(models.HistoryEntry.action == "item.lent", name.is_not(None))
-        .order_by(models.HistoryEntry.at.desc())
-    )
-    return list(dict.fromkeys(str(each) for each in session.scalars(query)))
+    return or_(*(func.json_extract(side, "$.item_id") == item_id for side in sides))
 
 
 def recently_moved_item_ids(session: Session, since: datetime) -> list[str]:

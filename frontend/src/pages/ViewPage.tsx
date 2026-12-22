@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
-import { View } from "@/features/views";
+import { ViewRows, type ViewName } from "@/features/views";
 
 export function ViewPage() {
-  return <View name={useParams().view ?? ""} />;
+  // The address is typed by people, so an unknown view is refused by the API.
+  return <ViewRows view={(useParams().view ?? "") as ViewName} />;
 }

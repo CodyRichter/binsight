@@ -140,20 +140,10 @@ its icon before its name and the current one marked with `check` at the
 right; a site has no Type heading or rows, as it cannot change. Picking a
 type or an icon acts and closes the sheet.
 
-The status sheet is titled "Change status": name rows, each with its icon,
-for "Lend…" (`user-share`), which swaps in the Lent to sheet and says "Lent
-{name} to {person}"; "Mark in use" (`hand-grab`, not while in use), which
-says "Marked {name} in use"; and "Sold" (`cash`), "Given away" (`gift`) and
-"Thrown away" (`trash-x`), which say "Marked {name} sold" and so on.
-
-The Lent to sheet is titled "Lent to": one field, "Name", a primary
-"Lend", and name rows of the names items were lent to before, most recent
-first, narrowed as it is typed. The link sheet is titled "Link an item":
+The Out with sheet is titled "Out with": one field, "Name", and a primary
+"Take". The merge sheet is titled "Merge into":
 one field, "Search items", over item rows found as it is typed, leaving out
-the item itself and what it is already linked to. Picking a row swaps them
-in place for three name rows: "Belongs with {name}", "Part of {name}" and
-"{name} is a part of this". The merge sheet is titled "Merge into": the
-same "Search items" field over item rows, leaving out the item itself;
+the item itself;
 picking a row merges at once, with Undo and no dialog.
 
 The Attach sheet is titled "Attach": three name rows, "Take photo", which
@@ -233,8 +223,7 @@ place shows nothing.
 
 | Status | Color | Icon | Words |
 | ------ | ----- | ---- | ----- |
-| In use | `ink` | `hand-grab` | In use |
-| Lent out | `lent` | `user` | Lent to {name} (or Lent out) |
+| Out | `out` | `package-export` | Out, or Out with {name} |
 | Missing | `danger` | `zoom-question` | Missing |
 | Sold, given away, thrown away | `muted`, dashed | `archive` | Sold / Given away / Thrown away |
 
@@ -264,13 +253,15 @@ hover fill and focus ring of any button.
 status badge, then the quantity stepper if shown; for someone who may
 not change it, a quantity above one reads "×3" in `muted` `text-small`
 where the stepper would be. The whole row opens the
-item; no chevron. Inside a location's own contents the path is left out,
-and a Move icon button ends the row, so moving takes two taps: Move, then
-the destination. Search results end in Move too, with the path kept. Under 48em a row with both puts the stepper on its own
+item; no chevron. Inside a location's own contents the path is left out.
+In every list the row ends in one icon button: Take (`package-export`), or
+Put back (`package-import`) when the item is out or missing. One tap does it,
+and the row says so at once. An archived item has neither, and nor does a row
+in a sheet. Under 48em a row with a stepper too puts it on its own
 line under the name.
 In a panel, at least `row-min` high, and a path does not make it taller. Hovering the row
-fills it with `hover`; hovering Move, the stepper or the select box fills only that control, so the
-two targets never read as one. Move is a quiet icon button in `muted`,
+fills it with `hover`; hovering Take, the stepper or the select box fills only that control, so the
+two targets never read as one. Take is a quiet icon button in `muted`,
 `ink` on hover, `space-sm` in from the panel's inner edge. In a list that
 allows bulk edit, every row's thumbnail carries its select box, so the row
 keeps its layout. With a mouse from 62em the box is drawn only while the
@@ -331,7 +322,7 @@ account's username, "Claude" for MCP, "Someone" for a change from before
 accounts). In a panel, at least `row-min` high, and its text
 wraps. Not tappable: no icon, no badge, no chevron.
 
-**View row** (`ViewRow`). A view or saved search on `/views`: a 20px
+**View row** (`ViewRow`). A view on `/views`: a 20px
 `muted` icon, the name in `text-body`, and its count in
 `muted` `text-small` at the right. A view with nothing in it has its name
 in `muted` too. `touch-min` high, in a panel; the whole row opens it.
@@ -438,9 +429,7 @@ brings the bar back.
 **Page header.** In order, leaving out any line with nothing in it: the
 parent path; the title and large code chip; the summary, edited in place;
 the counts; at most two buttons and a More icon button. No
-eyebrow above the title. The first is default; the second is default when
-it undoes a state the thing is in (Mark found, Mark returned, Back in
-place) and quiet when it only anticipates one (Mark missing). It scrolls with the page. The lines before the
+eyebrow above the title. Both are default. It scrolls with the page. The lines before the
 buttons are one group, `space-xs` apart; the buttons sit `space-lg` below.
 It sets the document title. On a location's page the large code chip is a
 button named "Label {code}" that opens the label sheet, with a `touch-min`
@@ -478,18 +467,19 @@ three verb buttons with no fill or border in `on-inverse`, a 14%
 gains bottom padding so its last row can scroll clear of it.
 
 Bulk edit selects items on a location's page (Here and Everything inside),
-`/search`, views and saved searches, and `/inbox`; locations listed there
+`/search`, views, and `/inbox`; locations listed there
 have no box. Ticking any row starts the selection; it ends on Close, once an
-edit is stored, or on going to another list. The bar's verbs are Move, which
-opens the move sheet titled "Move {n} items to"; Tag, which opens "Add tag";
-and a More icon button whose menu holds "Change category…", opening the
-category sheet with "No category" offered, and "Lend to…" (`user-share`),
-opening the Lent to sheet; then Mark in use, Back in place, Sold, Given
-away and Thrown away; then, below a rule, Delete (`trash`, `danger`). Each
+edit is stored, or on going to another list. The bar's verbs are Take, or Put back when nothing
+selected is in its place; Move, which opens the move sheet titled "Move {n}
+items to"; and a More icon button. Its menu holds Put back when the selection
+is mixed, "Out with…", "Mark missing", Sold, Given away and Thrown away; then
+"Add tag…", which opens "Add tag", and "Change category…", opening the
+category sheet with "No category" offered; then, below a rule, Delete
+(`trash`, `danger`). Each
 is one change with Undo: "Moved {n} items to {place}", "Tagged {n} items
 {tag}", "Changed the category of {n} items to {category}" or "Removed the
-category from {n} items", "Lent {n} items to {name}", "Marked {n} items
-{status}" or "{n} items back in place", and "Deleted {n} items". {n} counts
+category from {n} items", "Took {n} items", "{n} items are out with {name}", "Put
+back {n} items", "Marked {n} items {status}", and "Deleted {n} items". {n} counts
 only the items that changed. A move or a delete takes the rows out of the
 list at once.
 

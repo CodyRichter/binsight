@@ -18,7 +18,7 @@ export const colorTokens = {
   "on-label": { light: "#14171a", dark: "#14171a" },
   danger: { light: "#b3261e", dark: "#ff8a80" },
   "on-danger": { light: "#ffffff", dark: "#14171a" },
-  lent: { light: "#1f5fbf", dark: "#8ab4ff" },
+  out: { light: "#1f5fbf", dark: "#8ab4ff" },
   scrim: { light: "rgba(20,23,26,0.45)", dark: "rgba(0,0,0,0.6)" },
 } as const;
 

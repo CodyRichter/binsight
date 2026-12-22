@@ -5,8 +5,7 @@ import type { InsuranceList, InsuredItem } from "./usePrintPages";
 type ItemStatus = components["schemas"]["ItemStatus"];
 
 const statusWords: Partial<Record<ItemStatus, string>> = {
-  in_use: "In use",
-  lent_out: "Lent out",
+  out: "Out",
   missing: "Missing",
 };
 

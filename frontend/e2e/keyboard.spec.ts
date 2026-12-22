@@ -15,9 +15,9 @@ async function binWithTwoItems(page: Page) {
   const word = uniqueName("Keys");
   const first = `${word} lantern`;
   const second = `${word} tent`;
-  await addItem(page.request, first, ids.bin);
+  const firstId = await addItem(page.request, first, ids.bin);
   await addItem(page.request, second, ids.bin);
-  return { ids, word, first, second };
+  return { ids, word, first, firstId, second };
 }
 
 test.beforeEach(async ({ page }) => {
@@ -45,11 +45,11 @@ test("searching and opening a result by keyboard focuses its title", async ({ pa
 });
 
 test("moving an item and undoing it by keyboard", async ({ page }) => {
-  const { ids, first } = await binWithTwoItems(page);
+  const { ids, firstId } = await binWithTwoItems(page);
   const shelf = uniqueName("Shelf");
   await addLocation(page.request, shelf, "shelf", ids.room);
-  await page.goto(`/locations/${ids.bin}`);
-  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: `Move ${first}` }));
+  await page.goto(`/items/${firstId}`);
+  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: "Move", exact: true }));
   await page.keyboard.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Move to" });
   await pressUntilFocused(page, "Tab", sheet.getByRole("textbox", { name: "Search locations" }));
@@ -60,18 +60,30 @@ test("moving an item and undoing it by keyboard", async ({ page }) => {
     sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }),
   );
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("link", { name: first })).toHaveCount(0);
+  const path = page.getByRole("navigation", { name: "Path" });
+  await expect(path).toContainText(shelf);
   // The toast is the page's last stop, so backwards reaches it however many rows the page holds.
   await expect(sheet).toBeHidden();
   await pressUntilFocused(page, "Shift+Tab", page.getByRole("button", { name: "Undo" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("link", { name: first })).toBeVisible();
+  await expect(path).not.toContainText(shelf);
+});
+
+test("taking an item from its row by keyboard, and putting it back", async ({ page }) => {
+  const { ids, first } = await binWithTwoItems(page);
+  await page.goto(`/locations/${ids.bin}`);
+  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: `Take ${first}` }));
+  await page.keyboard.press("Enter");
+  // The row's one button changes in place, so focus stays on it.
+  await expect(page.getByRole("button", { name: `Put back ${first}` })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: `Take ${first}` })).toBeFocused();
 });
 
 test("Escape closes a sheet and gives focus back to what opened it", async ({ page }) => {
-  const { ids, first } = await binWithTwoItems(page);
-  await page.goto(`/locations/${ids.bin}`);
-  const move = page.getByRole("button", { name: `Move ${first}` });
+  const { firstId } = await binWithTwoItems(page);
+  await page.goto(`/items/${firstId}`);
+  const move = page.getByRole("button", { name: "Move", exact: true });
   await pressUntilFocused(page, "Tab", move);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Move to" })).toBeVisible();
@@ -90,7 +102,7 @@ test("ticking rows and choosing from the selection bar's menu by keyboard", asyn
   const bar = page.getByRole("toolbar", { name: "Selected rows" });
   await pressUntilFocused(page, "Tab", bar.getByRole("button", { name: "More", exact: true }));
   await page.keyboard.press("Enter");
-  await pressUntilFocused(page, "ArrowDown", page.getByRole("menuitem", { name: "Lend to…" }));
+  await pressUntilFocused(page, "ArrowDown", page.getByRole("menuitem", { name: "Out with…" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Lent to" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Out with" })).toBeVisible();
 });

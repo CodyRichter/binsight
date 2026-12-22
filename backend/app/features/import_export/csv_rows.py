@@ -70,7 +70,7 @@ def _path(cells: dict[str, str]) -> tuple[str, ...]:
 
 
 def _column(field: str) -> str | None:
-    # A rule about the row as a whole, such as lending needing a name, names no column.
+    # A rule about the row as a whole, such as who has an item that isn't out, names no column.
     column = FIELD_COLUMNS.get(field.split(".")[0], field.split(".")[0])
     return column if column in COLUMNS else None
 

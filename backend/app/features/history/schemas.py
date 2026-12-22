@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from app.models import ActorKind
 
-RecordType = Literal["attachment", "item", "link", "location", "saved_search"]
+RecordType = Literal["attachment", "item", "location"]
 
 
 class HistoryChange(BaseModel):

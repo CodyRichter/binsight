@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { useContext, useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
@@ -14,7 +14,16 @@ import { useReorderLocation } from "./useLocationChanges";
 import { useCreateLocation, useLocationTree, type Location } from "./useLocations";
 import { useAccess } from "@/lib/api/useAccess";
 
-function Sites({ locations }: { locations: Location[] }) {
+interface LocationTreeProps {
+  /** What comes before the sites, such as the items that are out. */
+  lead?: ReactNode;
+}
+
+interface SitesProps extends LocationTreeProps {
+  locations: Location[];
+}
+
+function Sites({ locations, lead }: SitesProps) {
   const [adding, setAdding] = useState(false);
   const create = useCreateLocation();
   const reorder = useReorderLocation();
@@ -29,6 +38,7 @@ function Sites({ locations }: { locations: Location[] }) {
         counts={[countWords(sites.length, "site"), countWords(itemCount, "item")]}
         actions={canEdit && <Button onClick={() => setAdding(true)}>Add location</Button>}
       />
+      {lead}
       <PageState
         status={sites.length > 0 ? "ready" : "empty"}
         empty={{ statement: "No locations" }}
@@ -49,12 +59,12 @@ function Sites({ locations }: { locations: Location[] }) {
   );
 }
 
-export function LocationTree() {
+export function LocationTree({ lead }: LocationTreeProps) {
   const tree = useLocationTree();
   return (
     <AppFrame current="home" destination>
       <PageState status={pageStatusOf(tree)} onRetry={() => void tree.refetch()}>
-        {tree.data && <Sites locations={tree.data} />}
+        {tree.data && <Sites locations={tree.data} lead={lead} />}
       </PageState>
     </AppFrame>
   );
