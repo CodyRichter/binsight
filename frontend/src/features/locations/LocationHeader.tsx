@@ -2,7 +2,13 @@ import { Button } from "@mantine/core";
 import { IconArrowsMove } from "@tabler/icons-react";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { OwnItemSheet, pathSegments, useMakeOwnItem } from "@/features/items";
+import {
+  OwnItemSheet,
+  pathSegments,
+  TakeButton,
+  useEverythingInside,
+  useMakeOwnItem,
+} from "@/features/items";
 import { countWords } from "./countWords";
 import { LabelSheet } from "./LabelSheet";
 import { moreMenu, type LocationMenuProps } from "./locationMenu";
@@ -47,6 +53,9 @@ export function LocationHeader(props: LocationHeaderProps) {
   const change = useChangeLocation(location);
   const setPhoto = useLocationPhoto(location);
   const removing = useRemoval(props);
+  // Only what is carried is taken whole; a room or a shelf stays where it is.
+  const carried = location.type === "bin" || location.type === "box";
+  const inside = useEverythingInside(location, carried);
   // A site is the top of its tree, so it has nowhere to move to.
   const movable = location.parent_id !== null;
   return (
@@ -67,14 +76,18 @@ export function LocationHeader(props: LocationHeaderProps) {
         counts={[countWords(location.item_count, "item")]}
         actions={
           movable ? (
-            <Button leftSection={<IconArrowsMove aria-hidden />} onClick={() => setMoving(true)}>
-              Move
-            </Button>
+            <>
+              {carried && <TakeButton {...inside} />}
+              <Button leftSection={<IconArrowsMove aria-hidden />} onClick={() => setMoving(true)}>
+                Move
+              </Button>
+            </>
           ) : (
             onAddLocation && <Button onClick={onAddLocation}>Add location</Button>
           )
         }
         menu={moreMenu(props, movable, {
+          onPutBack: inside.onTake && inside.onPutBack,
           onPicture: () => setChoosingPicture(true),
           own: { onTrack: makeOwnItem, onUseExisting: () => setChoosingOwnItem(true) },
           removal: removing.choices,

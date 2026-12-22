@@ -36,3 +36,5 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted |
+| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted |
+| 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |

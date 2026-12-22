@@ -34,7 +34,7 @@ def test_the_export_holds_the_data_as_json_and_csv_with_every_file(
     attached = signed_in.post(f"/api/items/{home.hdmi_cable}/files", files=files).json()
     archive = _export(signed_in)
     document = json.loads(archive.read("binsight.json"))
-    assert document["format_version"] == 1
+    assert document["format_version"] == 2
     assert len(document["locations"]) == 5
     assert {row["name"] for row in document["items"]} == {"HDMI cable", "USB-C charger"}
     assert "labels" not in document

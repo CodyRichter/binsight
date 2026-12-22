@@ -15,13 +15,16 @@ from app.models import MCP_ACTOR
 
 MOVE_ITEM = """Move an item into another location.
 
-Use this when the owner says they put something somewhere else, or asks to move it. Find
-item_id with search_home. location_id is where it goes now: its code from
-list_locations or search_home, or the code on the bin's label, such as K7Q-4MZ.
+Use this when something lives somewhere else now: the owner put it there, asks to move it,
+or found a missing item there. An item that was out or missing is in place again once
+moved, even to the location it already had. For something only taken for a while, or back
+where it belongs, use change_items_status. Find item_id with search_home. location_id is
+where it goes now: its code from list_locations or search_home, or the code on the bin's
+label, such as K7Q-4MZ.
 
 Returns the item with its new full path and the history_entry_id of the move, which
-undo_history_entry reverses. Refused with already_there when it is already in that
-location, and item_not_found or location_not_found for an unknown identifier."""
+undo_history_entry reverses. Refused with already_there when it is already in place in
+that location, and item_not_found or location_not_found for an unknown identifier."""
 
 MOVE_LOCATION = """Move a location, with everything inside it, into another location.
 

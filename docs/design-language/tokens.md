@@ -29,12 +29,12 @@ theme in the same change, before it is used.
 | `on-label`       | `#14171a` | `#14171a` | Code text and border on `label`. |
 | `danger`         | `#b3261e` | `#ff8a80` | Missing status, field errors, destructive menu items. Also the fill of the destructive dialog button. |
 | `on-danger`      | `#ffffff` | `#14171a` | Text on a `danger` fill. |
-| `lent`           | `#1f5fbf` | `#8ab4ff` | Lent out status. |
+| `out`            | `#1f5fbf` | `#8ab4ff` | Out status. |
 | `scrim`          | `rgba(20,23,26,0.45)` | `rgba(0,0,0,0.6)` | Dimmed page behind a sheet or dialog. |
 
 - `highlight` shows where you are or what you picked. It never marks an
   action.
-- `danger` and `lent` always come with a word and an icon. Color
+- `danger` and `out` always come with a word and an icon. Color
   alone never carries meaning. There is no green: things being fine is the
   default and shows nothing.
 - Dark mode is the same design on a tote-black ground, not an inversion.
@@ -177,7 +177,7 @@ line instead of growing it.
   and buttons, 20px in menus and tree rows, 16px beside `text-small`.
 - An icon repeats a word that is also on screen. The exceptions, which may
   stand alone with an `aria-label`: Back, Search, Scan, Add, Close, More,
-  Camera, Move (on an item row), Remove link (on a linked item's row), a
+  Camera, Take and Put back (on an item row), a
   stepper's plus and minus, Collapse and Expand navigation, and the
   entries of the collapsed side navigation, each named by its title.
 - Icons are `ink`, `muted`, or the color of the status they sit in.

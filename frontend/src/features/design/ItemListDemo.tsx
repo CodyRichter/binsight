@@ -16,7 +16,7 @@ export function ItemListDemo() {
   });
   return (
     <>
-      <ListSection title="Items" count={4}>
+      <ListSection title="Items" count={5}>
         <ItemRow
           {...selection("USB-C to HDMI adapter")}
           name="USB-C to HDMI adapter"
@@ -24,6 +24,7 @@ export function ItemListDemo() {
           path={binPath}
           photoUrl={samplePhoto}
           marks={[{ start: 9, end: 13 }]}
+          onTake={() => undefined}
         />
         <ItemRow
           {...selection("AA batteries")}
@@ -32,14 +33,17 @@ export function ItemListDemo() {
           path={binPath}
           quantity={batteries}
           onQuantityChange={setBatteries}
+          onTake={() => undefined}
         />
         <ItemRow
           {...selection("DisplayPort cable")}
           name="DisplayPort cable"
           to="/design"
           path={binPath}
-          status="lent_out"
-          lentTo="Dana"
+          status="out"
+          outWith="Dana"
+          since="3 days ago"
+          onPutBack={() => undefined}
         />
         <ItemRow
           {...selection("Multimeter")}
@@ -47,23 +51,9 @@ export function ItemListDemo() {
           to="/design"
           path={binPath}
           status="missing"
+          onPutBack={() => undefined}
         />
-      </ListSection>
-      <ListSection title="Belongs with">
-        <ItemRow
-          name="18V drill"
-          to="/design"
-          path={binPath}
-          status="in_use"
-          onRemoveLink={() => undefined}
-        />
-        <ItemRow
-          name="Old drill charger"
-          to="/design"
-          path={binPath}
-          status="sold"
-          onRemoveLink={() => undefined}
-        />
+        <ItemRow name="Old drill charger" to="/design" path={binPath} status="sold" />
       </ListSection>
     </>
   );

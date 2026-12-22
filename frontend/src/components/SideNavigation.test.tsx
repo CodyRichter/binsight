@@ -1,11 +1,11 @@
 import { screen } from "@testing-library/react";
-import { IconClock, IconUser } from "@tabler/icons-react";
+import { IconClock, IconPackageExport } from "@tabler/icons-react";
 import { expect, test } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import type { NavSection } from "./navigation";
 import { SideNavigation } from "./SideNavigation";
 
-const viewItems = [{ name: "Lent out", to: "/views/lent-out", count: 2, icon: IconUser }];
+const viewItems = [{ name: "Out", to: "/views/out", count: 2, icon: IconPackageExport }];
 
 function viewsSection(current: boolean, activeView?: string): NavSection {
   return {
@@ -24,9 +24,9 @@ test("Views is lit on the list of views", () => {
 
 test("on one view only that view is lit", () => {
   renderWithTheme(
-    <SideNavigation current="views" sections={[viewsSection(false, "/views/lent-out")]} />,
+    <SideNavigation current="views" sections={[viewsSection(false, "/views/out")]} />,
   );
-  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Lent out");
+  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Out");
 });
 
 test("without sections or inbox count the skeleton renders no placeholders", () => {
@@ -42,12 +42,12 @@ test("extensible sections render their own group and entries", () => {
   const sections: NavSection[] = [
     viewsSection(false),
     {
-      id: "saved",
-      title: "Saved searches",
+      id: "archive",
+      title: "Archive",
       items: [{ name: "Old bins", to: "/views/old", count: 4, icon: IconClock }],
     },
   ];
   renderWithTheme(<SideNavigation current="home" sections={sections} />);
-  expect(screen.getByRole("group", { name: "Saved searches" })).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Archive" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Old bins/ })).toBeInTheDocument();
 });

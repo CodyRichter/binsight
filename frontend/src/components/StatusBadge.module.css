@@ -12,12 +12,8 @@
   overflow-wrap: anywhere;
 }
 
-.badge[data-tone="ink"] {
-  color: var(--bs-ink);
-}
-
-.badge[data-tone="lent"] {
-  color: var(--bs-lent);
+.badge[data-tone="out"] {
+  color: var(--bs-out);
 }
 
 .badge[data-tone="danger"] {

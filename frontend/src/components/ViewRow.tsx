@@ -9,7 +9,7 @@ interface ViewRowProps {
   to: string;
 }
 
-/** A row on /views: a view or saved search, with how many it lists now. */
+/** A row on /views: a view, with how many it lists now. */
 export function ViewRow({ name, icon: ViewIcon, count, to }: ViewRowProps) {
   return (
     <li className={classes.row}>

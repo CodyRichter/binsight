@@ -4,6 +4,7 @@ import {
   IconArmchair,
   IconFileText,
   IconListSearch,
+  IconPackageImport,
   IconPhoto,
   IconPlus,
   IconShieldCheck,
@@ -27,6 +28,14 @@ export interface RemovalChoices {
 export interface OwnItemChoices {
   onTrack: () => void;
   onUseExisting: () => void;
+}
+
+interface PageChoices {
+  /** Given when some things inside are out and some are not, so the header's button is Take. */
+  onPutBack?: () => void;
+  onPicture: () => void;
+  own: OwnItemChoices;
+  removal: RemovalChoices;
 }
 
 function ownItemItems(own: OwnItemChoices): ReactNode {
@@ -84,11 +93,19 @@ function printItems({ location }: LocationMenuProps): ReactNode {
 export function moreMenu(
   props: LocationMenuProps,
   movable: boolean,
-  choices: { onPicture: () => void; own: OwnItemChoices; removal: RemovalChoices },
+  choices: PageChoices,
 ): ReactNode {
-  const { onPicture, own, removal } = choices;
+  const { onPutBack, onPicture, own, removal } = choices;
   return (
     <>
+      {onPutBack && (
+        <>
+          <Menu.Item leftSection={<IconPackageImport aria-hidden size={20} />} onClick={onPutBack}>
+            Put everything back
+          </Menu.Item>
+          <Menu.Divider />
+        </>
+      )}
       {movable && props.onAddLocation && (
         <>
           <Menu.Item leftSection={<IconPlus aria-hidden size={20} />} onClick={props.onAddLocation}>

@@ -13,7 +13,7 @@ interface AppFrameProps {
   current?: Destination | null;
   destination?: boolean;
   parent?: string;
-  /** The address of the view or saved search showing, lit alone in the navigation. */
+  /** The address of the view showing, lit alone in the navigation. */
   currentView?: string;
   /** The location whose page this is, so Add starts there. */
   addTo?: string;

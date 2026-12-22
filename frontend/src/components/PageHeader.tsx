@@ -32,7 +32,7 @@ interface PageHeaderProps {
   /** Makes the code chip a button, named "Label {code}", that shows the label. */
   onCodeClick?: () => void;
   thumbnail?: PageThumbnail;
-  status?: { status: Status; lentTo?: string };
+  status?: { status: Status; outWith?: string };
   summary?: { value: string; onSave?: (summary: string) => void };
   counts?: string[];
   /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */

@@ -17,20 +17,6 @@ function scannedMessage(code: string, found: Location | undefined, currentId: st
   return `Can't move into ${placeName(found)}`;
 }
 
-function whereItWas(location: Location, onPick: () => void) {
-  return (
-    <LocationRow
-      key="where-it-was"
-      name="Where it was"
-      locationType={location.type}
-      locationIcon={location.icon}
-      code={location.id}
-      itemCount={location.item_count}
-      onPick={onPick}
-    />
-  );
-}
-
 /** Choosing where something goes: a recent place, one found by name or code, or a scanned label. */
 export function MoveSheet(props: MoveSheetProps) {
   const { opened, onClose, currentId, movingId, onPick } = props;
@@ -61,7 +47,6 @@ export function MoveSheet(props: MoveSheetProps) {
     movingId,
     recent: opened ? recentDestinations() : [],
   });
-  const current = props.offerCurrent && locations.find((location) => location.id === currentId);
   const ScanToggle = scanning ? IconList : IconScan;
   return (
     <Sheet
@@ -69,20 +54,18 @@ export function MoveSheet(props: MoveSheetProps) {
       title={props.title ?? "Move to"}
       onClose={close}
       rows={
-        !scanning && [
-          current && whereItWas(current, () => pick(current)),
-          ...choices.map((location) => (
-            <LocationRow
-              key={location.id}
-              name={location.name}
-              locationType={location.type}
-              locationIcon={location.icon}
-              code={location.id}
-              itemCount={location.item_count}
-              onPick={() => pick(location)}
-            />
-          )),
-        ]
+        !scanning &&
+        choices.map((location) => (
+          <LocationRow
+            key={location.id}
+            name={location.name}
+            locationType={location.type}
+            locationIcon={location.icon}
+            code={location.id}
+            itemCount={location.item_count}
+            onPick={() => pick(location)}
+          />
+        ))
       }
     >
       <TextInput

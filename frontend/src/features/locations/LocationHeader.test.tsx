@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { answer, cable } from "@/lib/testing/routeTesting";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { LocationHeader } from "./LocationHeader";
 import { LocationShownHeader } from "./LocationShownHeader";
@@ -25,6 +26,68 @@ function sampleLocation(overrides: Partial<Location> = {}): Location {
     ...overrides,
   };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** Answers the list of everything inside with items of these statuses, and any change. */
+function holding(...items: { status: string; out_with?: string }[]) {
+  const listed = items.map((item, index) => ({ ...cable, id: String(index), ...item }));
+  const fetched = vi.fn((path: string, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method !== "POST" && path.startsWith("/api/items?")
+        ? answer(200, { items: listed, next_cursor: null })
+        : answer(200, { items: listed, history_entry_id: "entry" }),
+    ),
+  );
+  vi.stubGlobal("fetch", fetched);
+  const sent = () => {
+    const call = fetched.mock.calls.find(([path]) => path === "/api/items/bulk/status");
+    return JSON.parse(String(call?.[1]?.body)) as unknown;
+  };
+  return { sent, fetched };
+}
+
+test("Take on a bin takes everything inside it", async () => {
+  const { sent } = holding({ status: "in_place" }, { status: "in_place" });
+  const { user } = renderWithTheme(
+    <LocationHeader location={sampleLocation()} hasChildren={false} />,
+  );
+  await user.click(await screen.findByRole("button", { name: "Take" }));
+  expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "out" });
+  await user.click(screen.getByRole("button", { name: "More" }));
+  expect(await screen.findByRole("menuitem", { name: "Contents sheet" })).toBeVisible();
+});
+
+test("once nothing in a bin is in its place, the button puts it all back", async () => {
+  const { sent } = holding({ status: "out" }, { status: "out", out_with: "Sam" });
+  const { user } = renderWithTheme(
+    <LocationHeader location={sampleLocation()} hasChildren={false} />,
+  );
+  await user.click(await screen.findByRole("button", { name: "Put back" }));
+  expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "in_place" });
+});
+
+test("a bin with some things out offers Take, and putting them back in More", async () => {
+  const { sent } = holding({ status: "in_place" }, { status: "out" });
+  const { user } = renderWithTheme(
+    <LocationHeader location={sampleLocation()} hasChildren={false} />,
+  );
+  expect(await screen.findByRole("button", { name: "Take" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "More" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Put everything back" }));
+  expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "in_place" });
+});
+
+test("a room is not taken whole", () => {
+  const { fetched } = holding({ status: "in_place" });
+  renderWithTheme(<LocationHeader location={sampleLocation({ type: "room" })} hasChildren />);
+  expect(screen.getByRole("button", { name: "Move" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Take" })).not.toBeInTheDocument();
+  const asked = fetched.mock.calls.map(([path]) => path);
+  expect(asked.some((path) => path.startsWith("/api/items"))).toBe(false);
+});
 
 test("LocationHeader opens the label sheet from the code chip without a separate Label button", async () => {
   const { user } = renderWithTheme(

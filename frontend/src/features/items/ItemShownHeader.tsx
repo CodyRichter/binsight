@@ -23,7 +23,7 @@ export function ItemShownHeader({ item }: { item: Item }) {
             : undefined,
         }}
         since={since(item)}
-        status={{ status: item.status, lentTo: item.lent_to ?? undefined }}
+        status={{ status: item.status, outWith: item.out_with ?? undefined }}
         counts={item.quantity > 1 ? [`Quantity ${item.quantity}`] : undefined}
       />
       <PhotoView

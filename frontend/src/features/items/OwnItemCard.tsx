@@ -25,7 +25,7 @@ function filledRows(item: Item) {
       value: shownValue(item, detail) ?? typedValue(item, detail),
     }))
     .filter((row) => row.value);
-  const status = since(item)?.words;
+  const status = item.status === "out" ? "Out" : since(item)?.words;
   return status ? [{ name: "Status", value: status }, ...rows] : rows;
 }
 

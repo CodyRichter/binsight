@@ -29,9 +29,9 @@ export function RowsSpecimen() {
           <CodeChip code="K7Q-4MZ" />
         </Group>
         <Group gap="sm">
-          <StatusBadge status="lent_out" lentTo="Dana" />
+          <StatusBadge status="out" />
+          <StatusBadge status="out" outWith="Dana" />
           <StatusBadge status="missing" />
-          <StatusBadge status="in_use" />
           <StatusBadge status="sold" />
           <StatusBadge status="given_away" />
         </Group>

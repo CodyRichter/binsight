@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { itemHistoryKey, useUndo } from "@/features/history";
+import { useUndo } from "@/features/history";
 import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
+import { isArchived, putBack, withStatus } from "./newStatus";
 import { placeName } from "./placeName";
-import { itemKey, itemListKey, refreshItemLists, type Destination, type Item } from "./useItems";
+import { refreshEverything } from "./refreshEverything";
+import { itemKey, itemListKey, type Destination, type Item } from "./useItems";
 
 type ItemMove = components["schemas"]["ItemMove"];
 type ItemMoved = components["schemas"]["ItemMoved"];
@@ -21,10 +23,12 @@ function showMoved(queryClient: QueryClient, { item, place }: Move) {
   queryClient.setQueryData<Item[]>(listKey, (items) =>
     items?.filter((each) => each.id !== item.id),
   );
-  queryClient.setQueryData<Item>(
-    itemKey(item.id),
-    (shown) => shown && { ...shown, home_location_id: place.id, path: place.path },
-  );
+  const moved = isArchived(item) ? item : withStatus(item, putBack);
+  queryClient.setQueryData<Item>(itemKey(item.id), {
+    ...moved,
+    home_location_id: place.id,
+    path: place.path,
+  });
   return () => {
     queryClient.setQueryData(listKey, before.list);
     queryClient.setQueryData(itemKey(item.id), before.item);
@@ -44,23 +48,16 @@ export function useMoveItem(): (item: Item, place: Destination) => void {
       await queryClient.cancelQueries({ queryKey: ["items"] });
       return { putBack: showMoved(queryClient, move) };
     },
-    onSuccess: (moved, { item, place }) => {
-      void queryClient.invalidateQueries({ queryKey: itemHistoryKey(item.id) });
+    onSuccess: (moved, { place }) =>
       showToast({
         message: `Moved to ${placeName(place)}`,
         onUndo: () => undo(moved.history_entry_id),
-      });
-    },
+      }),
     onError: (error, move, context) => {
       context?.putBack();
       showToast({ message: error.message, onRetry: () => mutate(move) });
     },
-    onSettled: () =>
-      Promise.all([
-        refreshItemLists(queryClient),
-        // The tree's counts change; its key is the locations feature's, which cannot be imported here.
-        queryClient.invalidateQueries({ queryKey: ["locations"] }),
-      ]),
+    onSettled: () => refreshEverything(queryClient),
   });
   return (item, place) => mutate({ item, place });
 }

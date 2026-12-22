@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ItemRow } from "@/components/ItemRow";
 import { Sheet } from "@/components/Sheet";
 import { pathSegments } from "./pathSegments";
-import { useItemSearch } from "./useItemLinks";
+import { useItemSearch } from "./useItemSearch";
 import { useOwnItemOf } from "./useOwnItem";
 
 interface OwnItemSheetProps {
@@ -31,7 +31,7 @@ export function OwnItemSheet({ opened, locationId, onClose }: OwnItemSheetProps)
         path={pathSegments(each.path)}
         photoUrl={each.photo_url ?? undefined}
         status={each.status}
-        lentTo={each.lent_to ?? undefined}
+        outWith={each.out_with ?? undefined}
         onPick={() => {
           close();
           ownItemOf(each, locationId);

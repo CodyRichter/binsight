@@ -51,15 +51,20 @@ async function cameraSees(page: Page, code: string) {
 test("moving an item takes it out of the bin, and Undo puts it back", async ({ page }) => {
   const { ids, charger, toolsName } = await shelfOfBins(page);
   await openAtPhoneWidth(page, `/locations/${ids.cables}`);
-  await page.getByRole("button", { name: `Move ${charger}` }).click();
-  const sheet = page.getByRole("dialog", { name: "Move to" });
+  const startMoving = async () => {
+    await page.getByRole("checkbox", { name: `Select ${charger}` }).check();
+    const bar = page.getByRole("toolbar", { name: "Selected rows" });
+    await bar.getByRole("button", { name: "Move" }).click();
+  };
+  await startMoving();
+  const sheet = page.getByRole("dialog", { name: "Move 1 item to" });
   await sheet.getByRole("textbox", { name: "Search locations" }).fill(toolsName);
   await sheet.getByRole("button", { name: new RegExp(`^${toolsName}`) }).click();
   await expect(page.getByRole("link", { name: charger })).toHaveCount(0);
-  await expect(page.getByText(`Moved to ${toolsName}`)).toBeVisible();
+  await expect(page.getByText(`Moved 1 item to ${toolsName}`)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("link", { name: charger })).toBeVisible();
-  await page.getByRole("button", { name: `Move ${charger}` }).click();
+  await startMoving();
   await sheet.getByRole("textbox", { name: "Search locations" }).fill(toolsName);
   const moved = page.waitForResponse((answer) => answer.url().endsWith("/move"));
   await sheet.getByRole("button", { name: new RegExp(`^${toolsName}`) }).click();

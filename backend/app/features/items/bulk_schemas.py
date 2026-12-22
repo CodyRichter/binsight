@@ -1,8 +1,9 @@
-from typing import Annotated, Literal
+from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 from app.features.items.schemas import DetailText, Item, ItemName, TagName
+from app.models import ItemStatus
 
 
 def _each_once(item_ids: list[str]) -> list[str]:
@@ -30,17 +31,26 @@ class ItemsCategory(BaseModel):
 
 
 class ItemsStatus(BaseModel):
-    item_ids: ItemIds
-    status: Literal["in_place", "in_use", "sold", "given_away", "thrown_away"]
+    """A status for these items, or for everything in a location that is taken or put back."""
+
+    item_ids: ItemIds | None = None
+    location_id: str | None = None
+    status: ItemStatus
+    out_with: ItemName | None = None
+
+    @model_validator(mode="after")
+    def _names_what_it_changes(self) -> Self:
+        if (self.item_ids is None) == (self.location_id is None):
+            raise ValueError("Give either the items or a location.")
+        if self.location_id and self.status not in (ItemStatus.out, ItemStatus.in_place):
+            raise ValueError("Everything in a location can only be taken or put back.")
+        if self.out_with and self.status != ItemStatus.out:
+            raise ValueError("Only an item that is out can be with someone.")
+        return self
 
 
 class ItemsDelete(BaseModel):
     item_ids: ItemIds
-
-
-class ItemsLend(BaseModel):
-    item_ids: ItemIds
-    lent_to: ItemName
 
 
 class ItemsChanged(BaseModel):

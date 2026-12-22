@@ -10,24 +10,17 @@ import { useItem, type Item } from "./useItems";
 import { ItemAttachments } from "./ItemAttachments";
 import { ItemDetails } from "./ItemDetails";
 import { ItemHeader } from "./ItemHeader";
-import { ItemLinks } from "./ItemLinks";
 import { ItemShownDetails } from "./ItemShownDetails";
 import { ItemShownHeader } from "./ItemShownHeader";
-import { useItemLinks } from "./useItemLinks";
 
 function ItemBody({ item }: { item: Item }) {
   const deleted = item.deleted_at !== null;
-  const links = useItemLinks(item.id, !deleted).data?.items ?? [];
   const [attaching, setAttaching] = useState(false);
   const { canEdit, canView } = useAccess();
   return (
     <>
       {canEdit ? (
-        <ItemHeader
-          item={item}
-          linkedIds={links.map((each) => each.item.id)}
-          onAttach={() => setAttaching(true)}
-        />
+        <ItemHeader item={item} onAttach={() => setAttaching(true)} />
       ) : (
         <ItemShownHeader item={item} />
       )}
@@ -40,7 +33,6 @@ function ItemBody({ item }: { item: Item }) {
             {!deleted && (
               <ItemAttachments item={item} attaching={attaching} onAttaching={setAttaching} />
             )}
-            {!deleted && <ItemLinks item={item} links={links} />}
             {canView && <ItemHistory itemId={item.id} />}
           </>
         }

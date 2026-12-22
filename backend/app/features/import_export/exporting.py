@@ -19,9 +19,8 @@ from app.features.import_export.schemas import COLUMNS
 from app.features.items import service as items
 from app.features.locations import service as locations
 from app.features.locations.service import Location
-from app.features.views import service as views
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 
 def _tables(session: Session) -> ExportTables:
@@ -30,7 +29,6 @@ def _tables(session: Session) -> ExportTables:
         **locations.export_tables(session),
         **items.export_tables(session),
         **attachments.export_tables(session),
-        **views.export_tables(session),
         **history.export_tables(session),
     }
 

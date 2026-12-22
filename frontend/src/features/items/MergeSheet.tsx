@@ -5,7 +5,7 @@ import { ItemRow } from "@/components/ItemRow";
 import { Sheet } from "@/components/Sheet";
 import { pathSegments } from "./pathSegments";
 import { useMergeItem } from "./useItemDuplicates";
-import { useItemSearch } from "./useItemLinks";
+import { useItemSearch } from "./useItemSearch";
 import type { Item } from "./useItems";
 
 interface MergeSheetProps {
@@ -32,7 +32,7 @@ export function MergeSheet({ opened, item, onClose }: MergeSheetProps) {
         path={pathSegments(each.path)}
         photoUrl={each.photo_url ?? undefined}
         status={each.status}
-        lentTo={each.lent_to ?? undefined}
+        outWith={each.out_with ?? undefined}
         onPick={() => {
           close();
           merge(item, each);

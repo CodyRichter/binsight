@@ -10,8 +10,7 @@ type TypedField =
   | "purchase_date"
   | "price_cents"
   | "order_link"
-  | "warranty_ends"
-  | "return_ends";
+  | "warranty_ends";
 
 export interface DetailField {
   field: TypedField;
@@ -37,7 +36,6 @@ export const detailFields: DetailField[] = [
   { field: "price_cents", name: "Price", kind: "price" },
   { field: "order_link", name: "Order link", kind: "url" },
   { field: "warranty_ends", name: "Warranty ends", kind: "date" },
-  { field: "return_ends", name: "Return by", kind: "date" },
 ];
 
 /** The detail as it is typed in its field. */

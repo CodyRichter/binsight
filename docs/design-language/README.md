@@ -61,8 +61,7 @@ Write the way you would label a bin: short, literal, no decoration.
 - Use the [glossary](../glossary.md)'s words and only those.
 - Sentence case everywhere. No full stop on buttons, headings or
   one-sentence toasts.
-- A button is a verb that names what happens: "Move", "Mark found",
-  "Mark missing". Never "OK", "Submit" or "Yes".
+- A button is a verb that names what happens: "Move", "Take", "Put back". Never "OK", "Submit" or "Yes".
 - A toast is the past tense of the button and names the thing: "Moved to
   Tools".
 - An error says what is wrong, then what to do: "No location has the code

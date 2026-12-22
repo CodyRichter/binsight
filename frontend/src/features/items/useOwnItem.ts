@@ -48,5 +48,5 @@ export function useOwnItemOf(): (item: Item, locationId: string | null) => void 
     }),
     message: (_item, locationId) =>
       locationId ? "Tracked as an item" : "No longer tracked as an item",
-  });
+  }).act;
 }

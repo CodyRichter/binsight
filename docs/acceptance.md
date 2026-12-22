@@ -79,17 +79,38 @@ Also:
 - `b14` finds the bin `Cables`.
 - A search with no results offers to add an item with that name.
 
-## 4. Move a thing or a whole bin
+## 4. Take a thing or a whole bin, put it back, or move it
+
+Taking an item:
+
+1. Search for `charger` and tap take on `USB-C charger`.
+
+Results:
+
+- The row says `Out` immediately, and an undo offer shows.
+- The home page lists `USB-C charger` as out, with since when.
+- It still belongs in `Cables`, and is still listed there, as out.
+- One tap on put back, wherever it is listed, makes it in place again.
+
+Taking a bin:
+
+1. On the page for `Cables`, tap take.
+
+Results:
+
+- Both items are out. One history entry records it and one undo reverses it.
+- Put back on the same page puts both back, except an item a person has.
 
 Moving an item:
 
-1. On the page for `Cables`, tap move on `USB-C charger`.
+1. On the page for `USB-C charger`, tap move.
 2. Choose `Tools`.
 
 Results:
 
-- `USB-C charger` leaves the `Cables` list immediately and its path reads
-  `Home > Garage > Shelf 2 > Tools`.
+- Its path reads `Home > Garage > Shelf 2 > Tools` immediately, and it is no
+  longer listed in `Cables`.
+- An item that was out or missing is in place again.
 - An undo offer shows; taking it puts the item back.
 - The item's history shows the move, with the actor `app`.
 
@@ -120,6 +141,7 @@ Using the MCP tools with a valid MCP credential:
 | Where is the HDMI cable?             | `Home > Garage > Shelf 2 > Cables`, code `{Cables}`, quantity 3. |
 | Do I own a multimeter?               | A clear no, not an error.                |
 | Move the USB-C charger to `{Tools}`. | The item's home location is `Tools`.     |
+| I'm taking everything in `{Cables}`. | Every item in it is out, with no second question. |
 
 Results:
 

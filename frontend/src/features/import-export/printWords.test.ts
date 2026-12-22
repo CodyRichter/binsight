@@ -57,6 +57,6 @@ describe("printWords", () => {
 
   it("notes an item only when it is not in its place", () => {
     expect(statusNote("in_place")).toBeUndefined();
-    expect(statusNote("lent_out")).toBe("Lent out");
+    expect(statusNote("out")).toBe("Out");
   });
 });

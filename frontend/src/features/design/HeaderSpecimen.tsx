@@ -1,8 +1,9 @@
 import { Button, Menu } from "@mantine/core";
-import { IconArrowsMove, IconFileText, IconTrash, IconZoomQuestion } from "@tabler/icons-react";
+import { IconArrowsMove, IconFileText, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { QuantityStepper } from "@/components/QuantityStepper";
+import { TakeButton } from "@/features/items";
 import { showToast } from "@/lib/toast";
 import { binPath, samplePhoto, shelfPath } from "./samples";
 import { Specimen } from "./Specimen";
@@ -48,10 +49,8 @@ export function HeaderSpecimen() {
         quantity={<QuantityStepper value={quantity} onChange={setQuantity} />}
         actions={
           <>
+            <TakeButton onTake={() => undefined} />
             <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>
-            <Button variant="quiet" leftSection={<IconZoomQuestion aria-hidden />}>
-              Mark missing
-            </Button>
           </>
         }
       />

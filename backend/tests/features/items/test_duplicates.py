@@ -26,11 +26,6 @@ def _undo(client: TestClient, answer: dict[str, Any]) -> None:
     assert undone.status_code == 200, undone.json()
 
 
-def _linked_ids(client: TestClient, item_id: str) -> list[str]:
-    links = client.get(f"/api/items/{item_id}/links").json()["items"]
-    return sorted(link["item"]["id"] for link in links)
-
-
 def _merge(client: TestClient, item_id: str, into: str) -> dict[str, Any]:
     merged = client.post(f"/api/items/{item_id}/merge", json={"into": into})
     assert merged.status_code == 200, merged.json()
@@ -55,7 +50,8 @@ def test_a_copy_keeps_what_describes_the_thing_but_not_what_is_this_one(
     signed_in: TestClient, home: AcceptanceHome
 ) -> None:
     signed_in.patch(f"/api/items/{home.hdmi_cable}", json=DETAILS)
-    signed_in.post(f"/api/items/{home.hdmi_cable}/lend", json={"lent_to": "Dana"})
+    taken = {"item_ids": [home.hdmi_cable], "status": "out"}
+    signed_in.post("/api/items/bulk/status", json=taken)
     copied = signed_in.post(f"/api/items/{home.hdmi_cable}/duplicate")
     assert copied.status_code == 201, copied.json()
     copy = copied.json()
@@ -113,23 +109,6 @@ def test_merging_moves_photos_and_files_after_into_own(
     ]
 
 
-def test_merging_repoints_links_and_drops_those_that_would_repeat_or_join_it_to_itself(
-    signed_in: TestClient, home: AcceptanceHome
-) -> None:
-    drill = signed_in.post("/api/items", json={"name": "Drill", "home_location_id": home.tools})
-    drill_id = drill.json()["id"]
-    for item_id, other in (
-        (home.usb_c_charger, drill_id),
-        (home.hdmi_cable, drill_id),
-        (home.usb_c_charger, home.hdmi_cable),
-    ):
-        signed_in.post(
-            f"/api/items/{item_id}/links", json={"other_item_id": other, "kind": "belongs_with"}
-        )
-    _merge(signed_in, home.usb_c_charger, home.hdmi_cable)
-    assert _linked_ids(signed_in, home.hdmi_cable) == [drill_id]
-
-
 def test_one_undo_separates_merged_items_again(signed_in: TestClient, home: AcceptanceHome) -> None:
     signed_in.post(
         f"/api/items/{home.usb_c_charger}/photos", files={"photo": ("b.jpg", photo(), "image/jpeg")}
@@ -159,15 +138,3 @@ def test_merging_into_itself_or_a_deleted_item_is_refused(
 def test_copying_and_merging_need_sign_in(client: TestClient) -> None:
     assert client.post("/api/items/any/duplicate").status_code == 401
     assert client.post("/api/items/any/merge", json={"into": "other"}).status_code == 401
-
-
-def test_merging_drops_a_part_of_link_that_would_make_a_cycle(
-    signed_in: TestClient, home: AcceptanceHome
-) -> None:
-    kit = signed_in.post("/api/items", json={"name": "Kit", "home_location_id": home.tools})
-    kit_id = kit.json()["id"]
-    for part, whole in ((home.usb_c_charger, kit_id), (kit_id, home.hdmi_cable)):
-        signed_in.post(f"/api/items/{part}/links", json={"other_item_id": whole, "kind": "part_of"})
-    _merge(signed_in, home.usb_c_charger, home.hdmi_cable)
-    links = signed_in.get(f"/api/items/{home.hdmi_cable}/links").json()["items"]
-    assert [(link["kind"], link["item"]["id"]) for link in links] == [("part", kit_id)]

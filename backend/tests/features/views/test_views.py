@@ -8,7 +8,8 @@ from app.core.database import open_read_session, open_write_session
 from app.core.settings import Settings
 from app.features.history import service as history
 from app.features.items import service as items
-from app.features.items.schemas import ItemChanges, ItemLending, ItemMove, ItemStatusChange
+from app.features.items.bulk_schemas import ItemsStatus
+from app.features.items.schemas import ItemChanges, ItemMove
 from app.features.views import service
 from app.features.views.schemas import ViewName
 from tests import builders
@@ -41,31 +42,36 @@ def _change(engine: Engine, item_id: str, changes: ItemChanges) -> None:
         items.update_item(session, item_id, changes, APP_ACTOR, NOW)
 
 
-def _status(engine: Engine, item_id: str, status: str) -> None:
-    change = ItemStatusChange.model_validate({"status": status})
+def _status(engine: Engine, item_id: str, status: str, now: datetime = NOW) -> None:
+    change = ItemsStatus.model_validate({"item_ids": [item_id], "status": status})
     with open_write_session(engine) as session:
-        items.change_item_status(session, item_id, change, APP_ACTOR, NOW)
+        items.change_items_status(session, change, APP_ACTOR, now)
 
 
 def test_every_view_is_listed_in_order_with_its_count(
     migrated_engine: Engine, home: AcceptanceHome
 ) -> None:
-    with open_write_session(migrated_engine) as session:
-        items.lend_item(session, home.hdmi_cable, ItemLending(lent_to="Sam"), APP_ACTOR, NOW)
+    _status(migrated_engine, home.hdmi_cable, "out")
     assert _counts(migrated_engine) == {
-        "lent-out": 1,
+        "out": 1,
         "missing": 0,
         "warranty-ending": 0,
-        "return-closing": 0,
         "recently-added": 0,
         "recently-moved": 0,
         "possible-duplicates": 0,
         "archive": 0,
     }
-    assert _names(migrated_engine, "lent-out") == ["HDMI cable"]
 
 
-def test_warranty_and_return_views_look_30_days_ahead_soonest_first(
+def test_what_has_been_out_longest_is_listed_first(
+    migrated_engine: Engine, home: AcceptanceHome
+) -> None:
+    _status(migrated_engine, home.hdmi_cable, "out", NOW)
+    _status(migrated_engine, home.usb_c_charger, "out", NOW - timedelta(days=3))
+    assert _names(migrated_engine, "out") == ["USB-C charger", "HDMI cable"]
+
+
+def test_the_warranty_view_looks_30_days_ahead_soonest_first(
     migrated_engine: Engine, home: AcceptanceHome
 ) -> None:
     _change(migrated_engine, home.hdmi_cable, ItemChanges(warranty_ends=TODAY + timedelta(30)))
@@ -75,9 +81,7 @@ def test_warranty_and_return_views_look_30_days_ahead_soonest_first(
         ended = builders.item(session, "Saw", home.tools, NOW).id
     _change(migrated_engine, late, ItemChanges(warranty_ends=TODAY + timedelta(31)))
     _change(migrated_engine, ended, ItemChanges(warranty_ends=TODAY - timedelta(1)))
-    _change(migrated_engine, ended, ItemChanges(return_ends=TODAY + timedelta(3)))
     assert _names(migrated_engine, "warranty-ending") == ["USB-C charger", "HDMI cable"]
-    assert _names(migrated_engine, "return-closing") == ["Saw"]
 
 
 def test_recently_added_covers_the_last_30_days_newest_first(
@@ -136,4 +140,4 @@ def test_a_view_is_read_a_page_at_a_time(migrated_engine: Engine, home: Acceptan
 
 def test_an_unknown_view_is_refused(signed_in: TestClient) -> None:
     assert signed_in.get("/api/views/everything").status_code == 422
-    assert signed_in.get("/api/views").json()["items"][0]["title"] == "Lent out"
+    assert signed_in.get("/api/views").json()["items"][0]["title"] == "Out"

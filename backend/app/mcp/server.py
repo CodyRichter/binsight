@@ -16,15 +16,11 @@ from app.mcp.history_tools import add_history_tools
 from app.mcp.import_export_tools import add_import_export_tools
 from app.mcp.item_tools import add_item_tools
 from app.mcp.label_tools import add_label_tools
-from app.mcp.lending_tools import add_lending_tools
-from app.mcp.link_tools import add_link_tools
 from app.mcp.location_housekeeping_tools import add_location_housekeeping_tools
 from app.mcp.location_tools import add_location_tools
 from app.mcp.move_tools import add_move_tools
 from app.mcp.print_tools import add_print_tools
-from app.mcp.saved_search_tools import add_saved_search_tools
 from app.mcp.search_tools import add_search_tools
-from app.mcp.status_tools import add_status_tools
 from app.mcp.view_tools import add_view_tools
 
 INSTRUCTIONS = """Binsight is the owner's home inventory: locations nested in a tree (a
@@ -32,11 +28,13 @@ site, its rooms, the furniture, shelves, bins, drawers and boxes in them) and th
 kept in them. Use it to answer whether the owner has something and where it is, starting
 with search_home, and to record what they add or change. Items can carry a category, tags
 and details such as brand, serial number and warranty date, all set with update_item. An
-item has a status (in place, in use, lent out, missing, or sold, given away or thrown
-away, which is the archive), and can be linked to items it belongs with or is part of.
-Built-in views answer questions across the whole home, such as what is lent out, missing
-or due back to a shop: see list_views and list_view_rows. The owner's saved searches are
-run with list_saved_search_rows. A
+item has a status: in place, out (it has left its place and is coming back: in use, on a
+trip or lent), missing, or sold, given away or thrown away, which is the archive.
+When the owner says they are taking, packing or lending something, or that things are back,
+record it straight away with change_items_status, which takes and puts back items, or a
+whole bin, without asking first. When something has a new place to live, use move_item.
+Built-in views answer questions across the whole home, such as what is out and since when,
+or missing: see list_views and list_view_rows. A
 location is known by its code, such as K7Q-4MZ, which is also printed on its label (see
 get_label_image); wherever a tool takes a location identifier, the code may be typed in any
 case and with or without the hyphen. Every change is recorded in history with the
@@ -48,8 +46,8 @@ is sent to an upload address before it is attached, never inside a call: see cre
 A list of
 things can be brought in at once with import_items, which asks first. Locations are renamed
 with update_location, and deleting or merging one asks first: see delete_location and
-merge_location. Many items can be moved, tagged, recategorized, given a status, lent or
-deleted at once, after asking: see move_items.
+merge_location. Many items can be moved, tagged, recategorized or deleted at once, after
+asking: see move_items. Retiring items to the archive asks first too.
 An item is copied with duplicate_item, and one recorded twice is merged into the other,
 after asking, with merge_item.
 Binsight backs itself up daily: see list_backups."""
@@ -69,14 +67,10 @@ def add_mcp_server(app: FastAPI) -> MCPServer:
     add_search_tools(server, app)
     add_move_tools(server, app)
     add_delete_tools(server, app)
-    add_status_tools(server, app)
     add_category_and_tag_tools(server, app)
-    add_link_tools(server, app)
-    add_lending_tools(server, app)
     add_view_tools(server, app)
     add_import_export_tools(server, app)
     add_print_tools(server, app)
-    add_saved_search_tools(server, app)
     add_backup_tools(server, app)
     add_bulk_tools(server, app)
     add_duplicate_tools(server, app)

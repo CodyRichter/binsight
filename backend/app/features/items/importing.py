@@ -25,9 +25,8 @@ RECORDED = (
     "price_cents",
     "order_link",
     "warranty_ends",
-    "return_ends",
-    "lent_to",
-    "lent_at",
+    "out_with",
+    "out_at",
     "retired_at",
 )
 
@@ -47,7 +46,7 @@ def make_item(session: Session, new: ImportedItem, now: datetime) -> history.Rec
         id=new_identifier(),
         **fields,
         category_id=category_id,
-        lent_at=now if new.status == ItemStatus.lent_out else None,
+        out_at=now if new.status == ItemStatus.out else None,
         retired_at=now if new.status in ARCHIVED else None,
         created_at=now,
         updated_at=now,

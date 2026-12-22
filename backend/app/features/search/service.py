@@ -17,9 +17,7 @@ from app.features.search.matching import (
     match_vocabulary,
     words,
 )
-from app.features.search.schemas import ItemResult, LocationResult, Mark
-from app.features.search.schemas import Search as Search  # re-exported: saved searches hold one
-from app.features.search.schemas import SearchResults as SearchResults
+from app.features.search.schemas import ItemResult, LocationResult, Mark, Search, SearchResults
 
 # A name counts double against other words, so a bin called "Cables" beats one that mentions them.
 NAME_WEIGHT = 2
