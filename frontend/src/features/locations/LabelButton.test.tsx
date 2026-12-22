@@ -3,7 +3,7 @@ import { act, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { answer, signedIn } from "@/lib/testing/routeTesting";
-import { LabelSheet } from "./LabelSheet";
+import { LabelButton } from "./LabelButton";
 
 afterEach(() => {
   act(() => notifications.clean());
@@ -27,21 +27,24 @@ const noop = () => undefined;
 
 test("with a printer set up, Direct Print sends the label and Download stays", async () => {
   const fetchMock = stubPrinter("http://printer.local/print");
-  const { user } = renderWithTheme(<LabelSheet code="WQA-G5P" opened onClose={noop} />);
-  await user.click(await screen.findByRole("button", { name: "Direct Print" }));
-  expect(fetchMock).toHaveBeenCalledWith(
-    "/api/labels/WQA-G5P/print",
-    expect.objectContaining({ method: "POST" }),
-  );
+  const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
+  await user.click(screen.getByRole("button", { name: "Label" }));
+  const print = await screen.findByRole("button", { name: "Direct Print" });
   expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute(
     "href",
     "/api/labels/WQA-G5P/image",
+  );
+  await user.click(print);
+  expect(fetchMock).toHaveBeenCalledWith(
+    "/api/labels/WQA-G5P/print",
+    expect.objectContaining({ method: "POST" }),
   );
 });
 
 test("with no printer set up, Download is the only way to print", async () => {
   const fetchMock = stubPrinter(null);
-  renderWithTheme(<LabelSheet code="WQA-G5P" opened onClose={noop} />);
+  const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
+  await user.click(screen.getByRole("button", { name: "Label" }));
   await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
   expect(await screen.findByRole("link", { name: "Download" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Direct Print" })).toBeNull();
@@ -58,7 +61,8 @@ test("Direct Print shows Printing while the label is on its way, and a second ta
     "http://printer.local/print",
     () => new Promise((done) => (finish = done)),
   );
-  const { user } = renderWithTheme(<LabelSheet code="WQA-G5P" opened onClose={noop} />);
+  const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
+  await user.click(screen.getByRole("button", { name: "Label" }));
   await user.click(await screen.findByRole("button", { name: "Direct Print" }));
   const printing = await screen.findByRole("button", { name: "Printing" });
   expect(printing).toHaveAttribute("aria-busy", "true");
@@ -68,31 +72,30 @@ test("Direct Print shows Printing while the label is on its way, and a second ta
   expect(await screen.findByRole("status")).toHaveTextContent("Printed WQA-G5P");
 });
 
-test("a printed label closes the sheet, is confirmed, and can be printed again", async () => {
+test("a printed label closes its panel, is confirmed, and can be printed again", async () => {
   const fetchMock = stubPrinter("http://printer.local/print");
-  const onClose = vi.fn();
-  const { user } = renderWithTheme(<LabelSheet code="WQA-G5P" opened onClose={onClose} />);
+  const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
+  await user.click(screen.getByRole("button", { name: "Label" }));
   await user.click(await screen.findByRole("button", { name: "Direct Print" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Printed WQA-G5P");
-  expect(onClose).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Label" })).toBeNull());
   await user.click(screen.getByRole("button", { name: "Print again" }));
   await vi.waitFor(() => expect(printCalls(fetchMock)).toBe(2));
 });
 
-test("a printer that fails says why, keeps the sheet open, and offers Retry", async () => {
+test("a printer that fails says why, keeps the label open, and offers Retry", async () => {
   const failed = {
     error: { code: "print_failed", message: "The label was not printed: it answered 500." },
   };
   const fetchMock = stubPrinter("http://printer.local/print", () =>
     Promise.resolve(answer(502, failed)),
   );
-  const onClose = vi.fn();
-  const { user } = renderWithTheme(<LabelSheet code="WQA-G5P" opened onClose={onClose} />);
+  const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
+  await user.click(screen.getByRole("button", { name: "Label" }));
   await user.click(await screen.findByRole("button", { name: "Direct Print" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "The label was not printed: it answered 500.",
   );
-  expect(onClose).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Direct Print" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Retry" }));
   await vi.waitFor(() => expect(printCalls(fetchMock)).toBe(2));

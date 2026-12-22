@@ -1,4 +1,5 @@
 import { Stack } from "@mantine/core";
+import type { ReactNode } from "react";
 import { EditableText } from "@/components/EditableText";
 import { Fact } from "@/components/Fact";
 import { Facts } from "@/components/Facts";
@@ -8,13 +9,14 @@ import { detailFields, inReadingOrder, isLong, shownValue, typedValue } from "./
 import type { Item } from "./useItems";
 
 /** An item's details for someone who may not change them: only those filled in, as text. */
-export function ItemShownDetails({ item }: { item: Item }) {
+export function ItemShownDetails({ item, before }: { item: Item; before?: ReactNode }) {
   const [notes, ...others] = detailFields;
   const filled = others.filter((detail) => typedValue(item, detail) !== "");
-  if (!item.notes && item.tags.length === 0 && filled.length === 0) return null;
+  if (!before && !item.notes && item.tags.length === 0 && filled.length === 0) return null;
   return (
     <Section title="Details">
       <Stack gap="lg">
+        {before}
         {item.notes && <EditableText value={item.notes} label={notes?.name ?? ""} />}
         {filled.length > 0 && (
           <Facts>

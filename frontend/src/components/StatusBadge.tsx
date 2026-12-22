@@ -6,6 +6,8 @@ interface StatusBadgeProps {
   status: Status;
   /** Who has it, while it is out. */
   outWith?: string;
+  /** How many things in a location have it: "2 out". */
+  count?: number;
 }
 
 const archivedWords = { sold: "Sold", given_away: "Given away", thrown_away: "Thrown away" };
@@ -19,12 +21,12 @@ function statusLook(status: Exclude<Status, "in_place">, outWith?: string) {
 }
 
 /** The status in words and its color; in its place shows nothing. */
-export function StatusBadge({ status, outWith }: StatusBadgeProps) {
+export function StatusBadge({ status, outWith, count }: StatusBadgeProps) {
   if (status === "in_place") return null;
   const { tone, words } = statusLook(status, outWith);
   return (
     <span className={classes.status} data-tone={tone}>
-      {words}
+      {count ? `${count} ${words.toLowerCase()}` : words}
     </span>
   );
 }

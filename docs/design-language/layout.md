@@ -145,55 +145,9 @@ visitor has no Inbox, and "Sign in" in Settings' place.
 
 ## Page templates
 
-Every page is one of seven templates. "Header" is the page header component.
+Every page is one of eight templates. "Header" is the page header component.
 
-**Browse** (`/`, `/l/{code}`, `/locations/{id}`, `/views`)
-
-1. Header: the parent path; the title and large code chip; the summary; the
-   counts; up to two default buttons and More. A
-   location always has the 96px thumbnail beside the title: its photo,
-   shown nowhere larger, or else its icon. Tapping the thumbnail opens the
-   photo and icon sheet. On a location the button is Move ("Add
-   location" in place of Move on a site); tapping the large code chip opens
-   the label sheet. More holds, in
-   groups split by rules: "Add location" when there is no Locations section
-   (not on a site); "Contents sheet" and "Insurance list", which open the
-   location's print pages; "Photo and icon…" (`photo`), which opens the
-   photo and icon sheet; then, when it has no own item, "Track as an item"
-   (`armchair`), which makes its own item and opens that item's page,
-   saying "Tracked as an item", and "Use an existing item…"
-   (`list-search`), which opens a sheet of item search results to pick
-   one from, saying the same; then "Merge into…" (`arrow-merge`) and "Delete
-   location" (`trash`, `danger`) last. A photo says
-   "Added a photo to {place}" or "Removed the photo", with Undo; the type and
-   icon sheet says "Changed to {type}", "Icon changed" or "Icon reset",
-   with Undo. The title
-   and the summary ("Add a summary" when empty) are edited in place, saying
-   "Renamed to {name}" or "Summary changed", with Undo. "Merge into…" opens
-   the move sheet titled "Merge into", then goes to the location picked,
-   saying "Merged {name} into {name}". "Delete location" deletes an empty
-   location at once; one with items or locations in it first opens the move
-   sheet titled "Move contents to". Either way it goes to the parent (`/`
-   for a site), saying "Deleted {name}". Both offer Undo and no dialog.
-2. The add bar, on a location only. The page's one accent.
-3. "Here / Everything inside", only when the location contains other
-   locations.
-4. Section "As an item", only when the location has an own item, with its
-   one action "Open item". Its rows are value rows with the name beside
-   the value: the item's status when out or archived, then whichever of
-   brand, model, serial number, purchase date, price and warranty end are
-   filled, read-only. With none filled, one row "Details: None yet".
-5. Section "Locations" with its count and its one action, "Add location";
-   then section "Items" with its count. An empty section is left out. A
-   location with neither shows the empty state "This bin is empty", using
-   its type's word, under the add bar.
-
-On a bin's or a box's page the buttons are Take and Move, as on an item's.
-Take makes everything inside out, its own item with it, saying "Took {n}
-items"; once nothing inside is in its place it reads Put back, which says
-"Put back {n} items" and leaves out whatever a person has. While some things
-are out and some are not, the button is Take and More starts with "Put
-everything back". An empty one has Move alone.
+**Browse** (`/`, `/views`)
 
 `/` is titled "Locations" and shows the sites as one list with no section
 header; the navigation item stays "Home". While anything is out, the section
@@ -206,11 +160,57 @@ count: Out (`package-export`), Missing (`zoom-question`), Warranty expiring soon
 (`square-plus`), Recently moved (`arrows-move`), Possible duplicates (`copy`) and Archive (`archive`). `/l/{code}` opens
 `/locations/{code}`, since a location's code is its identifier.
 
+**Location** (`/l/{code}`, `/locations/{id}`)
+
+1. Header: the name, "{n} out" (or "Out" once everything is), and the code;
+   then Take or Put back on a bin or a box that holds something, Move ("Add
+   location" on a site), Label (`qrcode`), and More. The name is edited in
+   place, saying "Renamed to {name}" with Undo.
+2. Lives in: the location it is in. Left out on a site.
+3. Inside, with its count: "2 locations, 9 items", or "This bin is empty",
+   using its type's word. Tiles: the add tile, then the locations in it in
+   their own order, then its items. "Here / Everything inside" sits beside
+   the title when a location in it holds items; Everything inside lists items
+   alone, each saying where in this location it is, the nearest first. An item just added comes first, beside
+   the add tile, until the page is left. On a touch screen a quiet "Select"
+   starts bulk edit.
+4. Its photo, or its own item's, and that item's other attachments. Left out
+   with neither.
+5. Details: the summary, then what is known of its own item, each part edited
+   where it stands as on an item's page. "Add summary" when there is none.
+   With no own item, "Track as an item", but on a room or a site only in
+   More: the page then shows that item's details, saying "Tracked as an
+   item" with Undo.
+
+On a phone this is one column in this order, so where a label was scanned and
+the add tile's field both show on a 375 by 667 screen. From 760px of page
+there are two: Inside, and beside it a 320px column holding the photo, Lives
+in and Details. The page is at most 1480px wide.
+
+Take makes everything inside out, its own item with it, saying "Took {n}
+items"; once nothing inside is in its place it reads Put back, which says
+"Put back {n} items" and leaves out whatever a person has.
+
+More holds, in groups split by rules: "Put everything back" while some things
+are out and some are not, and "Add location" (not on a site); "Contents
+sheet" and "Insurance list", which open the location's print pages; "Photo and
+icon…" (`photo`), which opens the photo and icon sheet, then "Open item"
+(`arrow-right`), or with no own item "Track as an item" (`armchair`) and "Use an
+existing item…" (`list-search`), which opens a sheet of item search results to
+pick one from; then "Merge into…" (`arrow-merge`) and "Delete location"
+(`trash`, `danger`) last. A photo says "Added a photo to {place}" or "Removed
+the photo", with Undo; the sheet's other choices say "Changed to {type}", "Icon
+changed" or "Icon reset", with Undo. "Merge into…" opens the move sheet titled
+"Merge into", then goes to the location picked, saying "Merged {name} into
+{name}". "Delete location" deletes an empty location at once; one with items or
+locations in it first opens the move sheet titled "Move contents to". Either
+way it goes to the parent (`/` for a site), saying "Deleted {name}". Both offer
+Undo and no dialog.
+
 A deleted location's page, reached at `/locations/{id}` or from its label,
-is its header alone: the parent path, the title and code chip, "Deleted
-{time ago}" in `muted`, and the one default button "Restore"
-(`arrow-back-up`), which says "Restored {name}" with Undo. No More, no add
-bar, no sections. Restoring brings it back empty, so the page becomes the
+is its header, "Deleted {time ago}" in `muted` beside the name and the one
+default button "Restore" (`arrow-back-up`), which says "Restored {name}" with
+Undo; then "Lived in". Restoring brings it back empty, so the page becomes the
 location's page with "This bin is empty".
 
 **List** (`/search`, `/views/{view}`, `/inbox`)
@@ -409,8 +409,8 @@ an account; it is never in the way of reading the home.
 | Path              | Template | Lit navigation item |
 | ----------------- | -------- | ------------------- |
 | `/`               | Browse   | Home     |
-| `/l/{code}`       | Browse   | Home     |
-| `/locations/{id}` | Browse   | Home     |
+| `/l/{code}`       | Location | Home     |
+| `/locations/{id}` | Location | Home     |
 | `/items/{id}`     | Record   | Home     |
 | `/search`         | List     | None     |
 | `/views`          | Browse   | Views    |
@@ -441,7 +441,7 @@ specimen, which is then deleted
 | Backend unreachable | The empty state "Can't reach Binsight" with a "Try again" button, inside the frame whenever possible. Changes already on screen roll back with a refusal toast. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
 | Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
-| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add bar, Add, Take, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. The code chip's label sheet and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
+| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. No add tile, Add, Take, Move, stepper, select box, rename, invitation or More action that changes things; values read as plain text and empty ones are not shown. A location's Label and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
 | Long content | Names and paths wrap. A 60-character name and a six-segment path never push a row's controls off screen or overlap them. |
 
 ## Sheets and the keyboard

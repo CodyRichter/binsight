@@ -54,7 +54,7 @@ export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProp
   );
   return (
     <>
-      <SelectionBar count={ids.length} actions={actions} onClose={onEnd} />
+      <SelectionBar count={ids.length} actions={ids.length > 0 && actions} onClose={onEnd} />
       {MoveQuestion && (
         <MoveQuestion
           opened={sheet === "move"}

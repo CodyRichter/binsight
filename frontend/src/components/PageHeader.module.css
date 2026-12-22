@@ -6,16 +6,8 @@
   padding: var(--bs-space-lg) var(--bs-gutter) 0;
 }
 
-.top {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--bs-space-md);
-  align-self: stretch;
-}
-
 .identity {
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--bs-space-xs);
@@ -48,28 +40,6 @@
   outline: none;
 }
 
-/* The code is drawn shorter than touch-min; its tap area grows to it without moving the line. */
-.codeButton {
-  position: relative;
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  border-radius: var(--bs-radius-sm);
-  background: none;
-  cursor: pointer;
-}
-
-.codeButton::before {
-  content: "";
-  position: absolute;
-  inset: min(0px, (100% - var(--bs-touch-min)) / 2) 0;
-}
-
-.codeButton:focus-visible {
-  outline: 2px solid var(--bs-focus);
-  outline-offset: 2px;
-}
-
 .count {
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);
@@ -89,28 +59,4 @@
   .actions :global(.mantine-Button-section) {
     display: none;
   }
-}
-
-.thumbnailButton {
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: var(--bs-radius-md);
-  background: none;
-  cursor: pointer;
-}
-
-.thumbnailButton:active > span {
-  background: var(--bs-hover);
-}
-
-@media (hover: hover) {
-  .thumbnailButton:hover > span {
-    background: var(--bs-hover);
-  }
-}
-
-.thumbnailButton:focus-visible {
-  outline: 2px solid var(--bs-focus);
-  outline-offset: 2px;
 }

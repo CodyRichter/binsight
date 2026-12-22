@@ -5,38 +5,42 @@ import type { Item } from "./useItems";
 
 type Selected = Pick<Item, "id" | "status">;
 
-/** What a row needs to show its select box. */
+/** What a row or tile needs to show its select box. */
 export interface RowSelect {
   selected: boolean;
+  /** While something is selected, or Select was tapped, a tile's tap picks it. */
+  picking: boolean;
   onChange: (selected: boolean) => void;
 }
 
 export interface ItemSelection {
   /** Left out for someone who may not change items, so rows show no select box. */
   select?: (item: Selected) => RowSelect;
-  /** The selection bar, for the page's frame; undefined while nothing is selected. */
+  /** Starts picking with nothing selected yet, for a screen where no box shows until then. */
+  start: () => void;
+  /** The selection bar, for the page's frame; undefined while not picking. */
   bar: ReactNode;
 }
 
 /** The items selected in one list; `list` names it, so another list starts with none. */
 export function useItemSelection(list: string, here: string | null = null): ItemSelection {
   const { canEdit } = useAccess();
-  const [selection, setSelection] = useState<{ list: string; items: Selected[] }>({
-    list,
-    items: [],
-  });
-  const selected = selection.list === list ? selection.items : [];
-  const end = () => setSelection({ list, items: [] });
+  const [selection, setSelection] = useState<{ list: string; items: Selected[] }>();
+  const selected = selection?.list === list ? selection.items : undefined;
+  const end = () => setSelection(undefined);
   const select = (item: Selected): RowSelect => ({
-    selected: selected.some((each) => each.id === item.id),
+    selected: Boolean(selected?.some((each) => each.id === item.id)),
+    picking: selected !== undefined,
     onChange: (on) =>
-      setSelection({
-        list,
-        items: on ? [...selected, item] : selected.filter((each) => each.id !== item.id),
+      setSelection((now) => {
+        const others = (now?.list === list ? now.items : []).filter((each) => each.id !== item.id);
+        const items = on ? [...others, item] : others;
+        return items.length > 0 ? { list, items } : undefined;
       }),
   });
-  const bar = selected.length > 0 && (
-    <ItemSelectionBar selected={selected} here={here} onEnd={end} />
-  );
-  return { select: canEdit ? select : undefined, bar: bar || undefined };
+  return {
+    select: canEdit ? select : undefined,
+    start: () => setSelection({ list, items: [] }),
+    bar: selected && <ItemSelectionBar selected={selected} here={here} onEnd={end} />,
+  };
 }

@@ -28,7 +28,7 @@ test("a category made on one item is offered on another", async ({ page }) => {
   const sheet = page.getByRole("dialog", { name: "Category" });
   await sheet.getByRole("textbox", { name: "Category" }).fill(category);
   await sheet.getByRole("button", { name: `Make "${category}"` }).click();
-  await expect(page.getByRole("button", { name: `Category: ${category}` })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
   await page.goto(`/items/${second}`);
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();

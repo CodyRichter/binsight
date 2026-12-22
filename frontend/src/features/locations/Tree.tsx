@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ListSection } from "@/components/ListSection";
 import { LocationRow } from "@/components/LocationRow";
 import { SortableList, type SortableRowParts } from "@/components/SortableList";
@@ -13,8 +13,8 @@ interface TreeProps {
   heading?: { title: string; action?: ReactNode };
   onPick?: (location: Location) => void;
   onAddInside?: (location: Location) => void;
-  /** Sites can be put in order while every branch is closed, when the rows are just the sites. */
-  onReorder?: (site: Location, index: number) => void;
+  /** A location put at another place among its siblings. */
+  onReorder?: (location: Location, index: number) => void;
   /** The location whose page is showing, lit in the tree. */
   current?: string;
   /** The item whose page is showing, lit in the tree in its location's place. */
@@ -52,18 +52,16 @@ function useShownRows(props: TreeProps, open: Set<string>) {
   return treeRows(locations, open, listItems ? itemsIn : undefined);
 }
 
-/** Every location as a tree; rows open their location, or are picked when onPick is given. */
-export function Tree(props: TreeProps) {
-  const { heading, onPick, onAddInside, onReorder, current, currentItem, compact } = props;
-  const ownBranches = useOpenBranches();
-  const { open, toggle } = props.branches ?? ownBranches;
-  const shown = useShownRows(props, open);
-  const row = (
-    { location, depth, hasChildren, expanded }: LocationTreeRow,
-    sortable?: SortableRowParts,
-  ) => (
+function locationRow(
+  props: TreeProps,
+  branches: OpenBranches,
+  row: LocationTreeRow,
+  sortable?: SortableRowParts,
+) {
+  const { onPick, onAddInside, current, currentItem, compact } = props;
+  const { location, depth, hasChildren, expanded } = row;
+  return (
     <LocationRow
-      key={location.id}
       name={location.name}
       locationType={location.type}
       locationIcon={location.icon}
@@ -75,24 +73,38 @@ export function Tree(props: TreeProps) {
       tree
       depth={depth}
       expanded={hasChildren ? expanded : undefined}
-      onToggle={hasChildren ? () => toggle(location.id) : undefined}
+      onToggle={hasChildren ? () => branches.toggle(location.id) : undefined}
       sortable={sortable}
       current={!currentItem && location.id === current}
     />
   );
-  const sites = shown.flatMap((each) =>
-    each.kind === "location" ? [{ ...each, id: each.location.id, name: each.location.name }] : [],
+}
+
+/** Every location as a tree; rows open their location, or are picked when onPick is given. */
+export function Tree(props: TreeProps) {
+  const { heading, onReorder, currentItem, compact } = props;
+  const ownBranches = useOpenBranches();
+  const branches = props.branches ?? ownBranches;
+  const shown = useShownRows(props, branches.open);
+  const branch = (row: LocationTreeRow, sortable?: SortableRowParts): ReactNode => (
+    <Fragment key={row.location.id}>
+      {locationRow(props, branches, row, sortable)}
+      {siblings(row.inside.filter((each) => each.kind === "location"))}
+      {row.inside.map((each) => each.kind === "item" && itemRow(each, currentItem, compact))}
+    </Fragment>
   );
-  const rows =
-    onReorder && open.size === 0 ? (
-      <SortableList rows={sites} onMove={(site, index) => onReorder(site.location, index)}>
-        {row}
+  const siblings = (rows: LocationTreeRow[]): ReactNode => {
+    if (!onReorder || rows.length < 2) return rows.map((row) => branch(row));
+    return (
+      <SortableList
+        rows={rows.map((row) => ({ ...row, id: row.location.id }))}
+        onMove={(row, index) => onReorder(row.location, index)}
+      >
+        {branch}
       </SortableList>
-    ) : (
-      shown.map((each) =>
-        each.kind === "location" ? row(each) : itemRow(each, currentItem, compact),
-      )
     );
+  };
+  const rows = siblings(shown);
   return heading ? (
     <ListSection {...heading} bare>
       {rows}

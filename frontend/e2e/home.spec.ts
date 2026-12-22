@@ -10,9 +10,9 @@ async function addLocationNamed(page: Page, name: string, fromMore = false) {
   } else {
     await page.getByRole("button", { name: "Add location" }).first().click();
   }
-  const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Name").fill(name);
-  await sheet.getByRole("button", { name: "Add" }).click();
+  const question = page.getByRole("dialog", { name: "Add location" });
+  await question.getByRole("textbox", { name: /^New location/ }).fill(name);
+  await question.getByRole("button", { name: "Add location" }).click();
 }
 
 function treeRow(page: Page, name: string) {
@@ -93,7 +93,7 @@ test("an item added in a bin shows at once and raises the counts", async ({ page
   await field.press("Enter");
   await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(field).toBeFocused();
-  await expect(page.locator("#content header")).toContainText("1 item");
+  await expect(page.getByRole("region", { name: "Inside" })).toContainText("1 item");
 
   await page.goto("/");
   await page.getByRole("button", { name: `Expand ${names.site}` }).click();

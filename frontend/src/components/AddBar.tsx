@@ -5,6 +5,7 @@ import { AddByPhotoButton } from "./AddByPhotoButton";
 import { AddBarActions } from "./AddBarActions";
 import { LocationCode } from "./LocationCode";
 import { useWiderThan } from "./frameWidths";
+import { namesIn } from "./namesIn";
 import classes from "./AddBar.module.css";
 
 interface AddBarProps {
@@ -46,13 +47,6 @@ function destinationButton(props: AddBarProps): ReactNode {
 function useActionsInBar(narrow?: boolean) {
   const wide = useWiderThan("md");
   return wide && !narrow;
-}
-
-function namesIn(text: string): string[] {
-  return text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
 }
 
 export function AddBar(props: AddBarProps) {

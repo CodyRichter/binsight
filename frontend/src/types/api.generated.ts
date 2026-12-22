@@ -1788,6 +1788,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
         };
@@ -1827,6 +1831,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1855,6 +1863,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1891,6 +1903,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1924,6 +1940,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1952,6 +1972,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1988,6 +2012,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2016,6 +2044,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2065,6 +2097,10 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */

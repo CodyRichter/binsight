@@ -32,13 +32,6 @@ test("a search result row with a path is row-min", async ({ page }) => {
   expect(await heightWithoutHairline(row)).toBe(64);
 });
 
-test("a flat location row puts its type icon at the gutter", async ({ page }) => {
-  const { ids } = await siteRoomBin(page.request);
-  await open(page, `/locations/${ids.site}`);
-  const locations = page.locator("#content section").filter({ hasText: "Locations" });
-  expect((await box(locations.locator("li svg").first())).left).toBe(gutter);
-});
-
 test("in search results a location's name starts where an item's name does", async ({ page }) => {
   const word = uniqueName("Spanner");
   const site = await addLocation(page.request, `${word} shelf`, "site");
@@ -51,18 +44,19 @@ test("in search results a location's name starts where an item's name does", asy
   expect(location.left).toBe(item.left);
 });
 
-test("a move sheet's rows are flat, touch-min plus a hairline, with the type icon at the gutter", async ({
+test("Move's rows are touch-min, their icons space-sm inside the edge of its field", async ({
   page,
 }) => {
   const { ids, names } = await siteRoomBin(page.request);
   await open(page, `/locations/${ids.bin}`);
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Move to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(names.site);
+  const field = sheet.getByRole("textbox", { name: "Search locations" });
+  await field.fill(names.site);
   const row = sheet.locator("li").first();
   await settled(page);
-  expect((await box(row)).height).toBe(49);
-  expect((await box(row.locator("svg").first())).left).toBe(16);
+  expect((await box(row)).height).toBe(48);
+  expect((await box(row.locator("svg").first())).left).toBe((await box(field)).left + 8);
 });
 
 test("a tree puts the top level's toggle glyph at the gutter", async ({ page }) => {
@@ -74,7 +68,7 @@ test("a tree puts the top level's toggle glyph at the gutter", async ({ page }) 
 
 test("a sheet's Close is touch-min with its glyph at the gutter", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("button", { name: "Add location" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Add" }).click();
   const close = page.getByRole("dialog").locator(".mantine-Drawer-close");
   await settled(page);
   expect((await box(close)).height).toBe(48);
@@ -107,7 +101,7 @@ test("hovering an item row fills the row, and hovering its Take fills only Take"
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Torch");
   await addItem(page.request, name, ids.bin);
-  await open(page, `/locations/${ids.bin}`);
+  await open(page, `/search?q=${encodeURIComponent(name)}`);
   const row = page.locator("#content li").filter({ hasText: name });
   const take = row.getByRole("button", { name: `Take ${name}` });
   const fill = (locator: typeof row) =>
@@ -175,14 +169,20 @@ test("a tree item row fills from its left edge on hover, and the lit row stays o
   ).toBe(clear);
 });
 
-test("a location's add bar sits a group's space under its header buttons, with no rule", async ({
-  page,
-}) => {
+test("tiles are one width and one height of photo, and start at the gutter", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
+  await addItem(page.request, "HDMI cable", ids.bin);
+  await addItem(page.request, "A much longer name that takes several lines", ids.bin);
   await open(page, `/locations/${ids.bin}`);
-  const buttons = await box(page.getByRole("button", { name: "Move", exact: true }));
-  const field = page.getByRole("textbox", { name: "Add an item" });
-  const bar = await field.evaluate((input) => input.parentElement?.getBoundingClientRect().top);
-  expect(bar).toBeDefined();
-  expect((bar ?? 0) - buttons.bottom).toBe(16);
+  const camera = await box(page.getByRole("button", { name: "Add by photo" }));
+  const field = await box(page.getByRole("textbox", { name: "Add an item" }));
+  expect(camera.left).toBe(gutter);
+  expect(field.left).toBe(gutter);
+  expect(field.height).toBe(48);
+  const tiles = page.locator("#content li").filter({ has: page.getByRole("link") });
+  for (const tile of await tiles.all()) {
+    const photo = await box(tile.locator("div").first());
+    expect(photo.height).toBe(camera.height);
+    expect(photo.right - photo.left).toBe(camera.right - camera.left);
+  }
 });

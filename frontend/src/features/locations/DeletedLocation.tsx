@@ -3,11 +3,11 @@ import { IconArrowBackUp } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { AppFrame } from "@/components/AppFrame";
+import { ContentsColumns } from "@/components/ContentsColumns";
 import { PageHeader } from "@/components/PageHeader";
-import { PageLead } from "@/components/PageLead";
 import { PageState, type PageStatus } from "@/components/PageState";
-import { pathSegments } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
+import { LocationHome } from "./LocationHome";
 import { useRestoreLocation } from "./useLocationRemoval";
 import { parentPage } from "./parentPage";
 import { useLocation, type Location } from "./useLocations";
@@ -32,7 +32,6 @@ function deletedHeader(location: Location, deletedAt: string, onRestore: () => v
   return (
     <PageHeader
       title={location.name}
-      parents={pathSegments(location.path.slice(0, -1))}
       code={location.id}
       since={{ words: "Deleted", at: new Date(deletedAt) }}
       actions={
@@ -58,9 +57,10 @@ export function DeletedLocation({ id }: { id: string }) {
         onRetry={() => void found.refetch()}
       >
         {location?.deleted_at && (
-          <PageLead
-            header={deletedHeader(location, location.deleted_at, () => restore(location))}
-          />
+          <>
+            {deletedHeader(location, location.deleted_at, () => restore(location))}
+            <ContentsColumns inside={<LocationHome location={location} />} />
+          </>
         )}
       </PageState>
     </AppFrame>

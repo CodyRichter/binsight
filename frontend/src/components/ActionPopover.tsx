@@ -1,6 +1,6 @@
 import { Popover } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useTouch } from "./useTouch";
 import classes from "./ActionPopover.module.css";
 
 interface ActionPopoverProps {
@@ -36,7 +36,7 @@ function useFocusBack(opened: boolean) {
 export function ActionPopover(props: ActionPopoverProps) {
   const { label, target, opened, onClose, rows, buttons, onSubmit, children } = props;
   const refs = useFocusBack(opened);
-  const touch = useMediaQuery("(pointer: coarse)", false, { getInitialValueInEffect: false });
+  const touch = useTouch();
   // On a touch screen the keyboard would cover the rows, so it waits for a tap on the field.
   const resting = touch && Boolean(rows);
   return (
@@ -46,6 +46,8 @@ export function ActionPopover(props: ActionPopoverProps) {
       position="bottom-start"
       middlewares={{ flip: { padding: 16 }, shift: { padding: 16 } }}
       trapFocus
+      // A phone's keyboard can push the button off screen while its question is being answered.
+      hideDetached={false}
       withRoles={false}
       shadow="md"
       radius="photo"

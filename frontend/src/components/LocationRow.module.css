@@ -59,15 +59,29 @@
   margin-right: calc((20px - var(--bs-touch-min)) / 2);
 }
 
-/* Pulled into the row's padding like the add button; touch-action lets a finger drag it. */
-.handle {
-  position: relative;
+/* Touch-action lets a finger drag it. */
+.row > .handle {
   z-index: 1;
+  display: grid;
   flex: none;
-  margin-right: calc((20px - var(--bs-touch-min)) / 2);
+  place-items: center;
+  align-self: stretch;
+  width: var(--bs-space-xl);
   color: var(--bs-muted);
   cursor: grab;
+  pointer-events: auto;
   touch-action: none;
+}
+
+/* Where a dragged row would land. */
+.dropLine {
+  position: relative;
+  z-index: 1;
+  height: 2px;
+  margin-block: -1px;
+  border-radius: 1px;
+  background: var(--bs-ink);
+  list-style: none;
 }
 
 /* Drawn above its neighbours while it moves between them. */
@@ -194,7 +208,7 @@
   flex: 1;
 }
 
-.row > :is(.handle, .addInside) {
+.row > .addInside {
   margin-left: auto;
 }
 
@@ -215,7 +229,22 @@
 }
 
 @media (width >= 62em) and (hover: hover) and (pointer: fine) {
-  .row:not(:hover, :focus-within, [data-dragging]) :is(.handle, .addInside) {
+  .row:not(:hover, :focus-within) .addInside {
     opacity: 0;
+  }
+
+  /* The handle takes the count's place, so names keep one width. */
+  .row > .handle {
+    position: absolute;
+    inset: 0 0 0 auto;
+    opacity: 0;
+  }
+
+  .row:is(:hover, [data-dragging]) > .handle {
+    opacity: 1;
+  }
+
+  .row[data-sortable]:is(:hover, [data-dragging]) .count {
+    visibility: hidden;
   }
 }

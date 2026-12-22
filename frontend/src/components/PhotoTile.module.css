@@ -173,9 +173,12 @@
   pointer-events: none;
 }
 
-@media (width >= 62em) and (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
+  .tile:not([data-picking]) .pick {
+    pointer-events: auto;
+  }
+
   .tile:is(:hover, :focus-within):not([data-picking]) .pick {
     opacity: 1;
-    pointer-events: auto;
   }
 }

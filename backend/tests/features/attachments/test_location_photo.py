@@ -56,3 +56,65 @@ def test_a_location_without_a_photo_has_none_to_remove(signed_in: TestClient) ->
     home = _site(signed_in)
     response = signed_in.delete(f"/api/locations/{home}/photo")
     assert response.json()["error"]["code"] == "attachment_not_found"
+
+
+def _create(signed_in: TestClient, name: str, kind: str, parent_id: str) -> str:
+    created = {"name": name, "type": kind, "parent_id": parent_id}
+    location_id: str = signed_in.post("/api/locations", json=created).json()["id"]
+    return location_id
+
+
+def _photo_item(signed_in: TestClient, location_id: str) -> dict[str, str]:
+    files = {"photo": ("item.jpg", photo(), "image/jpeg")}
+    body: dict[str, str] = signed_in.post(
+        "/api/items/add-by-photo", files=files, data={"home_location_id": location_id}
+    ).json()
+    return body
+
+
+def _tile(signed_in: TestClient, location_id: str) -> list[str]:
+    urls: list[str] = signed_in.get(f"/api/locations/{location_id}").json()["tile_photo_urls"]
+    return urls
+
+
+def test_a_tile_shows_the_location_then_what_is_in_it_at_any_depth(signed_in: TestClient) -> None:
+    home = _site(signed_in)
+    garage = _create(signed_in, "Garage", "room", home)
+    cables = _create(signed_in, "Cables", "bin", garage)
+    deep = [_photo_item(signed_in, cables)["photo_url"] for _ in range(2)]
+    loose = _photo_item(signed_in, garage)["photo_url"]
+    assert _tile(signed_in, garage) == [loose, *deep]
+    own = _set_photo(signed_in, garage)["photo_url"]
+    assert _tile(signed_in, garage) == [own, loose, deep[0]]
+    assert _tile(signed_in, cables) == deep
+
+
+def test_a_tile_leaves_out_what_is_deleted_or_archived(signed_in: TestClient) -> None:
+    home = _site(signed_in)
+    deleted = _photo_item(signed_in, home)
+    sold = _photo_item(signed_in, home)
+    signed_in.delete(f"/api/items/{deleted['id']}")
+    signed_in.post("/api/items/bulk/status", json={"item_ids": [sold["id"]], "status": "sold"})
+    assert _tile(signed_in, home) == []
+
+
+def test_a_tile_shows_one_photo_of_each_item(signed_in: TestClient) -> None:
+    home = _site(signed_in)
+    item = _photo_item(signed_in, home)
+    files = {"photo": ("second.jpg", photo(), "image/jpeg")}
+    signed_in.post(f"/api/items/{item['id']}/photos", files=files)
+    assert _tile(signed_in, home) == [item["photo_url"]]
+
+
+def test_a_location_without_a_photo_borrows_its_own_items(signed_in: TestClient) -> None:
+    home = _site(signed_in)
+    desk = _create(signed_in, "Desk", "furniture", home)
+    own = signed_in.post("/api/items/own-item", json={"location_id": desk}).json()
+    files = {"photo": ("desk.jpg", photo(), "image/jpeg")}
+    signed_in.post(f"/api/items/{own['id']}/photos", files=files)
+    picture = signed_in.get(f"/api/items/{own['id']}").json()["photo_url"]
+    shown = signed_in.get(f"/api/locations/{desk}").json()
+    assert shown["photo_url"] is None
+    assert shown["picture_url"] == picture
+    assert shown["tile_photo_urls"] == [picture]
+    assert _tile(signed_in, home) == [picture]

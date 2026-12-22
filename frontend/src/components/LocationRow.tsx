@@ -52,7 +52,13 @@ function toggleControl({ name, tree, expanded, onToggle }: LocationRowProps): Re
 
 function nameControl(props: LocationRowProps, shownName: ReactNode): ReactNode {
   return props.to !== undefined ? (
-    <Link className={classes.name} to={props.to} aria-current={props.current ? "page" : undefined}>
+    <Link
+      className={classes.name}
+      to={props.to}
+      aria-current={props.current ? "page" : undefined}
+      aria-keyshortcuts={props.sortable && "Alt+ArrowUp Alt+ArrowDown"}
+      onKeyDown={props.sortable?.onKeyDown}
+    >
       {shownName}
     </Link>
   ) : (
@@ -82,6 +88,7 @@ function endControls({ name, onAddInside, sortable }: LocationRowProps): ReactNo
 function rowFlags({ tree, sortable, current, compact, alongItems }: LocationRowProps) {
   return {
     "data-tree": tree || undefined,
+    "data-sortable": Boolean(sortable) || undefined,
     "data-dragging": sortable?.dragging || undefined,
     "data-current": current || undefined,
     "data-compact": compact || undefined,

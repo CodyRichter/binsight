@@ -46,25 +46,31 @@ test("a web link is attached, removed and put back with Undo", async ({ page }) 
   await expect(page.getByRole("link", { name: "Manual" })).toBeVisible();
 });
 
-test("a bin's photo is added from its picture, shows in its header, and can be removed", async ({
-  page,
-}) => {
-  const { ids } = await siteRoomBin(page.request);
+test("a bin's photo shows on its page and its tile, and can be removed", async ({ page }) => {
+  const { ids, names } = await siteRoomBin(page.request);
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
-  const picture = page.getByRole("button", { name: "Change photo and icon" });
   const sheet = page.getByRole("dialog", { name: "Photo and icon" });
-  await picture.click();
+  const openSheet = async () => {
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Photo and icon…" }).click();
+  };
+  await openSheet();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     sheet.getByRole("button", { name: "Add photo" }).click(),
   ]);
   await chooser.setFiles({ name: "bin.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("status")).toContainText("Added a photo to");
-  await expect(picture.locator('img[src^="/api/attachments/"]')).toBeVisible();
-  await picture.click();
+  const photo = page.getByRole("button", { name: "View photo" });
+  await expect(photo.locator('img[src^="/api/attachments/"]')).toBeVisible();
+  await openSheet();
   await sheet.getByRole("button", { name: "Remove photo" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Removed the photo" })).toBeVisible();
-  await expect(picture.locator("img")).toHaveCount(0);
+  await expect(photo).toHaveCount(0);
+  await addPhotoItem(page.request, ids.bin);
+  await page.getByRole("link", { name: names.room }).click();
+  const tile = page.locator("#content li").filter({ hasText: names.bin });
+  await expect(tile.locator('img[src^="/api/attachments/"]')).toBeVisible();
 });
 
 const gloves = { name: "gloves.png", mimeType: "image/png", buffer: PNG };

@@ -147,16 +147,15 @@ one field, "Search items", over item rows found as it is typed, leaving out
 the item itself;
 picking a row merges at once, with Undo and no dialog.
 
-The label sheet is titled "Label": the location's 3x2 label image at the
-column's width (at most 360px), with the sticker's rounded corners inside a
-hairline border. When an admin has set a print address and the account can
-edit, a primary "Direct Print" (`printer`) sends it to the label printer.
-While it is on its way the button reads "Printing" with a spinner in place of
-the icon, and further taps do nothing. Once printed the sheet closes and the
-toast confirms it. A refusal keeps the sheet open, with a toast with Retry that
-says why.
-"Download" (`download`) saves it as "{code}.png"; it is the primary button when
-there is no Direct Print. The app does no print layout.
+Label opens under its button: the location's 3x2 label image at the panel's
+width, with the sticker's rounded corners inside a hairline border. When an
+admin has set a print address and the account can edit, a strong "Direct
+Print" (`printer`) sends it to the label printer. While it is on its way the
+button reads "Printing" with a spinner in place of the icon, and further taps
+do nothing. Once printed the panel closes and the toast confirms it. A refusal
+keeps the panel open, with a toast with Retry that says why. "Download"
+(`download`) saves it as "{code}.png"; it is the strong button when there is no
+Direct Print. The app does no print layout.
 
 The label image is 3x2 inches, landscape, black on the stock: a narrow
 rounded bar down each side, inset from the die-cut, the QR code on the left,
@@ -283,9 +282,8 @@ count of every item inside in `muted`: "6 items" beside the name, or in the
 location pane the number alone at the right.
 `touch-min` high. In a tree (a list where a row can expand, as on `/`) every
 row keeps the toggle's room, each level indents `space-xl`, and at the top
-level the toggle's glyph sits at the gutter. In a flat list (a location's
-"Locations" section, search results) there is no toggle and
-the type icon sits at the gutter. The list says which it is. In a tree,
+level the toggle's glyph sits at the gutter. In a flat list (search results)
+there is no toggle and the type icon sits at the gutter. The list says which it is. In a tree,
 everything left of the type icon, the indent included, is the fold area: it
 expands or collapses in place. The icon and everything right of it opens the
 location, and on a row with nothing to fold so does the fold area, so the whole
@@ -303,15 +301,13 @@ name, and the quantity as "×3" in `muted` at the right when it is more than
 one. The whole row opens the item, the fold area included. A location with items
 but no locations inside can be expanded, to show them.
 
-In a location's "Locations" section, and on `/` while every branch is
-closed (so the rows are just the sites), each row ends in a drag handle:
-a `grip-vertical` icon button, `touch-min`, in `muted`, named "Reorder
-{name}", pulled into the row's padding as the add button is. Dragging it
-moves the row among its siblings; the dragged row is drawn on `surface`
-above the others. With the keyboard, Space picks the row up, the arrow
-keys move it, Space drops it and Escape puts it back, each step announced.
-Dropping updates the list at once and says "Moved {name}" with Undo; a
-refusal puts the order back.
+In the location pane a row moves among its siblings, and never out of them.
+Pointing at a row shows a `grip-vertical` handle in `muted` in place of its
+count; with no mouse the handle always shows, beside the count. While it is dragged a 2px `ink`
+line marks where the row would land, and rows listed under it stay put. From
+the keyboard, Alt with Up or Down moves the focused row one place and keeps
+its focus. Either way the list changes at once and says "Moved {name}" with
+Undo; a refusal puts the order back.
 
 **History lines** (`HistoryLines`). What happened to an item, the last thing
 on its page: the latest change on one `text-small` line ("Quantity changed
@@ -380,18 +376,27 @@ ones starts at the edge of the text above.
 as its photos: up to three for a location, the first filling two thirds, and
 one for an item, cropped to the tile's shape at `radius-photo`; with none,
 its icon on `fill`. Under them the name at `text-body-strong`, which wraps,
-and a line of `text-small` words: a location's count and code, an item's
-status, quantity and, in "Everything inside", where it is. The whole tile
+and a line of `text-small` words: a location's count, an item's status and,
+in "Everything inside", where it is. The whole tile
 opens the thing. Two to a line on a phone; from 48em as many as fit at 184px
 or more and 4 by 3, or on the home page 216px and 3 by 2.
 
 An item that is out keeps its place in the grid with its photo faded. A
-quantity above one is a stepper under the name. One icon button sits over
+quantity above one is a stepper under the name, or "×3" for someone who may
+not change it. One icon button sits over
 the photo's lower right corner, Take or Put back, `surface` so it reads on
 any photo. For bulk edit a checkbox shows on the upper left corner while the
-tile is pointed at or holds focus. While picking, every tile shows its box, a
+tile is pointed at or holds focus; on a touch screen "Select" starts picking.
+While picking, every tile shows its box, a
 tap anywhere on a tile picks it, the corner button goes, and a picked tile is
 ringed in `inverse`.
+
+**Add tile** (`AddTile`). The first tile on a location's page, for someone who
+may change it: a camera on `fill` where the photo will be, which adds by
+photo, and under it a field, "Add item". Enter adds, clears and keeps focus.
+Pasting more than one line swaps the field for a multi-line one, one name to a
+line, with "Add {n} items" and "Cancel" under it. A likely duplicate appears
+as a `DuplicateSuggestion` under the field and never blocks Enter.
 
 **Lives in** (`LivesIn`). Where a thing is kept, as a thing of its own: the
 heading "Lives in", then one link holding the location's picture (64px, or
@@ -442,12 +447,13 @@ filter chips, `space-lg` below. The chip row runs edge to edge so it can
 scroll sideways, with the gutter inside the scroller.
 
 **Selection bar.** Floats over the foot of the content column while rows
-are selected, at every width
+are selected, or being picked, at every width
 ([decision 0024](../decisions/0024-floating-selection-bar.md)): `space-sm`
 above the bottom bar on a phone, which stays, and `space-lg` above the
 screen's edge from 62em, centered over the page, at most `content-max` wide
 and never over the location pane. It is drawn like a toast: `inverse`, `on-inverse` text,
-`radius-photo` and `shadow-overlay`. It holds the count ("3 selected"), up to
+`radius-photo` and `shadow-overlay`. It holds the count ("3 selected", or "Tap items to
+select" before the first), up to
 three verb buttons with no fill or border in `on-inverse`, a 14%
 `on-inverse` tint on hover, and Close, which ends the selection. Under
 48em the verbs drop their icons, so the bar stays on one line. The page

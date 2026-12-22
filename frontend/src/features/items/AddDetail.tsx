@@ -16,7 +16,7 @@ interface AddDetailProps {
 export function AddDetail({ item, empty, onPick }: AddDetailProps) {
   return (
     <ButtonRow slim>
-      {!item.category && (
+      {!item.category && !item.own_item_of && (
         <ItemCategory item={item} button={(ask) => <Button onClick={ask}>Category</Button>} />
       )}
       {item.tags.length === 0 && (

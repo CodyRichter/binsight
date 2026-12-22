@@ -41,8 +41,16 @@ function ItemTags({ item }: { item: Item }) {
   );
 }
 
+interface ItemDetailsProps {
+  item: Item;
+  /** Above the details, such as the summary of the location this item is. */
+  before?: ReactNode;
+  /** Beside "Add detail": what else can be added. */
+  others?: ReactNode;
+}
+
 /** What is known of an item, each part changed where it stands, and what can be added. */
-export function ItemDetails({ item }: { item: Item }) {
+export function ItemDetails({ item, before, others }: ItemDetailsProps) {
   const details = useShownDetails(item);
   const attach = useAttach(item);
   const [offering, setOffering] = useState<"detail" | "attachment">();
@@ -61,6 +69,7 @@ export function ItemDetails({ item }: { item: Item }) {
   return (
     <Section title="Details">
       <Stack gap="lg">
+        {before}
         {notes && value(notes)}
         {facts.length > 0 && (
           <Facts>
@@ -73,6 +82,7 @@ export function ItemDetails({ item }: { item: Item }) {
         )}
         {item.tags.length > 0 && <ItemTags item={item} />}
         <ButtonRow quiet>
+          {others}
           <Button
             variant="quiet"
             leftSection={<IconPlus aria-hidden />}

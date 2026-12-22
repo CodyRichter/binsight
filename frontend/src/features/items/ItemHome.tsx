@@ -33,7 +33,7 @@ export function ItemHome({ item }: { item: Item }) {
       name={home.name}
       to={`/locations/${home.id}`}
       above={around.map((step) => step.name)}
-      photoUrl={location?.photo_url ?? undefined}
+      photoUrl={location?.picture_url ?? undefined}
       icon={<LocationIcon type={home.type} icon={location?.icon} size={32} />}
     />
   );

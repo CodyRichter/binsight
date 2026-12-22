@@ -222,7 +222,7 @@ test("/locations/{id} shows the location's items", async () => {
   expect(await screen.findByRole("link", { name: "HDMI cable" })).toBeVisible();
 });
 
-test("signed out, a location's page reads without its add bar, Move or More's changes", async () => {
+test("signed out, a location's page reads without its add tile, Move or More's changes", async () => {
   const many = { ...cable, quantity: 3 };
   stubPaths({
     "/api/auth/status": visitor,
@@ -235,11 +235,11 @@ test("signed out, a location's page reads without its add bar, Move or More's ch
   expect(screen.queryByRole("textbox", { name: "Add an item" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Move/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Name: Cables" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Label cables" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Label" })).toBeVisible();
   expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
 });
 
-test("an editor's location page has its add bar and Take", async () => {
+test("an editor's location page has its add tile and Take", async () => {
   stubPaths({
     "/api/auth/status": signedInAs("editor"),
     "/api/locations": { locations: [site, bin] },

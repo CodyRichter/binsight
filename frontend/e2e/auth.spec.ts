@@ -61,7 +61,7 @@ test("a scanned label opens its bin read-only to a visitor, who can sign in to c
   await page.getByRole("link", { name: "HDMI cable" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
   await expect(page.getByText("Price", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "History" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "History" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Sign in" }).click();
   await signIn(page, ownerUsername, ownerPassword);
@@ -86,7 +86,7 @@ test("a View account sees the private details but nothing to change", async ({
   await expect(page).toHaveURL("/");
   await page.goto(`/items/${cable}`);
   await expect(page.getByText("SN-42")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "History" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Name: HDMI cable" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Move" })).toHaveCount(0);
   await page.goto("/settings");

@@ -1,6 +1,7 @@
 import { ActionIcon, Button, Group } from "@mantine/core";
 import { IconPackage, IconPackageExport, IconPaperclip, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
+import { AddTile } from "@/components/AddTile";
 import { ButtonRow } from "@/components/ButtonRow";
 import { Fact } from "@/components/Fact";
 import { Facts } from "@/components/Facts";
@@ -12,10 +13,13 @@ import { QuantityStepper } from "@/components/QuantityStepper";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TileGrid } from "@/components/TileGrid";
+import { showToast } from "@/lib/toast";
 import { samplePhoto } from "./samples";
 import { Specimen } from "./Specimen";
 
 const three = [samplePhoto, `${samplePhoto}#2`, `${samplePhoto}#3`];
+
+const sayAdded = (name: string) => showToast({ message: `Added ${name}`, onUndo: () => undefined });
 
 const take = (
   <ActionIcon variant="over-photo" aria-label="Take HDMI cable">
@@ -45,6 +49,12 @@ export function TilesSpecimen() {
         </TileGrid>
       </Section>
       <TileGrid>
+        <AddTile
+          onAdd={sayAdded}
+          onAddSeveral={(names) => sayAdded(names.join(", "))}
+          onAddByPhoto={() => sayAdded("a photo")}
+          onNameChange={() => undefined}
+        />
         <PhotoTile
           name="HDMI cable"
           to="/design"

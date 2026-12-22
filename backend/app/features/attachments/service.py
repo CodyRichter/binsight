@@ -10,6 +10,8 @@ from app.core.identifiers import new_identifier
 from app.core.settings import Settings
 from app.core.stored_files import remove_after_commit
 from app.core.table_rows import ExportTables, table_rows
+from app.features.attachments.location_pictures import LocationPictures as LocationPictures
+from app.features.attachments.location_pictures import location_pictures as location_pictures
 from app.features.attachments.schemas import (
     Attachment as Attachment,
 )  # re-exported: items and locations reach attachments only through this file
@@ -242,18 +244,6 @@ def location_photo_url(session: Session, location_id: str) -> str | None:
     """The address of a location's photo, or None when it has none."""
     photo = location_photo_id(session, location_id)
     return f"/api/attachments/{photo}/file" if photo else None
-
-
-def location_photo_urls(session: Session) -> dict[str, str]:
-    """The address of each location's photo, by location, for those that have one."""
-    query = select(models.Attachment.location_id, models.Attachment.id).where(
-        models.Attachment.location_id.is_not(None)
-    )
-    return {
-        location_id: f"/api/attachments/{photo_id}/file"
-        for location_id, photo_id in session.execute(query)
-        if location_id is not None
-    }
 
 
 def attachment_file(

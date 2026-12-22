@@ -1,7 +1,9 @@
 import { useContext, useEffect, useRef } from "react";
+import { useAccess } from "@/lib/api/useAccess";
 import { TreeBranchesContext } from "./treeBranchesContext";
 import { Tree } from "./Tree";
 import { ancestorIds } from "./treeRows";
+import { useReorderLocation } from "./useLocationChanges";
 import { useLocationTree } from "./useLocations";
 import { useOpenBranches } from "./useOpenBranches";
 import { usePaneKeyboard } from "./usePaneKeyboard";
@@ -29,6 +31,8 @@ interface LocationPaneProps {
 /** Every location as a tree beside a page, with the page's location (or item) lit and its branch open. */
 export function LocationPane({ current, currentItem }: LocationPaneProps) {
   const tree = useLocationTree();
+  const { canEdit } = useAccess();
+  const reorder = useReorderLocation();
   const ownBranches = useOpenBranches();
   const branches = useContext(TreeBranchesContext) ?? ownBranches;
   const { openAll } = branches;
@@ -48,6 +52,7 @@ export function LocationPane({ current, currentItem }: LocationPaneProps) {
           current={current}
           currentItem={currentItem}
           branches={branches}
+          onReorder={canEdit ? reorder : undefined}
           listItems
           compact
         />

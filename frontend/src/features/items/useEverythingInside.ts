@@ -16,6 +16,16 @@ const inPlace = (item: Item) => item.status === "in_place";
 // What a person has does not come back with the bin.
 const outWithNoOne = (item: Item) => item.status === "out" && !item.out_with;
 
+/** What can be done to these items at once, and how many of them are away. */
+function takeOrPutBack(items: Item[], change: (status: NewStatus) => void) {
+  return {
+    awayCount: items.filter((item) => !inPlace(item)).length,
+    allAway: items.length > 0 && !items.some(inPlace),
+    onTake: items.some(inPlace) ? () => change(taken) : undefined,
+    onPutBack: items.some(outWithNoOne) ? () => change(putBack) : undefined,
+  };
+}
+
 /** Takes everything in a location, its own item with it, or puts it back; each only when it can. */
 export function useEverythingInside(location: Location, enabled: boolean) {
   const queryClient = useQueryClient();
@@ -42,8 +52,5 @@ export function useEverythingInside(location: Location, enabled: boolean) {
   const shown = isPending
     ? everything.map((item) => (concerned(item) ? withStatus(item, variables) : item))
     : everything;
-  return {
-    onTake: shown.some(inPlace) ? () => mutate(taken) : undefined,
-    onPutBack: shown.some(outWithNoOne) ? () => mutate(putBack) : undefined,
-  };
+  return takeOrPutBack(shown, mutate);
 }

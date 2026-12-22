@@ -1,17 +1,14 @@
-import { Button } from "@mantine/core";
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
 import { pageStatusOf } from "@/lib/api/pageStatus";
-import { AddLocationSheet } from "./AddLocationSheet";
+import { AddLocationButton } from "./AddLocationButton";
 import { countWords } from "@/components/countWords";
-import { newLocationType } from "./newLocationType";
 import { Tree } from "./Tree";
 import { TreeBranchesContext } from "./treeBranchesContext";
 import { childrenOf } from "./treeRows";
-import { useReorderLocation } from "./useLocationChanges";
-import { useCreateLocation, useLocationTree, type Location } from "./useLocations";
+import { useLocationTree, type Location } from "./useLocations";
 import { useAccess } from "@/lib/api/useAccess";
 
 interface LocationTreeProps {
@@ -24,9 +21,6 @@ interface SitesProps extends LocationTreeProps {
 }
 
 function Sites({ locations, lead }: SitesProps) {
-  const [adding, setAdding] = useState(false);
-  const create = useCreateLocation();
-  const reorder = useReorderLocation();
   const { canEdit } = useAccess();
   const branches = useContext(TreeBranchesContext);
   const sites = childrenOf(locations, null);
@@ -36,25 +30,15 @@ function Sites({ locations, lead }: SitesProps) {
       <PageHeader
         title="Locations"
         counts={[countWords(sites.length, "site"), countWords(itemCount, "item")]}
-        actions={canEdit && <Button onClick={() => setAdding(true)}>Add location</Button>}
+        actions={canEdit && <AddLocationButton />}
       />
       {lead}
       <PageState
         status={sites.length > 0 ? "ready" : "empty"}
         empty={{ statement: "No locations" }}
       >
-        <Tree
-          locations={locations}
-          branches={branches}
-          onReorder={canEdit ? reorder : undefined}
-          listItems
-        />
+        <Tree locations={locations} branches={branches} listItems />
       </PageState>
-      <AddLocationSheet
-        opened={adding}
-        onAdd={(name) => create({ name, type: newLocationType(undefined), parent_id: null })}
-        onClose={() => setAdding(false)}
-      />
     </>
   );
 }
