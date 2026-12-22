@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { addItem, siteRoomBin, uniqueName } from "./homeData";
+import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 const PDF = Buffer.from(
@@ -127,4 +127,20 @@ test("an item's photo opens in the photo view from its thumbnail and its attachm
   await page.getByRole("button", { name: "gloves.png", exact: true }).click();
   await expect(view.getByRole("img", { name })).toBeVisible();
   expect(page.context().pages()).toHaveLength(1);
+});
+
+test("a long list reads small photos, and only those near the screen", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const count = 80;
+  await Promise.all(Array.from({ length: count }, () => addPhotoItem(page.request, ids.bin)));
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/attachments/")) asked.push(request.url());
+  });
+  await openAtPhoneWidth(page, `/locations/${ids.bin}`);
+  await expect(page.getByRole("link", { name: "Unnamed" })).toHaveCount(count);
+  await page.waitForLoadState("networkidle");
+  expect(asked.length).toBeGreaterThan(0);
+  expect(asked.length).toBeLessThan(count);
+  expect(asked.filter((url) => !/\?width=\d+$/.test(url))).toEqual([]);
 });

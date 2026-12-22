@@ -1,6 +1,7 @@
 import { IconPackage, type Icon } from "@tabler/icons-react";
 import { LocationIcon } from "./LocationIcon";
 import type { LocationType } from "./locationIcons";
+import { Photo } from "./Photo";
 import classes from "./Thumbnail.module.css";
 
 interface ThumbnailProps {
@@ -26,7 +27,11 @@ export function Thumbnail(props: ThumbnailProps) {
   const { photoUrl, large = false } = props;
   return (
     <span className={classes.thumbnail} data-large={large || undefined}>
-      {photoUrl ? <img className={classes.photo} src={photoUrl} alt="" /> : placeholder(props)}
+      {photoUrl ? (
+        <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
+      ) : (
+        placeholder(props)
+      )}
     </span>
   );
 }

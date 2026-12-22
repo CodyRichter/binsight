@@ -27,6 +27,10 @@ class Settings:
         return self.data_directory / "attachments"
 
     @property
+    def photo_sizes_directory(self) -> Path:
+        return self.data_directory / "photo-sizes"
+
+    @property
     def backups_directory(self) -> Path:
         return self.data_directory / "backups"
 

@@ -211,7 +211,9 @@ One shape for every error:
   `POST` or `DELETE /api/locations/{id}/photo`, a new one replacing the
   old. `GET /api/attachments/{id}/file` serves a photo or file inline
   with its own type and filename; a web link has no file, so it is 404
-  `attachment_not_found`.
+  `attachment_not_found`. `?width=160`, `640` or `1280` serves a photo at
+  most that wide, and anything but a photo is refused with 422
+  `not_a_photo` ([decision 0031](decisions/0031-photo-sizes.md)).
 - `GET /api/export` answers with a zip, `binsight-export-{date}.zip`:
   `binsight.json` (a `format_version`, now 2, and every stored row of the
   home's tables, history included), `items.csv` in the import's columns
