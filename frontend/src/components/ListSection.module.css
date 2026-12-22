@@ -1,22 +1,18 @@
 .section {
-  padding-top: var(--bs-space-xl);
+  padding-top: var(--bs-space-2xl);
 }
 
 /* The heading is its 24px line; an action keeps its touch-min tap area by reaching past it. */
 .header {
   display: flex;
   align-items: center;
-  gap: var(--bs-space-sm);
+  gap: var(--bs-space-md);
   min-height: var(--bs-text-heading-line-height);
   margin-bottom: var(--bs-space-sm);
-  padding: 0 var(--bs-space-lg);
+  padding: 0 var(--bs-gutter);
 }
 
-.header > :not(.title) {
-  margin-block: calc((var(--bs-text-heading-line-height) - var(--bs-touch-min)) / 2);
-}
-
-/* Drawn 32px so its hover fill stays clear of the panel below; ::after keeps touch-min. */
+/* Beside the title it belongs to, never across the page from it. */
 .header:not(.ruled) > :global(.mantine-Button-root) {
   position: relative;
   overflow: visible;
@@ -31,19 +27,15 @@
   inset: calc((32px - var(--bs-touch-min)) / 2) 0;
 }
 
-/* Bare rows, as on a printed page, keep the rule that closes the header. */
+/* On a printed page a rule closes the header. */
 .ruled {
+  justify-content: space-between;
   min-height: var(--bs-touch-min);
   margin-bottom: 0;
   border-bottom: 1px solid var(--bs-ink);
 }
 
-.ruled > :not(.title) {
-  margin-block: 0;
-}
-
 .title {
-  flex: 1;
   margin: 0;
   font-size: var(--bs-text-heading-size);
   line-height: var(--bs-text-heading-line-height);
@@ -51,22 +43,12 @@
 }
 
 .count {
-  margin-left: var(--bs-space-sm);
+  margin-left: var(--bs-space-md);
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);
   font-weight: var(--bs-text-small-weight);
   font-variant-numeric: tabular-nums;
-}
-
-/* A quiet button's text sits inside its padding; this puts the text at the gutter. */
-.header > :last-child:not(.title) {
-  margin-right: calc(-1 * var(--bs-space-sm));
-}
-
-/* Over a panel the action ends where the rows' controls end, at the panel's inner edge. */
-.header:not(.ruled) {
-  padding-right: calc(var(--bs-space-lg) + var(--bs-space-md));
 }
 
 .rows {
@@ -75,18 +57,16 @@
   list-style: none;
 }
 
-.panel {
+/* A row's text sits at the gutter and its fill reaches space-md past it on both sides. */
+.open {
   --bs-row-inset: var(--bs-space-md);
-  margin-inline: var(--bs-space-lg);
-  overflow: hidden;
-  border: 1px solid var(--bs-hairline);
-  border-radius: var(--bs-radius-md);
-  background: var(--bs-surface);
+  max-width: var(--bs-list-max);
+  margin-inline: calc(var(--bs-gutter) - var(--bs-space-md));
 }
 
-/* The panel's border is its edge, so the last row needs no hairline of its own. */
-.panel > :last-child {
+.open > li {
   border-bottom: 0;
+  border-radius: var(--bs-radius-md);
 }
 
 .untitled {
@@ -96,22 +76,9 @@
 .actionRow {
   display: flex;
   min-height: var(--bs-touch-min);
+  padding-inline: calc(var(--bs-row-inset, var(--bs-space-lg)) - var(--bs-space-sm));
 }
 
-/* The action is the whole row, so its hover fills the row as any row's does. */
 .actionRow > :global(.mantine-Button-root) {
-  flex: 1;
-  height: auto;
-  min-height: var(--bs-touch-min);
-  padding-inline: var(--bs-row-inset, var(--bs-space-lg));
-  border: 0;
-  border-radius: 0;
-}
-
-.actionRow > :global(.mantine-Button-root):focus-visible {
-  outline-offset: -2px;
-}
-
-.actionRow :global(.mantine-Button-inner) {
-  justify-content: flex-start;
+  padding-inline: var(--bs-space-sm);
 }

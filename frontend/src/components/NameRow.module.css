@@ -10,12 +10,12 @@
 }
 
 .row:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 

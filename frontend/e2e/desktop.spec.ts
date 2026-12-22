@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { addItem, siteRoomBin, uniqueName } from "./homeData";
 
 type Box = { y: number; height: number } | null;
-const middle = (box: Box) => (box ? box.y + box.height / 2 : 0);
 const bottom = (box: Box) => (box ? box.y + box.height : 0);
+const gutter = 32;
 const right = (box: { x: number; width: number } | null) => (box ? box.x + box.width : 0);
 
 const pane = (page: import("@playwright/test").Page) =>
@@ -36,21 +36,24 @@ test("an item's page puts its sections side by side", async ({ page }) => {
   expect(history?.x).toBeGreaterThan((details?.x ?? 0) + (details?.width ?? 0));
 });
 
-test("every page ends at the top bar's right edge, with or without the pane", async ({ page }) => {
+test("every page starts at one left edge and Add ends at one right edge, with or without the pane", async ({
+  page,
+}) => {
   const { ids } = await siteRoomBin(page.request);
   const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
-  const edges: number[] = [];
-  for (const path of ["/views", "/settings", `/items/${item}`]) {
+  for (const [path, pageLeft] of [
+    ["/views", 64],
+    ["/settings", 64],
+    [`/items/${item}`, 64 + 288],
+  ] as const) {
     await page.goto(path);
+    const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const search = await page.getByRole("searchbox", { name: "Search" }).boundingBox();
     const add = await page.getByRole("banner").getByRole("button", { name: "Add" }).boundingBox();
-    await page.waitForLoadState("networkidle");
-    const edge = await page
-      .locator("#content ul")
-      .evaluateAll((lists) => Math.max(...lists.map((list) => list.getBoundingClientRect().right)));
-    expect(edge).toBeCloseTo(right(add), 0);
-    edges.push(Math.round(edge));
+    expect(search?.x).toBe(pageLeft + gutter);
+    if (path !== `/items/${item}`) expect(title?.x).toBe(pageLeft + gutter);
+    expect(right(add)).toBe(1440 - gutter);
   }
-  expect(new Set(edges).size).toBe(1);
 });
 
 test("the home page, already the tree, has no pane", async ({ page }) => {
@@ -71,7 +74,7 @@ test("at phone width there is no pane, and an item's sections stack", async ({ p
   await expect(pane(page)).toHaveCount(0);
 });
 
-test("beside the pane only the pane's row is lit, and the pane starts under the top bar", async ({
+test("beside the pane only the pane's row is lit, and the pane starts at the top of the window", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
@@ -79,35 +82,24 @@ test("beside the pane only the pane's row is lit, and the pane starts under the 
   await expect(pane(page).getByRole("link", { name: names.bin })).toBeVisible();
   const lit = await page.evaluate(() => {
     const probe = document.createElement("div");
-    probe.style.background = "var(--bs-highlight)";
+    probe.style.background = "var(--bs-lit)";
     document.body.append(probe);
-    const highlight = getComputedStyle(probe).backgroundColor;
+    const lit = getComputedStyle(probe).backgroundColor;
     probe.remove();
     const shown = document.querySelectorAll("nav[aria-label='Main'] *, aside *");
-    return [...shown].filter((each) => getComputedStyle(each).backgroundColor === highlight).length;
+    return [...shown].filter((each) => getComputedStyle(each).backgroundColor === lit).length;
   });
   expect(lit).toBe(1);
-  const bar = await page.getByRole("banner").boundingBox();
-  expect((await pane(page).boundingBox())?.y).toBe(bottom(bar));
-  const listStart = await pane(page).evaluate((aside) => {
-    const list = aside.querySelector("ul");
-    const top = list ? list.getBoundingClientRect().top : Number.NaN;
-    return top - aside.getBoundingClientRect().top + aside.scrollTop;
-  });
-  expect(listStart).toBe(0);
+  expect((await pane(page).boundingBox())?.y).toBe(0);
 });
 
-test("a location's actions sit on its title's row, and Add sits inside the add bar", async ({
-  page,
-}) => {
+test("a location's controls start under its name", async ({ page }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await page.goto(`/locations/${ids.bin}`);
   const title = await page.getByRole("heading", { level: 1, name: names.bin }).boundingBox();
-  const action = await page.getByRole("button", { name: "Move", exact: true }).boundingBox();
-  expect(action?.y).toBeLessThan(bottom(title));
-  const field = await page.getByRole("textbox", { name: "Add an item" }).boundingBox();
-  const add = await page.getByRole("button", { name: "Add", exact: true }).last().boundingBox();
-  expect(Math.abs(middle(add) - middle(field))).toBeLessThan(2);
+  const move = await page.getByRole("button", { name: "Move", exact: true }).boundingBox();
+  expect(move?.y).toBeGreaterThanOrEqual(bottom(title));
+  expect(move?.y).toBeLessThan(bottom(title) + 48);
 });
 
 test("the navigation starts collapsed, and expanding it moves the page and is kept after a reload", async ({
@@ -156,11 +148,11 @@ test("dragging the pane's edge widens it and moves the page, and the width is ke
   await page.mouse.up();
   const after = await heading.boundingBox();
   expect(after?.x).toBeCloseTo(before.x + 120, -1);
-  expect((await pane(page).boundingBox())?.width).toBeCloseTo(440, -1);
+  expect((await pane(page).boundingBox())?.width).toBeCloseTo(408, -1);
   await page.reload();
   await expect(page.getByRole("separator", { name: "Resize locations" })).toHaveAttribute(
     "aria-valuenow",
-    "440",
+    "408",
   );
 });
 

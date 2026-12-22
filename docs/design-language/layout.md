@@ -4,36 +4,27 @@ Part of the [design language](README.md), which says how Binsight looks, reads a
 
 ## The frame
 
-Four widths and one content column, with the location pane beside it from
-75em. Design the narrow one first.
+Four widths. Design the narrow one first.
 
 | Region          | Under 48em | 48em to 62em | 62em to 75em | 75em and up |
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
-| Location pane   | None | None | None | On location and item pages, `pane-width` until dragged, between the navigation and the column |
-| Content column  | Full width | `content-max`, centered | The width beside the navigation, up to `frame-max` | The same; on location and item pages the pane is part of it |
-| Top bar         | Back, search field, Scan, full width | The same, held to the column | Search field, Scan and Add, held to the column, right of the navigation | The same, held to the pane and the column |
-| Bottom bar slots | Full width | Held to the column, centered | None | None |
+| Location pane   | None | None | None | On the home page and location and item pages, `pane-width` until dragged, full height, between the navigation and the page |
+| Page            | Full width, `gutter` at each side | Full width, `gutter-wide` | The width beside the navigation, `gutter-wide` | The width beside the pane, `gutter-wide` |
+| Top bar         | Back, search field, Scan | The same | Search field, then Scan and Add at the right | The same, over the page only |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
-| Toast           | Above the bottom bar, in the column | The same | Bottom of the column | The same, beside the pane |
-| Selection bar   | Floating above the bottom bar, in the column | The same | Floating at the bottom of the column | The same, beside the pane |
+| Toast           | Above the bottom bar, centered | The same | At the foot of the page, centered | The same |
+| Selection bar   | Floating above the bottom bar | The same | Floating at the foot of the page, centered | The same |
 
-- The column is the only horizontal measure under 75em. The top bar's contents, the
-  page, the toast and the bottom bar's slots share its edges. From 62em it
-  fills the window up to `frame-max`, pane included, so every page and the
-  top bar end at one right edge. Inside it,
-  every left edge is the gutter (`space-lg`): the search field or the Back
-  glyph, the path, the title, a section header, a panel's border, the add
-  bar, and in a sheet its title and rows. Every right edge is the
-  gutter: Scan or Add, a section's action, a panel's border, the add bar's
-  Add button, a sheet's Close glyph. Inside a panel, rows keep `space-md`
-  from its border: a thumbnail, a tree chevron's glyph, a flat location
-  row's type icon and a count all line up on that inner edge.
-- Nothing inside the column draws past its edges: no rule, hairline or
-  hover fill runs into the gutter or beyond the column.
+- The page is `surface` from the navigation or the pane to the window's
+  right edge, and everything on it starts at the gutter. Nothing is centered
+  and there is no widest page; each thing on it stops where it stops being
+  easy to read: rows at `list-max`, a record's two columns at 1400px, the
+  search field at 480px.
+- A row's or a link's hover fill may reach past the gutter so its words line
+  up with everything else.
 - The side navigation keeps its own text edge, 20px: an 8px inset plus 12px
-  inside each entry. It is outside the column, so the gutter rule does not
-  reach it.
+  inside each entry.
 - Only one navigation is in the page at a time. The other is not rendered,
   not hidden.
 - Nothing animates when the arrangement changes.
@@ -43,7 +34,8 @@ Four widths and one content column, with the location pane beside it from
 - The top bar holds only those things. A page's own actions live in its
   page header.
 - No title bar, footer, floating action button or right-hand panel. Bars
-  are `ground` with a hairline edge, never shadowed or blurred. The
+  have no edge, shadow or blur: the top bar is the page's `surface`, the
+  bottom bar and the navigation are `ground`. The
   selection bar is the one exception: it floats, like a toast, only while
   rows are selected.
 - A wide screen shows the same content with more room. Its only additions
@@ -64,7 +56,7 @@ Four widths and one content column, with the location pane beside it from
   accessibility end-to-end test checks with axe.
 
 **Installed.** Added to the home screen, Binsight opens standalone with
-the `ground` color behind its status bar and splash. Its icon is the bin
+the `surface` color behind its status bar and splash. Its icon is the bin
 mark; the maskable one keeps the mark inside the safe zone on `ground`.
 Long-pressing the icon offers Scan (`/scan`), Add (`/?add`, which opens the
 Add sheet over the location tree; closing it drops `?add`) and Search
@@ -86,60 +78,52 @@ column, then Scan and Add when available.
   field always shows the current query, and has a Close icon button to
   clear it when not empty. On `/search`, Back returns to where the search
   began.
-- Controls in the bar are drawn 40px high (with a `touch-min` tap area)
-  and kept `space-sm` apart at every width. Because `bar-height` stays 56px
-  including its hairline, 48px drawn controls leave only 3–4px vertically
-  and clip the 2px focus ring (`2px` offset); drawing them 40px high
-  leaves clear margin for focus rings without growing the bar.
+- Controls in the bar are `touch-min` high and `space-sm` apart.
 
 **Bottom bar.** Exactly five slots: Home, Views, Add, Inbox, Settings.
 Someone who may not change the home has no Add; a visitor, not signed in,
 sees three: Home, Views, and "Sign in" (`login`) in Inbox and Settings'
 place.
 
-- Add is its only `accent` item. The current destination gets a
-  `highlight` block behind its icon and its label in 650; pages below a
-  destination keep their parent lit.
+- Add is its only `accent` item. The current destination is `ink`, its label
+  in 650; pages below a destination keep their parent lit.
 - Labels are `text-nav`. Inbox's count badge is `text-nav` in a 20px
   `inverse` box.
 - While rows are selected, the selection bar floats above it, and a toast
   floats above both.
 
-**Location pane** (`LocationPane`). From 75em, beside `/locations/{id}`,
-`/l/{code}` and `/items/{id}`: every location as a tree, as on `/`, on
-`ground` with a hairline at its right edge, scrolling apart from the page
-under the top bar. Open locations list their items, as on `/`. The page's
-location is lit with `highlight` and marked as the current page; its branch
-opens, and its row scrolls into view, its name in `text-body-strong`. On an
-item's page the item is lit instead, and its location opens too, so the
-items beside it are one tap away. Rows open their location or item and
-toggles expand in place; branches opened, here or on `/`, stay open from
-page to page, and `/` shows the same ones. No drag handles, no add button
-and no code chips; each level indents `space-lg`, and a long name wraps.
-The hairline is the pane's edge: dragging it, or the left and right arrows
-while it has focus, makes the pane wider or narrower, between
-`pane-width-min` and `pane-width-max`, and the column beside it gives up or
-takes the room. Hovering or dragging it draws it 4px wide in
-`control-border`; with focus, in `focus`. A double-click or Home puts it
-back to `pane-width`. Each device remembers the width. The first row starts right under the top bar. `/` has none, since it is the tree. It follows the content in
-tab order, since the page comes first.
+**Location pane** (`LocationPane`). From 75em, beside `/`, `/locations/{id}`,
+`/l/{code}` and `/items/{id}`: every location as a tree on `ground`, from the
+top of the window to its foot, scrolling apart from the page. Open locations
+list their items after the locations inside them. The page's location is
+`lit`, its name in 650, and marked as the current page; its branch opens and
+its row scrolls into view. On an item's page the item is lit instead, and its
+location opens too, so the items beside it are one tap away. On `/` nothing
+is lit. Rows open their location or item and toggles expand in place;
+branches opened stay open from page to page. No add button and no codes;
+names are `text-tree`, each level indents `space-lg`, and a long name wraps.
+The pane's right edge can be dragged, or moved with the left and right arrows
+while it has focus, between `pane-width-min` and `pane-width-max`. Hovering
+or dragging it draws it 4px wide in `control-border`; with focus, in `focus`.
+A double-click or Home puts it back to `pane-width`. Each device remembers the
+width. It follows the content in tab order, since the page comes first.
 
 **Side navigation.** Top to bottom: the Binsight bin mark and "Binsight" in
 `text-heading`, centered in
 a `bar-height` band so it lines up with the top bar; primary links (`Home`,
 and `Inbox` with its count when present); extensible grouped sections
-separated by a hairline (such as `Views`, with its header linking to
+separated by a gap (such as `Views`, with its header linking to
 `/views` and underneath each view that lists something, with its count); then
 `Settings`, pinned to the bottom while the entries above it scroll. A
 visitor has no Inbox, and "Sign in" in Settings' place.
 
 - An entry is `text-body` in `muted`, its icon too; the current one is
-  `text-body-strong` in `ink`, with no fill or bar, so `highlight` stays
-  for the location pane's lit row. Hovering an entry gives it the `hover`
+  `text-body-strong` in `ink`, with no fill or bar, which are for the
+  location pane's lit row. Hovering an entry gives it the `hover`
   fill and `ink`. Collapsed, the current icon is the one in `ink`.
 - It starts collapsed to `nav-width-rail`: only icons, each centered, its
   name and count shown on hover as the link's title and kept in the link's
-  name. Section headers leave only their hairline, but one that links to a
+  name. Section headers leave only their gap, but one that links to a
   page shows its icon (Views: `list-details`). The brand shows only its
   mark. The last entry, under Settings, is "Expand navigation", a
   `chevrons-right` glyph that points the way the navigation will open.

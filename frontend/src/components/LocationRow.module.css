@@ -44,7 +44,7 @@
 }
 
 .toggle:active {
-  background: var(--bs-hover);
+  background: var(--bs-row-fill, var(--bs-fill));
 }
 
 .toggle:focus-visible {
@@ -118,7 +118,7 @@
 }
 
 .name:active::after {
-  background: var(--bs-hover);
+  background: var(--bs-row-fill, var(--bs-fill));
 }
 
 /* The lit row is the page already showing, so hovering it keeps one even fill. */
@@ -137,7 +137,6 @@
 
 .count {
   flex: none;
-  margin-left: auto;
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);
@@ -147,25 +146,56 @@
 }
 
 .match {
-  background: var(--bs-highlight);
+  background: none;
   color: inherit;
+  font-weight: var(--bs-text-title-weight);
 }
 
 .row[data-current] {
-  background: var(--bs-highlight);
+  background: var(--bs-lit);
 }
 
 .row[data-current] .name {
   font-weight: var(--bs-text-body-strong-weight);
 }
 
-/* A narrower step in the pane leaves deep branches room for their names. */
+/* The pane's rows are smaller and step less, so deep branches keep room for their names. */
 .row[data-compact] {
-  --indent: var(--bs-space-lg);
+  --fold: calc(var(--depth) * var(--bs-space-lg) + 28px);
+  min-height: calc(var(--bs-touch-min) - var(--bs-space-xs));
+  padding-right: var(--bs-space-sm);
+  border-bottom: 0;
+  border-radius: var(--bs-radius-md);
+}
+
+.row[data-compact] .toggle {
+  padding-right: var(--bs-space-xs);
+  border-radius: var(--bs-radius-md) 0 0 var(--bs-radius-md);
+  color: var(--bs-muted);
+}
+
+.row[data-compact] .name {
+  padding-block: calc(
+    (var(--bs-touch-min) - var(--bs-space-xs) - var(--bs-text-tree-line-height)) / 2
+  );
+  font-size: var(--bs-text-tree-size);
+  line-height: var(--bs-text-tree-line-height);
+}
+
+.row[data-compact] .name::after {
+  border-radius: 0 var(--bs-radius-md) var(--bs-radius-md) 0;
+}
+
+.row[data-compact] .toggleSpace ~ .name::after {
+  border-radius: var(--bs-radius-md);
 }
 
 .row[data-compact] .name {
   flex: 1;
+}
+
+.row > :is(.handle, .addInside) {
+  margin-left: auto;
 }
 
 /* An item's photo, at the size of a location's icon, so names line up down the tree. */
@@ -173,14 +203,14 @@
   flex: none;
   width: 20px;
   height: 20px;
-  border-radius: var(--bs-radius-sm);
+  border-radius: 3px;
   object-fit: cover;
 }
 
 @media (hover: hover) {
   .toggle:hover,
   .name:hover::after {
-    background: var(--bs-hover);
+    background: var(--bs-row-fill, var(--bs-fill));
   }
 }
 

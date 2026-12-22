@@ -3,7 +3,7 @@ import { IconPlus } from "@tabler/icons-react";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AddByPhotoButton } from "./AddByPhotoButton";
 import { AddBarActions } from "./AddBarActions";
-import { CodeChip } from "./CodeChip";
+import { LocationCode } from "./LocationCode";
 import { useWiderThan } from "./frameWidths";
 import classes from "./AddBar.module.css";
 
@@ -24,7 +24,7 @@ interface AddBarProps {
 }
 
 function destination(code?: string, name?: string) {
-  if (code) return <CodeChip code={code} />;
+  if (code) return <LocationCode code={code} />;
   return name ?? "Inbox";
 }
 
@@ -104,7 +104,6 @@ export function AddBar(props: AddBarProps) {
   const actions = (
     <AddBarActions
       several={several}
-      inBar={inBar}
       onSwitch={props.onAddSeveral && switchField}
       onAdd={several ? addSeveral : submitOne}
     />

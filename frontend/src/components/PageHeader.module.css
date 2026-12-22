@@ -2,8 +2,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--bs-space-lg);
-  padding: var(--bs-space-lg) var(--bs-space-lg) 0;
+  gap: var(--bs-space-md);
+  padding: var(--bs-space-lg) var(--bs-gutter) 0;
 }
 
 .top {
@@ -33,13 +33,14 @@
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--bs-space-xs) var(--bs-space-md);
+  align-items: baseline;
+  gap: 0 var(--bs-space-md);
 }
 
 .title > h1 {
   min-width: 0;
   max-width: 100%;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -47,7 +48,7 @@
   outline: none;
 }
 
-/* The chip is drawn shorter than touch-min; its tap area grows to it without moving the line. */
+/* The code is drawn shorter than touch-min; its tap area grows to it without moving the line. */
 .codeButton {
   position: relative;
   display: inline-flex;
@@ -67,13 +68,6 @@
 .codeButton:focus-visible {
   outline: 2px solid var(--bs-focus);
   outline-offset: 2px;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--bs-space-xs) var(--bs-space-lg);
 }
 
 .count {
@@ -135,21 +129,4 @@
 .thumbnailButton:focus-visible {
   outline: 2px solid var(--bs-focus);
   outline-offset: 2px;
-}
-
-/* A wide screen has room for the page's actions beside its title instead of under it. */
-@media (min-width: 62em) {
-  .header {
-    flex-direction: row;
-  }
-
-  .top {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .actions {
-    flex: none;
-    flex-wrap: nowrap;
-  }
 }

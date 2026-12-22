@@ -1,7 +1,6 @@
 import { ActionIcon, Button } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { barIconVars } from "./barControls";
 import { ErrorBoundary } from "./ErrorBoundary";
 import classes from "./TaskFrame.module.css";
 
@@ -17,7 +16,7 @@ export function TaskFrame({ name, onClose, action, children }: TaskFrameProps) {
     <div className={classes.frame} data-frame="task">
       <title>{`${name} – Binsight`}</title>
       <header className={classes.bar}>
-        <ActionIcon aria-label="Close" vars={barIconVars} onClick={onClose}>
+        <ActionIcon aria-label="Close" onClick={onClose}>
           <IconX aria-hidden />
         </ActionIcon>
         <h1 className={classes.name} tabIndex={-1}>
@@ -28,7 +27,7 @@ export function TaskFrame({ name, onClose, action, children }: TaskFrameProps) {
         <ErrorBoundary onGoHome={onClose}>{children}</ErrorBoundary>
       </main>
       <div className={classes.action}>
-        <Button variant="primary" fullWidth onClick={action.onClick}>
+        <Button variant="strong" fullWidth onClick={action.onClick}>
           {action.label}
         </Button>
       </div>

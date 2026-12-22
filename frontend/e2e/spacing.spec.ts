@@ -3,7 +3,7 @@ import { addItem, addLocation, addPhotoItem, siteRoomBin, uniqueName } from "./h
 import type { Locator } from "@playwright/test";
 import { box, open, settled } from "./measure";
 
-/** A panel's rows have a hairline between them but not after the last, so measure without it. */
+/** A sheet's rows have a hairline between them, so measure without it. */
 async function heightWithoutHairline(row: Locator) {
   const hairline = await row.evaluate((element) =>
     parseFloat(getComputedStyle(element).borderBottomWidth),
@@ -11,8 +11,7 @@ async function heightWithoutHairline(row: Locator) {
   return (await box(row)).height - hairline;
 }
 
-// A panel's border sits at the 16px gutter, and its rows keep 12px inside it.
-const panelInnerEdge = 16 + 1 + 12;
+const gutter = 16;
 
 test("an item row with a path is row-min", async ({ page }) => {
   const shed = uniqueName("Shed");
@@ -33,11 +32,11 @@ test("a search result row with a path is row-min", async ({ page }) => {
   expect(await heightWithoutHairline(row)).toBe(64);
 });
 
-test("a flat location row puts its type icon at its panel's inner edge", async ({ page }) => {
+test("a flat location row puts its type icon at the gutter", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   await open(page, `/locations/${ids.site}`);
   const locations = page.locator("#content section").filter({ hasText: "Locations" });
-  expect((await box(locations.locator("li svg").first())).left).toBe(panelInnerEdge);
+  expect((await box(locations.locator("li svg").first())).left).toBe(gutter);
 });
 
 test("in search results a location's name starts where an item's name does", async ({ page }) => {
@@ -66,11 +65,11 @@ test("a move sheet's rows are flat, touch-min plus a hairline, with the type ico
   expect((await box(row.locator("svg").first())).left).toBe(16);
 });
 
-test("a tree puts the top level's toggle glyph at its panel's inner edge", async ({ page }) => {
+test("a tree puts the top level's toggle glyph at the gutter", async ({ page }) => {
   const { names } = await siteRoomBin(page.request);
   await open(page, "/");
   const toggle = page.getByRole("button", { name: `Expand ${names.site}` });
-  expect((await box(toggle.locator("svg"))).left).toBe(panelInnerEdge);
+  expect((await box(toggle.locator("svg"))).left).toBe(gutter);
 });
 
 test("a sheet's Close is touch-min with its glyph at the gutter", async ({ page }) => {

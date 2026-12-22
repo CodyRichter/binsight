@@ -9,7 +9,7 @@ import {
   useEverythingInside,
   useMakeOwnItem,
 } from "@/features/items";
-import { countWords } from "./countWords";
+import { countWords } from "@/components/countWords";
 import { LabelSheet } from "./LabelSheet";
 import { moreMenu, type LocationMenuProps } from "./locationMenu";
 import { MoveSheet } from "./MoveSheet";

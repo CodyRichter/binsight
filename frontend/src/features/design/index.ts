@@ -5,5 +5,6 @@ export { HeaderSpecimen } from "./HeaderSpecimen";
 export { OverlaysSpecimen } from "./OverlaysSpecimen";
 export { PageStatesSpecimen } from "./PageStatesSpecimen";
 export { RowsSpecimen } from "./RowsSpecimen";
+export { TilesSpecimen } from "./TilesSpecimen";
 export { TokensSpecimen } from "./TokensSpecimen";
 export { ValuesSpecimen } from "./ValuesSpecimen";

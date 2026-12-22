@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { AddLocationSheet } from "./AddLocationSheet";
-import { countWords } from "./countWords";
+import { countWords } from "@/components/countWords";
 import { newLocationType } from "./newLocationType";
 import { Tree } from "./Tree";
 import { TreeBranchesContext } from "./treeBranchesContext";

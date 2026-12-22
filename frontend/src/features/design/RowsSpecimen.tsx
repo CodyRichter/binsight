@@ -1,6 +1,6 @@
 import { Button, Group, Stack } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
-import { CodeChip } from "@/components/CodeChip";
+import { LocationCode } from "@/components/LocationCode";
 import { EmptyState } from "@/components/EmptyState";
 import { HistoryRow } from "@/components/HistoryRow";
 import { IconGrid } from "@/components/IconGrid";
@@ -25,8 +25,8 @@ export function RowsSpecimen() {
           <Thumbnail />
           <Thumbnail locationType="bin" />
           <Thumbnail locationType="furniture" locationIcon="bike" />
-          <Thumbnail photoUrl={samplePhoto} large />
-          <CodeChip code="K7Q-4MZ" />
+          <Thumbnail photoUrl={samplePhoto} />
+          <LocationCode code="K7Q-4MZ" />
         </Group>
         <Group gap="sm">
           <StatusBadge status="out" />
@@ -64,7 +64,7 @@ export function RowsSpecimen() {
         statement='Nothing matches "multimeter"'
         action={
           <Button
-            variant="primary"
+            variant="strong"
             leftSection={<IconPlus aria-hidden />}
             onClick={() =>
               showToast({ message: "Added multimeter to Inbox", onUndo: () => undefined })

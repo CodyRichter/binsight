@@ -16,7 +16,7 @@ interface LabelSheetProps {
 function DirectPrintButton({ print, printing }: { print: () => void; printing: boolean }) {
   return (
     <Button
-      variant="primary"
+      variant="strong"
       aria-busy={printing}
       onClick={print}
       leftSection={printing ? <Loader size={18} aria-hidden /> : <IconPrinter aria-hidden />}
@@ -41,7 +41,7 @@ export function LabelSheet({ code, opened, onClose }: LabelSheetProps) {
         component="a"
         href={address}
         download
-        variant={canPrint ? undefined : "primary"}
+        variant={canPrint ? undefined : "strong"}
         leftSection={<IconDownload aria-hidden />}
       >
         Download

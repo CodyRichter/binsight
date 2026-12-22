@@ -53,7 +53,7 @@ export function AddAccountSheet({ opened, onClose }: AddAccountSheetProps) {
         }}
       />
       <RoleRows chosen={role} onPick={setRole} />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Add
       </Button>
     </Sheet>

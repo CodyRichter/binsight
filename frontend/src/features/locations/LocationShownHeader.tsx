@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { pathSegments } from "@/features/items";
 import { useAccess } from "@/lib/api/useAccess";
-import { countWords } from "./countWords";
+import { countWords } from "@/components/countWords";
 import { LabelSheet } from "./LabelSheet";
 import type { Location } from "./useLocations";
 

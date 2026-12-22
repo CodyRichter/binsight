@@ -135,13 +135,13 @@ test("the pane's edge widens it from the keyboard, and the width is kept", async
   vi.stubGlobal("localStorage", memoryStorage());
   const { unmount } = openWindow(90, "/locations/cables");
   const edge = await screen.findByRole("separator", { name: "Resize locations" });
-  expect(edge).toHaveAttribute("aria-valuenow", "320");
+  expect(edge).toHaveAttribute("aria-valuenow", "288");
   edge.focus();
   await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-  expect(edge).toHaveAttribute("aria-valuenow", "352");
+  expect(edge).toHaveAttribute("aria-valuenow", "320");
   unmount();
   openWindow(90, "/locations/cables");
   const after = await screen.findByRole("separator", { name: "Resize locations" });
-  expect(after).toHaveAttribute("aria-valuenow", "352");
-  expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("352px");
+  expect(after).toHaveAttribute("aria-valuenow", "320");
+  expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("320px");
 });

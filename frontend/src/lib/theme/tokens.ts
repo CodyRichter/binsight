@@ -1,21 +1,20 @@
 export const colorTokens = {
   ground: { light: "#eef0f1", dark: "#111315" },
   surface: { light: "#ffffff", dark: "#1b1e21" },
-  hover: { light: "#e1e5e8", dark: "#33393f" },
+  fill: { light: "#eceff1", dark: "#2a2f34" },
+  hover: { light: "#dfe4e7", dark: "#363c42" },
+  lit: { light: "#ffffff", dark: "#2a2f34" },
   ink: { light: "#14171a", dark: "#eef0f1" },
   muted: { light: "#55606a", dark: "#a3acb4" },
-  hairline: { light: "#cfd4d8", dark: "#30353a" },
+  hairline: { light: "#dde1e4", dark: "#30353a" },
   "control-border": { light: "#7c8791", dark: "#6b757e" },
   accent: { light: "#ffd21f", dark: "#ffd21f" },
   "accent-hover": { light: "#f2c200", dark: "#ffdd55" },
-  "accent-edge": { light: "#14171a", dark: "#ffd21f" },
   "on-accent": { light: "#14171a", dark: "#14171a" },
-  highlight: { light: "#fff1a8", dark: "#4d4200" },
   focus: { light: "#14171a", dark: "#ffd21f" },
-  inverse: { light: "#14171a", dark: "#2c3136" },
-  "on-inverse": { light: "#f2f4f5", dark: "#f2f4f5" },
+  inverse: { light: "#14171a", dark: "#eef0f1" },
+  "on-inverse": { light: "#ffffff", dark: "#1b1e21" },
   label: { light: "#ffffff", dark: "#e9ebe6" },
-  "on-label": { light: "#14171a", dark: "#14171a" },
   danger: { light: "#b3261e", dark: "#ff8a80" },
   "on-danger": { light: "#ffffff", dark: "#14171a" },
   out: { light: "#1f5fbf", dark: "#8ab4ff" },
@@ -49,14 +48,15 @@ export const fontFamilies = {
 } as const;
 
 export const typeStyles = {
-  "text-title": { size: "1.5rem", lineHeight: "1.75rem", weight: 700 },
+  "text-title": { size: "1.75rem", lineHeight: "2.25rem", weight: 700 },
+  "text-title-phone": { size: "1.625rem", lineHeight: "2rem", weight: 700 },
   "text-heading": { size: "1.125rem", lineHeight: "1.5rem", weight: 700 },
   "text-body-strong": { size: "1rem", lineHeight: "1.5rem", weight: 650 },
   "text-body": { size: "1rem", lineHeight: "1.5rem", weight: 400 },
+  "text-tree": { size: "0.9375rem", lineHeight: "1.25rem", weight: 400 },
   "text-small": { size: "0.875rem", lineHeight: "1.25rem", weight: 400 },
   "text-nav": { size: "0.875rem", lineHeight: "1rem", weight: 500 },
-  code: { size: "0.875rem", lineHeight: "1.25rem", weight: 700 },
-  "code-lg": { size: "1.375rem", lineHeight: "2rem", weight: 700 },
+  code: { size: "0.875rem", lineHeight: "1.25rem", weight: 500 },
 } as const;
 
 export const space = {
@@ -68,19 +68,22 @@ export const space = {
   "2xl": "32px",
 } as const;
 
-export const radius = { sm: "2px", md: "6px", lg: "12px" } as const;
+export const radius = { sm: "2px", md: "6px", photo: "8px", lg: "12px" } as const;
 
 export const sizes = {
   "touch-min": "48px",
   "touch-min-mouse": "40px",
+  "slim-mouse": "32px",
+  gutter: "16px",
+  "gutter-wide": "32px",
   "row-min": "64px",
-  "bar-height": "56px",
+  "bar-height": "64px",
   "nav-height": "64px",
   "content-max": "720px",
-  "frame-max": "1280px",
-  "nav-width": "264px",
+  "list-max": "680px",
+  "nav-width": "240px",
   "nav-width-rail": "64px",
-  "pane-width": "320px",
+  "pane-width": "288px",
   "pane-width-min": "240px",
   "pane-width-max": "560px",
   "gate-width": "360px",

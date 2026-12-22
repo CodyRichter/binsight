@@ -7,6 +7,6 @@
   display: block;
   max-width: 100%;
   max-height: calc(100dvh - 10rem);
-  border-radius: var(--bs-radius-md);
+  border-radius: var(--bs-radius-photo);
   object-fit: contain;
 }

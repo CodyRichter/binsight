@@ -52,7 +52,7 @@ export function ChangePasswordSheet({ opened, onClose }: ChangePasswordSheetProp
           setChecked(false);
         }}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Change password
       </Button>
     </Sheet>

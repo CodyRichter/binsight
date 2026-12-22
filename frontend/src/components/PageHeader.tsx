@@ -1,7 +1,7 @@
 import { ActionIcon, Menu, Title } from "@mantine/core";
 import { IconDotsVertical, type Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { CodeChip } from "./CodeChip";
+import { LocationCode } from "./LocationCode";
 import { EditableText } from "./EditableText";
 import { Path, type PathSegment } from "./Path";
 import { StatusBadge, type Status } from "./StatusBadge";
@@ -29,7 +29,7 @@ interface PageHeaderProps {
   /** The path under the title at body size, since where an item is is what its page answers. */
   pathUnderTitle?: boolean;
   code?: string;
-  /** Makes the code chip a button, named "Label {code}", that shows the label. */
+  /** Makes the code a button, named "Label {code}", that shows the label. */
   onCodeClick?: () => void;
   thumbnail?: PageThumbnail;
   status?: { status: Status; outWith?: string };
@@ -42,23 +42,23 @@ interface PageHeaderProps {
   menu?: ReactNode;
 }
 
-function metaLine({ counts = [], since }: PageHeaderProps): ReactNode {
+function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
   const words = since ? [...counts, `${since.words} ${timeAgo(since.at)}`] : counts;
   if (words.length === 0) return null;
   return (
-    <div className={classes.meta}>
+    <>
       {words.map((word) => (
         <span key={word} className={classes.count}>
           {word}
         </span>
       ))}
-    </div>
+    </>
   );
 }
 
-function codeChip({ code, onCodeClick }: PageHeaderProps): ReactNode {
+function codeOf({ code, onCodeClick }: PageHeaderProps): ReactNode {
   if (!code) return null;
-  if (!onCodeClick) return <CodeChip code={code} large />;
+  if (!onCodeClick) return <LocationCode code={code} />;
   return (
     <button
       type="button"
@@ -66,13 +66,13 @@ function codeChip({ code, onCodeClick }: PageHeaderProps): ReactNode {
       aria-label={`Label ${code}`}
       onClick={onCodeClick}
     >
-      <CodeChip code={code} large />
+      <LocationCode code={code} />
     </button>
   );
 }
 
 function titleLine(props: PageHeaderProps): ReactNode {
-  const { title, untitled, onRename } = props;
+  const { title, untitled, onRename, status } = props;
   return (
     <div className={classes.title}>
       <Title order={1} tabIndex={-1}>
@@ -82,13 +82,15 @@ function titleLine(props: PageHeaderProps): ReactNode {
           title || untitled
         )}
       </Title>
-      {codeChip(props)}
+      {status && <StatusBadge {...status} />}
+      {metaWords(props)}
+      {codeOf(props)}
     </div>
   );
 }
 
 function thumbnailControl({ action, ...picture }: PageThumbnail): ReactNode {
-  const shown = <Thumbnail {...picture} large />;
+  const shown = <Thumbnail {...picture} />;
   if (!action) return shown;
   return (
     <button
@@ -104,9 +106,9 @@ function thumbnailControl({ action, ...picture }: PageThumbnail): ReactNode {
 
 function moreMenu(menu: ReactNode): ReactNode {
   return (
-    <Menu position="bottom-end">
+    <Menu position="bottom-start">
       <Menu.Target>
-        <ActionIcon aria-label="More">
+        <ActionIcon variant="default" aria-label="More">
           <IconDotsVertical aria-hidden />
         </ActionIcon>
       </Menu.Target>
@@ -116,14 +118,13 @@ function moreMenu(menu: ReactNode): ReactNode {
 }
 
 function identity(props: PageHeaderProps): ReactNode {
-  const { parents = [], pathUnderTitle, status, summary, quantity } = props;
+  const { parents = [], pathUnderTitle, summary, quantity } = props;
   const path = parents.length > 0 && <Path segments={parents} linked large={pathUnderTitle} />;
   return (
     <div className={classes.identity}>
       {!pathUnderTitle && path}
       {titleLine(props)}
       {pathUnderTitle && path}
-      {status && <StatusBadge {...status} />}
       {summary && (
         <EditableText
           value={summary.value}
@@ -132,7 +133,6 @@ function identity(props: PageHeaderProps): ReactNode {
           onSave={summary.onSave}
         />
       )}
-      {metaLine(props)}
       {quantity && (
         <div className={classes.quantity}>
           <span aria-hidden>Quantity</span>

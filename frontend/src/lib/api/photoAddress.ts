@@ -6,6 +6,6 @@ export type PhotoSize = keyof typeof photoWidths;
 /** Where a stored photo is served from at the size it is shown. */
 export function photoAddress(photoUrl: string, size: PhotoSize): string {
   // A photo just taken shows from the device's own copy until it is stored.
-  if (photoUrl.startsWith("blob:")) return photoUrl;
+  if (!photoUrl.startsWith("/api/")) return photoUrl;
   return `${photoUrl}?width=${photoWidths[size]}`;
 }

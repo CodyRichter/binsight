@@ -30,7 +30,7 @@ export function OutWithSheet({ opened, onTake, onClose }: OutWithSheetProps) {
         value={name}
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Take
       </Button>
     </Sheet>

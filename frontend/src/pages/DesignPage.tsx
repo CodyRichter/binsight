@@ -6,6 +6,7 @@ import {
   OverlaysSpecimen,
   PageStatesSpecimen,
   RowsSpecimen,
+  TilesSpecimen,
   TokensSpecimen,
   ValuesSpecimen,
 } from "@/features/design";
@@ -17,6 +18,7 @@ export function DesignPage() {
       <ControlsSpecimen />
       <FieldsSpecimen />
       <OverlaysSpecimen />
+      <TilesSpecimen />
       <RowsSpecimen />
       <HeaderSpecimen />
       <ValuesSpecimen />

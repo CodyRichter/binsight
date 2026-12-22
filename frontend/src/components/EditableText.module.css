@@ -30,12 +30,12 @@
 }
 
 .text:active::after {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .text:hover::after {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 

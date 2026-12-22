@@ -67,7 +67,7 @@ export function AddMcpCredentialSheet({ opened, onClose }: AddMcpCredentialSheet
             }}
             error={refusalOf(create.error)}
           />
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="strong">
             Add
           </Button>
         </>

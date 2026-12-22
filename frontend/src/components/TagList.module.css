@@ -17,12 +17,12 @@
 }
 
 .interactive:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .interactive:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
@@ -49,13 +49,13 @@
 }
 
 .remove:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
   color: var(--bs-ink);
 }
 
 @media (hover: hover) {
   .remove:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
     color: var(--bs-ink);
   }
 }
@@ -91,11 +91,11 @@
 }
 
 .add:active::after {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .add:hover::after {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }

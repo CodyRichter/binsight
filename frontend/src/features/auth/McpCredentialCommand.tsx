@@ -23,7 +23,7 @@ export function McpCredentialCommand({ secret, onDone }: McpCredentialCommandPro
       <Text size="sm" c="dimmed">
         The secret is not shown again.
       </Text>
-      <Button variant="primary" data-autofocus onClick={onDone}>
+      <Button variant="strong" data-autofocus onClick={onDone}>
         Done
       </Button>
     </>

@@ -1,7 +1,6 @@
 import { ActionIcon } from "@mantine/core";
 import { IconCamera } from "@tabler/icons-react";
 import { useRef, type ChangeEvent } from "react";
-import { barIconVars } from "./barControls";
 
 interface AddByPhotoButtonProps {
   onAddByPhoto: (photo: File) => void;
@@ -18,11 +17,7 @@ export function AddByPhotoButton({ onAddByPhoto }: AddByPhotoButtonProps) {
 
   return (
     <>
-      <ActionIcon
-        aria-label="Add by photo"
-        vars={barIconVars}
-        onClick={() => photoInput.current?.click()}
-      >
+      <ActionIcon aria-label="Add by photo" onClick={() => photoInput.current?.click()}>
         <IconCamera aria-hidden />
       </ActionIcon>
       <input

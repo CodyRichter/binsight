@@ -21,7 +21,7 @@ export function ImportProblemsSheet({ problems, onClose }: ImportProblemsSheetPr
         </ValueRow>
       ))}
     >
-      <Button variant="primary" onClick={onClose}>
+      <Button variant="strong" onClick={onClose}>
         Close
       </Button>
     </Sheet>

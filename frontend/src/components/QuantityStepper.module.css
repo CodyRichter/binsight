@@ -47,13 +47,13 @@
 
 .step:active,
 .number:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .step:hover,
   .number:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 

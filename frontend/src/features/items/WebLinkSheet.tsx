@@ -37,7 +37,7 @@ export function WebLinkSheet({ opened, onAttach, onClose }: WebLinkSheetProps) {
         value={name}
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Attach
       </Button>
     </Sheet>

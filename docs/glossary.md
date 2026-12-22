@@ -86,7 +86,8 @@ before naming it in code.
 | **Filter**       | A condition a search keeps items to: location (and everything inside it), category, tag, status or warranty. |
 | **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
 | **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. |
-| **Location pane** | The location tree shown beside a location's or item's page on a wide screen, with the current location lit. |
+| **Location pane** | The location tree shown beside the home page and a location's or item's page on a wide screen, with the current location lit. |
+| **Tile**         | A location or item shown by its photos, with its name under them. |
 
 ## Access and running
 

@@ -1,0 +1,26 @@
+.section {
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-xs) var(--bs-space-md);
+  min-height: var(--bs-text-heading-line-height);
+  margin-bottom: var(--bs-space-md);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--bs-text-heading-size);
+  line-height: var(--bs-text-heading-line-height);
+  font-weight: var(--bs-text-heading-weight);
+}
+
+.count {
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-variant-numeric: tabular-nums;
+}

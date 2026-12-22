@@ -27,7 +27,7 @@ export function AddLocationSheet({ opened, onAdd, onClose }: AddLocationSheetPro
         value={name}
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Add
       </Button>
     </Sheet>

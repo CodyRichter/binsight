@@ -51,7 +51,7 @@ export function TagSheet({ opened, current, onAdd, onClose }: TagSheetProps) {
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="strong">
         Add
       </Button>
     </Sheet>

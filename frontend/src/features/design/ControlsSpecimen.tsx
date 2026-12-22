@@ -28,7 +28,7 @@ export function ControlsSpecimen() {
   return (
     <Specimen title="Buttons and controls" gap="xl">
       <Group gap="sm">
-        <Button variant="primary" leftSection={<IconCheck aria-hidden />}>
+        <Button variant="strong" leftSection={<IconCheck aria-hidden />}>
           Attach
         </Button>
         <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>

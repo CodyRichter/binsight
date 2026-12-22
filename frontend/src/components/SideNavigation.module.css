@@ -38,9 +38,7 @@
 }
 
 .section {
-  margin-top: var(--bs-space-sm);
-  padding-top: var(--bs-space-sm);
-  border-top: 1px solid var(--bs-hairline);
+  margin-top: var(--bs-space-lg);
 }
 
 .sectionTitle,
@@ -88,7 +86,6 @@
   align-items: stretch;
   gap: var(--bs-space-xs);
   padding: var(--bs-space-sm);
-  border-top: 1px solid var(--bs-hairline);
 }
 
 /* An entry, as Settings above it, so its glyph and word say which way it goes. */
@@ -129,7 +126,7 @@
   }
 }
 
-/* The current entry is marked by ink and weight alone; yellow is kept for the pane's row. */
+/* The current entry is marked by ink and weight alone; the fill is kept for the pane's row. */
 .entry[aria-current="page"] {
   color: var(--bs-ink);
   font-weight: var(--bs-text-body-strong-weight);

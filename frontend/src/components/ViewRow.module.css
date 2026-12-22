@@ -10,12 +10,12 @@
 }
 
 .row:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 
@@ -57,7 +57,6 @@
 
 .count {
   flex: none;
-  margin-left: auto;
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);
   line-height: var(--bs-text-small-line-height);

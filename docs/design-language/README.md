@@ -11,21 +11,22 @@ garage, not like a dashboard.
 
 ## The idea in four rules
 
-1. **Yellow means do.** `accent` is the only filled color on a page and marks
-   the one action most likely wanted. If two things are yellow, one is wrong.
-   On a location's page that thing is the add bar, so its header buttons are
-   default buttons. Add in the navigation does not count. Every other
-   action is default or quiet, by how often it is wanted.
-2. **White is label stock.** `surface` is what the home's records sit on
-   and what you write on: panels, fields, the add bar and sheets. The page
-   behind them (`ground`) is not white, and nothing on it is read or
-   typed except headers and bars.
-3. **A code looks like its sticker.** A location's code is always a code chip:
-   mono, boxed, paper-white even in dark mode.
-4. **Groups, not lines.** A section's rows sit together on one panel,
-   with hairlines only between them. Nothing on the page is a box with a
-   shadow, and nothing is a box inside a panel
-   ([decision 0027](../decisions/0027-grouped-panels-and-quiet-controls.md)).
+1. **The page is one surface.** The navigation and the location pane sit on
+   `ground`; the page is one `surface` out to the window's edge. Nothing on
+   it is a panel, a card or a box with a shadow. Space groups things, and a
+   line is the last resort.
+2. **Photos lead.** A location and what is in it are shown by their photos,
+   as tiles, and an item's page gives its photo the larger half. Rows are
+   for comparing words: search, views, the inbox and the tree.
+3. **A control sits with what it acts on.** A page's name comes first, and
+   the one row of controls under it acts on that thing. Everything else is
+   beside or under its own words, never across the page from them.
+4. **Color means one thing.** Yellow is Add in the bars. Ink is the page's
+   main action and whatever is chosen. Blue is out, red is missing or a
+   deletion. Every other control is a soft fill, and only a field has an
+   outline.
+
+[Decision 0032](../decisions/0032-one-surface-and-photos-lead.md) says why.
 
 ## Words on the page
 
@@ -79,5 +80,5 @@ finds where to read from.
 
 - [Tokens](tokens.md): Color, Type, Space, shape and size, Vertical rhythm, Icons and motion, States.
 - [Layout](layout.md): The frame, Page templates, States every page in the frame handles, Sheets and the keyboard, Where things go on a page, Adding to the layout. In it, each as a bold lead: Installed, Top bar, Bottom bar, Location pane, Side navigation, Browse, List, Record, Task, Settings, Print, Print item row, Gate.
-- [Components](components.md): Mantine, themed, Binsight components. In it, each as a bold lead: Button, Icon button, Menu, Text field, Checkbox, Segmented control, Filter chip, Tag, Toast, Dialog, Photo view, Editable text, Date field, Sheet, Scanner, Path, Code chip, Status badge, Quantity stepper, Thumbnail, Item row, Attachment row, Location row, History row, View row, Name row, Icon grid, Chosen value, Setting row, Value row, List section, Panel, Add bar, Page header, Page lead, Selection bar, Task frame, Gate frame, Empty state, Page state.
+- [Components](components.md): Mantine, themed, Binsight components. In it, each as a bold lead: Button, Icon button, Menu, Text field, Checkbox, Segmented control, Filter chip, Tag, Toast, Dialog, Photo view, Editable text, Date field, Sheet, Scanner, Path, Location code, Status, Quantity stepper, Thumbnail, Item row, Attachment row, Location row, History row, View row, Name row, Icon grid, Chosen value, Setting row, Value row, List section, Section, Button row, Photo tile, Tile grid, Lives in, Facts, Action popover, Add bar, Page header, Page lead, Selection bar, Task frame, Gate frame, Empty state, Page state.
 - [Building it with Mantine](mantine.md).
