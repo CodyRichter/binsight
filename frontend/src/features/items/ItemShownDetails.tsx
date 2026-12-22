@@ -1,35 +1,34 @@
-import { ListSection } from "@/components/ListSection";
+import { Stack } from "@mantine/core";
+import { EditableText } from "@/components/EditableText";
+import { Fact } from "@/components/Fact";
+import { Facts } from "@/components/Facts";
+import { Section } from "@/components/Section";
 import { TagList } from "@/components/TagList";
-import { ValueRow } from "@/components/ValueRow";
-import { detailFields, shownValue, typedValue } from "./detailFields";
+import { detailFields, inReadingOrder, isLong, shownValue, typedValue } from "./detailFields";
 import type { Item } from "./useItems";
 
 /** An item's details for someone who may not change them: only those filled in, as text. */
 export function ItemShownDetails({ item }: { item: Item }) {
-  const filled = detailFields
-    .map((detail) => ({
-      name: detail.name,
-      value: shownValue(item, detail) ?? typedValue(item, detail),
-    }))
-    .filter((detail) => detail.value);
-  if (!item.category && item.tags.length === 0 && filled.length === 0) return null;
+  const [notes, ...others] = detailFields;
+  const filled = others.filter((detail) => typedValue(item, detail) !== "");
+  if (!item.notes && item.tags.length === 0 && filled.length === 0) return null;
   return (
-    <ListSection title="Details">
-      {item.category && (
-        <ValueRow beside name="Category">
-          {item.category}
-        </ValueRow>
-      )}
-      {item.tags.length > 0 && (
-        <ValueRow beside name="Tags">
+    <Section title="Details">
+      <Stack gap="lg">
+        {item.notes && <EditableText value={item.notes} label={notes?.name ?? ""} />}
+        {filled.length > 0 && (
+          <Facts>
+            {inReadingOrder(item, filled).map((detail) => (
+              <Fact key={detail.field} name={detail.name} wide={isLong(item, detail)}>
+                {shownValue(item, detail) ?? typedValue(item, detail)}
+              </Fact>
+            ))}
+          </Facts>
+        )}
+        {item.tags.length > 0 && (
           <TagList tags={item.tags} tagHref={(tag) => `/search?q=${encodeURIComponent(tag)}`} />
-        </ValueRow>
-      )}
-      {filled.map((detail) => (
-        <ValueRow key={detail.name} beside name={detail.name}>
-          {detail.value}
-        </ValueRow>
-      ))}
-    </ListSection>
+        )}
+      </Stack>
+    </Section>
   );
 }

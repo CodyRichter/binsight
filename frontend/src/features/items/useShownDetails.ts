@@ -4,7 +4,7 @@ import type { Item } from "./useItems";
 
 type Field = DetailField["field"];
 
-/** Which of an item's details Details lists: Notes, those with a value, and those kept this visit. */
+/** Which of an item's details Details lists: those with a value, and those kept this visit. */
 export function useShownDetails(item: Item) {
   // Kept though empty: just picked from "Add detail", or cleared since the page opened.
   const [kept, setKept] = useState<ReadonlySet<Field>>(new Set());
@@ -16,12 +16,10 @@ export function useShownDetails(item: Item) {
       else next.delete(field);
       return next;
     });
-  const [notes, ...others] = detailFields;
   const listed = (detail: DetailField) => typedValue(item, detail) !== "" || kept.has(detail.field);
   return {
-    notes,
-    shown: others.filter(listed),
-    empty: others.filter((detail) => !listed(detail)),
+    shown: detailFields.filter(listed),
+    empty: detailFields.filter((detail) => !listed(detail)),
     added,
     add: (detail: DetailField) => {
       keep(detail.field, true);

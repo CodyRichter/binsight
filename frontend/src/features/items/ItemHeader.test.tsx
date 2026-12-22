@@ -53,7 +53,7 @@ function sampleItem(overrides: Partial<Item> = {}): Item {
 }
 
 function renderHeader(overrides: Partial<Item> = {}) {
-  return renderWithTheme(<ItemHeader item={sampleItem(overrides)} onAttach={vi.fn()} />);
+  return renderWithTheme(<ItemHeader item={sampleItem(overrides)} />);
 }
 
 test("a live item renders the quantity stepper inside the header", () => {
@@ -63,35 +63,10 @@ test("a live item renders the quantity stepper inside the header", () => {
   expect(within(header).getByRole("button", { name: "One more" })).toBeVisible();
 });
 
-test("an item without a photo has an Add photo thumbnail button wired to the photo input", async () => {
-  const { user } = renderHeader({ photo_url: null });
-  const input = screen.getByLabelText("Item photo");
-  const clicked = vi.spyOn(input, "click");
-  await user.click(screen.getByRole("button", { name: "Add photo" }));
-  expect(clicked).toHaveBeenCalledOnce();
-});
-
-test("an item that already has a photo does not offer Add photo on its thumbnail", () => {
-  renderHeader({ photo_url: "/api/attachments/photo-1/file" });
-  expect(screen.queryByRole("button", { name: "Add photo" })).not.toBeInTheDocument();
-  expect(screen.queryByLabelText("Item photo")).not.toBeInTheDocument();
-});
-
-test("an item's photo opens at its whole size from its thumbnail", async () => {
-  const { user } = renderHeader({ photo_url: "/api/attachments/photo-1/file" });
-  await user.click(screen.getByRole("button", { name: "View photo" }));
-  const view = await screen.findByRole("dialog", { name: "BMC Roadmachine Bike" });
-  expect(within(view).getByRole("img", { name: "BMC Roadmachine Bike" })).toHaveAttribute(
-    "src",
-    "/api/attachments/photo-1/file",
-  );
-});
-
-test("a deleted item omits the quantity stepper, Add photo button, and More", () => {
+test("a deleted item has Restore alone", () => {
   renderHeader({ deleted_at: "2026-01-02T00:00:00Z" });
   expect(screen.getByRole("button", { name: "Restore" })).toBeVisible();
   expect(screen.queryByRole("button", { name: /Quantity/ })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Add photo" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "More" })).not.toBeInTheDocument();
 });
 
@@ -119,7 +94,7 @@ test("More says who has it, by a typed name", async () => {
   await user.click(screen.getByRole("button", { name: "More" }));
   await user.click(await screen.findByRole("menuitem", { name: "Out with…" }));
   const sheet = await screen.findByRole("dialog", { name: "Out with" });
-  await user.type(within(sheet).getByRole("textbox", { name: "Name" }), " Sam ");
+  await user.type(within(sheet).getByRole("textbox", { name: "Who has it?" }), " Sam ");
   await user.click(within(sheet).getByRole("button", { name: "Take" }));
   expect(sent().body).toEqual({ item_ids: ["item-1"], status: "out", out_with: "Sam" });
 });

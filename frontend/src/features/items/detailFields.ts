@@ -56,3 +56,15 @@ export function changeFor({ field, kind }: DetailField, typed: string): ItemChan
   const cents = centsFrom(typed);
   return cents === undefined ? undefined : { price_cents: cents };
 }
+
+const longest = 24;
+
+/** Whether a detail's value is too long to share a line with another. */
+export function isLong(item: Item, detail: DetailField): boolean {
+  return (shownValue(item, detail) ?? typedValue(item, detail)).length > longest;
+}
+
+/** Details as a page lists them: the short ones, two to a line, then the long ones. */
+export function inReadingOrder(item: Item, details: DetailField[]): DetailField[] {
+  return [...details].sort((a, b) => Number(isLong(item, a)) - Number(isLong(item, b)));
+}

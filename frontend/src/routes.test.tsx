@@ -273,14 +273,16 @@ test("/locations/{id} for a location that does not exist says so", async () => {
   expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
 });
 
-test("/items/{id} shows the item's path, quantity and history", async () => {
+test("/items/{id} shows where the item lives, its quantity and its history", async () => {
   stubPaths({
     "/api/items/hdmi": cable,
+    "/api/items/hdmi/attachments": { items: [], next_cursor: null },
+    "/api/locations": { locations: [site, bin] },
     "/api/history": { items: [{ ...added, changes: [] }], next_cursor: null },
   });
   renderRoutes(routes, "/items/hdmi");
   expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
-  expect(screen.getByRole("navigation", { name: "Path" })).toHaveTextContent("HomeCables");
+  expect(screen.getByRole("region", { name: "Lives in" })).toHaveTextContent("CablesHome");
   expect(screen.getByRole("button", { name: "Quantity 3, type a number" })).toBeVisible();
   expect(await screen.findByText("Added")).toBeVisible();
 });

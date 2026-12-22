@@ -115,13 +115,18 @@ up). One title, one choice. Picking a row acts and closes it. The move sheet
 lists recently used locations first. A sheet never opens another sheet and
 never holds more than one field.
 
-The category sheet is titled "Category". Its one field, "Search or make a
-category", narrows name rows of the categories items have, each with its
-count, up to five picked recently on this device first, then the rest; when the typed name matches none, the first row is "Make
-"{name}"", and Enter picks the typed name. A quiet "No category" follows
-the field while the item has one. The tag sheet is titled "Add tag": one
-field, "Tag", a primary "Add", and name rows of the tags in use that the
-item lacks, narrowed as it is typed.
+Category, Add tag, Out with, Move and Web link are one short question each
+(`Question`): under the button that asks on an item's or a location's page,
+in an action popover, and in a sheet from the selection bar, where several
+items are changed.
+
+Category is one field, "Search or make a category", over name rows of the
+categories items have, each with its count, up to five picked recently on
+this device first, then the rest; when the typed name matches none, the
+first row is "Make "{name}"", and Enter picks the typed name. "No category"
+is offered while the item has one. Add tag is one field, "Tag", with "Add",
+over name rows of the tags in use that the item lacks, narrowed as it is
+typed.
 
 The photo and icon sheet is titled "Photo and icon", and each opening makes
 one pick. Under the heading "Photo" it shows "Add photo" (`photo`), which
@@ -136,16 +141,11 @@ its icon before its name and the current one marked with `check` at the
 right; a site has no Type heading or rows, as it cannot change. Picking a
 type or an icon acts and closes the sheet.
 
-The Out with sheet is titled "Out with": one field, "Name", and a primary
-"Take". The merge sheet is titled "Merge into":
+Out with is one field, "Who has it?", with "Take". Web link is two fields,
+"Address" and "Name", with "Attach". The merge sheet is titled "Merge into":
 one field, "Search items", over item rows found as it is typed, leaving out
 the item itself;
 picking a row merges at once, with Undo and no dialog.
-
-The Attach sheet is titled "Attach": three name rows, "Take photo", which
-opens the camera, "Choose file", which takes a PDF, JPEG, PNG or WebP, and
-"Add link", which swaps in the Add link sheet: two fields, "Address" and
-"Name", and a primary "Attach".
 
 The label sheet is titled "Label": the location's 3x2 label image at the
 column's width (at most 360px), with the sticker's rounded corners inside a
@@ -167,12 +167,14 @@ solid areas.
 Settings has a "Labels" section, for admins: one value, "Print
 address", edited where it is shown; clearing it turns Direct Print off.
 
-The move sheet is titled "Move to". Its one field, "Search locations or
+Move is titled "Move to". Its one field, "Search locations or
 scan", narrows the rows by name or by code (typed loosely, as `b14`), and
 ends in a "Scan destination" icon button that swaps the rows for the
-scanner in the same sheet ("Show locations" swaps them back). Its rows are
-flat location rows: up to five recently used on this device, then the rest
-in tree order. It leaves out where the thing already is and, when a
+scanner in the same panel ("Show locations" swaps them back). Its rows are
+name rows, each with its icon and, in `muted`, the locations around it, the
+nearest first: up to five recently used on this device, then the rest in
+tree order. On a touch screen the keyboard waits for a tap on the field, so
+it does not cover them. It leaves out where the thing already is and, when a
 location is moving, the location and everything inside it. A scanned label
 that cannot be the destination says why in the scanner's line ("Already in
 Cables", "Can't move into Small box", "No location has the code ZZZ-999")
@@ -224,15 +226,15 @@ today".
 
 Nothing is marked "New" or "Incomplete".
 
-**Quantity stepper.** Minus and plus either side of a tabular number,
-with no outer border: the minus and plus are quiet icon buttons and the
-number is `text-body-strong`, so it reads as a count, not a field. Its
-outer height is exactly `touch-min`, so it lines up with a button beside it;
-each button has a `touch-min` tap area.
-On an item's page while not deleted, after the word "Quantity" in `muted`
-`text-small`; in a row only when the quantity is above one. A
-burst of taps is one change, one history entry, one Undo. Tapping the number
-types an exact value. Minus stops at 1. No "low" coloring.
+**Quantity stepper** (`QuantityStepper`). Minus and plus either side of a
+tabular number: the minus and plus are quiet and the number is
+`text-body-strong`, so it reads as a count, not a field. `touch-min` high, so
+it lines up with a button beside it. Among a page's controls it is one
+`fill`, after the word "Quantity" in `muted` `text-small`, which a phone
+leaves out; in a row or tile it has no fill and shows only when the
+quantity is above one. A burst of taps is one change, one history entry, one
+Undo. Tapping the number types an exact value. Minus stops at 1. No "low"
+coloring.
 
 **Thumbnail** (`Thumbnail`). A `touch-min` square in a row, `radius-md`, on
 `fill`. Without a photo it holds a `muted` icon: `package` for an item, the
@@ -263,13 +265,18 @@ matched part of a name, that part is 700 and the rest steps back to 400. No swip
 reads "Unnamed" in `muted`, here and as its page's title, which is edited in
 place like any name; it is a fact, not a prompt.
 
-**Attachment row.** A 48px thumbnail (the photo itself, or in `muted`
-`photo` for an image file, `file-type-pdf` for a PDF and `world` for a web
-link), then the name over a `muted` `text-small` line with a file's size or
-a named link's site, then a `touch-min` "Remove" icon button (`x`). A photo
-without a filename reads "Photo", a link without a name its address. The
-whole row opens a photo in the photo view, and a file or link in a new tab. At
-least `row-min` high.
+**Large photo** (`LargePhoto`). What an item's page is about, 4 by 3 and
+cropped, `radius-photo`; tapping it opens the photo view. With none, a
+shorter `fill` button, "Add photo" under a `camera`, which opens the camera.
+Someone who may not add one sees nothing there.
+
+**Attached** (`Attached`, arranged by `AttachedList`). An item's other
+photos, files and web links, side by side under its large photo. A photo is
+a 72 by 54px picture, opened in the photo view. A file or link is a slim
+`fill` holding a `file-type-pdf`, `photo` or `world`, its name at 650 and
+its size or site in `muted`, opened in a new tab, then its own "Remove"
+button (`x`). A link without a name reads its address. A photo is removed
+from the photo view, by "Remove photo" under it.
 
 **Location row.** Expand toggle (only with something inside), type icon, name, code,
 count of every item inside in `muted`: "6 items" beside the name, or in the
@@ -277,7 +284,7 @@ location pane the number alone at the right.
 `touch-min` high. In a tree (a list where a row can expand, as on `/`) every
 row keeps the toggle's room, each level indents `space-xl`, and at the top
 level the toggle's glyph sits at the gutter. In a flat list (a location's
-"Locations" section, search results, the move sheet) there is no toggle and
+"Locations" section, search results) there is no toggle and
 the type icon sits at the gutter. The list says which it is. In a tree,
 everything left of the type icon, the indent included, is the fold area: it
 expands or collapses in place. The icon and everything right of it opens the
@@ -306,22 +313,21 @@ keys move it, Space drops it and Escape puts it back, each step announced.
 Dropping updates the list at once and says "Moved {name}" with Undo; a
 refusal puts the order back.
 
-**History row.** One change to the thing, in a Record page's History
-section. A line saying what happened in `text-body` ("Added", "Quantity
-changed from 3 to 4"), and under it one `text-small`, `muted` line: when, in
-words ("3 weeks ago"), then who ("You" for this account, another
-account's username, "Claude" for MCP, "Someone" for a change from before
-accounts). At least `row-min` high, and its text
-wraps. Not tappable: no icon, no badge, no chevron.
+**History lines** (`HistoryLines`). What happened to an item, the last thing
+on its page: the latest change on one `text-small` line ("Quantity changed
+from 3 to 4"), then in `muted` when, in words ("3 weeks ago"), and who
+("You" for this account, another account's username, "Claude" for MCP,
+"Someone" for a change from before accounts). With older ones the line is a
+button ending in `chevron-down` that shows them under it, newest first.
 
 **View row** (`ViewRow`). A view on `/views`: a 20px
 `muted` icon, the name in `text-body`, and its count in
 `muted` `text-small` beside it. A view with nothing in it has its name
 in `muted` too. `touch-min` high; the whole row opens it.
 
-**Name row** (`NameRow`). A category or tag in a sheet: its name in
-`text-body`, and how many items have it in `muted` `text-small` at the
-right. `touch-min` high, hairline below; the whole row picks it.
+**Name row** (`NameRow`). A category, tag or location to pick: its name in
+`text-body`, a location's path beside it, and how many items have a
+category or tag in `muted` `text-small` at the right. `touch-min` high, hairline below; the whole row picks it.
 
 **Icon grid** (`IconGrid`). Icons to pick from, in a sheet: `touch-min`
 square buttons, `space-xs` apart, wrapping to fill the column from the
@@ -349,10 +355,7 @@ such as the print address, is a value row instead.
 The name in `text-small` `muted` above the value, `space-xs` apart, with
 `space-sm` above and below; the value in `ink` as editable text or one
 control. The name is never heavier than its value. An editable text value
-takes its line height; a button or switch keeps `touch-min`. In
-an item's Details, a long list of short values, the name sits beside the
-value instead: a 7.5rem column, `space-md` from the value, on the value's
-first line, and an empty value's invitation in `text-small`.
+takes its line height; a button or switch keeps `touch-min`.
 
 **List section** (`ListSection`). Rows on a page: a `text-heading` noun
 ("Items"), its count in `text-small` and at most one quiet action, all side

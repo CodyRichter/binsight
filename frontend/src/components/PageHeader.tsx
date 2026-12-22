@@ -1,8 +1,9 @@
-import { ActionIcon, Menu, Title } from "@mantine/core";
-import { IconDotsVertical, type Icon } from "@tabler/icons-react";
+import { Title } from "@mantine/core";
+import type { Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { LocationCode } from "./LocationCode";
 import { EditableText } from "./EditableText";
+import { MoreMenu } from "./MoreMenu";
 import { Path, type PathSegment } from "./Path";
 import { StatusBadge, type Status } from "./StatusBadge";
 import type { LocationType } from "./locationIcons";
@@ -26,8 +27,8 @@ interface PageHeaderProps {
   untitled?: string;
   onRename?: (title: string) => void;
   parents?: PathSegment[];
-  /** The path under the title at body size, since where an item is is what its page answers. */
-  pathUnderTitle?: boolean;
+  /** After the status: what kind of thing it is, changed by tapping it. */
+  category?: ReactNode;
   code?: string;
   /** Makes the code a button, named "Label {code}", that shows the label. */
   onCodeClick?: () => void;
@@ -37,7 +38,6 @@ interface PageHeaderProps {
   counts?: string[];
   /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */
   since?: { words: string; at: Date };
-  quantity?: ReactNode;
   actions?: ReactNode;
   menu?: ReactNode;
 }
@@ -72,7 +72,7 @@ function codeOf({ code, onCodeClick }: PageHeaderProps): ReactNode {
 }
 
 function titleLine(props: PageHeaderProps): ReactNode {
-  const { title, untitled, onRename, status } = props;
+  const { title, untitled, onRename, status, category } = props;
   return (
     <div className={classes.title}>
       <Title order={1} tabIndex={-1}>
@@ -84,6 +84,7 @@ function titleLine(props: PageHeaderProps): ReactNode {
       </Title>
       {status && <StatusBadge {...status} />}
       {metaWords(props)}
+      {category}
       {codeOf(props)}
     </div>
   );
@@ -104,27 +105,13 @@ function thumbnailControl({ action, ...picture }: PageThumbnail): ReactNode {
   );
 }
 
-function moreMenu(menu: ReactNode): ReactNode {
-  return (
-    <Menu position="bottom-start">
-      <Menu.Target>
-        <ActionIcon variant="default" aria-label="More">
-          <IconDotsVertical aria-hidden />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>{menu}</Menu.Dropdown>
-    </Menu>
-  );
-}
-
 function identity(props: PageHeaderProps): ReactNode {
-  const { parents = [], pathUnderTitle, summary, quantity } = props;
-  const path = parents.length > 0 && <Path segments={parents} linked large={pathUnderTitle} />;
+  const { parents = [], summary } = props;
+  const path = parents.length > 0 && <Path segments={parents} linked />;
   return (
     <div className={classes.identity}>
-      {!pathUnderTitle && path}
+      {path}
       {titleLine(props)}
-      {pathUnderTitle && path}
       {summary && (
         <EditableText
           value={summary.value}
@@ -132,12 +119,6 @@ function identity(props: PageHeaderProps): ReactNode {
           invitation="Add a summary"
           onSave={summary.onSave}
         />
-      )}
-      {quantity && (
-        <div className={classes.quantity}>
-          <span aria-hidden>Quantity</span>
-          {quantity}
-        </div>
       )}
     </div>
   );
@@ -155,7 +136,7 @@ export function PageHeader(props: PageHeaderProps) {
       {(actions || menu) && (
         <div className={classes.actions}>
           {actions}
-          {menu && moreMenu(menu)}
+          {menu && <MoreMenu>{menu}</MoreMenu>}
         </div>
       )}
     </header>

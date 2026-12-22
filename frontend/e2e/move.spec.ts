@@ -72,8 +72,8 @@ test("moving an item takes it out of the bin, and Undo puts it back", async ({ p
   await moved;
   await page.goto(`/locations/${ids.tools}`);
   await page.getByRole("link", { name: charger }).click();
-  await expect(page.getByRole("navigation", { name: "Path" })).toContainText(toolsName);
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(toolsName);
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Moved");
 });
 

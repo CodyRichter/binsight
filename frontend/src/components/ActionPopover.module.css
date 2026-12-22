@@ -1,5 +1,6 @@
 .target {
   display: inline-flex;
+  max-width: 100%;
 }
 
 .panel {
@@ -15,18 +16,21 @@
   gap: var(--bs-space-md);
 }
 
+.form:focus {
+  outline: none;
+}
+
 /* Rows keep their text at the panel's edge and fill past it. */
 .rows {
   --bs-row-inset: var(--bs-space-sm);
-  max-height: min(320px, 45dvh);
-  margin: var(--bs-space-md) calc(-1 * var(--bs-space-sm)) calc(-1 * var(--bs-space-sm));
+  max-height: min(264px, 40dvh);
+  margin: calc(-1 * var(--bs-space-xs)) calc(-1 * var(--bs-space-sm));
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
 
 .rows > li {
-  padding-inline: var(--bs-space-sm);
   border-bottom: 0;
   border-radius: var(--bs-radius-md);
 }

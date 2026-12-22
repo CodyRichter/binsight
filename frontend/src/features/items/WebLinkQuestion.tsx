@@ -1,15 +1,17 @@
-import { Button, TextInput } from "@mantine/core";
-import { useState, type FormEvent } from "react";
-import { Sheet } from "@/components/Sheet";
+import { TextInput } from "@mantine/core";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Question } from "@/components/Question";
 
-interface WebLinkSheetProps {
+interface WebLinkQuestionProps {
+  /** The button that asks. */
+  target: ReactNode;
   opened: boolean;
   onAttach: (link: { url: string; name: string | null }) => void;
   onClose: () => void;
 }
 
 /** Attaching a web link by its address, with a name if one is given. */
-export function WebLinkSheet({ opened, onAttach, onClose }: WebLinkSheetProps) {
+export function WebLinkQuestion({ target, opened, onAttach, onClose }: WebLinkQuestionProps) {
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const close = () => {
@@ -24,7 +26,14 @@ export function WebLinkSheet({ opened, onAttach, onClose }: WebLinkSheetProps) {
     close();
   };
   return (
-    <Sheet opened={opened} title="Add link" onClose={close} onSubmit={submit}>
+    <Question
+      target={target}
+      opened={opened}
+      title="Web link"
+      onClose={close}
+      onSubmit={submit}
+      submit="Attach"
+    >
       <TextInput
         label="Address"
         type="url"
@@ -37,9 +46,6 @@ export function WebLinkSheet({ opened, onAttach, onClose }: WebLinkSheetProps) {
         value={name}
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      <Button type="submit" variant="strong">
-        Attach
-      </Button>
-    </Sheet>
+    </Question>
   );
 }

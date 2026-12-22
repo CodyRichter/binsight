@@ -1,10 +1,12 @@
-import { Button, TextInput } from "@mantine/core";
-import { useState, type FormEvent } from "react";
+import { TextInput } from "@mantine/core";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { NameRow } from "@/components/NameRow";
-import { Sheet } from "@/components/Sheet";
+import { Question } from "@/components/Question";
 import { useTags } from "./useNames";
 
-interface TagSheetProps {
+interface TagQuestionProps {
+  /** The button that asks; without one it opens in a sheet. */
+  target?: ReactNode;
   opened: boolean;
   current: string[];
   onAdd: (tag: string) => void;
@@ -12,7 +14,7 @@ interface TagSheetProps {
 }
 
 /** Adding a tag to an item: one already in use, or a new one typed. */
-export function TagSheet({ opened, current, onAdd, onClose }: TagSheetProps) {
+export function TagQuestion({ target, opened, current, onAdd, onClose }: TagQuestionProps) {
   const [query, setQuery] = useState("");
   const tags = useTags(opened).data?.items ?? [];
   const typed = query.trim().toLowerCase();
@@ -27,7 +29,8 @@ export function TagSheet({ opened, current, onAdd, onClose }: TagSheetProps) {
     if (typed) add(typed);
   };
   return (
-    <Sheet
+    <Question
+      target={target}
       opened={opened}
       title="Add tag"
       onClose={() => {
@@ -35,6 +38,7 @@ export function TagSheet({ opened, current, onAdd, onClose }: TagSheetProps) {
         onClose();
       }}
       onSubmit={submit}
+      submit="Add"
       rows={shown.map((tag) => (
         <NameRow
           key={tag.name}
@@ -51,9 +55,6 @@ export function TagSheet({ opened, current, onAdd, onClose }: TagSheetProps) {
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
-      <Button type="submit" variant="strong">
-        Add
-      </Button>
-    </Sheet>
+    </Question>
   );
 }

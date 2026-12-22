@@ -1,9 +1,10 @@
 import { ActionIcon, TextInput } from "@mantine/core";
 import { IconList, IconScan, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import type { MoveSheetProps } from "@/components/frameAdditions";
-import { LocationRow } from "@/components/LocationRow";
-import { Sheet } from "@/components/Sheet";
+import type { MoveQuestionProps } from "@/components/frameAdditions";
+import { LocationIcon } from "@/components/LocationIcon";
+import { NameRow } from "@/components/NameRow";
+import { Question } from "@/components/Question";
 import { placeName } from "@/features/items";
 import { Scanner } from "@/features/scan";
 import { locationCode } from "./locationCode";
@@ -17,8 +18,17 @@ function scannedMessage(code: string, found: Location | undefined, currentId: st
   return `Can't move into ${placeName(found)}`;
 }
 
+/** The names around a location, the nearest first: two shelves of one name are told apart by it. */
+function pathAround(location: Location): string {
+  return location.path
+    .slice(0, -1)
+    .map((step) => step.name)
+    .reverse()
+    .join(", ");
+}
+
 /** Choosing where something goes: a recent place, one found by name or code, or a scanned label. */
-export function MoveSheet(props: MoveSheetProps) {
+export function MoveQuestion(props: MoveQuestionProps) {
   const { opened, onClose, currentId, movingId, onPick } = props;
   // Read only while open, so a page with a closed sheet does not load the tree.
   const locations = useLocationTree(opened).data ?? [];
@@ -49,20 +59,19 @@ export function MoveSheet(props: MoveSheetProps) {
   });
   const ScanToggle = scanning ? IconList : IconScan;
   return (
-    <Sheet
+    <Question
+      target={props.target}
       opened={opened}
       title={props.title ?? "Move to"}
       onClose={close}
       rows={
         !scanning &&
         choices.map((location) => (
-          <LocationRow
+          <NameRow
             key={location.id}
             name={location.name}
-            locationType={location.type}
-            locationIcon={location.icon}
-            code={location.id}
-            itemCount={location.item_count}
+            icon={<LocationIcon type={location.type} icon={location.icon} size={20} />}
+            detail={pathAround(location)}
             onPick={() => pick(location)}
           />
         ))
@@ -71,6 +80,7 @@ export function MoveSheet(props: MoveSheetProps) {
       <TextInput
         aria-label="Search locations"
         placeholder="Search locations or scan"
+        data-autofocus={props.target ? true : undefined}
         value={query}
         onChange={(event) => {
           setQuery(event.currentTarget.value);
@@ -87,6 +97,6 @@ export function MoveSheet(props: MoveSheetProps) {
         }
       />
       {scanning && <Scanner onCode={scanned} message={message} />}
-    </Sheet>
+    </Question>
   );
 }

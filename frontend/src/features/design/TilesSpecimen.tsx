@@ -71,7 +71,13 @@ export function TilesSpecimen() {
         />
       </TileGrid>
       <Group align="flex-start" gap="2xl">
-        <LivesIn name="Shelf 2" to="/design" above={["Garage", "Home"]} locationType="shelf" />
+        <LivesIn
+          title="Lives in"
+          name="Shelf 2"
+          to="/design"
+          above={["Garage", "Home"]}
+          icon={<LocationIcon type="shelf" size={32} />}
+        />
         <Section title="Details">
           <Facts>
             <Fact name="Brand">Anker</Fact>

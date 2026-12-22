@@ -26,14 +26,15 @@ test("a location's page lights it in the pane, and a pane row opens its location
   await expect(page.getByRole("heading", { level: 1, name: names.room })).toBeVisible();
 });
 
-test("an item's page puts its sections side by side", async ({ page }) => {
+test("an item's page puts its photo beside what is known of it", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Drill");
   const item = await addItem(page.request, name, ids.bin);
   await page.goto(`/items/${item}`);
-  const details = await page.getByRole("heading", { name: "Details" }).boundingBox();
-  const history = await page.getByRole("heading", { name: "History" }).boundingBox();
-  expect(history?.x).toBeGreaterThan((details?.x ?? 0) + (details?.width ?? 0));
+  const photo = await page.getByRole("button", { name: "Add photo" }).boundingBox();
+  const home = await page.getByRole("region", { name: "Lives in" }).boundingBox();
+  expect(home?.x).toBeGreaterThan(right(photo));
+  expect(home?.y).toBe(photo?.y);
 });
 
 test("every page starts at one left edge and Add ends at one right edge, with or without the pane", async ({
@@ -51,7 +52,7 @@ test("every page starts at one left edge and Add ends at one right edge, with or
     const search = await page.getByRole("searchbox", { name: "Search" }).boundingBox();
     const add = await page.getByRole("banner").getByRole("button", { name: "Add" }).boundingBox();
     expect(search?.x).toBe(pageLeft + gutter);
-    if (path !== `/items/${item}`) expect(title?.x).toBe(pageLeft + gutter);
+    expect(title?.x).toBe(pageLeft + gutter);
     expect(right(add)).toBe(1440 - gutter);
   }
 });
@@ -62,15 +63,17 @@ test("the home page, already the tree, has no pane", async ({ page }) => {
   await expect(pane(page)).toHaveCount(0);
 });
 
-test("at phone width there is no pane, and an item's sections stack", async ({ page }) => {
+test("at phone width there is no pane, and an item's photo sits above the rest", async ({
+  page,
+}) => {
   const { ids } = await siteRoomBin(page.request);
   const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto(`/items/${item}`);
-  const details = await page.getByRole("heading", { name: "Details" }).boundingBox();
-  const history = await page.getByRole("heading", { name: "History" }).boundingBox();
-  expect(history?.y).toBeGreaterThan(details?.y ?? 0);
-  expect(history?.x).toBe(details?.x);
+  const photo = await page.getByRole("button", { name: "Add photo" }).boundingBox();
+  const home = await page.getByRole("region", { name: "Lives in" }).boundingBox();
+  expect(home?.y).toBeGreaterThan(bottom(photo));
+  expect(home?.x).toBe(photo?.x);
   await expect(pane(page)).toHaveCount(0);
 });
 

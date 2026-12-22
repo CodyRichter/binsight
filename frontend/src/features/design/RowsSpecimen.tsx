@@ -2,7 +2,7 @@ import { Button, Group, Stack } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { LocationCode } from "@/components/LocationCode";
 import { EmptyState } from "@/components/EmptyState";
-import { HistoryRow } from "@/components/HistoryRow";
+import { HistoryLines } from "@/components/HistoryLines";
 import { IconGrid } from "@/components/IconGrid";
 import { LocationIcon } from "@/components/LocationIcon";
 import { ListSection } from "@/components/ListSection";
@@ -43,13 +43,15 @@ export function RowsSpecimen() {
           total={212}
           onPick={() => undefined}
         />
+        <HistoryLines
+          lines={[
+            { id: "2", happened: "Quantity changed from 3 to 4", at: daysAgo(0), by: "You" },
+            { id: "1", happened: "Added", at: daysAgo(21), by: "Claude" },
+          ]}
+        />
       </Stack>
       <LocationTreeDemo />
       <ItemListDemo />
-      <ListSection title="History">
-        <HistoryRow happened="Quantity changed from 3 to 4" at={daysAgo(0)} by="You" />
-        <HistoryRow happened="Added" at={daysAgo(21)} by="Claude" />
-      </ListSection>
       <ListSection title="Name rows">
         <NameRow name={'Make "Adapters"'} onPick={() => undefined} />
         <NameRow name="Cables" itemCount={12} onPick={() => undefined} />

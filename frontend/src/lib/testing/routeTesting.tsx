@@ -72,7 +72,7 @@ export const site = {
   type: "site",
   parent_id: null,
   summary: null,
-  path: [{ id: "home", name: "Home" }],
+  path: [{ id: "home", name: "Home", type: "site" }],
   direct_item_count: 0,
   item_count: 1,
 };
@@ -82,7 +82,7 @@ export const bin = {
   name: "Cables",
   type: "bin",
   parent_id: "home",
-  path: [...site.path, { id: "cables", name: "Cables" }],
+  path: [...site.path, { id: "cables", name: "Cables", type: "bin" }],
   direct_item_count: 1,
 };
 export const cable = {
@@ -92,5 +92,6 @@ export const cable = {
   status: "in_place" as const,
   home_location_id: "cables",
   path: bin.path,
+  tags: [],
   created_at: "2026-11-16T12:00:00Z",
 };

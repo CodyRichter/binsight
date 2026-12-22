@@ -12,7 +12,7 @@ import {
 import { countWords } from "@/components/countWords";
 import { LabelSheet } from "./LabelSheet";
 import { moreMenu, type LocationMenuProps } from "./locationMenu";
-import { MoveSheet } from "./MoveSheet";
+import { MoveQuestion } from "./MoveQuestion";
 import { PhotoAndIconSheet } from "./PhotoAndIconSheet";
 import { RemovalSheet, type Removal } from "./RemovalSheet";
 import { useChangeLocation } from "./useLocationChanges";
@@ -94,7 +94,7 @@ export function LocationHeader(props: LocationHeaderProps) {
         })}
       />
       {movable && (
-        <MoveSheet
+        <MoveQuestion
           opened={moving}
           onClose={() => setMoving(false)}
           currentId={location.parent_id}

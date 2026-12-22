@@ -52,7 +52,7 @@ test("two search results are out with one person at once", async ({ page }) => {
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
   await selectAndPick(page, [first, second], "Out with…");
   const sheet = page.getByRole("dialog", { name: "Out with" });
-  await sheet.getByRole("textbox", { name: "Name" }).fill(person);
+  await sheet.getByRole("textbox", { name: "Who has it?" }).fill(person);
   await sheet.getByRole("button", { name: "Take" }).click();
   await expect(page.getByText(`2 items are out with ${person}`)).toBeVisible();
   for (const id of [firstId, secondId]) {
@@ -77,12 +77,14 @@ test("a category picked once is listed first the next time", async ({ page }) =>
   const { firstId, secondId } = await twoItemsInABin(page);
   const category = uniqueName("Camping");
   await openAtPhoneWidth(page, `/items/${firstId}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
   await sheet.getByRole("textbox", { name: "Category" }).fill(category);
   await sheet.getByRole("button", { name: `Make "${category}"` }).click();
   await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
   await page.goto(`/items/${secondId}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   await expect(sheet.getByRole("listitem").first()).toContainText(category);
 });

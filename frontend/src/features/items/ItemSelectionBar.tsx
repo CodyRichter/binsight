@@ -3,12 +3,12 @@ import { IconArrowsMove } from "@tabler/icons-react";
 import { useContext, useState } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { SelectionBar } from "@/components/SelectionBar";
-import { CategorySheet } from "./CategorySheet";
+import { CategoryQuestion } from "./CategoryQuestion";
 import { putBack, taken } from "./newStatus";
-import { OutWithSheet } from "./OutWithSheet";
+import { OutWithQuestion } from "./OutWithQuestion";
 import { itemCount } from "./placeName";
 import { selectionMenu } from "./selectionMenu";
-import { TagSheet } from "./TagSheet";
+import { TagQuestion } from "./TagQuestion";
 import { TakeButton } from "./TakeButton";
 import { useBulkEdits } from "./useBulkEdit";
 import type { Item } from "./useItems";
@@ -23,7 +23,7 @@ interface ItemSelectionBarProps {
 
 /** The bar shown while items are selected: Take or Put back, Move, and More for the rest. */
 export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProps) {
-  const { MoveSheet } = useContext(FrameAdditionsContext);
+  const { MoveQuestion } = useContext(FrameAdditionsContext);
   const [sheet, setSheet] = useState<"move" | "tag" | "category" | "outWith">();
   const edits = useBulkEdits(onEnd);
   const close = () => setSheet(undefined);
@@ -37,7 +37,7 @@ export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProp
         onTake={inPlace ? () => edits.status(ids, taken) : undefined}
         onPutBack={onPutBack}
       />
-      {MoveSheet && (
+      {MoveQuestion && (
         <Button leftSection={<IconArrowsMove aria-hidden />} onClick={() => setSheet("move")}>
           Move
         </Button>
@@ -55,8 +55,8 @@ export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProp
   return (
     <>
       <SelectionBar count={ids.length} actions={actions} onClose={onEnd} />
-      {MoveSheet && (
-        <MoveSheet
+      {MoveQuestion && (
+        <MoveQuestion
           opened={sheet === "move"}
           onClose={close}
           currentId={here}
@@ -64,19 +64,19 @@ export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProp
           onPick={(place) => edits.move(ids, place)}
         />
       )}
-      <TagSheet
+      <TagQuestion
         opened={sheet === "tag"}
         current={[]}
         onAdd={(tag) => edits.tag(ids, tag)}
         onClose={close}
       />
-      <CategorySheet
+      <CategoryQuestion
         opened={sheet === "category"}
         current={undefined}
         onPick={(category) => edits.category(ids, category)}
         onClose={close}
       />
-      <OutWithSheet
+      <OutWithQuestion
         opened={sheet === "outWith"}
         onTake={(outWith) => edits.status(ids, { ...taken, out_with: outWith })}
         onClose={close}

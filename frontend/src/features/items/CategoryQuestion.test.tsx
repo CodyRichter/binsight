@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { memoryStorage } from "@/lib/testing/memoryStorage";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
-import { CategorySheet } from "./CategorySheet";
+import { CategoryQuestion } from "./CategoryQuestion";
 import { rememberCategory } from "./recentCategories";
 
 beforeEach(() => vi.stubGlobal("localStorage", memoryStorage()));
@@ -21,7 +21,7 @@ test("a category picked before on this device is listed first", async () => {
     "fetch",
     vi.fn(() => Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }))),
   );
-  renderWithTheme(<CategorySheet opened current={null} onPick={vi.fn()} onClose={vi.fn()} />);
+  renderWithTheme(<CategoryQuestion opened current={null} onPick={vi.fn()} onClose={vi.fn()} />);
   const dialog = await screen.findByRole("dialog", { name: "Category" });
   await within(dialog).findByRole("button", { name: /Tools/ });
   const names = within(dialog)

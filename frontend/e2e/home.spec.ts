@@ -35,7 +35,9 @@ test("locations are added from the tree and from each location's page", async ({
   await page.getByRole("button", { name: `Expand ${site}` }).click();
   await page.getByRole("button", { name: `Expand ${room}` }).click();
   for (const name of [site, room, bin]) {
-    await expect(treeRow(page, name)).toHaveText(new RegExp(`^${name}[A-Z0-9]{3}-[A-Z0-9]{3}0$`));
+    await expect(treeRow(page, name)).toHaveText(
+      new RegExp(`^${name}[A-Z0-9]{3}-[A-Z0-9]{3}0 items$`),
+    );
   }
 });
 
@@ -95,26 +97,27 @@ test("an item added in a bin shows at once and raises the counts", async ({ page
 
   await page.goto("/");
   await page.getByRole("button", { name: `Expand ${names.site}` }).click();
-  await expect(treeRow(page, names.site)).toHaveText(`${names.site}${ids.site}1`);
-  await expect(treeRow(page, names.room)).toHaveText(`${names.room}${ids.room}1`);
+  await expect(treeRow(page, names.site)).toHaveText(`${names.site}${ids.site}1 item`);
+  await expect(treeRow(page, names.room)).toHaveText(`${names.room}${ids.room}1 item`);
 });
 
-test("an item's page shows its path, and a burst of taps is one history entry", async ({
+test("an item's page says where it lives, and a burst of taps is one history entry", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
   const itemId = await addItem(page.request, "HDMI cable", ids.bin);
   await openAtPhoneWidth(page, `/items/${itemId}`);
-  await expect(page.getByRole("navigation", { name: "Path" })).toHaveText(
-    `${names.site}${names.room}${names.bin}`,
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
+    `${names.bin}${names.room}, ${names.site}`,
   );
   const more = page.getByRole("button", { name: "One more" });
   await more.click();
   await more.click();
   await expect(page.getByRole("button", { name: "Quantity 3, type a number" })).toBeVisible();
 
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Quantity changed from 1 to 3");
+  await history.first().getByRole("button").click();
   await expect(history).toHaveCount(2);
   await expect(history.last()).toContainText("Added");
 });

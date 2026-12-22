@@ -60,7 +60,7 @@ test("out with someone by name, put back, and Undo gives it to them again", asyn
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Out with…" }).click();
   const sheet = page.getByRole("dialog", { name: "Out with" });
-  await sheet.getByRole("textbox", { name: "Name" }).fill(person);
+  await sheet.getByRole("textbox", { name: "Who has it?" }).fill(person);
   await sheet.getByRole("button", { name: "Take", exact: true }).click();
   await expect(sheet).toBeHidden();
   await expect(page.getByRole("status")).toContainText(`${name} is out with ${person}`);
@@ -87,7 +87,7 @@ test("a missing item found somewhere else is moved there, and is in place", asyn
   await sheet.getByRole("textbox", { name: "Search locations" }).fill(shelf);
   await sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }).click();
   await expect(page.getByText("Missing", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Path" })).toContainText(shelf);
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(shelf);
   await expect(page.getByRole("button", { name: "Take", exact: true })).toBeVisible();
 });
 

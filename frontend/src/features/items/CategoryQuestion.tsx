@@ -1,12 +1,14 @@
-import { Button, Group, TextInput } from "@mantine/core";
+import { TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { NameRow } from "@/components/NameRow";
-import { Sheet } from "@/components/Sheet";
+import { Question } from "@/components/Question";
 import { recentCategories, recentFirst, rememberCategory } from "./recentCategories";
 import { useCategories } from "./useNames";
 
-interface CategorySheetProps {
+interface CategoryQuestionProps {
+  /** The button that asks; without one it opens in a sheet. */
+  target?: ReactNode;
   opened: boolean;
   /** The category items have now; undefined for several items, which may differ. */
   current: string | null | undefined;
@@ -15,7 +17,8 @@ interface CategorySheetProps {
 }
 
 /** Picking an item's category: a recent one, one already in use, a new one by name, or none. */
-export function CategorySheet({ opened, current, onPick, onClose }: CategorySheetProps) {
+export function CategoryQuestion(props: CategoryQuestionProps) {
+  const { target, opened, current, onPick, onClose } = props;
   const [query, setQuery] = useState("");
   const categories = recentFirst(
     useCategories(opened).data?.items ?? [],
@@ -41,7 +44,8 @@ export function CategorySheet({ opened, current, onPick, onClose }: CategoryShee
       );
   };
   return (
-    <Sheet
+    <Question
+      target={target}
       opened={opened}
       title="Category"
       onClose={() => {
@@ -49,6 +53,7 @@ export function CategorySheet({ opened, current, onPick, onClose }: CategoryShee
         onClose();
       }}
       onSubmit={submit}
+      other={current === null ? undefined : { word: "No category", onPick: () => pick(null) }}
       rows={[
         typed && !exact && (
           <NameRow key="make" name={`Make "${typed}"`} onPick={() => pick(typed)} />
@@ -71,13 +76,6 @@ export function CategorySheet({ opened, current, onPick, onClose }: CategoryShee
         onChange={(event) => setQuery(event.currentTarget.value)}
         leftSection={<IconSearch aria-hidden size={20} />}
       />
-      {current !== null && (
-        <Group>
-          <Button variant="quiet" onClick={() => pick(null)}>
-            No category
-          </Button>
-        </Group>
-      )}
-    </Sheet>
+    </Question>
   );
 }

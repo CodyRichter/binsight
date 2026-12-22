@@ -1,5 +1,6 @@
 import { Popover } from "@mantine/core";
-import type { FormEvent, ReactNode } from "react";
+import { useMediaQuery } from "@mantine/hooks";
+import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import classes from "./ActionPopover.module.css";
 
 interface ActionPopoverProps {
@@ -9,42 +10,64 @@ interface ActionPopoverProps {
   target: ReactNode;
   opened: boolean;
   onClose: () => void;
-  /** Under the form, picked from by tapping. */
+  /** Under the field, picked from by tapping. */
   rows?: ReactNode;
+  /** Last, in one line. */
+  buttons?: ReactNode;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
-function form({ onSubmit, children }: ActionPopoverProps): ReactNode {
-  if (!onSubmit) return <div className={classes.form}>{children}</div>;
-  return (
-    <form className={classes.form} onSubmit={onSubmit}>
-      {children}
-    </form>
-  );
+function useFocusBack(opened: boolean) {
+  const target = useRef<HTMLSpanElement>(null);
+  const panel = useRef<HTMLFormElement>(null);
+  const wasOpened = useRef(false);
+  useEffect(() => {
+    const focused = document.activeElement;
+    // A tap on something else keeps its focus; only focus left inside the panel comes back.
+    const left = focused === document.body || panel.current?.contains(focused);
+    if (wasOpened.current && !opened && left) target.current?.querySelector("button")?.focus();
+    wasOpened.current = opened;
+  }, [opened]);
+  return { target, panel };
 }
 
 /** What a button asks before it acts, under that button; Escape or a tap elsewhere closes it. */
 export function ActionPopover(props: ActionPopoverProps) {
-  const { label, target, opened, onClose, rows } = props;
+  const { label, target, opened, onClose, rows, buttons, onSubmit, children } = props;
+  const refs = useFocusBack(opened);
+  const touch = useMediaQuery("(pointer: coarse)", false, { getInitialValueInEffect: false });
+  // On a touch screen the keyboard would cover the rows, so it waits for a tap on the field.
+  const resting = touch && Boolean(rows);
   return (
     <Popover
       opened={opened}
       onChange={(open) => !open && onClose()}
       position="bottom-start"
+      middlewares={{ flip: { padding: 16 }, shift: { padding: 16 } }}
       trapFocus
-      returnFocus
       withRoles={false}
       shadow="md"
       radius="photo"
       classNames={{ dropdown: classes.panel }}
     >
       <Popover.Target>
-        <span className={classes.target}>{target}</span>
+        <span ref={refs.target} className={classes.target}>
+          {target}
+        </span>
       </Popover.Target>
       <Popover.Dropdown role="dialog" aria-label={label}>
-        {form(props)}
-        {rows && <ul className={classes.rows}>{rows}</ul>}
+        <form
+          ref={refs.panel}
+          className={classes.form}
+          onSubmit={onSubmit}
+          tabIndex={-1}
+          data-autofocus={resting || undefined}
+        >
+          {children}
+          {rows && <ul className={classes.rows}>{rows}</ul>}
+          {buttons}
+        </form>
       </Popover.Dropdown>
     </Popover>
   );

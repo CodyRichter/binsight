@@ -1,35 +1,30 @@
 import { IconChevronRight } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { LocationIcon } from "./LocationIcon";
-import type { LocationType } from "./locationIcons";
 import { Photo } from "./Photo";
 import { Section } from "./Section";
 import classes from "./LivesIn.module.css";
 
 interface LivesInProps {
-  /** Its home was here before it was sold, given away or thrown away. */
-  past?: boolean;
+  /** "Lives in", or "Lived in" once it was sold, given away or thrown away. */
+  title: string;
   name: string;
   to: string;
   /** The names of the locations around it, the nearest first. */
   above: string[];
   photoUrl?: string;
-  locationType: LocationType;
-  locationIcon?: string | null;
+  /** What shows with no photo, 32px. */
+  icon: ReactNode;
 }
 
 /** Where a thing is kept, apart from the thing itself: the location's picture, name and path. */
 export function LivesIn(props: LivesInProps) {
-  const { past, name, to, above, photoUrl, locationType, locationIcon } = props;
+  const { title, name, to, above, photoUrl, icon } = props;
   return (
-    <Section title={past ? "Lived in" : "Lives in"}>
+    <Section title={title}>
       <Link className={classes.place} to={to}>
         <span className={classes.picture}>
-          {photoUrl ? (
-            <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
-          ) : (
-            <LocationIcon type={locationType} icon={locationIcon} size={32} />
-          )}
+          {photoUrl ? <Photo className={classes.photo} photoUrl={photoUrl} size="row" /> : icon}
         </span>
         <span className={classes.words}>
           <span className={classes.name}>{name}</span>

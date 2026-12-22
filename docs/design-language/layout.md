@@ -51,7 +51,7 @@ Four widths. Design the narrow one first.
   scroll goes to the top, or back to where it was on Back, and focus moves
   to the page title, once it shows if the page is still loading.
 - A control's name includes the words it shows: an empty value reads
-  "{label}: {invitation}", such as "Category: Add a category".
+  "{label}: {invitation}", such as "Summary: Add a summary".
 - Every page, sheet and menu passes WCAG 2.1 AA in light and dark, as the
   accessibility end-to-end test checks with axe.
 
@@ -248,70 +248,62 @@ location's page with "This bin is empty".
 
 **Record** (`/items/{id}`)
 
-1. Header: the 96px thumbnail, with the path, the title, the status
-   badge and the quantity stepper beside it; up to two default buttons
-   and More under both. When the item has no photo, tapping the
-   thumbnail opens the camera to add one, saying "Added a photo to
-   {name}" with Undo; when it has one, tapping it opens the photo view.
-   The first button is Take, which says "Took {name}"; once the item is out,
-   missing or archived it is Put back, which says "Put back {name}". The
-   second is Move, which opens the move sheet and puts an item that was out
-   or missing in place where it went. More holds, in groups split by rules:
-   while not archived, "Out with…" (`user-share`), which opens the Out with
-   sheet and says "{name} is out with {person}", "Mark missing"
-   (`zoom-question`, not while missing), "Sold" (`cash`), "Given away"
-   (`gift`) and "Thrown away" (`trash-x`), which say "Marked {name} sold" and
-   so on; then "Attach…", which opens the Attach sheet, and
-   "Duplicate" (`copy`), which opens the copy's page, saying "Duplicated
-   {name}", and, on a location's own item, "Stop tracking as the location"
-   (`link-off`), saying "No longer tracked as an item"; then "Merge into…" (`arrow-merge`), which opens the merge sheet
-   and goes to the item picked, saying "Merged {name} into {name}"; then
-   "Delete item", which goes to the item's location
-   (or `/inbox`) with the toast "Deleted {name}". Every one offers Undo. An item that
-   is out, archived or deleted reads when, as a `muted`
-   `text-small` line under the title: "Taken 2 weeks ago", "Sold 3 days
-   ago", "Deleted {time ago}". A deleted item's page has the default button
-   "Restore" in place of Take and Move, and no quantity stepper, no clickable
-   thumbnail and no More; restoring says "Restored
-   {name}" with Undo. History says "Taken", "Out with {person}", "Put back",
-   "Marked missing", "Sold", "Given away" or "Thrown away"; a
-   merge says "Merged into another item" on the item folded in and
-   "Another item merged into this" on the other.
-2. Sections of value rows: "Details", then others only when they hold a
-   value or are being added to. Details lists Category, Tags, Notes,
-   Brand, Model, Serial number, Purchase date, Price, Order link and
-   Warranty ends, in that order, as value rows with the name
-   beside the value. Category, Tags and Notes always show, an empty one as
-   its invitation ("Add a category", "Add tag", "Add notes"). Each of the
-   other seven shows only when it has a value, and the panel ends in a
-   quiet "Add detail" (`plus`) while any of them is empty. It opens a menu
-   of the empty ones in that order; picking one adds its row in its place,
-   already being edited (a date's calendar open). Leaving it empty takes
-   the row away again with nothing saved; a value cleared later keeps its
-   row until the page is opened again. Someone who may not change the item
-   sees only what has a value, and no "Add detail". Category is a chosen value that
-   opens the category sheet; Tags holds the tag list, whose "Add tag"
-   opens the tag sheet; the rest are editable text, the dates in the
-   date field and the price typed as "24.99" and shown as a
-   plain number, since an install has one currency. A price that isn't
-   one is not saved. Each change says "Changed {detail}", "Category set to
-   {name}", "Removed category", "Tagged {tag}" or "Removed tag {tag}", with
-   Undo, and history says "{Detail} changed", "Tagged {tag}", "Tag {tag}
-   removed", or "Details changed" for several at once. A deleted item's
-   page has no Details section.
-   Then "Attachments", only when the item has any: attachment rows, photos
-   first and then files and web links in the order added, with the
-   section action "Attach". Attaching says "Added a photo to {name}",
-   "Attached {filename}" or "Attached link to {name}", and the row's
-   "Remove" icon button says "Removed {name}", each with Undo; history says
-   "Added a photo", "Attached {filename}", "Attached a link" or "Removed
-   {name}". A file can be a receipt, a manual or anything else: its
-   filename says which. A deleted item's page has none.
-3. Section "History", last: a list of history rows, newest first.
+1. Header: the name, edited in place; the status and since when ("Out",
+   "Taken 2 weeks ago", "Sold 3 days ago"); the category, which opens
+   Category when tapped. Under it, everything that acts on the item: Take
+   (strong), Move, the quantity stepper and More. Nothing on this page acts
+   on the location the item is in.
+   Take says "Took {name}"; once the item is out, missing or archived it is
+   Put back, which says "Put back {name}". Move puts an item that was out or
+   missing in place where it went. More holds, in groups split by rules:
+   while not archived, "Out with…" (`user-share`), which says "{name} is out
+   with {person}", "Mark missing" (`zoom-question`, not while missing),
+   "Sold" (`cash`), "Given away" (`gift`) and "Thrown away" (`trash-x`),
+   which say "Marked {name} sold" and so on; then "Duplicate" (`copy`),
+   which opens the copy's page, saying "Duplicated {name}", and, on a
+   location's own item, "Stop tracking as the location" (`link-off`), saying
+   "No longer tracked as an item"; then "Merge into…" (`arrow-merge`), which
+   opens the merge sheet and goes to the item picked, saying "Merged {name}
+   into {name}"; then "Delete item", which goes to the item's location (or
+   `/inbox`) with the toast "Deleted {name}". Every one offers Undo.
+2. The large photo, with the other attachments under it, photos first and
+   then files and web links in the order added. Attaching says "Added a
+   photo to {name}", "Attached {filename}" or "Attached link to {name}", and
+   removing says "Removed {name}", each with Undo. A file can be a receipt,
+   a manual or anything else: its filename says which.
+3. "Lives in": the item's home location, or the inbox. "Lived in" once it is
+   archived. A location's own item says "Is the location" there.
+4. "Details": the notes as text, then the facts that have a value (Brand,
+   Model, Serial number, Purchase date, Price, Order link, Warranty ends),
+   the short ones two to a line and then the long ones, then the tags with
+   "Add tag". Each is changed where it stands: text in place, a date in the
+   date field, a price typed as "24.99" and shown as a plain number, since
+   an install has one currency. A price that isn't one is not saved.
+   Then a quiet row, "Add detail" (`plus`) and "Attach" (`paperclip`). Each
+   shows its choices under it as slim buttons, and pressing it again hides
+   them. Add detail offers what has no value yet, Category and Tag first:
+   those two ask under their button, and any other appears in its place
+   already being edited. Leaving it empty takes it away again with nothing
+   saved; a value cleared later stays until the page is opened again. Attach
+   offers "Photo", which opens the camera, "File", which takes a PDF, JPEG,
+   PNG or WebP, and "Web link".
+   Each change says "Changed {detail}", "Category set to {name}", "Removed
+   category", "Tagged {tag}" or "Removed tag {tag}", with Undo.
+5. The history lines. They say "Added", "Taken", "Out with {person}", "Put
+   back", "Marked missing", "Sold", "Given away" or "Thrown away"; "{Detail}
+   changed", "Tagged {tag}", "Tag {tag} removed", or "Details changed" for
+   several at once; "Added a photo", "Attached {filename}", "Attached a
+   link" or "Removed {name}"; and for a merge "Merged into another item" on
+   the item folded in and "Another item merged into this" on the other.
 
-When the column is at least 760px wide, the sections below the header
-(`RecordColumns`) split into two columns, three fifths and two fifths, each panel at its own gutter: Details on the left; Attachments
-and History on the right. Narrower, they stack in the order above.
+A page at least 680px wide is two columns (`RecordColumns`), seven twelfths
+for the pictures and five for the rest. Narrower, they stack in the order
+above. With no picture and no way to add one there is one column.
+
+Someone who may not change the item sees the same page with only what has a
+value, a quantity above one in words, and no controls. A deleted item's page
+says "Deleted {time ago}" and has "Restore" as its one control, which says
+"Restored {name}" with Undo.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing
 is tapped by mistake.
@@ -463,15 +455,16 @@ flow 2 is called done.
 
 ## Where things go on a page
 
-1. Identity: the page header says what this is and where it is.
-2. The fastest action: on a location, the add bar.
-3. Contents, in list sections. Locations inside come before items.
-4. History and rarely used details.
+1. Identity: the page header says what this is.
+2. What is done to it: the row of controls under its name.
+3. What it looks like or holds: an item's photo, a location's contents.
+   Locations inside come before items.
+4. Where it is, what is known of it, and what happened to it.
 
 Actions on the page's subject live in the page header. Actions on one row
 live on that row or on its page. Actions on many rows appear in the selection
-bar while rows are selected. One decision opens
-a sheet. Something that cannot be undone opens a dialog. Everything else
+bar while rows are selected. One short question
+opens under the button that asks it, and a longer choice opens a sheet. Something that cannot be undone opens a dialog. Everything else
 happens in place and reports with a toast.
 
 ## Adding to the layout
