@@ -64,12 +64,18 @@
   margin-inline: calc(var(--bs-gutter) - var(--bs-space-md));
 }
 
-.open > li {
+.inset {
+  --bs-row-inset: var(--bs-space-md);
+  margin-inline: calc(-1 * var(--bs-space-md));
+}
+
+:is(.open, .inset) > li {
   border-bottom: 0;
   border-radius: var(--bs-radius-md);
 }
 
-.untitled {
+/* With no header, the rows follow the page's. */
+:not(.section) > .open {
   margin-top: var(--bs-space-lg);
 }
 

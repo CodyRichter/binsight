@@ -73,10 +73,12 @@ test("branches opened in the pane stay open on the next page", async () => {
   expect(await within(after).findByRole("link", { name: "Shelf" })).toBeVisible();
 });
 
-test("the home page, already the tree, has no pane", async () => {
+test("beside the home page the pane opens every site and lights none", async () => {
   openWindow(90, "/");
-  expect(await screen.findByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  expect(screen.queryByRole("complementary", { name: "Locations" })).not.toBeInTheDocument();
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  expect(await within(pane).findByRole("button", { name: "Collapse Garage" })).toBeVisible();
+  expect(within(pane).getByRole("button", { name: "Collapse Home" })).toBeVisible();
+  expect(pane.querySelector("[aria-current]")).toBeNull();
 });
 
 test("below the widest arrangement the pane is not rendered", async () => {

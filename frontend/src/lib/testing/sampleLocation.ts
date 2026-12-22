@@ -17,6 +17,7 @@ export function sampleLocation(changes: Partial<Location> & { id: string }): Loc
     photo_url: null,
     picture_url: null,
     tile_photo_urls: [],
+    direct_photo_urls: [],
     deleted_at: null,
     ...changes,
   };

@@ -76,6 +76,7 @@ export const site = {
   own_item_id: null,
   picture_url: null,
   tile_photo_urls: [],
+  direct_photo_urls: [],
   deleted_at: null,
   path: [{ id: "home", name: "Home", type: "site" }],
   direct_item_count: 0,

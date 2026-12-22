@@ -6,8 +6,9 @@ import { ButtonRow } from "@/components/ButtonRow";
 import { Fact } from "@/components/Fact";
 import { Facts } from "@/components/Facts";
 import { LivesIn } from "@/components/LivesIn";
-import { LocationCode } from "@/components/LocationCode";
 import { LocationIcon } from "@/components/LocationIcon";
+import { OutRow } from "@/components/OutRow";
+import { OutStrip } from "@/components/OutStrip";
 import { PhotoTile } from "@/components/PhotoTile";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { Section } from "@/components/Section";
@@ -34,9 +35,8 @@ export function TilesSpecimen() {
     <Specimen title="Tiles and facts" gap="2xl">
       <Section title="Garage" count="148 items">
         <TileGrid large>
-          <PhotoTile name="Workbench" to="/design" photoUrls={three} icon={null}>
+          <PhotoTile name="Workbench" to="/design" photoUrls={three} icon={null} code="K7Q-4MZ">
             <span>22 items</span>
-            <LocationCode code="K7Q-4MZ" />
           </PhotoTile>
           <PhotoTile
             name="Shelf 2"
@@ -80,6 +80,18 @@ export function TilesSpecimen() {
           select={{ selected, picking: true, onChange: setSelected }}
         />
       </TileGrid>
+      <OutStrip>
+        <OutRow
+          name="Ski helmet"
+          to="/design"
+          photoUrl={samplePhoto}
+          outWith="Dana"
+          since="3 days ago"
+          from="Shelf 2, Garage, Home"
+          onPutBack={() => undefined}
+        />
+        <OutRow name="Drill" to="/design" since="yesterday" onPutBack={() => undefined} />
+      </OutStrip>
       <Group align="flex-start" gap="2xl">
         <LivesIn
           title="Lives in"

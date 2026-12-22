@@ -31,8 +31,8 @@ export interface MoveQuestionProps {
 export interface FrameAdditions {
   AddSheet?: ComponentType<AddSheetProps>;
   MoveQuestion?: ComponentType<MoveQuestionProps>;
-  /** The location tree beside a page on a wide screen, with the location given lit. */
-  LocationPane?: ComponentType<{ current: string; currentItem?: string }>;
+  /** The location tree beside a page on a wide screen, with the location given lit, or none. */
+  LocationPane?: ComponentType<{ current: string | null; currentItem?: string }>;
   useInboxCount: () => number | undefined;
   /** The location with this identifier, once the home's locations are read. */
   useKnownLocation: (id: string | null) => Location | undefined;

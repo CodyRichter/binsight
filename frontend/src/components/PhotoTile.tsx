@@ -1,6 +1,7 @@
 import { Checkbox } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { LocationCode } from "./LocationCode";
 import { Photo } from "./Photo";
 import classes from "./PhotoTile.module.css";
 
@@ -14,6 +15,8 @@ interface PhotoTileProps {
   icon: ReactNode;
   /** The words under the name: a count, a code, a status. */
   children?: ReactNode;
+  /** A location's code after the words, from 48em. */
+  code?: string;
   /** Under the words, such as a quantity stepper. */
   controls?: ReactNode;
   /** One icon button over the photo's corner. */
@@ -45,10 +48,25 @@ function photos({ photoUrls, icon }: PhotoTileProps): ReactNode {
   ));
 }
 
+function caption({ name, to, children, code }: PhotoTileProps): ReactNode {
+  return (
+    <div className={classes.caption}>
+      <Link className={classes.name} to={to} data-unnamed={name === null || undefined}>
+        {name ?? "Unnamed"}
+      </Link>
+      {children}
+      {code && (
+        <span className={classes.code}>
+          <LocationCode code={code} />
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** A thing shown by its photos: its name and a few words under them, all opening its page. */
 export function PhotoTile(props: PhotoTileProps) {
-  const { to, photoUrls, children, controls, action, dimmed, select } = props;
-  const name = props.name ?? "Unnamed";
+  const { photoUrls, controls, action, dimmed, select } = props;
   return (
     <li
       className={classes.tile}
@@ -59,15 +77,10 @@ export function PhotoTile(props: PhotoTileProps) {
       <div className={classes.photos} data-count={photoUrls.length}>
         {photos(props)}
       </div>
-      <div className={classes.caption}>
-        <Link className={classes.name} to={to} data-unnamed={props.name === null || undefined}>
-          {name}
-        </Link>
-        {children}
-      </div>
+      {caption(props)}
       {controls && <div className={classes.controls}>{controls}</div>}
       {action && <div className={classes.corner}>{action}</div>}
-      {pickBox(name, select)}
+      {pickBox(props.name ?? "Unnamed", select)}
     </li>
   );
 }

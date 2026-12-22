@@ -57,10 +57,11 @@ test("every page starts at one left edge and Add ends at one right edge, with or
   }
 });
 
-test("the home page, already the tree, has no pane", async ({ page }) => {
+test("beside the home page the tree has every site open and nothing lit", async ({ page }) => {
+  const { names } = await siteRoomBin(page.request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  await expect(pane(page)).toHaveCount(0);
+  await expect(pane(page).getByRole("link", { name: names.room })).toBeVisible();
+  await expect(pane(page).locator("[aria-current]")).toHaveCount(0);
 });
 
 test("at phone width there is no pane, and an item's photo sits above the rest", async ({
@@ -109,7 +110,7 @@ test("the navigation starts collapsed, and expanding it moves the page and is ke
   page,
 }) => {
   await page.goto("/");
-  const heading = page.getByRole("heading", { level: 1, name: "Locations" });
+  const heading = page.getByRole("heading", { level: 1 });
   await expect(
     page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }),
   ).toBeVisible();

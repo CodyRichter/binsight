@@ -10,7 +10,6 @@ import type { Location } from "./useLocations";
 
 interface TreeProps {
   locations: Location[];
-  heading?: { title: string; action?: ReactNode };
   onPick?: (location: Location) => void;
   onAddInside?: (location: Location) => void;
   /** A location put at another place among its siblings. */
@@ -82,7 +81,7 @@ function locationRow(
 
 /** Every location as a tree; rows open their location, or are picked when onPick is given. */
 export function Tree(props: TreeProps) {
-  const { heading, onReorder, currentItem, compact } = props;
+  const { onReorder, currentItem, compact } = props;
   const ownBranches = useOpenBranches();
   const branches = props.branches ?? ownBranches;
   const shown = useShownRows(props, branches.open);
@@ -105,11 +104,9 @@ export function Tree(props: TreeProps) {
     );
   };
   const rows = siblings(shown);
-  return heading ? (
-    <ListSection {...heading} bare>
+  return (
+    <ListSection bare={compact} inset={!compact}>
       {rows}
     </ListSection>
-  ) : (
-    <ListSection bare={compact}>{rows}</ListSection>
   );
 }

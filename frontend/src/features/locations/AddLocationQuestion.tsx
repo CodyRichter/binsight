@@ -29,14 +29,14 @@ export function AddLocationQuestion(props: AddLocationQuestionProps) {
     <Question
       target={target}
       opened={opened}
-      title="Add location"
+      title={inside ? "Add location" : "Add site"}
       onClose={onClose}
       onSubmit={add}
-      submit="Add location"
+      submit={inside ? "Add location" : "Add site"}
     >
       <TextInput
-        label={inside ? `New location in ${inside.name}` : "New location"}
-        placeholder="Name"
+        label={inside ? `New location in ${inside.name}` : "New site"}
+        placeholder={inside ? "Name" : "Such as Home or Storage unit"}
         data-autofocus
         value={name}
         onChange={(event) => setName(event.currentTarget.value)}

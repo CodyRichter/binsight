@@ -1,5 +1,6 @@
 import { Title } from "@mantine/core";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { LocationCode } from "./LocationCode";
 import { EditableText } from "./EditableText";
 import { Path, type PathSegment } from "./Path";
@@ -12,6 +13,8 @@ interface PageHeaderProps {
   /** What an empty title reads, in muted text, such as "Unnamed". */
   untitled?: string;
   onRename?: (title: string) => void;
+  /** What the title opens, when the page is only its overview: a site on the home page. */
+  to?: string;
   /** The path above the title, on a printed page. */
   parents?: PathSegment[];
   /** After the status: what kind of thing it is, changed by tapping it. */
@@ -22,6 +25,8 @@ interface PageHeaderProps {
   /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */
   since?: { words: string; at: Date };
   actions?: ReactNode;
+  /** In place of a row of actions, one slim button beside the words. */
+  beside?: ReactNode;
 }
 
 function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
@@ -38,21 +43,26 @@ function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
   );
 }
 
+function titleWords({ title, untitled, onRename, to }: PageHeaderProps): ReactNode {
+  if (onRename) {
+    return <EditableText value={title} label="Name" invitation={untitled} onSave={onRename} />;
+  }
+  if (to) return <Link to={to}>{title}</Link>;
+  return title || untitled;
+}
+
 function titleLine(props: PageHeaderProps): ReactNode {
-  const { title, untitled, onRename, status, category, code } = props;
+  const { status, category, code } = props;
   return (
     <div className={classes.title}>
       <Title order={1} tabIndex={-1}>
-        {onRename ? (
-          <EditableText value={title} label="Name" invitation={untitled} onSave={onRename} />
-        ) : (
-          title || untitled
-        )}
+        {titleWords(props)}
       </Title>
       {status && <StatusBadge {...status} />}
       {metaWords(props)}
       {category}
       {code && <LocationCode code={code} />}
+      {props.beside}
     </div>
   );
 }

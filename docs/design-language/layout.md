@@ -149,11 +149,27 @@ Every page is one of eight templates. "Header" is the page header component.
 
 **Browse** (`/`, `/views`)
 
-`/` is titled "Locations" and shows the sites as one list with no section
-header; the navigation item stays "Home". While anything is out, the section
-"Out" with its count comes before the sites: the five items out longest, as
-item rows with their paths and since when, and its one action "Show all",
-which opens `/views/out`. With nothing out the section is left out. `/views` is a header ("Views")
+`/` shows the home as photos, one site after another; the navigation item
+stays "Home". Every name of a place opens that place's page.
+
+1. Header: the first site's name, its count, and on the same line a slim "Add
+   location", which adds to that site.
+2. What is out, only while anything is: the out strip with the three items out
+   longest. With more, a quiet "Show all {n} out" under it opens `/views/out`.
+3. A section for each room that has locations in it: its name and count, over
+   a tile for each of those locations with its code. What is kept in the room
+   itself is behind one last tile, "In the room" ("In the shelf"), which opens
+   the room's page.
+4. The rooms with no locations in them, as tiles together with no heading,
+   ending in "In the site" when it holds items itself.
+5. Every other site: a rule, its name at `text-title` with its count and its
+   own "Add location", then its rooms as above.
+6. A quiet "Add site".
+
+A new install shows the title "Home", "Add site" and "No locations". From
+75em the location pane sits beside it with every site open and no row lit.
+
+`/views` is a header ("Views")
 and one list of view rows, every built-in view in this order with its
 count: Out (`package-export`), Missing (`zoom-question`), Warranty expiring soon
 (`shield-check`), Recently added

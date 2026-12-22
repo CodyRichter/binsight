@@ -2,16 +2,22 @@ import { useContext, useEffect, useRef } from "react";
 import { useAccess } from "@/lib/api/useAccess";
 import { TreeBranchesContext } from "./treeBranchesContext";
 import { Tree } from "./Tree";
-import { ancestorIds } from "./treeRows";
+import { ancestorIds, childrenOf } from "./treeRows";
 import { useReorderLocation } from "./useLocationChanges";
-import { useLocationTree } from "./useLocations";
+import { useLocationTree, type Location } from "./useLocations";
 import { useOpenBranches } from "./useOpenBranches";
 import { usePaneKeyboard } from "./usePaneKeyboard";
 
+function branchesFor(locations: Location[], current: string | null, onItem: boolean): string[] {
+  if (current === null) return childrenOf(locations, null).map((site) => site.id);
+  const above = ancestorIds(locations, current);
+  return onItem ? [current, ...above] : above;
+}
+
 /** Brings the current location's row into view once per location, after its branch opens. */
-function useCurrentRowInView(current: string) {
+function useCurrentRowInView(current: string | null) {
   const pane = useRef<HTMLDivElement>(null);
-  const shownFor = useRef<string>(undefined);
+  const shownFor = useRef<string | null>(null);
   useEffect(() => {
     if (shownFor.current === current) return;
     const row = pane.current?.querySelector('[aria-current="page"]');
@@ -23,7 +29,8 @@ function useCurrentRowInView(current: string) {
 }
 
 interface LocationPaneProps {
-  current: string;
+  /** Null on the home page, whose sites are open instead. */
+  current: string | null;
   /** On an item's page, the item, lit among the items in its open location. */
   currentItem?: string;
 }
@@ -39,8 +46,7 @@ export function LocationPane({ current, currentItem }: LocationPaneProps) {
   const locations = tree.data;
   useEffect(() => {
     if (!locations) return;
-    const above = ancestorIds(locations, current);
-    openAll(currentItem ? [current, ...above] : above);
+    openAll(branchesFor(locations, current, currentItem !== undefined));
   }, [locations, current, currentItem, openAll]);
   const pane = useCurrentRowInView(currentItem ?? current);
   const onKeyDown = usePaneKeyboard(pane);
@@ -49,7 +55,7 @@ export function LocationPane({ current, currentItem }: LocationPaneProps) {
       {locations && (
         <Tree
           locations={locations}
-          current={current}
+          current={current ?? undefined}
           currentItem={currentItem}
           branches={branches}
           onReorder={canEdit ? reorder : undefined}

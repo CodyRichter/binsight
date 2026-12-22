@@ -6,6 +6,7 @@ export { ItemAddTile } from "./ItemAddTile";
 export { ItemDetails } from "./ItemDetails";
 export { ItemPictures } from "./ItemPictures";
 export { ItemShownDetails } from "./ItemShownDetails";
+export { OutItem } from "./OutItem";
 export { ItemTile } from "./ItemTile";
 export { useInboxCount } from "./useInbox";
 export { useItemSelection, type ItemSelection } from "./useItemSelection";

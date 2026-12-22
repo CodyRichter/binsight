@@ -280,7 +280,7 @@ from the photo view, by "Remove photo" under it.
 **Location row.** Expand toggle (only with something inside), type icon, name, code,
 count of every item inside in `muted`: "6 items" beside the name, or in the
 location pane the number alone at the right.
-`touch-min` high. In a tree (a list where a row can expand, as on `/`) every
+`touch-min` high. In a tree (a list where a row can expand) every
 row keeps the toggle's room, each level indents `space-xl`, and at the top
 level the toggle's glyph sits at the gutter. In a flat list (search results)
 there is no toggle and the type icon sits at the gutter. The list says which it is. In a tree,
@@ -292,7 +292,7 @@ row opens it. Each part fills on its own, the row's full height. The lit
 tree. On `/search` the matched parts of its name are marked with
 bold, as in an item row.
 
-**Tree item row** (`TreeItemRow`). On `/` and in the location pane, an open
+**Tree item row** (`TreeItemRow`). In the location pane, an open
 location lists the items kept directly in it after the locations inside it,
 one level deeper. The row is a location row's shape: the fold area with nothing to fold,
 the item's photo at 20px (or, with none, a `point-filled` dot in
@@ -359,13 +359,14 @@ by side, over the rows. A row's text starts at the gutter and its fill reaches
 `space-md` past it on both sides, with `radius-md` and no hairline. Rows stop
 at `list-max`. An empty section is left out, unless its action is the only
 way to add to it: then the action is its one row and the header has none. The
-one list of a List page has no header, since the page title names it. In a
-sheet, the location pane and on a print page the rows are bare: they keep
+one list of a List page has no header, since the page title names it. Inside
+a sheet or a section, rows start at its edge in the same way. In a sheet's own rows, the location pane and on a print page the rows are bare: they keep
 the place's own edges, with hairlines between them, but for the pane's.
 
 **Section** (`Section`). A named part of a page that holds something other
 than rows: a `text-heading` noun, its count in words and any controls for
-the whole section, side by side, over its content.
+the whole section, side by side, over its content. A title that names a place
+opens its page.
 
 **Button row** (`ButtonRow`). Buttons side by side under what they act on,
 wrapping, `space-sm` apart. Slim ones are for one part of a page: 32px high
@@ -376,7 +377,8 @@ ones starts at the edge of the text above.
 as its photos: up to three for a location, the first filling two thirds, and
 one for an item, cropped to the tile's shape at `radius-photo`; with none,
 its icon on `fill`. Under them the name at `text-body-strong`, which wraps,
-and a line of `text-small` words: a location's count, an item's status and,
+and a line of `text-small` words: a location's count, on the home page with its
+code from 48em, an item's status and,
 in "Everything inside", where it is. The whole tile
 opens the thing. Two to a line on a phone; from 48em as many as fit at 184px
 or more and 4 by 3, or on the home page 216px and 3 by 2.
@@ -397,6 +399,12 @@ photo, and under it a field, "Add item". Enter adds, clears and keeps focus.
 Pasting more than one line swaps the field for a multi-line one, one name to a
 line, with "Add {n} items" and "Cancel" under it. A likely duplicate appears
 as a `DuplicateSuggestion` under the field and never blocks Enter.
+
+**Out strip** (`OutStrip`, holding `OutRow`). The home page's reminder of what
+is out: rows on one `fill` panel, each the item's photo at 48px, its name at
+650, and under it "Out", or "Out with {name}", since when and from where, the
+nearest place first. "Put back", a slim button on `surface`, sits beside the
+words, or at the row's end on a phone; the row goes at once.
 
 **Lives in** (`LivesIn`). Where a thing is kept, as a thing of its own: the
 heading "Lives in", then one link holding the location's picture (64px, or
@@ -438,7 +446,8 @@ brings the bar back.
 every page. On its line, `space-md` apart and wrapping: its status, then its
 counts or category, then its code. Under it, `space-md` below, one row of
 controls that act on the thing named: the strong button first, then the
-default ones, then More. No eyebrow, no path, no summary: where a thing is
+default ones, then More. On the home page its one button is slim and sits on
+the name's line. No eyebrow, no path, no summary: where a thing is
 and what is known of it are further down the page. It scrolls with the page
 and sets the document title.
 

@@ -86,6 +86,7 @@ def test_a_tile_shows_the_location_then_what_is_in_it_at_any_depth(signed_in: Te
     assert _tile(signed_in, garage) == [loose, *deep]
     own = _set_photo(signed_in, garage)["photo_url"]
     assert _tile(signed_in, garage) == [own, loose, deep[0]]
+    assert signed_in.get(f"/api/locations/{garage}").json()["direct_photo_urls"] == [loose]
     assert _tile(signed_in, cables) == deep
 
 

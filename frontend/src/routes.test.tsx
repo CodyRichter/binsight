@@ -203,15 +203,6 @@ test("signing out sends the page to the Gate, ready to return to it", async () =
 
 const added = { id: "e1", at: "2026-11-16T12:00:00Z", actor: "app", action: "item.created" };
 
-test("/ shows the sites as a tree under Locations", async () => {
-  stubPaths({ "/api/locations": { locations: [site, bin] } });
-  renderRoutes(routes, "/");
-  expect(await screen.findByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  expect(screen.getByText("1 site")).toBeVisible();
-  await userEvent.click(screen.getByRole("button", { name: "Expand Home" }));
-  expect(screen.getByRole("link", { name: "Cables" })).toBeVisible();
-});
-
 test("/locations/{id} shows the location's items", async () => {
   stubPaths({
     "/api/locations": { locations: [site, bin] },

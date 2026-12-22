@@ -92,6 +92,7 @@ def all_locations(session: Session) -> list[Location]:
             photo_url=pictures.photos.get(row.id),
             picture_url=pictures.of(row.id),
             tile_photo_urls=list(islice(_tile_photos(row, children, pictures), TILE_PHOTOS)),
+            direct_photo_urls=pictures.items.get(row.id, [])[:TILE_PHOTOS],
             deleted_at=row.deleted_at,
         )
         for row in rows

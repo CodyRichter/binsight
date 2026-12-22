@@ -40,6 +40,18 @@
   outline: none;
 }
 
+.title > h1 > a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .title > h1 > a:hover {
+    text-decoration: underline;
+  }
+}
+
 .count {
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);

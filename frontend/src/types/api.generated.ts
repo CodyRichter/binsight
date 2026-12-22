@@ -1792,6 +1792,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
         };
@@ -1835,6 +1837,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1867,6 +1871,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1907,6 +1913,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1944,6 +1952,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1976,6 +1986,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2016,6 +2028,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2048,6 +2062,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2101,6 +2117,8 @@ export interface components {
             picture_url: string | null;
             /** Tile Photo Urls */
             tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
