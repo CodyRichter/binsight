@@ -32,6 +32,6 @@ npm run e2e -- e2e/search.spec.ts     # browser tests, one file
 npm run e2e:container                 # all of them, against the container image
 ```
 
-The browser tests start their own backend with an empty home. The first time,
-install their browser with `npx playwright install chromium`. The container
-tests need Docker.
+The browser tests start their own backend with an empty home, and can run
+beside `npm run dev`. The first time, install their browser with
+`npx playwright install chromium`. The container tests need Docker.
