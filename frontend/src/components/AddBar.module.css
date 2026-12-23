@@ -5,41 +5,19 @@
   gap: var(--bs-space-sm);
 }
 
-/* The accent underline is the bottom border itself so control-border never sits beneath it. */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--bs-space-sm);
-  min-height: var(--bs-bar-height);
+  min-height: calc(var(--bs-touch-min) + 2 * var(--bs-space-xs));
   padding: 0 var(--bs-space-xs) 0 var(--bs-space-md);
-  border-width: 1.5px 1.5px 4px;
-  border-style: solid;
-  border-color: var(--bs-control-border) var(--bs-control-border) var(--bs-accent);
+  border: 1.5px solid var(--bs-control-border);
   border-radius: var(--bs-radius-md);
   background: var(--bs-surface);
 }
 
-.bar :global(.mantine-ActionIcon-root),
-.bar :global(.mantine-Button-root) {
-  position: relative;
-  overflow: visible;
-}
-
-/* Drawn at the bar's control height; the tap area grows back to touch-min. */
-.bar :global(.mantine-Button-root)::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
-}
-
-.bar :global(.mantine-ActionIcon-root)::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-}
-
 .bar:has(.input:focus, .several :focus) {
-  border-color: var(--bs-focus) var(--bs-focus) var(--bs-accent);
+  border-color: var(--bs-focus);
 }
 
 .bar:has(.input:focus-visible, .several :focus-visible) {
@@ -113,12 +91,12 @@
 }
 
 .destination:active {
-  background: var(--bs-hover);
+  background: var(--bs-fill);
 }
 
 @media (hover: hover) {
   .destination:hover {
-    background: var(--bs-hover);
+    background: var(--bs-fill);
   }
 }
 

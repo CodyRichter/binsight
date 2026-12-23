@@ -12,11 +12,7 @@ async function locationNames(request: APIRequestContext): Promise<string[]> {
 test("everything downloads as one zip from settings", async ({ page }) => {
   await openAtPhoneWidth(page, "/settings");
   const downloading = page.waitForEvent("download");
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: "Export everything" })
-    .getByRole("link", { name: "Download" })
-    .click();
+  await page.getByRole("link", { name: "Export everything" }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toMatch(/^binsight-export-\d{4}-\d{2}-\d{2}\.zip$/);
   const zip = await page.request.get("/api/export");

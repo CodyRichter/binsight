@@ -1,7 +1,6 @@
 import { ActionIcon, Button, Input } from "@mantine/core";
 import { IconArrowLeft, IconPlus, IconScan, IconSearch, IconX } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
-import { barControl, barIconVars } from "./barControls";
 import classes from "./TopBar.module.css";
 
 interface TopBarProps {
@@ -12,17 +11,6 @@ interface TopBarProps {
   onScan?: () => void;
   onAdd?: () => void;
 }
-
-const barButtonVars = () => ({
-  root: {
-    "--button-height": barControl,
-    "--button-padding-x": "var(--bs-space-lg)",
-    "--button-fz": "var(--mantine-font-size-md)",
-  },
-});
-const barInputVars = () => ({
-  wrapper: { "--input-height": barControl, "--input-fz": "var(--mantine-font-size-md)" },
-});
 
 export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }: TopBarProps) {
   const field = useRef<HTMLInputElement>(null);
@@ -37,14 +25,14 @@ export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }:
     search.onChange("");
   };
   const clear = search.query && (
-    <ActionIcon aria-label="Clear search" vars={barIconVars} onClick={clearSearch}>
+    <ActionIcon aria-label="Clear search" onClick={clearSearch}>
       <IconX aria-hidden size={20} />
     </ActionIcon>
   );
   return (
     <div className={classes.bar}>
       {onBack && (
-        <ActionIcon aria-label="Back" vars={barIconVars} onClick={onBack}>
+        <ActionIcon aria-label="Back" onClick={onBack}>
           <IconArrowLeft aria-hidden />
         </ActionIcon>
       )}
@@ -64,7 +52,6 @@ export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }:
           placeholder="Search"
           ref={field}
           defaultValue={search.query}
-          vars={barInputVars}
           // Typing moves to the results page, which mounts a new frame; this keeps the cursor there.
           autoFocus={autoFocusSearch}
           onChange={(event) => search.onChange(event.currentTarget.value)}
@@ -76,29 +63,19 @@ export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }:
       {wide ? (
         <>
           {onScan && (
-            <Button
-              variant="quiet"
-              leftSection={<IconScan aria-hidden />}
-              vars={barButtonVars}
-              onClick={onScan}
-            >
+            <Button variant="quiet" leftSection={<IconScan aria-hidden />} onClick={onScan}>
               Scan
             </Button>
           )}
           {onAdd && (
-            <Button
-              variant="primary"
-              leftSection={<IconPlus aria-hidden />}
-              vars={barButtonVars}
-              onClick={onAdd}
-            >
+            <Button variant="accent" leftSection={<IconPlus aria-hidden />} onClick={onAdd}>
               Add
             </Button>
           )}
         </>
       ) : (
         onScan && (
-          <ActionIcon aria-label="Scan" vars={barIconVars} onClick={onScan}>
+          <ActionIcon aria-label="Scan" onClick={onScan}>
             <IconScan aria-hidden />
           </ActionIcon>
         )

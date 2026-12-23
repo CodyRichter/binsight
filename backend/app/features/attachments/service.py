@@ -10,11 +10,15 @@ from app.core.identifiers import new_identifier
 from app.core.settings import Settings
 from app.core.stored_files import remove_after_commit
 from app.core.table_rows import ExportTables, table_rows
+from app.features.attachments.location_pictures import LocationPictures as LocationPictures
+from app.features.attachments.location_pictures import location_pictures as location_pictures
 from app.features.attachments.schemas import (
     Attachment as Attachment,
 )  # re-exported: items and locations reach attachments only through this file
 from app.features.attachments.schemas import FileOnDisk as FileOnDisk
 from app.features.attachments.schemas import StoredFile as StoredFile
+from app.features.attachments.sizing import PhotoWidth as PhotoWidth
+from app.features.attachments.sizing import sized_paths, sized_photo
 from app.features.attachments.storing import MAX_FILE_BYTES as MAX_FILE_BYTES
 from app.features.attachments.storing import MAX_PHOTO_BYTES as MAX_PHOTO_BYTES
 from app.features.attachments.storing import copied_photo as copied_photo
@@ -242,28 +246,24 @@ def location_photo_url(session: Session, location_id: str) -> str | None:
     return f"/api/attachments/{photo}/file" if photo else None
 
 
-def location_photo_urls(session: Session) -> dict[str, str]:
-    """The address of each location's photo, by location, for those that have one."""
-    query = select(models.Attachment.location_id, models.Attachment.id).where(
-        models.Attachment.location_id.is_not(None)
-    )
-    return {
-        location_id: f"/api/attachments/{photo_id}/file"
-        for location_id, photo_id in session.execute(query)
-        if location_id is not None
-    }
-
-
 def attachment_file(
-    session: Session, settings: Settings, attachment_id: str, visitor: bool
+    session: Session,
+    settings: Settings,
+    attachment_id: str,
+    visitor: bool,
+    width: PhotoWidth | None = None,
 ) -> FileOnDisk:
-    """Where a photo's or file's bytes are on disk; a visitor is refused anything but a photo."""
+    """Where a photo or file is on disk, a photo at most `width` wide; visitors get photos only."""
     attachment = _get(session, attachment_id)
     if attachment.path is None or attachment.content_type is None:
         raise _not_found()
     if visitor and attachment.kind != AttachmentKind.photo:
         raise AppError(401, "not_signed_in", "Sign in to see this file.")
     path = settings.data_directory / attachment.path
+    if width is not None:
+        if attachment.kind != AttachmentKind.photo:
+            raise AppError(422, "not_a_photo", "Only a photo is served in other widths.")
+        path = sized_photo(settings, attachment.id, path, width)
     return FileOnDisk(path, attachment.content_type, attachment.filename)
 
 
@@ -272,7 +272,11 @@ def forget_attachment(session: Session, settings: Settings, attachment_id: str) 
     attachment = _get(session, attachment_id)
     session.delete(attachment)
     if attachment.path is not None:
-        remove_after_commit(session, settings.data_directory / attachment.path)
+        for path in [
+            settings.data_directory / attachment.path,
+            *sized_paths(settings, attachment.id),
+        ]:
+            remove_after_commit(session, path)
 
 
 def export_tables(session: Session) -> ExportTables:

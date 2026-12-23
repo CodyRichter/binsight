@@ -23,7 +23,7 @@ endpoint does not set them by accident. Terms are from the
 - Every other path returns the frontend
   ([decision 0008](decisions/0008-frontend-served-by-backend.md)).
 - Paths use plural nouns in kebab-case: `/api/locations`,
-  `/api/saved-searches`.
+  `/api/items`.
 - A path's first segment is the feature that owns it. `/api/health` is the
   one exception: it belongs to `app/core/`, needs no sign-in, and is what
   the container's health check calls.
@@ -35,7 +35,7 @@ endpoint does not set them by accident. Terms are from the
 
   | Group   | Routes                                                       |
   | ------- | ------------------------------------------------------------ |
-  | Anyone  | Reading the home: locations, items, labels, search, views, saved searches, contents sheets, photos; `/api/health` and `auth`'s `get_auth_status`, `create_first_admin`, `sign_in`, `sign_out`; `send_upload`, whose unguessable address is its permission. |
+  | Anyone  | Reading the home: locations, items, labels, search, views, contents sheets, photos; `/api/health` and `auth`'s `get_auth_status`, `create_first_admin`, `sign_in`, `sign_out`; `send_upload`, whose unguessable address is its permission. |
   | Viewer  | Private details: `list_item_attachments`' files, `get_attachment_file` for a file, `get_insurance_list`, `list_history`; and `change_own_password`. |
   | Editor  | Every change to the home, undo included; `print_label`, which uses up a label. |
   | Admin   | Accounts, MCP credentials, backups, `export_everything`, `import_items`, `set_print_address`. |
@@ -126,11 +126,8 @@ One shape for every error:
   entry left it as, or `undo_not_supported` for an action undo does not
   cover yet. It covers adding items, changing an item's name, quantity,
   category, tags or details, moving an item or a location, deleting or restoring an item,
-  marking an item missing or found, changing its status, lending and
-  returning it, linking items and removing a link, renaming, deleting, merging, restoring and reordering a
-  location, and saving, renaming, pinning, unpinning and deleting a saved
-  search; undoing a removed link is refused with `changed_since` once the
-  same link has been made again; undoing a location's move is refused with `changed_since` when its
+  changing its status, and renaming, deleting, merging, restoring and
+  reordering a location; undoing a location's move is refused with `changed_since` when its
   old parent has since been moved inside it, and any other change to an
   item or location that has since been deleted is refused with
   `changed_since`.
@@ -152,37 +149,21 @@ One shape for every error:
   takes `into`, folds the item into that one and deletes it, answering with
   the item merged into; merging an item into itself is refused with 409
   `same_item`, and either being deleted with 409 `item_deleted`.
-- `POST /api/items/{id}/mark-missing` is refused with 409
-  `already_missing`, and `POST /api/items/{id}/mark-found`, which takes the
-  `location_id` where it turned up, with 409 `not_missing`.
-- `POST /api/items/{id}/status` sets `in_place`, `in_use`, `sold`,
-  `given_away` or `thrown_away`. It is refused with 409 `status_unchanged`
-  for the status the item already has, and `use_mark_found` for a missing
-  item put back in place, since found asks where it turned up. `POST
-  /api/items/{id}/lend` takes `lent_to`, a name; lending again changes the
-  name. `POST /api/items/{id}/return` is refused with 409 `not_lent`.
-  Lending or marking missing an archived item is refused with 409
-  `item_archived`. `GET /api/items/lent-to-names` lists the names lent to
-  before, most recent first.
 - Bulk edit: `POST /api/items/bulk/move` (`location_id`),
   `/api/items/bulk/tag` (`tag`, added to each item's tags),
   `/api/items/bulk/category` (`category`, null to clear),
-  `/api/items/bulk/status` (`status`, as for one item),
-  `/api/items/bulk/lend` (`lent_to`) and `/api/items/bulk/delete` each take
+  `/api/items/bulk/status` and `/api/items/bulk/delete` each take
   `item_ids`, 1 to 500, and answer with `items`, only those changed, and one
   `history_entry_id` that undoes the batch. An unknown or deleted item
   refuses the whole batch. Items already so are left out; when none would
   change it is refused with 409 `already_there`, `already_tagged`,
-  `category_unchanged` or `status_unchanged` (for lending, every item
-  already lent to that name). A missing item put back in place is refused
-  with `use_mark_found`, and lending an archived item with `item_archived`.
-- `POST /api/items/{id}/links` takes `other_item_id` and `kind`
-  (`belongs_with`, or `part_of` when this item is the part), and is refused
-  with 422 `same_item` or `part_cycle`, or 409 `already_linked`. `GET
-  /api/items/{id}/links` lists the linked items with each link's `kind`
-  from this item's side: `belongs_with`, `part_of`, or `part` when the
-  linked item is part of this one. `DELETE /api/item-links/{id}` removes a
-  link.
+  `category_unchanged` or `status_unchanged`.
+- `POST /api/items/bulk/status` is the one way to change a status, for one
+  item or many. It takes `status` (any of them) and, for `out`, an optional
+  `out_with`, a name. In place of `item_ids` it takes `location_id` to take
+  or put back everything in that location, only with `out` or `in_place`,
+  as the data model describes. Taking an archived item or marking it missing
+  is refused with 409 `item_archived`.
 - `GET /api/search` takes `query` and the filters `location_id` (that
   location and everything inside it), `category` (a name, ignoring case),
   `tag`, `status` and `warranty` (`active`, `ending_soon` within 30 days,
@@ -192,12 +173,6 @@ One shape for every error:
 - `GET /api/views` lists the built-in views with their counts, and `GET
   /api/views/{view}` one view's items. An unknown view is 422. Dates count from the server's day
   in UTC.
-- `POST /api/saved-searches` keeps a search (`name`, `query` and the
-  filters); `PATCH /api/saved-searches/{id}` changes `name` or `pinned`,
-  refused with 409 `nothing_changed` when neither would change; `DELETE`
-  removes it. `GET /api/saved-searches/{id}/results` runs it. Each saved
-  search carries `count`, what it finds now. Over MCP,
-  `delete_saved_search` goes through the confirmation step.
 - `PATCH /api/locations/{id}` changes `name` or `summary`; a `summary`
   given as `null` or empty is cleared, and `name` cannot be cleared.
   `DELETE /api/locations/{id}` deletes a location, refused with 409
@@ -220,7 +195,7 @@ One shape for every error:
   `location_deleted`. Over MCP, `delete_location` and `merge_location` go
   through the confirmation step.
 - A move is refused with 409 `already_there` when the thing is already in
-  that location, `move_into_itself` when a location would go into itself
+  that location (an item that is out or missing is not), `move_into_itself` when a location would go into itself
   or anything inside it, and `site_cannot_move` for a site.
 - A photo is uploaded as `multipart/form-data` with one `photo` part,
   JPEG, PNG or WebP, at most 20 MB; anything else is refused with 422
@@ -236,9 +211,11 @@ One shape for every error:
   `POST` or `DELETE /api/locations/{id}/photo`, a new one replacing the
   old. `GET /api/attachments/{id}/file` serves a photo or file inline
   with its own type and filename; a web link has no file, so it is 404
-  `attachment_not_found`.
+  `attachment_not_found`. `?width=160`, `640` or `1280` serves a photo at
+  most that wide, and anything but a photo is refused with 422
+  `not_a_photo` ([decision 0031](decisions/0031-photo-sizes.md)).
 - `GET /api/export` answers with a zip, `binsight-export-{date}.zip`:
-  `binsight.json` (a `format_version`, now 1, and every stored row of the
+  `binsight.json` (a `format_version`, now 2, and every stored row of the
   home's tables, history included), `items.csv` in the import's columns
   (leaving out items never named, which only `binsight.json` holds, since
   the import would refuse them), `locations.csv`, and every photo and file at its stored path. It is
@@ -248,8 +225,8 @@ One shape for every error:
   in any order, are `name` (the only one required), `quantity`, `location`,
   `category`, `tags` (separated by `;`), `notes`, `brand`, `model`,
   `serial_number`, `purchase_date`, `price` (such as `12.50`),
-  `order_link`, `warranty_ends`, `return_ends`, `status` and `lent_to`;
-  any other column refuses the file. `location` is a path such as
+  `order_link`, `warranty_ends`, `status` and `out_with`; any other column
+  refuses the file. `location` is a path such as
   `Garage > Shelf 3 > Bin 7`: each step matches by name under the one
   before, ignoring case, or by a location code; missing steps are made,
   a new top level as a site and the rest as bins; an empty one is the
@@ -282,7 +259,7 @@ One shape for every error:
 ## MCP tools
 
 - Named `verb_noun` in `snake_case`: `search_home`, `move_item`,
-  `mark_item_missing`.
+  `change_items_status`.
 - One tool per user action, calling the same service function as its route.
 - Every route has an operation name in the same `verb_noun` form, and the
   tool for that action has the same name. The parity test compares the two
@@ -307,9 +284,11 @@ One shape for every error:
   otherwise the call is refused with 409 `confirmation_invalid` or
   `confirmation_expired`. `delete_item` is one of these, as are
   `delete_location`, `merge_location` and `merge_item`, and the bulk edits,
-  `move_items`, `tag_items`, `change_items_category`,
-  `change_items_status`, `lend_items` and `delete_items`; the app has no
-  confirmation step, since its delete offers Undo. So are
+  `move_items`, `tag_items`, `change_items_category` and `delete_items`; the
+  app has no confirmation step, since its delete offers Undo.
+  `change_items_status` asks first only to retire items (`sold`,
+  `given_away`, `thrown_away`); taking, putting back and marking missing act
+  at once ([decision 0029](decisions/0029-out-take-and-put-back.md)). So are
   `remove_item_attachment` and `remove_location_photo`, and `import_items`,
   whose token is tied to the CSV text's hash.
   Adding several items is not one of these: it only creates, and one undo

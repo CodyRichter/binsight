@@ -8,7 +8,7 @@ test("a serial number set on the item's page finds it in search", async ({ page 
   const serial = uniqueName("SN").replace(/\s/g, "");
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, name, ids.bin)}`);
   await page.getByRole("button", { name: "Add detail" }).click();
-  await page.getByRole("menuitem", { name: "Serial number" }).click();
+  await page.getByRole("button", { name: "Serial number", exact: true }).click();
   const field = page.getByRole("textbox", { name: "Serial number" });
   await field.fill(serial);
   await field.press("Enter");
@@ -17,19 +17,21 @@ test("a serial number set on the item's page finds it in search", async ({ page 
   await expect(page.getByRole("link", { name })).toBeVisible();
 });
 
-test("a category made on one item is picked from the sheet on another", async ({ page }) => {
+test("a category made on one item is offered on another", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   const category = uniqueName("Tools");
   const first = await addItem(page.request, uniqueName("Drill"), ids.bin);
   const second = await addItem(page.request, uniqueName("Saw"), ids.bin);
   await openAtPhoneWidth(page, `/items/${first}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
   await sheet.getByRole("textbox", { name: "Category" }).fill(category);
   await sheet.getByRole("button", { name: `Make "${category}"` }).click();
-  await expect(page.getByRole("button", { name: `Category: ${category}` })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
   await page.goto(`/items/${second}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   await page
     .getByRole("dialog", { name: "Category" })
     .getByRole("button", { name: category, exact: true })
@@ -42,7 +44,8 @@ test("a tag is added and removed, and Undo brings it back", async ({ page }) => 
   const { ids } = await siteRoomBin(page.request);
   const tag = uniqueName("usb").toLowerCase().replace(/\s/g, "-");
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, uniqueName("Hub"), ids.bin)}`);
-  await page.getByRole("button", { name: "Add tag" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Tag", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Add tag" });
   await sheet.getByRole("textbox", { name: "Tag" }).fill(tag);
   await sheet.getByRole("button", { name: "Add", exact: true }).click();
@@ -61,8 +64,8 @@ test("a warranty date is still there after a reload", async ({ page }) => {
     `/items/${await addItem(page.request, uniqueName("Kettle"), ids.bin)}`,
   );
   await page.getByRole("button", { name: "Add detail" }).click();
-  await page.getByRole("menuitem", { name: "Warranty ends" }).click();
-  const field = page.getByLabel("Warranty ends");
+  await page.getByRole("button", { name: "Warranty ends", exact: true }).click();
+  const field = page.getByRole("textbox", { name: "Warranty ends" });
   await field.fill("2027-03-01");
   await field.press("Enter");
   await expect(page.getByRole("status")).toContainText("Changed warranty ends");
@@ -81,14 +84,14 @@ test("Details lists only filled details, and one added but left empty goes away"
   );
   await expect(page.getByRole("button", { name: /^Brand:/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Add detail" }).click();
-  await page.getByRole("menuitem", { name: "Brand" }).click();
+  await page.getByRole("button", { name: "Brand", exact: true }).click();
   const field = page.getByRole("textbox", { name: "Brand" });
   await expect(field).toBeFocused();
   await field.press("Escape");
   await expect(page.getByRole("textbox", { name: "Brand" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Brand:/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Add detail" }).click();
-  await expect(page.getByRole("menuitem", { name: "Brand" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Brand", exact: true })).toBeVisible();
 });
 
 test("a detail cleared keeps its row until the page is opened again", async ({ page }) => {

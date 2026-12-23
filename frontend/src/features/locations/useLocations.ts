@@ -20,6 +20,11 @@ export function useLocationTree(enabled = true) {
   });
 }
 
+/** The location with this identifier, once the tree is read. */
+export function useKnownLocation(id: string | null): Location | undefined {
+  return useLocationTree(id !== null).data?.find((location) => location.id === id);
+}
+
 async function readLocation(id: string, signal: AbortSignal): Promise<Location | null> {
   try {
     return await api.get<Location>(`/api/locations/${encodeURIComponent(id)}`, signal);

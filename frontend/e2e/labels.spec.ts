@@ -9,17 +9,17 @@ async function expectTitle(page: Page, name: string, code: string) {
   await expect(header.getByText(code, { exact: true })).toBeVisible();
 }
 
-test("a label opens its bin at its code, with the path, items and quick add in view", async ({
+test("a label opens its bin at its code, with where it is, its items and quick add in view on a small phone", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await addItem(page.request, "HDMI cable", ids.bin);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 375, height: 667 });
   await page.goto(`/l/${ids.bin}`);
   await expect(page).toHaveURL(`/locations/${ids.bin}`);
   await expectTitle(page, names.bin, ids.bin);
-  await expect(page.getByRole("navigation", { name: "Path" })).toHaveText(
-    `${names.site}${names.room}`,
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
+    `${names.room}${names.site}`,
   );
   await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Add an item" })).toBeInViewport({ ratio: 1 });
@@ -39,13 +39,10 @@ test("an unknown code says nothing is there", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Show all locations" })).toBeVisible();
 });
 
-test("tapping the code beside a location's name shows its label, which downloads as its code", async ({
-  page,
-}) => {
+test("Label shows a location's label, which downloads as its code", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
-  await expect(page.getByRole("button", { name: "Label", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: `Label ${ids.bin}` }).click();
+  await page.getByRole("button", { name: "Label", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Label" });
   await expect(sheet.getByRole("img", { name: `Label ${ids.bin}` })).toBeVisible();
   // No print address is set, so Download is the only way to print.

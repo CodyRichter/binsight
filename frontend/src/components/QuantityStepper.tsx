@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import classes from "./QuantityStepper.module.css";
 
 interface QuantityStepperProps {
+  /** Filled, with the word "Quantity" before it, as one of a page's controls. */
+  named?: boolean;
   value: number;
   onChange: (quantity: number) => void;
 }
 
-export function QuantityStepper({ value, onChange }: QuantityStepperProps) {
+export function QuantityStepper({ named, value, onChange }: QuantityStepperProps) {
   const [typing, setTyping] = useState(false);
   const [digits, setDigits] = useState(String(value).length);
   const numberRef = useRef<HTMLButtonElement>(null);
@@ -47,7 +49,12 @@ export function QuantityStepper({ value, onChange }: QuantityStepperProps) {
   }
 
   return (
-    <span className={classes.stepper}>
+    <span className={classes.stepper} data-named={named || undefined}>
+      {named && (
+        <span aria-hidden className={classes.word}>
+          Quantity
+        </span>
+      )}
       <button
         type="button"
         className={classes.step}

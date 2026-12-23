@@ -18,8 +18,8 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0008 | [The frontend is a client-only app served by the backend](0008-frontend-served-by-backend.md) | Accepted |
 | 0009 | [One transaction per action, with history recorded inside it](0009-transactions-and-history.md) | Accepted |
 | 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted |
-| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027 |
-| 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 |
+| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027 and 0032 |
+| 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 and 0032 |
 | 0013 | [The backend is built through the five flows before the frontend is wired](0013-backend-first.md) | Replaced by 0014 |
 | 0014 | [Each backend phase is followed by its frontend phase](0014-paired-phases.md) | Accepted, amended by 0015 |
 | 0015 | [A template's specimen is deleted when its real page lands](0015-specimens-end-with-their-page.md) | Accepted |
@@ -30,9 +30,13 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0020 | [Location contents are not checked](0020-no-checks.md) | Accepted |
 | 0021 | [A location is known by its code](0021-location-codes.md) | Accepted |
 | 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted |
-| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027 and 0028 |
+| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028 and 0032 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted |
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted |
-| 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted |
-| 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted |
+| 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
+| 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
+| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted |
+| 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
+| 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
+| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted |

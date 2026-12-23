@@ -9,7 +9,7 @@ import {
   useMantineColorScheme,
   type MantineColorScheme,
 } from "@mantine/core";
-import { CodeChip } from "@/components/CodeChip";
+import { LocationCode } from "@/components/LocationCode";
 import { Specimen } from "./Specimen";
 import { colorTokens, type ColorToken } from "@/lib/theme/tokens";
 
@@ -45,8 +45,7 @@ export function TokensSpecimen() {
           Added 3 weeks ago
         </Text>
         <Group gap="md">
-          <CodeChip code="K7Q-4MZ" />
-          <CodeChip code="K7Q-4MZ" large />
+          <LocationCode code="K7Q-4MZ" />
         </Group>
       </Stack>
     </Specimen>

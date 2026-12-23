@@ -1,4 +1,4 @@
-import { createContext, type ComponentType } from "react";
+import { createContext, type ComponentType, type ReactNode } from "react";
 import type { components } from "@/types/api.generated";
 import type { NavSection } from "./navigation";
 
@@ -13,27 +13,29 @@ export interface AddSheetProps {
   name?: string;
 }
 
-export interface MoveSheetProps {
+export interface MoveQuestionProps {
+  /** The button that asks, which it opens under; without one it opens in a sheet. */
+  target?: ReactNode;
   opened: boolean;
   onClose: () => void;
   /** Where the thing is now, which is left out of the choices; null for the inbox. */
   currentId: string | null;
   /** A location being moved: it and everything inside it are left out too. */
   movingId?: string;
-  /** The sheet's title; "Move to" when left out. */
+  /** Its title; "Move to" when left out. */
   title?: string;
-  /** Offers where the thing is now first, as "Where it was", for an item found again. */
-  offerCurrent?: boolean;
   onPick: (place: Location) => void;
 }
 
-/** What the app's features add to every frame: the sheets, the location pane, and the navigation's counts. */
+/** What the app's features add to every frame: the sheets, the locations, and the navigation's counts. */
 export interface FrameAdditions {
   AddSheet?: ComponentType<AddSheetProps>;
-  MoveSheet?: ComponentType<MoveSheetProps>;
-  /** The location tree beside a page on a wide screen, with the location given lit. */
-  LocationPane?: ComponentType<{ current: string; currentItem?: string }>;
+  MoveQuestion?: ComponentType<MoveQuestionProps>;
+  /** The location tree beside a page on a wide screen, with the location given lit, or none. */
+  LocationPane?: ComponentType<{ current: string | null; currentItem?: string }>;
   useInboxCount: () => number | undefined;
+  /** The location with this identifier, once the home's locations are read. */
+  useKnownLocation: (id: string | null) => Location | undefined;
   /** The navigation's Views section, given the view showing and whether /views is. */
   useViewsSection: (currentView: string | undefined, onViews: boolean) => NavSection | undefined;
 }
@@ -41,5 +43,6 @@ export interface FrameAdditions {
 // The frame lives in components, which cannot reach features, so routes.tsx provides these.
 export const FrameAdditionsContext = createContext<FrameAdditions>({
   useInboxCount: () => undefined,
+  useKnownLocation: () => undefined,
   useViewsSection: () => undefined,
 });

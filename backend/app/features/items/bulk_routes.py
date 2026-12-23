@@ -9,7 +9,6 @@ from app.features.items.bulk_schemas import (
     ItemsCategory,
     ItemsChanged,
     ItemsDelete,
-    ItemsLend,
     ItemsMove,
     ItemsStatus,
     ItemsTag,
@@ -40,11 +39,6 @@ def change_items_category(
 @router.post("/status", operation_id="change_items_status", responses=refusals(404, 409, 422))
 def change_items_status(body: ItemsStatus, session: WriteSession, actor: AppActor) -> ItemsChanged:
     return service.change_items_status(session, body, actor, clock.now())
-
-
-@router.post("/lend", operation_id="lend_items", responses=refusals(404, 409, 422))
-def lend_items(body: ItemsLend, session: WriteSession, actor: AppActor) -> ItemsChanged:
-    return service.lend_items(session, body, actor, clock.now())
 
 
 @router.post("/delete", operation_id="delete_items", responses=refusals(404, 409, 422))

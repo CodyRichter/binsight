@@ -127,20 +127,8 @@ def test_giving_many_items_a_status_and_undoing_it(
     assert _refusal(signed_in, "status", body) == (409, "status_unchanged")
 
 
-def test_a_missing_item_can_t_be_put_back_in_place_in_bulk(
-    signed_in: TestClient, home: AcceptanceHome
-) -> None:
-    signed_in.post(f"/api/items/{home.hdmi_cable}/mark-missing")
-    signed_in.post(f"/api/items/{home.usb_c_charger}/status", json={"status": "in_use"})
-    body = {"item_ids": _both(home), "status": "in_place"}
-    assert _refusal(signed_in, "status", body) == (409, "use_mark_found")
-    assert _item(signed_in, home.usb_c_charger)["status"] == "in_use"
-
-
 @pytest.mark.usefixtures("home")
-def test_lending_is_not_a_bulk_status_and_a_batch_has_limits(signed_in: TestClient) -> None:
-    lent = signed_in.post(f"{BULK}/status", json={"item_ids": ["a"], "status": "lent_out"})
-    assert lent.status_code == 422
+def test_a_batch_has_limits(signed_in: TestClient) -> None:
     empty = signed_in.post(f"{BULK}/tag", json={"item_ids": [], "tag": "av"})
     assert empty.status_code == 422
     many = signed_in.post(
@@ -175,31 +163,3 @@ def test_a_deleted_item_refuses_the_whole_delete(
     signed_in.delete(f"/api/items/{home.hdmi_cable}")
     assert _refusal(signed_in, "delete", {"item_ids": _both(home)}) == (409, "item_deleted")
     assert _item(signed_in, home.usb_c_charger)["deleted_at"] is None
-
-
-def test_lending_many_items_to_one_person_and_undoing_it(
-    signed_in: TestClient, home: AcceptanceHome
-) -> None:
-    lent = signed_in.post(f"{BULK}/lend", json={"item_ids": _both(home), "lent_to": "Dana"}).json()
-    assert [(item["status"], item["lent_to"]) for item in lent["items"]] == [
-        ("lent_out", "Dana"),
-        ("lent_out", "Dana"),
-    ]
-    assert _item(signed_in, home.hdmi_cable)["home_location_id"] == home.cables
-    _undo(signed_in, lent)
-    assert _item(signed_in, home.hdmi_cable)["status"] == "in_place"
-    assert _item(signed_in, home.usb_c_charger)["lent_to"] is None
-
-
-def test_items_already_lent_to_them_are_left_out_and_archived_ones_refused(
-    signed_in: TestClient, home: AcceptanceHome
-) -> None:
-    signed_in.post(f"/api/items/{home.hdmi_cable}/lend", json={"lent_to": "Dana"})
-    lent = signed_in.post(f"{BULK}/lend", json={"item_ids": _both(home), "lent_to": "Dana"}).json()
-    assert [item["id"] for item in lent["items"]] == [home.usb_c_charger]
-    body = {"item_ids": _both(home), "lent_to": "Dana"}
-    assert _refusal(signed_in, "lend", body) == (409, "status_unchanged")
-    signed_in.post(f"/api/items/{home.hdmi_cable}/status", json={"status": "sold"})
-    body = {"item_ids": _both(home), "lent_to": "Sam"}
-    assert _refusal(signed_in, "lend", body) == (409, "item_archived")
-    assert _item(signed_in, home.usb_c_charger)["lent_to"] == "Dana"

@@ -1,16 +1,28 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Enum, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, ColumnElement, Enum, ForeignKey, select
+from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from app.models.base import Model
+from app.models.items import ARCHIVED, Item
 
 
 class AttachmentKind(StrEnum):
     photo = "photo"
     file = "file"
     link = "link"
+
+
+def _of_kept_item(
+    field: Mapped[str | None], item_id: Mapped[str | None]
+) -> ColumnElement[str | None]:
+    return (
+        select(field)
+        .where(Item.id == item_id, Item.deleted_at.is_(None), Item.status.not_in(ARCHIVED))
+        .correlate_except(Item)
+        .scalar_subquery()
+    )
 
 
 class Attachment(Model):
@@ -43,3 +55,12 @@ class Attachment(Model):
     position: Mapped[int]
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
+
+    # Read here so the attachments feature never queries the item table (decision 0003).
+    # Both are empty for an item that is deleted or archived, which no location shows.
+    item_home_id: Mapped[str | None] = column_property(
+        _of_kept_item(Item.home_location_id, item_id), deferred=True
+    )
+    item_is_location_id: Mapped[str | None] = column_property(
+        _of_kept_item(Item.own_item_of, item_id), deferred=True
+    )

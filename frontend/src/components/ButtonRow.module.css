@@ -1,0 +1,40 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-sm);
+}
+
+/* Drawn 32px high with a mouse, beside the thing they act on; the tap area stays touch-min. */
+.row[data-slim] :global(.mantine-Button-root) {
+  position: relative;
+  overflow: visible;
+  height: var(--bs-slim);
+  padding-inline: var(--bs-space-md);
+}
+
+.row[data-slim] :global(.mantine-Button-root)::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--bs-slim) - var(--bs-touch-min)) / 2) 0;
+}
+
+.row[data-slim] :global(.mantine-Button-label) {
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+}
+
+.row[data-slim] :global(.mantine-Button-section) svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A quiet button's word lines up with the text above it, so its fill reaches past it. */
+.row[data-quiet] {
+  gap: var(--bs-space-xs);
+  margin-left: calc(-1 * var(--bs-space-sm));
+}
+
+.row[data-quiet] :global(.mantine-Button-root) {
+  padding-inline: var(--bs-space-sm);
+}

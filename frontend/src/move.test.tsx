@@ -48,11 +48,6 @@ function home(moved = vi.fn(), answered = true) {
       "/api/items/inbox/count": { count: 0 },
       "/api/locations": { locations: [site, bin, tools, box] },
       "/api/items": { items: [cable, charger], next_cursor: null },
-      "/api/items/charger/move": {
-        ...charger,
-        home_location_id: "K7Q-4MZ",
-        history_entry_id: "e1",
-      },
       "/api/locations/cables/move": { ...bin, parent_id: "K7Q-4MZ", history_entry_id: "e2" },
     };
     return Promise.resolve(answer(200, answers[route]));
@@ -61,23 +56,42 @@ function home(moved = vi.fn(), answered = true) {
   return moved;
 }
 
-test("moving an item from a location's list takes it out before the answer comes", async () => {
+test("moving a selected item it off its location's list before the answer comes", async () => {
   const moved = home(vi.fn(), false);
   renderRoutes(routes, "/locations/cables");
-  await userEvent.click(await screen.findByRole("button", { name: "Move USB-C charger" }));
-  const sheet = await screen.findByRole("dialog", { name: "Move to" });
+  await userEvent.click(await screen.findByRole("checkbox", { name: "Select USB-C charger" }));
+  const bar = screen.getByRole("toolbar", { name: "Selected rows" });
+  await userEvent.click(within(bar).getByRole("button", { name: "Move" }));
+  const sheet = await screen.findByRole("dialog", { name: "Move 1 item to" });
   expect(within(sheet).queryByRole("button", { name: /^Cables/ })).toBeNull();
   await userEvent.click(within(sheet).getByRole("button", { name: /^Tools/ }));
   await waitFor(() => expect(screen.queryByRole("link", { name: "USB-C charger" })).toBeNull());
   expect(screen.getByRole("link", { name: "HDMI cable" })).toBeVisible();
-  expect(moved).toHaveBeenCalledWith("/api/items/charger/move", '{"location_id":"K7Q-4MZ"}');
+  expect(moved).toHaveBeenCalledWith(
+    "/api/items/bulk/move",
+    '{"item_ids":["charger"],"location_id":"K7Q-4MZ"}',
+  );
 });
 
-test("a bin's move sheet leaves out what is inside it, and a scanned label moves it there", async () => {
+test("taking an item from a list says it is out before the answer comes", async () => {
+  const sent = home(vi.fn(), false);
+  renderRoutes(routes, "/locations/cables");
+  await userEvent.click(await screen.findByRole("button", { name: "Take USB-C charger" }));
+  const row = screen.getByRole("link", { name: "USB-C charger" }).closest("li");
+  expect(row).toHaveTextContent("Out");
+  expect(screen.getByRole("button", { name: "Put back USB-C charger" })).toBeVisible();
+  expect(sent).toHaveBeenCalledWith(
+    "/api/items/bulk/status",
+    '{"item_ids":["charger"],"status":"out"}',
+  );
+});
+
+test("a bin's Move leaves out what is inside it, and a scanned label moves it there", async () => {
   const moved = home();
   renderRoutes(routes, "/locations/cables");
   await userEvent.click(await screen.findByRole("button", { name: "Move" }));
   const sheet = await screen.findByRole("dialog", { name: "Move to" });
+  expect(await within(sheet).findByRole("button", { name: /^Tools/ })).toBeEnabled();
   expect(within(sheet).queryByRole("button", { name: /^Small box/ })).toBeNull();
   detect.mockResolvedValue([{ rawValue: "https://binsight.example/l/B0X-016" }]);
   await userEvent.click(within(sheet).getByRole("button", { name: "Scan destination" }));

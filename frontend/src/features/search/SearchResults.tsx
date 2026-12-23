@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/PageHeader";
@@ -13,11 +13,6 @@ import { FoundList } from "./FoundList";
 import { resultCount } from "./resultCount";
 import { addressOf, hasFilters, searchOf, type Search } from "./searchState";
 import { useSearchResults } from "./useSearch";
-
-interface SearchResultsProps {
-  /** The header's button for the search showing, such as saving it; left out with no search. */
-  action?: (search: Search) => ReactNode;
-}
 
 function title(search: Search): string {
   return search.query ? `"${search.query}"` : "Search";
@@ -37,7 +32,7 @@ function shownStatus(searching: boolean, status: PageStatus, found: number): Pag
 }
 
 /** `/search`: what the words in the search field and the filters find, updated as it is typed. */
-export function SearchResults({ action }: SearchResultsProps) {
+export function SearchResults() {
   const search = searchOf(useSearchParams()[0]);
   const navigate = useNavigate();
   const results = useSearchResults(search);
@@ -47,11 +42,7 @@ export function SearchResults({ action }: SearchResultsProps) {
   const found = pages.flatMap((page) => page.results);
   const searching = search.query !== "" || hasFilters(search);
   const header = (
-    <PageHeader
-      title={title(search)}
-      counts={searching ? resultCount(pages[0]?.count) : []}
-      actions={searching && action?.(search)}
-    />
+    <PageHeader title={title(search)} counts={searching ? resultCount(pages[0]?.count) : []} />
   );
   return (
     <AppFrame selectionBar={selection.bar}>

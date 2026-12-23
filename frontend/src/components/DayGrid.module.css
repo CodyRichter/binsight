@@ -1,0 +1,52 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  gap: var(--bs-space-xs);
+}
+
+.weekday {
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  text-align: center;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-md);
+  color: var(--bs-muted);
+  font-size: var(--bs-text-tree-size);
+  font-variant-numeric: tabular-nums;
+}
+
+button.day {
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.day:hover {
+    background: var(--bs-hover);
+  }
+}
+
+button.day[aria-pressed="true"] {
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+@media (width < 48em) {
+  .grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .day {
+    height: 44px;
+  }
+}

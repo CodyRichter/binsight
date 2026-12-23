@@ -179,3 +179,10 @@ together:
    Not checked in a long time view and `check_location` go, and migration
    0015 drops the stored checks ([decision 0020](decisions/0020-no-checks.md)).
    Marking an item missing and found stays.
+3. Out: Take and Put back in one tap on every row and on bins and boxes,
+   what is out on the home page, and one route and tool for every status, in
+   place of in use, lent out and mark found ([decision
+   0029](decisions/0029-out-take-and-put-back.md)). Migration 0021.
+4. Remove saved searches, links between items and return dates ([decision
+   0030](decisions/0030-no-saved-searches-links-or-return-dates.md)).
+   Migration 0022.

@@ -178,23 +178,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/items/lent-to-names": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Lent To Names */
-        get: operations["list_lent_to_names"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/items/{item_id}": {
         parameters: {
             query?: never;
@@ -212,24 +195,6 @@ export interface paths {
         head?: never;
         /** Update Item */
         patch: operations["update_item"];
-        trace?: never;
-    };
-    "/api/items/{item_id}/links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Item Links */
-        get: operations["list_item_links"];
-        put?: never;
-        /** Link Items */
-        post: operations["link_items"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/categories": {
@@ -395,60 +360,6 @@ export interface paths {
         };
         /** List View Rows */
         get: operations["list_view_rows"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/saved-searches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Saved Searches */
-        get: operations["list_saved_searches"];
-        put?: never;
-        /** Create Saved Search */
-        post: operations["create_saved_search"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/saved-searches/{saved_search_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Saved Search */
-        get: operations["get_saved_search"];
-        put?: never;
-        post?: never;
-        /** Delete Saved Search */
-        delete: operations["delete_saved_search"];
-        options?: never;
-        head?: never;
-        /** Update Saved Search */
-        patch: operations["update_saved_search"];
-        trace?: never;
-    };
-    "/api/saved-searches/{saved_search_id}/results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Saved Search Rows */
-        get: operations["list_saved_search_rows"];
         put?: never;
         post?: never;
         delete?: never;
@@ -679,23 +590,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/items/bulk/lend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Lend Items */
-        post: operations["lend_items"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/items/bulk/delete": {
         parameters: {
             query?: never;
@@ -827,108 +721,6 @@ export interface paths {
         /** Restore Item */
         post: operations["restore_item"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/{item_id}/mark-missing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark Item Missing */
-        post: operations["mark_item_missing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/{item_id}/mark-found": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark Item Found */
-        post: operations["mark_item_found"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/{item_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Change Item Status */
-        post: operations["change_item_status"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/{item_id}/lend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Lend Item */
-        post: operations["lend_item"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/{item_id}/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Return Item */
-        post: operations["return_item"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/item-links/{link_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unlink Items */
-        delete: operations["unlink_items"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1388,7 +1180,7 @@ export interface components {
              * Record Type
              * @enum {string}
              */
-            record_type: "attachment" | "item" | "link" | "location" | "saved_search";
+            record_type: "attachment" | "item" | "location";
             /** Record Id */
             record_id: string;
             /** Before */
@@ -1517,12 +1309,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -1566,8 +1356,6 @@ export interface components {
             order_link?: string | null;
             /** Warranty Ends */
             warranty_ends?: string | null;
-            /** Return Ends */
-            return_ends?: string | null;
             /** Own Item Of */
             own_item_of?: string | null;
         };
@@ -1604,12 +1392,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -1659,203 +1445,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
-            /** Retired At */
-            retired_at: string | null;
-            /** Path */
-            path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Deleted At */
-            deleted_at: string | null;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** ItemFound */
-        ItemFound: {
-            /** Location Id */
-            location_id: string;
-        };
-        /** ItemLending */
-        ItemLending: {
-            /** Lent To */
-            lent_to: string;
-        };
-        /** ItemLent */
-        ItemLent: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Quantity */
-            quantity: number;
-            /** Home Location Id */
-            home_location_id: string | null;
-            /** Own Item Of */
-            own_item_of: string | null;
-            status: components["schemas"]["ItemStatus"];
-            /** Category */
-            category: string | null;
-            /** Tags */
-            tags: string[];
-            /** Notes */
-            notes: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Serial Number */
-            serial_number: string | null;
-            /** Purchase Date */
-            purchase_date: string | null;
-            /** Price Cents */
-            price_cents: number | null;
-            /** Order Link */
-            order_link: string | null;
-            /** Warranty Ends */
-            warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
-            /** Retired At */
-            retired_at: string | null;
-            /** Path */
-            path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Deleted At */
-            deleted_at: string | null;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /**
-         * ItemLinkNew
-         * @description A link from this item: it belongs with the other, or it is part of the other.
-         */
-        ItemLinkNew: {
-            /** Other Item Id */
-            other_item_id: string;
-            kind: components["schemas"]["LinkKind"];
-        };
-        /** ItemLinked */
-        ItemLinked: {
-            /** Link Id */
-            link_id: string;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** ItemMarkedFound */
-        ItemMarkedFound: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Quantity */
-            quantity: number;
-            /** Home Location Id */
-            home_location_id: string | null;
-            /** Own Item Of */
-            own_item_of: string | null;
-            status: components["schemas"]["ItemStatus"];
-            /** Category */
-            category: string | null;
-            /** Tags */
-            tags: string[];
-            /** Notes */
-            notes: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Serial Number */
-            serial_number: string | null;
-            /** Purchase Date */
-            purchase_date: string | null;
-            /** Price Cents */
-            price_cents: number | null;
-            /** Order Link */
-            order_link: string | null;
-            /** Warranty Ends */
-            warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
-            /** Retired At */
-            retired_at: string | null;
-            /** Path */
-            path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Deleted At */
-            deleted_at: string | null;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** ItemMarkedMissing */
-        ItemMarkedMissing: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Quantity */
-            quantity: number;
-            /** Home Location Id */
-            home_location_id: string | null;
-            /** Own Item Of */
-            own_item_of: string | null;
-            status: components["schemas"]["ItemStatus"];
-            /** Category */
-            category: string | null;
-            /** Tags */
-            tags: string[];
-            /** Notes */
-            notes: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Serial Number */
-            serial_number: string | null;
-            /** Purchase Date */
-            purchase_date: string | null;
-            /** Price Cents */
-            price_cents: number | null;
-            /** Order Link */
-            order_link: string | null;
-            /** Warranty Ends */
-            warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -1913,12 +1506,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -1973,12 +1564,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -2028,12 +1617,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -2061,137 +1648,11 @@ export interface components {
             /** Marks */
             marks: components["schemas"]["Mark"][];
         };
-        /** ItemReturned */
-        ItemReturned: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Quantity */
-            quantity: number;
-            /** Home Location Id */
-            home_location_id: string | null;
-            /** Own Item Of */
-            own_item_of: string | null;
-            status: components["schemas"]["ItemStatus"];
-            /** Category */
-            category: string | null;
-            /** Tags */
-            tags: string[];
-            /** Notes */
-            notes: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Serial Number */
-            serial_number: string | null;
-            /** Purchase Date */
-            purchase_date: string | null;
-            /** Price Cents */
-            price_cents: number | null;
-            /** Order Link */
-            order_link: string | null;
-            /** Warranty Ends */
-            warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
-            /** Retired At */
-            retired_at: string | null;
-            /** Path */
-            path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Deleted At */
-            deleted_at: string | null;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
         /**
          * ItemStatus
          * @enum {string}
          */
-        ItemStatus: "in_place" | "in_use" | "lent_out" | "missing" | "sold" | "given_away" | "thrown_away";
-        /**
-         * ItemStatusChange
-         * @description A status to set directly; lending, returning, missing and found have their own.
-         */
-        ItemStatusChange: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "in_place" | "in_use" | "sold" | "given_away" | "thrown_away";
-        };
-        /** ItemStatusChanged */
-        ItemStatusChanged: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Quantity */
-            quantity: number;
-            /** Home Location Id */
-            home_location_id: string | null;
-            /** Own Item Of */
-            own_item_of: string | null;
-            status: components["schemas"]["ItemStatus"];
-            /** Category */
-            category: string | null;
-            /** Tags */
-            tags: string[];
-            /** Notes */
-            notes: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Serial Number */
-            serial_number: string | null;
-            /** Purchase Date */
-            purchase_date: string | null;
-            /** Price Cents */
-            price_cents: number | null;
-            /** Order Link */
-            order_link: string | null;
-            /** Warranty Ends */
-            warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
-            /** Retired At */
-            retired_at: string | null;
-            /** Path */
-            path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Deleted At */
-            deleted_at: string | null;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** ItemUnlinked */
-        ItemUnlinked: {
-            /** History Entry Id */
-            history_entry_id: string;
-        };
+        ItemStatus: "in_place" | "out" | "missing" | "sold" | "given_away" | "thrown_away";
         /** ItemUpdated */
         ItemUpdated: {
             /** Id */
@@ -2225,12 +1686,10 @@ export interface components {
             order_link: string | null;
             /** Warranty Ends */
             warranty_ends: string | null;
-            /** Return Ends */
-            return_ends: string | null;
-            /** Lent To */
-            lent_to: string | null;
-            /** Lent At */
-            lent_at: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
             /** Retired At */
             retired_at: string | null;
             /** Path */
@@ -2279,13 +1738,6 @@ export interface components {
             /** Item Ids */
             item_ids: string[];
         };
-        /** ItemsLend */
-        ItemsLend: {
-            /** Item Ids */
-            item_ids: string[];
-            /** Lent To */
-            lent_to: string;
-        };
         /** ItemsMove */
         ItemsMove: {
             /** Item Ids */
@@ -2293,15 +1745,18 @@ export interface components {
             /** Location Id */
             location_id: string;
         };
-        /** ItemsStatus */
+        /**
+         * ItemsStatus
+         * @description A status for these items, or for everything in a location that is taken or put back.
+         */
         ItemsStatus: {
             /** Item Ids */
-            item_ids: string[];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "in_place" | "in_use" | "sold" | "given_away" | "thrown_away";
+            item_ids?: string[] | null;
+            /** Location Id */
+            location_id?: string | null;
+            status: components["schemas"]["ItemStatus"];
+            /** Out With */
+            out_with?: string | null;
         };
         /** ItemsTag */
         ItemsTag: {
@@ -2309,30 +1764,6 @@ export interface components {
             item_ids: string[];
             /** Tag */
             tag: string;
-        };
-        /** LentToName */
-        LentToName: {
-            /** Name */
-            name: string;
-        };
-        /**
-         * LinkKind
-         * @enum {string}
-         */
-        LinkKind: "belongs_with" | "part_of";
-        /**
-         * LinkedItem
-         * @description An item linked to this one; "part" means the linked item is part of this one.
-         */
-        LinkedItem: {
-            /** Link Id */
-            link_id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "belongs_with" | "part_of" | "part";
-            item: components["schemas"]["Item"];
         };
         /** Location */
         Location: {
@@ -2357,6 +1788,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
         };
@@ -2396,6 +1833,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2424,6 +1867,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2460,6 +1909,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2493,6 +1948,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2521,6 +1982,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2557,6 +2024,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2585,6 +2058,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2634,6 +2113,12 @@ export interface components {
             item_count: number;
             /** Photo Url */
             photo_url: string | null;
+            /** Picture Url */
+            picture_url: string | null;
+            /** Tile Photo Urls */
+            tile_photo_urls: string[];
+            /** Direct Photo Urls */
+            direct_photo_urls: string[];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2717,25 +2202,6 @@ export interface components {
             /** Location Id */
             location_id: string;
         };
-        /** NewSavedSearch */
-        NewSavedSearch: {
-            /** Location Id */
-            location_id?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Tag */
-            tag?: string | null;
-            status?: components["schemas"]["ItemStatus"] | null;
-            /** Warranty */
-            warranty?: ("active" | "ending_soon" | "ended") | null;
-            /**
-             * Query
-             * @default
-             */
-            query: string;
-            /** Name */
-            name: string;
-        };
         /** NewUpload */
         NewUpload: {
             /** Upload Id */
@@ -2790,31 +2256,10 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[LentToName] */
-        Page_LentToName_: {
-            /** Items */
-            items: components["schemas"]["LentToName"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** Page[LinkedItem] */
-        Page_LinkedItem_: {
-            /** Items */
-            items: components["schemas"]["LinkedItem"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[McpCredential] */
         Page_McpCredential_: {
             /** Items */
             items: components["schemas"]["McpCredential"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** Page[SavedSearch] */
-        Page_SavedSearch_: {
-            /** Items */
-            items: components["schemas"]["SavedSearch"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -2848,6 +2293,12 @@ export interface components {
             type: components["schemas"]["LocationType"];
         };
         /**
+         * PhotoWidth
+         * @description The widths a photo is served in besides its own: for a row, a tile and a page.
+         * @enum {integer}
+         */
+        PhotoWidth: 160 | 640 | 1280;
+        /**
          * PrintAddress
          * @description Where Direct Print sends a label's PNG; null when no printer is set up.
          */
@@ -2875,112 +2326,6 @@ export interface components {
          * @enum {string}
          */
         Role: "viewer" | "editor" | "admin";
-        /** SavedSearch */
-        SavedSearch: {
-            /** Location Id */
-            location_id?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Tag */
-            tag?: string | null;
-            status?: components["schemas"]["ItemStatus"] | null;
-            /** Warranty */
-            warranty?: ("active" | "ending_soon" | "ended") | null;
-            /**
-             * Query
-             * @default
-             */
-            query: string;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Pinned */
-            pinned: boolean;
-            /** Count */
-            count: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** SavedSearchChanges */
-        SavedSearchChanges: {
-            /** Name */
-            name?: string | null;
-            /** Pinned */
-            pinned?: boolean | null;
-        };
-        /** SavedSearchCreated */
-        SavedSearchCreated: {
-            /** Location Id */
-            location_id?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Tag */
-            tag?: string | null;
-            status?: components["schemas"]["ItemStatus"] | null;
-            /** Warranty */
-            warranty?: ("active" | "ending_soon" | "ended") | null;
-            /**
-             * Query
-             * @default
-             */
-            query: string;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Pinned */
-            pinned: boolean;
-            /** Count */
-            count: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** SavedSearchDeleted */
-        SavedSearchDeleted: {
-            /** History Entry Id */
-            history_entry_id: string;
-        };
-        /** SavedSearchUpdated */
-        SavedSearchUpdated: {
-            /** Location Id */
-            location_id?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Tag */
-            tag?: string | null;
-            status?: components["schemas"]["ItemStatus"] | null;
-            /** Warranty */
-            warranty?: ("active" | "ending_soon" | "ended") | null;
-            /**
-             * Query
-             * @default
-             */
-            query: string;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Pinned */
-            pinned: boolean;
-            /** Count */
-            count: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** History Entry Id */
-            history_entry_id: string;
-        };
         /** SearchResults */
         SearchResults: {
             /** Results */
@@ -3069,7 +2414,7 @@ export interface components {
         /** ViewSummary */
         ViewSummary: {
             /** View */
-            view: ("lent-out" | "missing" | "warranty-ending" | "return-closing" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
+            view: ("out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
             /** Title */
             title: string;
             /** Count */
@@ -3587,47 +2932,6 @@ export interface operations {
             };
         };
     };
-    list_lent_to_names: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_LentToName_"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     get_item: {
         parameters: {
             query?: never;
@@ -3743,111 +3047,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_item_links: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_LinkedItem_"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    link_items: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemLinkNew"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemLinked"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4095,7 +3294,9 @@ export interface operations {
     };
     get_attachment_file: {
         parameters: {
-            query?: never;
+            query?: {
+                width?: components["schemas"]["PhotoWidth"] | null;
+            };
             header?: never;
             path: {
                 attachment_id: string;
@@ -4134,13 +3335,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4303,7 +3504,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                view: ("lent-out" | "missing" | "warranty-ending" | "return-closing" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
+                view: ("out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
             };
             cookie?: never;
         };
@@ -4320,274 +3521,6 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_saved_searches: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_SavedSearch_"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_saved_search: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewSavedSearch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedSearchCreated"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_saved_search: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                saved_search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedSearch"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_saved_search: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                saved_search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedSearchDeleted"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_saved_search: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                saved_search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavedSearchChanges"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedSearchUpdated"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_saved_search_rows: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                saved_search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResults"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5264,57 +4197,6 @@ export interface operations {
             };
         };
     };
-    lend_items: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemsLend"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemsChanged"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     delete_items: {
         parameters: {
             query?: never;
@@ -5687,303 +4569,6 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_item_missing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemMarkedMissing"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_item_found: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemFound"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemMarkedFound"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    change_item_status: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemStatusChange"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemStatusChanged"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    lend_item: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemLending"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemLent"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    return_item: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemReturned"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unlink_items: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                link_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemUnlinked"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

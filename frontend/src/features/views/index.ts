@@ -1,4 +1,5 @@
-export { SaveSearchButton } from "./SaveSearchButton";
+export { OutSection } from "./OutSection";
+export type { ViewName } from "./useViews";
 export { useViewsSection } from "./useViewsSection";
-export { View } from "./View";
+export { ViewRows } from "./ViewRows";
 export { ViewsList } from "./ViewsList";

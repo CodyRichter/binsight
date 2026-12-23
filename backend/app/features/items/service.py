@@ -34,9 +34,6 @@ from app.features.items.duplicates import duplicate_item as duplicate_item
 from app.features.items.duplicates import merge_item as merge_item
 from app.features.items.duplicates import preview_merge_item as preview_merge_item
 from app.features.items.importing import make_item as make_item
-from app.features.items.links import link_items as link_items
-from app.features.items.links import list_item_links as list_item_links
-from app.features.items.links import unlink_items as unlink_items
 from app.features.items.listing import count_inbox as count_inbox
 from app.features.items.listing import get_items as get_items
 from app.features.items.listing import list_categories as list_categories
@@ -47,6 +44,7 @@ from app.features.items.listing import list_tags as list_tags
 from app.features.items.listing import searchable_items as searchable_items
 from app.features.items.own_items import follow_contents, leaving
 from app.features.items.own_items import make_own_item as make_own_item
+from app.features.items.placement import can_move, rehome
 from app.features.items.records import item_record, live_item
 from app.features.items.schemas import (
     ImportedItem as ImportedItem,
@@ -72,18 +70,10 @@ from app.features.items.schemas import (
 from app.features.items.shaping import item_for as item_for
 from app.features.items.shaping import page_for as page_for
 from app.features.items.shaping import refuse_deleted_home, shaped
-from app.features.items.statuses import change_item_status as change_item_status
 from app.features.items.statuses import change_items_status as change_items_status
-from app.features.items.statuses import lend_item as lend_item
-from app.features.items.statuses import lend_items as lend_items
-from app.features.items.statuses import list_lent_to_names as list_lent_to_names
-from app.features.items.statuses import mark_item_found as mark_item_found
-from app.features.items.statuses import mark_item_missing as mark_item_missing
 from app.features.items.statuses import (
     preview_change_items_status as preview_change_items_status,
 )
-from app.features.items.statuses import preview_lend_items as preview_lend_items
-from app.features.items.statuses import return_item as return_item
 from app.features.items.views import ItemView as ItemView
 from app.features.items.views import count_items_in_order as count_items_in_order
 from app.features.items.views import count_view_items as count_view_items
@@ -172,17 +162,12 @@ def update_item(
 def move_item(
     session: Session, item_id: str, move: ItemMove, actor: Actor, now: datetime
 ) -> ItemMoved:
-    """Move an item into another location."""
+    """Move an item into another location, in place there even if it was out or missing."""
     item = live_item(session, item_id)
     refuse_deleted_home(session, move.location_id)
-    if item.home_location_id == move.location_id:
+    if not can_move(item, move.location_id):
         raise AppError(409, "already_there", "That item is already there.")
-    released_before, released_after = leaving(item, move.location_id)
-    before = {"home_location_id": item.home_location_id, **released_before}
-    item.home_location_id = move.location_id
-    item.updated_at = now
-    after = {"home_location_id": move.location_id, **released_after}
-    change = history.RecordChange("item", item.id, before, after)
+    change = rehome(item, move.location_id, now)
     entry_id = history.record(session, actor, "item.moved", [change], now)
     return ItemMoved(**shaped(session, item).model_dump(), history_entry_id=entry_id)
 
@@ -257,10 +242,9 @@ def release_own_item(
 
 
 def export_tables(session: Session) -> ExportTables:
-    """Every item, tag, category and link between items as stored, for the export."""
+    """Every item, tag and category as stored, for the export."""
     return {
         "items": table_rows(session, models.Item),
         "item_tags": table_rows(session, models.ItemTag),
         "categories": table_rows(session, models.Category),
-        "item_links": table_rows(session, models.ItemLink),
     }

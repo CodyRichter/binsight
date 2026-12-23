@@ -1,6 +1,6 @@
 import type { Item } from "./useItems";
 
-/** The details of an item that has none yet: what a newly added item holds, not lent or retired. */
+/** The details of an item that has none yet: what a newly added item holds, not out or retired. */
 export const noDetails = {
   category: null,
   tags: [],
@@ -12,8 +12,7 @@ export const noDetails = {
   price_cents: null,
   order_link: null,
   warranty_ends: null,
-  return_ends: null,
-  lent_to: null,
-  lent_at: null,
+  out_with: null,
+  out_at: null,
   retired_at: null,
 } satisfies Partial<Item>;

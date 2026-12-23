@@ -1,50 +1,28 @@
-/* Drawn 40px high inside the 56px bar so focus rings clear both edges; ::after restores touch-min. */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--bs-space-sm);
   height: 100%;
-  padding: 0 calc(var(--bs-space-lg) - (40px - 24px) / 2);
-}
-
-.bar :global(.mantine-ActionIcon-root),
-.bar :global(.mantine-Button-root) {
-  position: relative;
-  overflow: visible;
-}
-
-.bar :global(.mantine-ActionIcon-root)::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-}
-
-.bar :global(.mantine-Button-root)::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
+  padding: 0 var(--bs-gutter);
 }
 
 .search {
-  flex: 1;
+  flex: 0 1 480px;
   min-width: 0;
-  padding-block: 4px;
-}
-
-.search:first-child {
-  margin-left: calc((40px - 24px) / 2);
+  margin-right: auto;
 }
 
 .search input[type="search"]::-webkit-search-cancel-button {
   display: none;
 }
 
-@media (min-width: 62em) {
-  .bar {
-    padding: 0 var(--bs-space-lg);
+/* On a phone the field takes the room, and Back's and Scan's glyphs sit at the gutters. */
+@media (width < 48em) {
+  .search {
+    flex: 1;
   }
 
-  .search:first-child {
-    margin-left: 0;
+  .bar > :global(.mantine-ActionIcon-root) {
+    margin-inline: calc((24px - var(--bs-touch-min)) / 2);
   }
 }

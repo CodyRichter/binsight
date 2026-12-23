@@ -1,15 +1,21 @@
+import json
 import re
+from typing import Any
 
+import sqlalchemy as sa
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import Engine, text
 
-from app.core.database import create_database_engine
+from app.core.database import create_database_engine, open_write_session
 from app.core.migrate import migrate_database
 from app.core.settings import BACKEND_DIRECTORY, Settings
+from app.features.history import service as history
+from app.features.items import service as items
 from app.models import Model
+from tests.builders import APP_ACTOR, NOW
 
 
 def _current_revision(engine: Engine) -> str | None:
@@ -87,7 +93,7 @@ def test_items_from_before_details_keep_their_fields_and_have_none_yet(
     assert tuple(row) == ("Drill", 2, "missing", None, None)
 
 
-def test_items_from_before_lending_keep_their_status_and_are_not_lent(
+def test_items_from_before_lending_keep_their_status_and_are_with_nobody(
     settings: Settings,
 ) -> None:
     settings.data_directory.mkdir()
@@ -108,7 +114,7 @@ def test_items_from_before_lending_keep_their_status_and_are_not_lent(
     migrate_database(engine, settings)
     with engine.connect() as connection:
         row = connection.execute(
-            text("SELECT status, brand, lent_to, retired_at FROM item WHERE id = 'drill'")
+            text("SELECT status, brand, out_with, retired_at FROM item WHERE id = 'drill'")
         ).one()
         tags = connection.execute(text("SELECT tag FROM item_tag WHERE item_id = 'drill'")).all()
     assert tuple(row) == ("missing", "Makita", None, None)
@@ -146,7 +152,7 @@ def test_items_with_photos_survive_upgrades_that_rebuild_the_item_table(
     assert owner == "drill"
 
 
-def test_items_lent_before_saved_searches_keep_their_loans(settings: Settings) -> None:
+def test_items_lent_before_out_existed_are_out_with_the_same_person(settings: Settings) -> None:
     settings.data_directory.mkdir()
     engine = create_database_engine(settings.database_path)
     config = Config()
@@ -163,9 +169,8 @@ def test_items_lent_before_saved_searches_keep_their_loans(settings: Settings) -
         )
     migrate_database(engine, settings)
     with engine.connect() as connection:
-        row = connection.execute(text("SELECT status, lent_to FROM item WHERE id = 'drill'")).one()
-        saved = connection.execute(text("SELECT count(*) FROM saved_search")).scalar()
-    assert (tuple(row), saved) == (("lent_out", "Sam"), 0)
+        row = connection.execute(text("SELECT status, out_with, out_at FROM item")).one()
+    assert tuple(row) == ("out", "Sam", "2026-11-16 12:00:00")
 
 
 def test_photos_from_before_files_stay_their_item_s_jpeg_photos(settings: Settings) -> None:
@@ -306,11 +311,10 @@ def test_locations_from_before_codes_are_given_codes_everything_still_points_at(
         codes: dict[str, str] = dict(rows)
         parent = connection.execute(text("SELECT parent_id FROM location WHERE name = 'Cables'"))
         home = connection.execute(text("SELECT home_location_id FROM item")).scalar()
-        kept = connection.execute(text("SELECT location_id FROM saved_search")).scalar()
         changes = connection.execute(text("SELECT record_id, after FROM history_change")).all()
         actions = connection.execute(text("SELECT action FROM history_entry")).scalars().all()
     assert all(re.fullmatch(r"[A-Z0-9]{3}-[A-Z0-9]{3}", code) for code in codes.values())
-    assert (parent.scalar(), home, kept) == (codes["Home"], codes["Cables"], codes["Cables"])
+    assert (parent.scalar(), home) == (codes["Home"], codes["Cables"])
     assert [tuple(change) for change in changes] == [
         (codes["Cables"], f'{{"parent_id": "{codes["Home"]}"}}')
     ]
@@ -342,3 +346,185 @@ def test_the_old_owner_is_dropped_and_the_home_is_kept(settings: Settings) -> No
         username = connection.execute(text("SELECT username FROM history_entry")).scalar()
     engine.dispose()
     assert (names, accounts, username) == (["Drill"], 0, None)
+
+
+type Rows = dict[str, list[dict[str, Any]]]
+
+AT = "2026-11-16 12:00:00"
+MADE = {"created_at": AT, "updated_at": AT}
+
+
+def _a_home_at_0020(settings: Settings, rows: Rows) -> Engine:
+    settings.data_directory.mkdir()
+    engine = create_database_engine(settings.database_path)
+    config = Config()
+    config.set_main_option("script_location", str(BACKEND_DIRECTORY / "migrations"))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "0020")
+        for table, records in rows.items():
+            for record in records:
+                columns: list[sa.ColumnClause[Any]] = [sa.column(name) for name in record]
+                connection.execute(sa.insert(sa.table(table, *columns)).values(record))
+    return engine
+
+
+def _item(identifier: str, status: str = "in_place", **fields: object) -> dict[str, Any]:
+    return {"id": identifier, "name": identifier, "quantity": 1, "status": status, **MADE, **fields}
+
+
+def _entry(identifier: str, action: str, undone_by: str | None = None) -> dict[str, Any]:
+    entry = {"id": identifier, "at": AT, "actor": "app", "action": action}
+    return entry | {"undone_by": undone_by}
+
+
+def _change(entry_id: str, record: str, before: object, after: object) -> dict[str, Any]:
+    record_type, record_id = record.split(":")
+    return {
+        "id": f"{entry_id} {record}",
+        "entry_id": entry_id,
+        "record_type": record_type,
+        "record_id": record_id,
+        "before": None if before is None else json.dumps(before),
+        "after": json.dumps(after),
+    }
+
+
+def _history(engine: Engine) -> dict[str, tuple[str, list[tuple[Any, Any]]]]:
+    query = (
+        "SELECT history_entry.id, action, before, after FROM history_entry"
+        " LEFT JOIN history_change ON entry_id = history_entry.id"
+    )
+    recorded: dict[str, tuple[str, list[tuple[Any, Any]]]] = {}
+    with engine.connect() as connection:
+        for entry_id, action, before, after in connection.execute(text(query)):
+            _, changes = recorded.setdefault(entry_id, (action, []))
+            if after is not None:
+                changes.append((before and json.loads(before), json.loads(after)))
+    return recorded
+
+
+LENT_AT = "2026-11-16T12:00:00+00:00"
+HOME = {"status": "in_place", "lent_to": None, "lent_at": None}
+WITH_SAM = {"status": "lent_out", "lent_to": "Sam", "lent_at": LENT_AT}
+LOST_HERE = {"status": "missing", "home_location_id": "K7Q-4MZ"}
+AWAY: Rows = {
+    "location": [
+        {"id": code, "name": code, "type": "site", "position": 0, **MADE}
+        for code in ("K7Q-4MZ", "B2C-3D4")
+    ],
+    "item": [
+        _item("drill", "in_use"),
+        _item("ladder", "lent_out", lent_to="Sam", lent_at=AT),
+        _item("saw"),
+        _item("torch", "missing"),
+    ],
+    "history_entry": [
+        _entry("used", "item.status_changed"),
+        _entry("lent", "item.lent"),
+        _entry("returned", "item.returned"),
+        _entry("lost", "item.marked_missing"),
+        _entry("found-there", "item.found"),
+        _entry("found-elsewhere", "item.found"),
+    ],
+    "history_change": [
+        _change("used", "item:drill", {"status": "in_place"}, {"status": "in_use"}),
+        _change("lent", "item:ladder", HOME, WITH_SAM),
+        _change("returned", "item:saw", WITH_SAM, HOME),
+        _change("lost", "item:torch", {"status": "in_place"}, {"status": "missing"}),
+        _change("found-there", "item:saw", LOST_HERE, LOST_HERE | {"status": "in_place"}),
+        _change(
+            "found-elsewhere",
+            "item:drill",
+            LOST_HERE,
+            {"status": "in_place", "home_location_id": "B2C-3D4"},
+        ),
+    ],
+}
+
+
+def test_items_in_use_or_lent_are_out_and_history_says_so(settings: Settings) -> None:
+    engine = _a_home_at_0020(settings, AWAY)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        query = "SELECT id, status, out_with, out_at FROM item ORDER BY id"
+        rows = [tuple(row) for row in connection.execute(text(query))]
+    assert rows == [
+        ("drill", "out", None, None),
+        ("ladder", "out", "Sam", AT),
+        ("saw", "in_place", None, None),
+        ("torch", "missing", None, None),
+    ]
+    recorded = _history(engine)
+    moved = [entry_id for entry_id, (action, _) in recorded.items() if action == "item.moved"]
+    assert moved == ["found-elsewhere"]
+    assert {action for action, _ in recorded.values()} == {"item.moved", "item.status_changed"}
+    assert recorded["used"][1] == [({"status": "in_place"}, {"status": "out"})]
+    assert recorded["lent"][1] == [
+        (
+            {"status": "in_place", "out_with": None, "out_at": None},
+            {"status": "out", "out_with": "Sam", "out_at": LENT_AT},
+        )
+    ]
+
+
+def test_a_loan_from_before_out_existed_can_still_be_undone(settings: Settings) -> None:
+    engine = _a_home_at_0020(settings, AWAY)
+    migrate_database(engine, settings)
+    with open_write_session(engine) as session:
+        history.undo(session, settings, "lent", APP_ACTOR, NOW)
+        history.undo(session, settings, "returned", APP_ACTOR, NOW)
+        ladder, saw = items.get_item(session, "ladder"), items.get_item(session, "saw")
+    assert (ladder.status, ladder.out_with) == ("in_place", None)
+    assert (saw.status, saw.out_with, saw.out_at) == ("out", "Sam", NOW)
+
+
+PAIR = {"item_id": "drill", "other_item_id": "spare", "kind": "belongs_with"}
+REMOVED: Rows = {
+    "item": [
+        _item("drill", quantity=3, warranty_ends="2028-01-05", return_ends="2026-12-01"),
+        _item("spare", deleted_at=AT),
+    ],
+    "item_link": [{"id": "pair", **PAIR, **MADE}],
+    "saved_search": [{"id": "kept", "name": "Tools", "query": "drill", "pinned": True, **MADE}],
+    "history_entry": [
+        _entry("unlinked", "history.undone"),
+        _entry("linked", "item.linked", undone_by="unlinked"),
+        _entry("saved", "saved_search.created"),
+        _entry("merged", "item.merged"),
+        _entry("dated", "item.updated"),
+        _entry("detailed", "item.updated"),
+        _entry("bare", "location.checked"),
+    ],
+    "history_change": [
+        _change("linked", "link:pair", None, PAIR),
+        _change("unlinked", "link:pair", PAIR, {}),
+        _change("saved", "saved_search:kept", None, {"name": "Tools"}),
+        _change("merged", "link:pair", {"item_id": "spare"}, {"item_id": "drill"}),
+        _change("merged", "item:drill", {"quantity": 2}, {"quantity": 3}),
+        _change("dated", "item:drill", {"return_ends": None}, {"return_ends": "2026-12-01"}),
+        _change(
+            "detailed",
+            "item:drill",
+            {"return_ends": None, "warranty_ends": None},
+            {"return_ends": "2026-12-01", "warranty_ends": "2028-01-05"},
+        ),
+    ],
+}
+
+
+def test_saved_searches_links_and_return_dates_go_and_everything_else_stays(
+    settings: Settings,
+) -> None:
+    engine = _a_home_at_0020(settings, REMOVED)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        tables = connection.execute(text("SELECT name FROM sqlite_master WHERE type = 'table'"))
+        assert not {"saved_search", "item_link"} & set(tables.scalars())
+        query = "SELECT quantity, warranty_ends FROM item WHERE id = 'drill'"
+        assert tuple(connection.execute(text(query)).one()) == (3, "2028-01-05")
+    assert _history(engine) == {
+        "merged": ("item.merged", [({"quantity": 2}, {"quantity": 3})]),
+        "detailed": ("item.updated", [({"warranty_ends": None}, {"warranty_ends": "2028-01-05"})]),
+        "bare": ("location.checked", []),
+    }

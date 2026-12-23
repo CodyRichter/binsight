@@ -1,0 +1,36 @@
+.target {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.panel {
+  width: min(340px, calc(100vw - 2 * var(--bs-space-lg))) !important;
+  padding: var(--bs-space-lg);
+  border: 1px solid var(--bs-hairline);
+  background: var(--bs-surface);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-md);
+}
+
+.form:focus {
+  outline: none;
+}
+
+/* Rows keep their text at the panel's edge and fill past it. */
+.rows {
+  --bs-row-inset: var(--bs-space-sm);
+  max-height: min(264px, 40dvh);
+  margin: calc(-1 * var(--bs-space-xs)) calc(-1 * var(--bs-space-sm));
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.rows > li {
+  border-bottom: 0;
+  border-radius: var(--bs-radius-md);
+}

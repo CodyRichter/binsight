@@ -1,4 +1,2 @@
-export { AccountSection } from "./AccountSection";
-export { AccountsSection } from "./AccountsSection";
+export { AccessSection } from "./AccessSection";
 export { Gate } from "./Gate";
-export { McpCredentialsSection } from "./McpCredentialsSection";

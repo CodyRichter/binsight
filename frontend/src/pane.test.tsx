@@ -73,10 +73,12 @@ test("branches opened in the pane stay open on the next page", async () => {
   expect(await within(after).findByRole("link", { name: "Shelf" })).toBeVisible();
 });
 
-test("the home page, already the tree, has no pane", async () => {
+test("beside the home page the pane opens every site and lights none", async () => {
   openWindow(90, "/");
-  expect(await screen.findByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
-  expect(screen.queryByRole("complementary", { name: "Locations" })).not.toBeInTheDocument();
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  expect(await within(pane).findByRole("button", { name: "Collapse Garage" })).toBeVisible();
+  expect(within(pane).getByRole("button", { name: "Collapse Home" })).toBeVisible();
+  expect(pane.querySelector("[aria-current]")).toBeNull();
 });
 
 test("below the widest arrangement the pane is not rendered", async () => {
@@ -135,13 +137,13 @@ test("the pane's edge widens it from the keyboard, and the width is kept", async
   vi.stubGlobal("localStorage", memoryStorage());
   const { unmount } = openWindow(90, "/locations/cables");
   const edge = await screen.findByRole("separator", { name: "Resize locations" });
-  expect(edge).toHaveAttribute("aria-valuenow", "320");
+  expect(edge).toHaveAttribute("aria-valuenow", "288");
   edge.focus();
   await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-  expect(edge).toHaveAttribute("aria-valuenow", "352");
+  expect(edge).toHaveAttribute("aria-valuenow", "320");
   unmount();
   openWindow(90, "/locations/cables");
   const after = await screen.findByRole("separator", { name: "Resize locations" });
-  expect(after).toHaveAttribute("aria-valuenow", "352");
-  expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("352px");
+  expect(after).toHaveAttribute("aria-valuenow", "320");
+  expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("320px");
 });

@@ -67,8 +67,9 @@ is not there, stop and ask; do not invent it on the page.
 
 - Only a name is ever required. Never mark another field required, and never
   prompt, badge or score the user toward filling optional fields.
-- Find, add, move and update each take two taps or two scans. Count them
-  before calling a flow done.
+- Find, add and update each take two taps or two scans, as does moving a
+  thing from its own page. Taking it or putting it back takes one, wherever
+  it is listed. Count them before calling a flow done.
 - Design at phone width first, with touch targets large enough for one hand.
 - Values are edited where they are shown. No separate edit pages or
   multi-step forms.

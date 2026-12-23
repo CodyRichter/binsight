@@ -6,7 +6,7 @@
   gap: var(--bs-space-xs) var(--bs-space-sm);
   min-height: calc(var(--bs-touch-min) + 2 * var(--bs-space-xs));
   padding: var(--bs-space-xs) var(--bs-space-xs) var(--bs-space-xs) var(--bs-space-md);
-  border-radius: var(--bs-radius-md);
+  border-radius: var(--bs-radius-photo);
   background: var(--bs-inverse);
   color: var(--bs-on-inverse);
   box-shadow: var(--bs-shadow-overlay);

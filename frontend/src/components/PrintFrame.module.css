@@ -16,8 +16,7 @@
   align-items: center;
   gap: var(--bs-space-sm);
   height: var(--bs-bar-height);
-  padding-inline: calc(var(--bs-space-lg) - (40px - 24px) / 2) var(--bs-space-lg);
-  border-bottom: 1px solid var(--bs-hairline);
+  padding-inline: calc(var(--bs-space-lg) + (24px - var(--bs-touch-min)) / 2) var(--bs-space-lg);
 }
 
 .name {

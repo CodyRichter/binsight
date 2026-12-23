@@ -1,0 +1,66 @@
+import { Button, Group } from "@mantine/core";
+import type { FormEvent, ReactNode } from "react";
+import { ActionPopover } from "./ActionPopover";
+import { ButtonRow } from "./ButtonRow";
+import { Sheet } from "./Sheet";
+
+export interface QuestionProps {
+  title: string;
+  /** The button that asks, which it opens under; without one it opens in a sheet. */
+  target?: ReactNode;
+  opened: boolean;
+  onClose: () => void;
+  /** The answers to pick from by tapping. */
+  rows?: ReactNode;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  /** The word on the button that sends what is typed; left out when a row is the answer. */
+  submit?: string;
+  /** One more answer, as a quiet button: "No category". */
+  other?: { word: string; onPick: () => void };
+  /** The fields. */
+  children: ReactNode;
+}
+
+/** One short question before a change: under the button that asks it, or in a sheet. */
+export function Question(props: QuestionProps) {
+  const { title, target, submit, other, children, ...panel } = props;
+  const buttons = (
+    <>
+      {submit && (
+        <Button type="submit" variant="strong">
+          {submit}
+        </Button>
+      )}
+      {other && (
+        <Button variant={target ? "default" : "quiet"} onClick={other.onPick}>
+          {other.word}
+        </Button>
+      )}
+    </>
+  );
+  if (!target) {
+    return (
+      <Sheet title={title} {...panel}>
+        {children}
+        {(submit || other) && <Group grow={Boolean(submit)}>{buttons}</Group>}
+      </Sheet>
+    );
+  }
+  return (
+    <ActionPopover
+      label={title}
+      target={target}
+      {...panel}
+      buttons={
+        <ButtonRow slim>
+          {buttons}
+          <Button variant="quiet" onClick={panel.onClose}>
+            Cancel
+          </Button>
+        </ButtonRow>
+      }
+    >
+      {children}
+    </ActionPopover>
+  );
+}

@@ -1,6 +1,7 @@
 import { IconPointFilled } from "@tabler/icons-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
+import { Photo } from "./Photo";
 import classes from "./LocationRow.module.css";
 
 interface TreeItemRowProps {
@@ -36,7 +37,7 @@ export function TreeItemRow({
     >
       <span className={classes.toggleSpace} />
       {photoUrl ? (
-        <img className={classes.photo} src={photoUrl} alt="" />
+        <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
       ) : (
         // A dot, not the package glyph, which a bin's icon resembles: items must not pass for locations.
         <IconPointFilled aria-hidden size={20} className={classes.type} />
