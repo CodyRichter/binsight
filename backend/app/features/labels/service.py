@@ -9,11 +9,10 @@ from app.models import INSTALL_SETTINGS_ID, InstallSettings
 
 
 def label_image(session: Session, code: str, app_address: str) -> LabelImage:
-    """A location's label as a PNG to print: its QR code and its code, which never changes."""
+    """A location's label as a PNG to print: its name, its QR code and its code."""
     location = locations.get_location(session, locations.location_code(code))
-    return LabelImage(
-        code=location.id, png=draw_label(location.id, f"{app_address}/l/{location.id}")
-    )
+    address = f"{app_address}/l/{location.id}"
+    return LabelImage(code=location.id, png=draw_label(location.id, address, location.name))
 
 
 def get_print_address(session: Session) -> PrintAddress:

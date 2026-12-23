@@ -102,8 +102,11 @@ LABELS AND QR CODES
   codes point at that address, so they are specific to each install.
 - Scanning with the normal phone camera opens the location's page directly.
   No app install.
-- Each label is a 3x2-inch landscape image (QR code plus the readable code),
-  drawn light on ink so thermal label printers print it evenly. It can be
+- Each label is a 3x2-inch landscape image (QR code, the location's name and
+  the readable code), drawn light on ink so thermal label printers print it
+  evenly. After a rename an old label still scans, and shows the old name
+  until it is printed again. A name in letters the label's font lacks is
+  left off, with "Binsight" in its place, and so are emoji. It can be
   downloaded to print on any printer, or, once an admin has set a print
   address, sent straight to that label printer with Direct Print. The app
   does no print layout itself.

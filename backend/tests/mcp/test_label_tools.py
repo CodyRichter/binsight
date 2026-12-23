@@ -43,7 +43,7 @@ def test_the_label_image_is_given_as_a_png(claude: Claude, home: AcceptanceHome)
     assert not result["isError"]
     [image] = result["content"]
     assert (image["type"], image["mimeType"]) == ("image", "image/png")
-    expected = draw_label(home.cables, f"http://binsight.test/l/{home.cables}")
+    expected = draw_label(home.cables, f"http://binsight.test/l/{home.cables}", "Cables")
     assert base64.b64decode(image["data"]) == expected
 
 

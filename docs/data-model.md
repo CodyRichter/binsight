@@ -66,7 +66,7 @@ Rules:
 ## Code
 
 A location's identifier is its code. The label is that code printed with
-its QR code; it is not stored.
+its QR code and the location's name; it is not stored.
 
 - A code is six characters from A–Z and 0–9, written with a hyphen after
   the third (`K7Q-4MZ`), drawn at random when the location is made.

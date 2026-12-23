@@ -36,7 +36,7 @@ def test_the_image_downloads_as_a_png_holding_the_label_address(signed_in: TestC
     assert response.headers["content-type"] == "image/png"
     assert response.headers["content-disposition"] == f'attachment; filename="{code}.png"'
     assert Image.open(BytesIO(response.content)).format == "PNG"
-    assert response.content == draw_label(code, f"http://binsight.test/l/{code}")
+    assert response.content == draw_label(code, f"http://binsight.test/l/{code}", "Home")
 
 
 class _Printer(BaseHTTPRequestHandler):
@@ -102,7 +102,9 @@ def test_printing_sends_the_label_png_to_the_print_address(
     signed_in.patch(f"{LABELS}/print-address", json={"print_address": printer.address})
     response = signed_in.post(f"{LABELS}/{code}/print")
     assert (response.status_code, response.json()) == (200, {"code": code})
-    assert printer.received == [("image/png", draw_label(code, f"http://binsight.test/l/{code}"))]
+    assert printer.received == [
+        ("image/png", draw_label(code, f"http://binsight.test/l/{code}", "Home"))
+    ]
 
 
 def test_a_printer_refusal_is_passed_on(signed_in: TestClient, printer: type[_Printer]) -> None:

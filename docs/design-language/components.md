@@ -246,7 +246,8 @@ Once printed the panel closes; a refusal keeps it open, with a toast that
 says why. The app does no print layout.
 
 The label image is black on the stock with only small fills, because thermal
-printers fade wide solid areas. It is drawn in
+printers fade wide solid areas. The name shrinks and wraps to three lines at
+most, then ends in "…". It is drawn in
 `backend/app/features/labels/label_image.py`.
 
 **Scanner** (`CameraView`). A square of video and one line under it: what to

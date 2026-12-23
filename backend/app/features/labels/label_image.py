@@ -1,9 +1,16 @@
 from collections.abc import Sequence
 from io import BytesIO
-from pathlib import Path
 
 import segno
 from PIL import Image, ImageDraw, ImageFont
+
+from app.features.labels.label_text import (
+    MONO_FONT_PATH,
+    SANS_FONT_PATH,
+    FittedName,
+    fit_name,
+    load_font,
+)
 
 # 3x2 inches at 300 DPI. Ink stays light: thermal printers fade wide solid areas, so the fills
 # are narrow: a bar down each side, inset from the die-cut, and the small pill behind the code.
@@ -19,16 +26,14 @@ COLUMN_RIGHT = LABEL_WIDTH - 84
 BRAND_HEIGHT = 66
 BRAND_FONT_SIZE = 56
 BRAND_ICON_SIZE = 58
-BRAND_GAP = 30
+NAME_LINE_HEIGHT = 1.1
+PILL_GAP = 30
 PILL_PADDING_X = 20
 PILL_PADDING_Y = 30
 PILL_RADIUS = 36
 CODE_FONT_SIZE = 140
 SUPERSAMPLE = 2
-FONT_WEIGHT = 700
 BRAND_NAME = "Binsight"
-MONO_FONT_PATH = Path(__file__).with_name("atkinson-hyperlegible-mono.woff2")
-SANS_FONT_PATH = Path(__file__).with_name("atkinson-hyperlegible-next.woff2")
 BLACK = 0
 WHITE = 255
 
@@ -134,13 +139,6 @@ def _draw_tote_mark(draw: ImageDraw.ImageDraw, x: float, y: float, size: float) 
     )
 
 
-def _load_font(path: Path, size: int) -> ImageFont.FreeTypeFont:
-    # Bundled variable woff2 matches the frontend's fonts with no network call.
-    font = ImageFont.truetype(path, size)
-    font.set_variation_by_axes([FONT_WEIGHT])
-    return font
-
-
 def _draw_side_bars(draw: ImageDraw.ImageDraw) -> None:
     top, bottom = BAR_INSET, LABEL_HEIGHT - 1 - BAR_INSET
     for left in (BAR_INSET, LABEL_WIDTH - BAR_INSET - BAR_WIDTH):
@@ -150,7 +148,7 @@ def _draw_side_bars(draw: ImageDraw.ImageDraw) -> None:
 
 
 def _draw_brand(draw: ImageDraw.ImageDraw, left: int, right: int, top: int) -> None:
-    font = _load_font(SANS_FONT_PATH, BRAND_FONT_SIZE)
+    font = load_font(SANS_FONT_PATH, BRAND_FONT_SIZE)
     text_left, _, text_right, _ = draw.textbbox((0, 0), BRAND_NAME, font=font)
     _, cap_top, _, cap_bottom = draw.textbbox((0, 0), "B", font=font)
     icon_size = BRAND_ICON_SIZE
@@ -164,11 +162,11 @@ def _draw_brand(draw: ImageDraw.ImageDraw, left: int, right: int, top: int) -> N
 
 
 def _code_font(draw: ImageDraw.ImageDraw, code: str, max_width: int) -> ImageFont.FreeTypeFont:
-    font = _load_font(MONO_FONT_PATH, CODE_FONT_SIZE)
+    font = load_font(MONO_FONT_PATH, CODE_FONT_SIZE)
     left, _, right, _ = draw.textbbox((0, 0), code, font=font)
     if right - left <= max_width:
         return font
-    return _load_font(MONO_FONT_PATH, max(20, int(CODE_FONT_SIZE * max_width / (right - left))))
+    return load_font(MONO_FONT_PATH, max(20, int(CODE_FONT_SIZE * max_width / (right - left))))
 
 
 def _draw_code_pill(
@@ -193,23 +191,41 @@ def _pill_height(draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> int
     return int(cap_bottom - cap_top + 2 * PILL_PADDING_Y)
 
 
-def draw_label(code: str, address: str) -> bytes:
-    """A 3x2-inch PNG: the QR code holding the label address, beside the brand and the code."""
+def _name_line_height(name: FittedName) -> int:
+    return round(name.font.size * NAME_LINE_HEIGHT)
+
+
+def _draw_name(draw: ImageDraw.ImageDraw, name: FittedName, center: float, top: int) -> None:
+    for index, line in enumerate(name.lines):
+        line_top = top + index * _name_line_height(name)
+        draw.text((center, line_top), line, fill=BLACK, font=name.font, anchor="ma")
+
+
+def _draw_words(draw: ImageDraw.ImageDraw, code: str, name: str, column: tuple[int, int]) -> None:
+    """The name above its code, centered together; the brand where the font lacks its letters."""
+    left, right = column
+    code_font = _code_font(draw, code, right - left - 2 * PILL_PADDING_X)
+    fitted = fit_name(name, right - left)
+    heading_height = _name_line_height(fitted) * len(fitted.lines) if fitted else BRAND_HEIGHT
+    group_height = heading_height + PILL_GAP + _pill_height(draw, code_font)
+    top = (LABEL_HEIGHT - group_height) // 2
+    if fitted:
+        _draw_name(draw, fitted, (left + right) / 2, top)
+    else:
+        _draw_brand(draw, left, right, top)
+    _draw_code_pill(draw, code, code_font, column, top + heading_height + PILL_GAP)
+
+
+def draw_label(code: str, address: str, name: str) -> bytes:
+    """A 3x2-inch PNG: the QR code holding the label address, beside the name and the code."""
     qr_image = _draw_qr(segno.make(address, error="m").matrix)
 
     label = Image.new("L", (LABEL_WIDTH, LABEL_HEIGHT), color=WHITE)
     draw = ImageDraw.Draw(label)
     _draw_side_bars(draw)
-    qr_top = (LABEL_HEIGHT - qr_image.height) // 2
-    label.paste(qr_image, (QR_LEFT, qr_top))
-
+    label.paste(qr_image, (QR_LEFT, (LABEL_HEIGHT - qr_image.height) // 2))
     column_left = QR_LEFT + qr_image.width + COLUMN_GAP
-    font = _code_font(draw, code, COLUMN_RIGHT - column_left - 2 * PILL_PADDING_X)
-    group_height = BRAND_HEIGHT + BRAND_GAP + _pill_height(draw, font)
-    group_top = (LABEL_HEIGHT - group_height) // 2
-    _draw_brand(draw, column_left, COLUMN_RIGHT, group_top)
-    pill_top = group_top + BRAND_HEIGHT + BRAND_GAP
-    _draw_code_pill(draw, code, font, (column_left, COLUMN_RIGHT), pill_top)
+    _draw_words(draw, code, name, (column_left, COLUMN_RIGHT))
 
     image = BytesIO()
     label.save(image, format="PNG")
