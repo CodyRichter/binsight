@@ -1093,34 +1093,52 @@ export interface components {
         };
         /** Body_add_item_by_photo */
         Body_add_item_by_photo: {
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /** Home Location Id */
             home_location_id?: string | null;
         };
         /** Body_add_item_photo */
         Body_add_item_photo: {
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
         };
         /** Body_attach_file */
         Body_attach_file: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_import_items */
         Body_import_items: {
-            /** Csv */
+            /**
+             * Csv
+             * Format: binary
+             */
             csv: string;
         };
         /** Body_send_upload */
         Body_send_upload: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_set_location_photo */
         Body_set_location_photo: {
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
         };
         /** Category */
