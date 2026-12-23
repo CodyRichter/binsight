@@ -47,7 +47,8 @@ export default defineConfig({
       },
     },
     {
-      command: "npm run dev -- --port 5183 --strictPort",
+      // Vite otherwise refuses to start beside a running development server.
+      command: "npm run dev -- --port 5183 --strictPort --bypass-lock",
       url: appAddress,
       reuseExistingServer: false,
       env: { BINSIGHT_BACKEND_PORT: backendPort },
