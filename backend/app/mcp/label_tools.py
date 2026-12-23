@@ -10,12 +10,17 @@ from app.features.labels import service
 from app.features.labels.schemas import PrintAddress, PrintedLabel
 from app.mcp.actions import run_action, run_image_action
 
-GET_LABEL_IMAGE = """Draw a location's 3x2-inch label as a PNG: its QR code with its code beside it.
+GET_LABEL_IMAGE = """Draw a location's 3x2-inch label as a PNG: its QR code, name and code.
 
 Use this when the owner wants to print a label for a location, or reprint a damaged one.
 code is the location's code, such as K7Q-4MZ, in any case and with or without the hyphen.
 Every location has its code from the moment it is made, and the code and the address in
-the QR code never change, so a reprint replaces the old sticker exactly.
+the QR code never change, so an old label still scans after a rename; only its name is out
+of date. A name in letters the label's font lacks prints "Binsight" instead.
+
+For several labels on ordinary paper, point the owner to the label sheet in the app, at
+/locations/{code}/labels: it prints a location's label and those of everything inside it,
+ten to a sheet.
 
 Returns the image, or the error location_not_found."""
 

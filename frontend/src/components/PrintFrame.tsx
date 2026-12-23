@@ -8,6 +8,8 @@ import classes from "./PrintFrame.module.css";
 interface PrintFrameProps {
   name: string;
   onClose: () => void;
+  /** In place of printing at once; null leaves Print out while there is nothing to print. */
+  onPrint?: (() => void) | null;
   audience?: PageAudience;
   children: ReactNode;
 }
@@ -35,7 +37,10 @@ function usePrintedLight() {
   }, []);
 }
 
-export function PrintFrame({ name, onClose, audience = "anyone", children }: PrintFrameProps) {
+const printNow = () => window.print();
+
+export function PrintFrame(props: PrintFrameProps) {
+  const { name, onClose, onPrint = printNow, audience = "anyone", children } = props;
   usePrintedLight();
   return (
     <div className={classes.frame} data-frame="print">
@@ -44,13 +49,11 @@ export function PrintFrame({ name, onClose, audience = "anyone", children }: Pri
           <IconX aria-hidden />
         </ActionIcon>
         <span className={classes.name}>{name}</span>
-        <Button
-          variant="strong"
-          leftSection={<IconPrinter aria-hidden />}
-          onClick={() => window.print()}
-        >
-          Print
-        </Button>
+        {onPrint && (
+          <Button variant="strong" leftSection={<IconPrinter aria-hidden />} onClick={onPrint}>
+            Print
+          </Button>
+        )}
       </header>
       <main id="content" className={classes.paper}>
         <ErrorBoundary onGoHome={onClose}>

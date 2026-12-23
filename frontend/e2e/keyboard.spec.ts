@@ -86,9 +86,11 @@ test("Escape closes a question and gives focus back to what opened it", async ({
   const move = page.getByRole("button", { name: "Move", exact: true });
   await pressUntilFocused(page, "Tab", move);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Move to" })).toBeVisible();
+  const question = page.getByRole("dialog", { name: "Move to" });
+  // Focus moves in just after the question shows, and Escape is heard only from inside it.
+  await expect(question.getByRole("textbox", { name: "Search locations" })).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Move to" })).toBeHidden();
+  await expect(question).toBeHidden();
   await expect(move).toBeFocused();
 });
 

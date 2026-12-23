@@ -1,5 +1,5 @@
 import { locationCode } from "./locationCode";
-import { childrenOf } from "./treeRows";
+import { locationsInside } from "./treeRows";
 import type { Location } from "./useLocations";
 
 interface Choices {
@@ -22,9 +22,7 @@ export function canMoveTo(location: Location, currentId: string | null, movingId
 
 /** The locations a move sheet offers: recently used first, then the rest in tree order. */
 export function moveDestinations(locations: Location[], choices: Choices): Location[] {
-  const inTreeOrder = (parentId: string | null): Location[] =>
-    childrenOf(locations, parentId).flatMap((location) => [location, ...inTreeOrder(location.id)]);
-  const offered = inTreeOrder(null).filter(
+  const offered = locationsInside(locations, null).filter(
     (location) =>
       canMoveTo(location, choices.currentId, choices.movingId) && matches(location, choices.query),
   );

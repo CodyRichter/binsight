@@ -4,5 +4,6 @@ export { LocationsHome } from "./LocationsHome";
 export { locationCode } from "./locationCode";
 export { LocationPane } from "./LocationPane";
 export { TreeBranches } from "./TreeBranches";
-export { useKnownLocation, useLocationTree } from "./useLocations";
+export { locationsInside } from "./treeRows";
+export { useKnownLocation, useLocationTree, type Location } from "./useLocations";
 export { MoveQuestion } from "./MoveQuestion";

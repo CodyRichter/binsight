@@ -6,11 +6,12 @@ import { PageState } from "@/components/PageState";
 import { PrintFrame } from "@/components/PrintFrame";
 import { PrintedLabel } from "@/components/PrintedLabel";
 import { PrintItem } from "@/components/PrintItem";
+import { useClosePrint } from "@/components/useClosePrint";
 import { itemName, pathSegments } from "@/features/items";
 import { labelImageAddress } from "@/lib/api/labelImageAddress";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { statusNote } from "./printWords";
-import { useClosePrint, useContentsSheet, type ContentsSheet } from "./usePrintPages";
+import { useContentsSheet, type ContentsSheet } from "./usePrintPages";
 
 type SheetGroup = ContentsSheet["groups"][number];
 

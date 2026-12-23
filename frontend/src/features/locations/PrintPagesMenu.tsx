@@ -1,7 +1,8 @@
 import { Menu } from "@mantine/core";
-import { IconFileText, IconShieldCheck } from "@tabler/icons-react";
+import { IconFileText, IconQrcode, IconShieldCheck } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useAccess } from "@/lib/api/useAccess";
+import { isDivided } from "./newLocationType";
 import type { Location } from "./useLocations";
 
 /** The menu entries that open a location's print pages; its prices are not for a visitor. */
@@ -16,6 +17,15 @@ export function PrintPagesMenu({ location }: { location: Location }) {
       >
         Contents sheet
       </Menu.Item>
+      {isDivided(location.type) && (
+        <Menu.Item
+          component={Link}
+          to={`/locations/${location.id}/labels`}
+          leftSection={<IconQrcode aria-hidden size={20} />}
+        >
+          Label sheet
+        </Menu.Item>
+      )}
       {canView && (
         <Menu.Item
           component={Link}

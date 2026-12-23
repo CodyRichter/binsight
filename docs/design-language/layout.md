@@ -219,7 +219,7 @@ the button that asks for it, and the same button or Cancel closes it.
   Clearing the address turns Direct Print off.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
-`/locations/{id}/sheet`). A page made to be printed, outside the frame, with
+`/locations/{id}/sheet`, `/locations/{id}/labels`). A page made to be printed, outside the frame, with
 only Close, its name and "Print" on screen above it. Its header is the one
 that shows a path, and has no controls. Printed, the bar is left out, the
 colors are the light ones even in dark mode, a row never splits across two
@@ -230,6 +230,14 @@ quantity and their total, and says how many have no price. The contents
 sheet shows the location's label so the paper scans like the bin, and has a
 section for the location and each one inside it, an empty one included. Both
 leave out details not entered.
+
+The label sheet lists the labels of a location and everything inside it, in
+tree order, with its bins and boxes picked. Its counts say how many labels
+and sheets will print, and its one button is "Clear", or "Select all" when
+none is picked, which also leaves out Print. More opens it on a site, a room,
+furniture or a shelf. Print under a location's Label opens it with only that
+label picked, on its parent's sheet when nothing is inside it, so its
+neighbors can fill the paper.
 
 **Print item row** (`PrintItem`). An item on a printed page, with its details
 and photos. No controls.
@@ -254,6 +262,7 @@ the home.
 | `/insurance`      | Print    | None     |
 | `/locations/{id}/insurance` | Print | None |
 | `/locations/{id}/sheet` | Print | None |
+| `/locations/{id}/labels` | Print | None |
 | `/login`          | Gate     | None     |
 
 ## States every page in the frame handles

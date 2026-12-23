@@ -1,0 +1,38 @@
+.labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px var(--bs-space-md);
+  margin: 0;
+  padding: var(--bs-space-xl) var(--bs-gutter) 0;
+  list-style: none;
+}
+
+@media (width >= 48em) {
+  .labels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px var(--bs-space-lg);
+  }
+}
+
+/* Two across and five down fit both Letter and A4 inside this margin. */
+@page labels {
+  margin: 0.45in;
+}
+
+@media print {
+  /* On the body, because a change of page name part way down starts an empty sheet. */
+  :global(body):has(.sheet) {
+    page: labels;
+  }
+
+  .header {
+    display: none;
+  }
+
+  .labels {
+    grid-template-columns: 3in 3in;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+}

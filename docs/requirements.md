@@ -102,11 +102,18 @@ LABELS AND QR CODES
   codes point at that address, so they are specific to each install.
 - Scanning with the normal phone camera opens the location's page directly.
   No app install.
-- Each label is a 3x2-inch landscape image (QR code plus the readable code),
-  drawn light on ink so thermal label printers print it evenly. It can be
-  downloaded to print on any printer, or, once an admin has set a print
-  address, sent straight to that label printer with Direct Print. The app
-  does no print layout itself.
+- Each label is a 3x2-inch landscape image (QR code, the location's name and
+  the readable code), drawn light on ink so thermal label printers print it
+  evenly. After a rename an old label still scans, and shows the old name
+  until it is printed again. Emoji are left out of the name, and a name in
+  letters the label's font lacks prints as "Binsight".
+- The label sheet prints the labels of a location and everything inside it
+  on ordinary paper, ten to a sheet at full size, to cut out and tape on.
+  Bins and boxes are picked at first, and any label can be picked or left
+  out. A location's own Print opens it with only that label picked.
+- Once an admin has set a print address, a label can be sent straight to
+  that label printer with Direct Print. A label's image can also be
+  downloaded.
 - The page after a scan shows contents, quick add, "take" and "put back" on
   every item, and "take" and "move" for the bin itself.
 - Scan-to-move from inside the app: pick an item or scan a bin, then scan
@@ -345,7 +352,7 @@ Not ruled out, but not part of the first version.
 - Keyboard shortcuts and a command palette on desktop.
 - Notifications: a periodic digest of warranties about to end. Until then the
   built-in view shows the same information.
-- Label print layouts: label-printer sizes and sticker-sheet templates.
+- Label-printer sizes other than 3x2, and sticker-sheet templates.
 - Custom fields per category.
 - Working without a connection: recently viewed bins stay readable, and
   changes are saved and sent when the connection comes back.

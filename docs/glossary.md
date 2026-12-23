@@ -23,12 +23,13 @@ before naming it in code.
 
 | Term            | Meaning                                                      |
 | --------------- | ------------------------------------------------------------ |
-| **Label**       | The physical sticker for a location: its QR code plus its code. |
+| **Label**       | The physical sticker for a location: its QR code, its name and its code. |
 | **Code**        | A location's short permanent identifier, e.g. `K7Q-4MZ`: six letters and digits drawn at random, shown in its address and on its label. Never reused. |
 | **Blocklist**   | The words a code must never spell, so none is ever printed on a label. |
 | **Label address** | The web address a QR code holds: the app's address plus `/l/` plus the code. |
 | **Print address** | The web address an admin sets in settings that Direct Print sends a label's PNG to, such as a label printer's print server. |
 | **Direct Print** | Sending a location's label to the print address from under its Label button, instead of downloading it. |
+| **Label sheet** | A printable page of labels, ten to a sheet of paper, for a location and everything inside it. |
 | **Scanner**     | The camera inside the app, at `/scan` and in the move sheet, reading labels' QR codes. |
 
 ## Items

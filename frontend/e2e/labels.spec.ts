@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addItem, siteRoomBin } from "./homeData";
+import { addItem, addLocation, siteRoomBin } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 /** Expects the page header to hold this title with this large code chip beside it. */
@@ -45,9 +45,31 @@ test("Label shows a location's label, which downloads as its code", async ({ pag
   await page.getByRole("button", { name: "Label", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Label" });
   await expect(sheet.getByRole("img", { name: `Label ${ids.bin}` })).toBeVisible();
-  // No print address is set, so Download is the only way to print.
   await expect(sheet.getByRole("button", { name: "Direct Print" })).toHaveCount(0);
   const download = page.waitForEvent("download");
   await sheet.getByRole("link", { name: "Download" }).click();
   expect((await download).suggestedFilename()).toBe(`${ids.bin}.png`);
+});
+
+test("a bin's label prints on paper beside a neighbor's", async ({ page }) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  await addLocation(page.request, "Camping", "bin", ids.room);
+  await openAtPhoneWidth(page, `/locations/${ids.bin}`);
+  await page.getByRole("button", { name: "Label", exact: true }).click();
+  await page.getByRole("dialog", { name: "Label" }).getByRole("link", { name: "Print" }).click();
+  await expect(page).toHaveURL(`/locations/${ids.room}/labels?only=${ids.bin}`);
+  await expect(page.getByRole("checkbox", { name: names.bin })).toBeChecked();
+  await expect(page.getByText("1 label", { exact: true })).toBeVisible();
+  // The label itself is tapped, not its box.
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Camping" })
+    .click({ position: { x: 40, y: 40 } });
+  await expect(page.getByText("2 labels")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page).toHaveURL(`/locations/${ids.bin}`);
 });
