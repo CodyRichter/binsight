@@ -16,8 +16,7 @@ them.
 The first three layers run in `scripts/check.sh`. The end-to-end tests run
 as their own step in continuous integration, and locally with
 `npm run e2e`, so the check script stays quick. They also run against
-the built container image with `npm run e2e:container`, all but the `/design`
-ones, which exist only in development builds.
+the built container image with `npm run e2e:container`.
 
 There are no frontend unit tests for components by default. A component
 earns one only when it holds logic worth testing alone, such as splitting

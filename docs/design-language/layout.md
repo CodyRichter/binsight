@@ -245,11 +245,6 @@ the home.
 | `/locations/{id}/sheet` | Print | None |
 | `/login`          | Gate     | None     |
 
-`/design` exists only in development builds and is outside the templates:
-it renders every token and component, in the frame, for checking the
-design by eye. It holds no copy of a page: a template is seen on its real
-page ([decision 0033](../decisions/0033-both-sides-ship-together.md)).
-
 ## States every page in the frame handles
 
 | State | What shows |

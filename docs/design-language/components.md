@@ -3,8 +3,8 @@
 Part of the [design language](README.md), which says how Binsight looks, reads and is laid out.
 
 What each component is for, when to use it, and the rules its code can't
-show. Its exact words, sizes and icons are in the code and drawn at
-`/design`; they are not repeated here.
+show. Its exact words, sizes and icons are in the code; they are not
+repeated here.
 
 ## Mantine, themed
 

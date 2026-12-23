@@ -92,10 +92,6 @@ const layoutRules = [
   },
 ];
 
-const templateSpecimens = ["DesignFrame", "ListSpecimen", "TaskSpecimen"].map(
-  (name) => `src/features/design/${name}.tsx`,
-);
-
 export default tseslint.config(
   { ignores: ["dist/", "node_modules/", "src/types/api.generated.ts"] },
   js.configs.recommended,
@@ -166,9 +162,9 @@ export default tseslint.config(
       ],
     },
   },
-  // Pages and the template specimens a real page copies set no spacing of their own.
+  // Pages set no spacing of their own.
   {
-    files: ["src/pages/**", ...templateSpecimens],
+    files: ["src/pages/**"],
     rules: {
       "no-restricted-syntax": ["error", ...hexColorRules, ...pageStyleRules, ...layoutRules],
     },
