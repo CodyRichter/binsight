@@ -20,9 +20,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted |
 | 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027 and 0032 |
 | 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 and 0032 |
-| 0013 | [The backend is built through the five flows before the frontend is wired](0013-backend-first.md) | Replaced by 0014 |
-| 0014 | [Each backend phase is followed by its frontend phase](0014-paired-phases.md) | Accepted, amended by 0015 |
-| 0015 | [A template's specimen is deleted when its real page lands](0015-specimens-end-with-their-page.md) | Accepted |
+| 0013 to 0015 | The order version 1.0 was built in, in git history | Replaced by 0033 |
 | 0016 | [Search scores names in Python, with no index](0016-search-in-python.md) | Accepted |
 | 0017 | [The in-app scanner reads QR codes with the BarcodeDetector ponyfill](0017-scanning-in-the-browser.md) | Accepted |
 | 0018 | [Deleting and merging locations are run from the locations folder, outside its service](0018-location-housekeeping-owner.md) | Accepted |
@@ -40,3 +38,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted |
+| 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted |

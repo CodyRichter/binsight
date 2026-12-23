@@ -3,18 +3,8 @@
 The FastAPI application: the web API the frontend calls, the MCP server
 Claude calls, and the frontend's built files, in one process.
 
-> **Status: labels (phase B6).** The app starts,
-> opens SQLite with the agreed settings, migrates the database and serves
-> the frontend's files. `auth` makes accounts and signs devices in; each
-> API route needs the role `main.py` groups it under, and reading needs none. `locations` creates locations and lists
-> the tree, `items` adds items by name and lists a location's items with
-> their paths, and `history` records each change in the same transaction.
-> `auth` also creates, lists and revokes MCP credentials, and the MCP
-> server at `/mcp` has a tool for every one of those actions, recorded with
-> the actor `mcp`. Every location is known by a random code such as
-> `K7Q-4MZ`; `labels` draws a location's label as a PNG of its QR code and
-> code, and MCP tools read a code typed in any case, with or without its
-> hyphen.
+Each API route needs the role `main.py` groups it under; reading the home
+needs none.
 
 ## Tech stack
 
@@ -27,14 +17,13 @@ Claude calls, and the frontend's built files, in one process.
 | Schema migrations  | Alembic, using batch mode for SQLite             |
 | Validation         | Pydantic v2                                      |
 | MCP server         | The official `mcp` Python SDK, streamable HTTP at `/mcp` |
-| Images             | Pillow, for label images, and for photos and thumbnails from B7 |
+| Images             | Pillow, for label images, photos and their smaller sizes |
 | Tests              | pytest                                           |
 | Lint and format    | ruff                                             |
 | Type checks        | mypy, strict                                     |
 
 The server is uvicorn. `segno` draws label QR codes, and
-`python-multipart` reads photo uploads; `python-multipart` is added in B7,
-the phase that first uses it.
+`python-multipart` reads uploaded photos and files.
 
 ## Running it
 

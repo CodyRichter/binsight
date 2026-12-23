@@ -50,9 +50,8 @@ A change is done only when all of these are true:
 - You have said plainly what you ran and what you could not verify. Never
   report something as working that you did not run.
 
-Run `scripts/setup.sh` once to install tooling. Work proceeds in the order
-given in [docs/build-order.md](docs/build-order.md), and a step's acceptance
-criteria are in [docs/acceptance.md](docs/acceptance.md).
+Run `scripts/setup.sh` once to install tooling. The acceptance criteria of
+the five core flows are in [docs/acceptance.md](docs/acceptance.md).
 
 ## Scope of a change
 
@@ -185,8 +184,7 @@ the authority; this table says where to look.
 
 Frontend type checking, the production build and the staleness of the
 generated API types run in `scripts/check.sh`, and the migration test runs
-with the backend tests. Each flow's end-to-end test arrives in the frontend
-phase that builds its page.
+with the backend tests.
 
 If a rule here is being broken repeatedly, add a check for it rather than
 writing the rule in stronger words.

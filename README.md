@@ -22,7 +22,6 @@ what's inside. Search for anything and get its full location path, e.g.
 | [Acceptance criteria](docs/acceptance.md)        | The five core flows as steps and results |
 | [API conventions](docs/api-conventions.md)       | How every endpoint and MCP tool behaves |
 | [Design language](docs/design-language/README.md) | How the interface looks, reads and is laid out |
-| [Build order](docs/build-order.md)               | The sequence the app is built in        |
 | [Testing](docs/testing.md)                       | What is tested, where, and how          |
 | [Decisions](docs/decisions/README.md)            | Choices that are settled, and why       |
 | [AGENTS.md](AGENTS.md)                           | Rules for anyone changing the code      |
@@ -53,9 +52,6 @@ covered in [deploy/README.md](deploy/README.md).
 
 ## Repository layout
 
-Folders appear as the [build order](docs/build-order.md) reaches them. This
-is where things go.
-
 ```
 binsight/
 ├── README.md
@@ -84,7 +80,7 @@ binsight/
 │   │   ├── lib/api/         The one client used to call the backend
 │   │   ├── lib/theme/       The Mantine theme: every design token, set once
 │   │   └── types/           Shared data shapes, including the generated ones
-│   └── e2e/                 End-to-end tests, one per flow listed above, and checks of /design
+│   └── e2e/                 End-to-end tests of the flows above, the pages, accessibility and /design
 ├── deploy/                  Container image and compose file
 ├── scripts/                 setup.sh, check.sh, check_container.sh, code_map.py, the agent hooks
 ├── .claude/                 Shared Claude Code permissions and hooks
@@ -106,8 +102,8 @@ scripts/check.sh --changed  # only the checks for what differs from main
 ### Features
 
 The backend and frontend use the same feature names, so anything about a
-feature is in the folder with its name on both sides. This table is the
-plan for all of them; a folder that exists must be listed here.
+feature is in the folder with its name on both sides. Every feature folder
+is listed here.
 
 | Feature         | What it covers                                              |
 | --------------- | ----------------------------------------------------------- |

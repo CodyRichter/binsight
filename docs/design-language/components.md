@@ -81,10 +81,9 @@ naming an item says "Named {name}". Direct Print says "Printed {code}"
 with "Print again" for 6 seconds instead of Undo.
 
 **Dialog** (`ConfirmDialog`, built on `Modal`). Only for what cannot be
-undone: emptying deleted items for good, revoking an
-MCP credential. The title is the question and names
-the thing and the number. Two verb buttons, the safe one first and focused:
-"Keep them", "Delete forever". The safe button carries `data-autofocus`.
+undone: deleting an account, revoking an MCP credential. The title is the
+question and names the thing. Two verb buttons, the safe one first and
+focused: "Keep it", "Revoke". The safe button carries `data-autofocus`.
 
 ## Binsight components
 
@@ -168,7 +167,7 @@ Settings has a "Labels" section, for admins: one value, "Print
 address", edited where it is shown; clearing it turns Direct Print off.
 
 Move is titled "Move to". Its one field, "Search locations or
-scan", narrows the rows by name or by code (typed loosely, as `b14`), and
+scan", narrows the rows by name or by code (typed loosely, as `k7q4mz`), and
 ends in a "Scan destination" icon button that swaps the rows for the
 scanner in the same panel ("Show locations" swaps them back). Its rows are
 name rows, each with its icon and, in `muted`, the locations around it, the
@@ -517,7 +516,7 @@ large icon. Loading is not an empty state. When standing alone without a
 page header, the statement is the page's `h1` in `text-heading`.
 
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
-`PageState` wraps a page's main body for `First load` (empty `ground` for
+`PageState` wraps a page's main body for `First load` (empty `surface` for
 the first second, then "Still loading"), `Backend unreachable` ("Can't
 reach Binsight" with "Try again"), `Unknown address or code`, and `Empty`
 using `EmptyState`. `Frame` and `TaskFrame` wrap `#content` inside an

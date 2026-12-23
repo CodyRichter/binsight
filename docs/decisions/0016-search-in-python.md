@@ -5,7 +5,7 @@ Status: Accepted
 ## Context
 
 Search must be typo tolerant, match words in any order, find a label code
-typed loosely (`b14` for `B-014`), and feel instant at a few thousand items
+typed loosely (`k7q4mz` for `K7Q-4MZ`), and feel instant at a few thousand items
 (requirements). The backend has no caches or background workers, and a
 feature reads another's data only through its service.
 
@@ -28,9 +28,13 @@ feature reads another's data only through its service.
 ## Measured
 
 On an Apple M2 Pro, through the real service with SQLite, 5,000 items in
-300 bins whose names use 3,000 distinct random words (more than a home
-has): 25 to 40 ms a query, reading included. A test fails if one search
-over 5,000 items takes over half a second.
+300 bins, reading included, the median query takes:
+
+- 95 to 110 ms with names of 3,000 distinct random words (more than a home
+  has), measured on 2026-12-22. It was 25 to 40 ms when this was decided.
+- 105 to 130 ms with the names in `test_speed.py`.
+
+That test fails if one search over 5,000 items takes over a second.
 
 ## Rejected
 
@@ -43,5 +47,5 @@ over 5,000 items takes over half a second.
 ## Cost
 
 - Time grows with the number of items and distinct words. Revisit this if
-  a query passes 100 ms at 5,000 items.
+  a query passes 100 ms at 5,000 items, which it now does.
 - Ranking is simple word scoring, not relevance tuned on real data.

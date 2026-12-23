@@ -440,19 +440,17 @@ an account; it is never in the way of reading the home.
 
 `/design` exists only in development builds and is outside the templates:
 it renders every token and component, in the frame, for checking the
-design by eye. Under it, `/design/{template}` shows each template that has
-no real page yet, built from sample data. A real page copies its template's
-specimen, which is then deleted
-([decision 0015](../decisions/0015-specimens-end-with-their-page.md)).
+design by eye. It holds no copy of a page: a template is seen on its real
+page ([decision 0033](../decisions/0033-both-sides-ship-together.md)).
 
 ## States every page in the frame handles
 
 | State | What shows |
 | ----- | ---------- |
-| First load | The frame at once. The content area stays empty `ground` until the data arrives, then fills with no layout shift. After a second, the empty state "Still loading", with no button. No spinner, no skeleton. |
+| First load | The frame at once. The content area stays empty `surface` until the data arrives, then fills with no layout shift. After a second, the empty state "Still loading", with no button. No spinner, no skeleton. |
 | Reload or return | What was there, updated in place. |
 | Empty | The empty state, under the header. |
-| Unknown address or code | An empty state stating the fact, with no header ("No label has the code B-9999" or "Nothing at this address"), and one button, inside the frame whenever possible. |
+| Unknown address or code | An empty state stating the fact, with no header ("Nothing at this address"), and one button, inside the frame whenever possible. |
 | Backend unreachable | The empty state "Can't reach Binsight" with a "Try again" button, inside the frame whenever possible. Changes already on screen roll back with a refusal toast. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
 | Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
@@ -485,7 +483,7 @@ happens in place and reports with a toast.
 ## Adding to the layout
 
 - A new page picks a template and adds a row here and to the README page
-  table. If none fits, propose a seventh template here first.
+  table. If none fits, propose a new template here first.
 - A new destination does not go in the bottom bar. It becomes a view, a
   section of settings, or an action in a page header.
 - A new component is added here first, with its rules, built only from
