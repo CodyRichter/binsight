@@ -1,53 +1,37 @@
-# Binsight frontend
+# Frontend
 
-The web app. A client-only React app, phone first and installable to the
-home screen, built into static files that the backend serves
-([decision 0008](../docs/decisions/0008-frontend-served-by-backend.md)).
+A React app, designed for a phone first. Vite builds it into static files
+that the backend serves. It uses Mantine for its components and TanStack
+Query for data from the backend.
 
-## Tech stack
+## Run it
 
-| Purpose            | Choice                                              |
-| ------------------ | --------------------------------------------------- |
-| Runtime            | None in production. Node 24 to build and develop.   |
-| Build              | Vite, with React and TypeScript                     |
-| Pages              | React Router                                        |
-| Interface library  | Mantine, with Tabler icons                          |
-| Server data        | TanStack Query (React Query)                        |
-| Installable app    | A web app manifest. No service worker.              |
-| QR scanning        | The phone's own camera for labels; an in-browser scanner for scan-to-move |
-| Unit tests         | Vitest, React Testing Library, user-event, jsdom    |
-| End-to-end tests   | Playwright                                          |
-| Lint               | ESLint                                              |
-| Format             | Prettier                                            |
+Start the [backend](../backend/README.md), then from `frontend/`:
 
-## Layout
-
-The folder tree is in the [root README](../README.md#repository-layout),
-with the lists of [features](../README.md#features) and
-[pages](../README.md#pages) below it. Feature folders use the same names as
-the backend.
-
-## Running it with the backend
-
-In development the backend and Vite run side by side, and Vite passes
-`/api` and `/mcp` on to the backend, so there is no cross-origin setup. In
-two terminals:
-
-```
-# in backend/
-BINSIGHT_APP_ADDRESS=http://localhost:5173 BINSIGHT_DATA_DIRECTORY=../data \
-  uv run uvicorn app.main:create_app --factory --port 8000
-
-# in frontend/
+```bash
 npm run dev
 ```
 
-Then open `http://localhost:5173`. `npm run e2e` starts its own pair on
-ports 8100 and 5183, with the backend on an empty data directory, so it
-runs beside these. `npm run e2e:container` builds the
-container image and runs the same tests against it on port 18001; it needs
-Docker.
+Open http://localhost:5173. Vite passes `/api` and `/mcp` on to the backend.
 
-## Working here
+## Where things are
 
-Rules for contributors and agents are in [AGENTS.md](AGENTS.md).
+- `src/routes.tsx`: every page's address
+- `src/pages/`: one short file per page, which only arranges components
+- `src/features/`: each feature's components and data hooks
+- `src/components/`: components more than one feature uses
+- `src/lib/api/`: the only code that calls the backend
+- `src/lib/theme/`: colors, type and spacing
+- `e2e/`: browser tests
+
+## Tests
+
+```bash
+npm test                              # unit tests
+npm run e2e -- e2e/search.spec.ts     # browser tests, one file
+npm run e2e:container                 # all of them, against the container image
+```
+
+The browser tests start their own backend with an empty home. The first time,
+install their browser with `npx playwright install chromium`. The container
+tests need Docker.

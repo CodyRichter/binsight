@@ -1,121 +1,112 @@
-# Binsight deployment
+# Running Binsight
 
-Everything needed to run Binsight: the container image definition and a
-compose file.
+Binsight is one container with one data directory. It needs no other
+services and no internet access once built.
 
-## Tech stack
+## Install
 
-| Purpose        | Choice                                                   |
-| -------------- | -------------------------------------------------------- |
-| Packaging      | One container image. A Node stage builds the frontend's files; the final image holds Python and those files. |
-| Running it     | Docker Compose, one service                              |
-| Storage        | One data volume on local disk                            |
-| Database       | SQLite inside the data volume. No database container.    |
-| Access         | Behind an existing access layer (a reverse proxy, VPN, Teleport, or LAN only) |
+From the root of the repository:
 
-## Running it
-
-From the repository root:
-
-```
-cp deploy/.env.example deploy/.env    # then set BINSIGHT_APP_ADDRESS
+```bash
+cp deploy/.env.example deploy/.env    # then set BINSIGHT_APP_ADDRESS in it
 docker compose -f deploy/compose.yml up --build -d
-docker compose -f deploy/compose.yml ps    # shows "healthy" once it is ready
 ```
 
-The app listens on port 8000. Open it at its address and make the first account,
-an admin, with a username and password; add the household's accounts in
-Settings. The container refuses to start until `BINSIGHT_APP_ADDRESS` is
-set.
+On Linux, make the data directory first. The container runs as uid 1000 and
+has to be able to write to it:
 
-To install it on a phone, open the address and use the browser's "Add to
-Home Screen". On iOS the installed app keeps its own sign-in apart from
-Safari's, so sign in once more inside it.
-
-The container runs as uid 1000, and its root file system is read-only. On
-Linux, the data directory must be writable by uid 1000:
-
-```
+```bash
 mkdir -p deploy/data && sudo chown 1000:1000 deploy/data
 ```
 
-To upgrade, pull the new code and run the same `up --build -d`. The
-database is copied into `backups/` before any migration runs.
+The app listens on port 8000. The first visit creates the admin account, and
+admins add everyone else in Settings.
 
-Every commit on `main` that passes CI is also published as an image,
-`ghcr.io/codyrichter/binsight:main`, with a fixed tag `:sha-<commit>` beside
-it. To run that instead of building, use `image:` in place of `build:` in
-your own compose file, and upgrade with `docker compose pull` and `up -d`.
+Anyone who can reach the app can browse it without signing in, so keep it on
+your home network or behind a VPN or a proxy that asks for a login.
+
+To put it on a phone, open it there and choose "Add to Home Screen". On an
+iPhone the installed app has its own sign-in, separate from Safari's.
 
 ## Settings
 
-Set in `deploy/.env`, once at install time.
+These go in `deploy/.env`.
 
-| Variable                  | Default  | What it is |
-| ------------------------- | -------- | ---------- |
-| `BINSIGHT_APP_ADDRESS`    | None     | The address the app is reached at, such as `https://binsight.example.com`. QR codes are printed with it, so it is permanent ([decision 0004](../docs/decisions/0004-permanent-labels.md)). |
-| `BINSIGHT_DATA_DIRECTORY` | `./data` | Where the data directory is on this machine, relative to `deploy/`. Local disk only. |
+| Variable | Default | |
+| --- | --- | --- |
+| `BINSIGHT_APP_ADDRESS` | none | The address you open the app at, such as `https://binsight.example.com`. It is printed on every label, so changing it later breaks them. If it starts with `https`, signing in only works over `https`. |
+| `BINSIGHT_DATA_DIRECTORY` | `./data` | Where data is kept, relative to `deploy/`. Use a local disk: SQLite can corrupt on a network share. |
 
-## What a deployment consists of
+## Connect Claude
 
-One container, one process, one port, one volume.
+In Settings, add an MCP credential. It shows a command to paste into a
+terminal that connects Claude Code. The secret is shown once.
 
+Claude has to run on a device that can reach the app, so claude.ai and the
+phone app can't connect.
+
+## Upgrade
+
+```bash
+git pull
+docker compose -f deploy/compose.yml up --build -d
 ```
-data/                    The mounted volume
-├── binsight.db          The SQLite database
-├── attachments/         Photos and files
-├── photo-sizes/         Smaller copies of photos, made again when missing
-└── backups/             Daily backups, and the copy taken before each upgrade
+
+The database is copied into `backups/` before it is changed.
+
+### Use the published image
+
+Every commit on `main` that passes its tests is published as
+`ghcr.io/codyrichter/binsight:main`, and as `:sha-<commit>` to stay on one
+version. It is built for Intel and AMD machines only; on ARM, build it as
+above.
+
+In your own copy of `compose.yml`, replace the `build` section and the `image`
+line with:
+
+```yaml
+image: ghcr.io/codyrichter/binsight:main
 ```
 
-Everything Binsight stores is in this directory, and it is not part of the
-repository.
+Upgrade with `docker compose pull`, then `docker compose up -d`.
 
 ## Backups
 
-Binsight backs itself up when it starts and then once a day while it runs,
-keeping the newest 14. Each backup is a folder, `backups/{time}/`, such as
-`backups/20261118T030000Z/`, holding a copy of `binsight.db` taken with
-SQLite's own backup command and `attachments/` as hard links to the stored
-files, which never change, so they take no extra space. `photo-sizes/` is
-left out, since the app makes it again from the photos. "Back up now" in
-`/settings` takes one at once. The copies taken before upgrades,
-`backups/before-upgrade-*.db`, are kept until removed by hand.
+Everything is in the data directory:
 
-These backups are on the same disk as everything else. They protect against
-mistakes, not a failed disk: copy the data directory to another machine as
-well. Stop the container first, since copying the database file while the
-app runs can produce a broken copy, and on Linux copy with `sudo cp -a` so
-the files keep uid 1000 as their owner and the hard links stay links.
+```
+binsight.db      the database
+attachments/     photos and files
+backups/         a folder for each daily backup, and a copy from before each upgrade
+photo-sizes/     smaller copies of photos, made again when missing
+uploads/         files Claude has sent and not yet attached
+```
 
-## Restoring
+Binsight backs up the database and attachments when it starts and once a day,
+and keeps the newest 14. "Back up now" in Settings takes one at once. Copies
+from before upgrades, `backups/before-upgrade-*.db`, stay until you delete
+them.
 
-Restoring puts one backup's database and files back in place of the
-current ones. Everything changed since that backup is lost.
+These backups are on the same disk as the originals, so copy the data
+directory to another machine too. Stop the app first, because copying a
+database in use can break the copy. On Linux, copy with `sudo cp -a`, which
+keeps file owners and saves space.
+
+## Restore
+
+Restoring replaces everything with the backup. Changes made since then are
+lost.
 
 1. Stop the app: `docker compose -f deploy/compose.yml down`.
-2. In the data directory, move the current `binsight.db` and
-   `attachments/` aside, for example into a folder named `replaced/`, and
-   delete any `binsight.db-wal` and `binsight.db-shm` beside them. Those
-   belong to the database being replaced and would damage the restored one.
-3. Copy the chosen backup's `binsight.db` and `attachments/` into the data
-   directory: `sudo cp -a backups/{time}/binsight.db backups/{time}/attachments .`
-4. Start the app: `docker compose -f deploy/compose.yml up -d`. A backup
-   from an older version is upgraded on start, as after any upgrade.
-5. Sign in and check the app. Then delete the folder from step 2.
+2. In the data directory, move `binsight.db` and `attachments/` into a new
+   folder such as `replaced/`. Delete `binsight.db-wal` and `binsight.db-shm`
+   if they are there, since they would damage the restored database.
+3. Still in the data directory, copy the backup in, with its folder name in
+   place of `{time}`:
+   `sudo cp -a backups/{time}/binsight.db backups/{time}/attachments .`
+   A home with no photos or files has no `attachments` folder to move or copy.
+4. Start the app: `docker compose -f deploy/compose.yml up -d`.
+5. Sign in and check it, then delete the folder from step 2.
 
-A data directory copied off the machine is restored the same way: stop the
-app, put the whole directory back, and start it.
-
-## Checking it
-
-`scripts/check_container.sh` builds the image and starts it from an empty
-data directory and from a copy of a used one. It needs Docker, `curl` and
-`jq`, and uses port 18000 and its own temporary directories, so it does not
-touch `deploy/.env` or `deploy/data/`. From `frontend/`, `npm run e2e:container`
-builds the image and runs the browser tests against it on port 18001, with
-its own empty data directory.
-
-## Working here
-
-Rules for contributors and agents are in [AGENTS.md](AGENTS.md).
+To restore a data directory you copied to another machine, stop the app, put
+the whole directory back and start it.

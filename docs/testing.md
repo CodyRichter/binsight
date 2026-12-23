@@ -29,7 +29,7 @@ drift.
 
 | Test              | Fails when                                               | Where |
 | ----------------- | -------------------------------------------------------- | ----- |
-| Repository layout | A frontend feature folder has no backend one, a feature is missing from the README table or lacks its three files, a feature imports another's internals, an `AGENTS.md` exceeds 200 lines, or a Python file or function exceeds its size limit. | `scripts/check_repo.py` |
+| Repository layout | A frontend feature folder has no backend one, a feature is missing from the list in `backend/README.md` or lacks its three files, a feature imports another's internals, an `AGENTS.md` exceeds 200 lines, or a Python file or function exceeds its size limit. | `scripts/check_repo.py` |
 | Generated types   | The committed frontend types differ from what the backend's contract generates. | `scripts/check.sh` |
 | Migrations        | A model changed without a migration, or a migration fails against a database that has rows in it. | `backend/tests/test_migrations.py` |
 | Parity            | A route's operation name has no MCP tool of the same name, or a tool has no route. | `backend/tests/mcp/test_parity.py` |
