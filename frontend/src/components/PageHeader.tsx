@@ -12,6 +12,8 @@ interface PageHeaderProps {
   title: string;
   /** What an empty title reads, in muted text, such as "Unnamed". */
   untitled?: string;
+  /** What an empty title reads to someone who may give it one. */
+  nameInvitation?: string;
   onRename?: (title: string) => void;
   /** What the title opens, when the page is only its overview: a site on the home page. */
   to?: string;
@@ -43,9 +45,12 @@ function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
   );
 }
 
-function titleWords({ title, untitled, onRename, to }: PageHeaderProps): ReactNode {
+function titleWords(props: PageHeaderProps): ReactNode {
+  const { title, untitled, nameInvitation, onRename, to } = props;
   if (onRename) {
-    return <EditableText value={title} label="Name" invitation={untitled} onSave={onRename} />;
+    return (
+      <EditableText value={title} label="Name" invitation={nameInvitation} onSave={onRename} />
+    );
   }
   if (to) return <Link to={to}>{title}</Link>;
   return title || untitled;

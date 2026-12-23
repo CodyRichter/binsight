@@ -35,8 +35,24 @@ def test_creating_a_location_answers_with_it_and_its_history_entry(signed_in: Te
     }
 
 
+def test_undoing_an_added_location_removes_it_unless_something_is_in_it(
+    signed_in: TestClient,
+) -> None:
+    home = signed_in.get(LOCATIONS).json()["locations"][0]["id"]
+    room = {"type": "room", "parent_id": home}
+    garage = signed_in.post(LOCATIONS, json={**room, "name": "Garage"}).json()
+    attic = signed_in.post(LOCATIONS, json={**room, "name": "Attic"}).json()
+    _create(signed_in, "Shelf 2", "shelf", attic["id"])
+    undone = signed_in.post(f"/api/history/{garage['history_entry_id']}/undo")
+    assert undone.status_code == 200
+    refused = signed_in.post(f"/api/history/{attic['history_entry_id']}/undo")
+    assert refused.json()["error"]["code"] == "changed_since"
+    left = {location["name"] for location in signed_in.get(LOCATIONS).json()["locations"]}
+    assert left == {"Home", "Attic", "Shelf 2"}
+
+
 def test_the_tree_is_listed_whole(signed_in: TestClient) -> None:
-    home = _create(signed_in, "Home", "site")
+    home = signed_in.get(LOCATIONS).json()["locations"][0]["id"]
     garage = _create(signed_in, "Garage", "room", home)
     response = signed_in.get(LOCATIONS)
     assert response.status_code == 200

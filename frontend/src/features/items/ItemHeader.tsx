@@ -1,15 +1,15 @@
 import { Button } from "@mantine/core";
-import { IconArrowBackUp, IconArrowsMove } from "@tabler/icons-react";
-import { useContext, useState } from "react";
-import { FrameAdditionsContext } from "@/components/frameAdditions";
+import { IconArrowBackUp } from "@tabler/icons-react";
+import { useState } from "react";
 import { MoreMenu } from "@/components/MoreMenu";
 import { PageHeader } from "@/components/PageHeader";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { ItemCategory } from "./ItemCategory";
 import { ItemMenu } from "./ItemMenu";
+import { ItemMoveButton } from "./ItemMoveButton";
 import { since } from "./itemSince";
 import { MergeSheet } from "./MergeSheet";
-import { putBack, taken } from "./newStatus";
+import { isArchived, putBack, taken } from "./newStatus";
 import { OutWithQuestion } from "./OutWithQuestion";
 import { TakeButton } from "./TakeButton";
 import { useRename } from "./useItemChange";
@@ -18,26 +18,6 @@ import { useMoveItem } from "./useMoveItem";
 import { useQuantity } from "./useQuantity";
 import { useRestoreItem } from "./useRestoreItem";
 import { useStatusChange } from "./useStatusChange";
-
-function MoveButton({ item }: { item: Item }) {
-  const { MoveQuestion } = useContext(FrameAdditionsContext);
-  const [moving, setMoving] = useState(false);
-  const move = useMoveItem();
-  if (!MoveQuestion) return null;
-  return (
-    <MoveQuestion
-      target={
-        <Button leftSection={<IconArrowsMove aria-hidden />} onClick={() => setMoving(true)}>
-          Move
-        </Button>
-      }
-      opened={moving}
-      onClose={() => setMoving(false)}
-      currentId={item.home_location_id}
-      onPick={(place) => move(item, place)}
-    />
-  );
-}
 
 function MoreButton({ item }: { item: Item }) {
   const changeStatus = useStatusChange().act;
@@ -68,6 +48,7 @@ function HeaderControls({ item }: { item: Item }) {
   const restore = useRestoreItem();
   const changeStatus = useStatusChange().act;
   const changeQuantity = useQuantity(item);
+  const { move } = useMoveItem();
   if (item.deleted_at) {
     return (
       <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={() => restore(item)}>
@@ -75,14 +56,20 @@ function HeaderControls({ item }: { item: Item }) {
       </Button>
     );
   }
+  // With nowhere to be taken from or put back to, giving it a home comes first.
+  const homeless = !item.home_location_id && !isArchived(item);
+  const moveButton = (
+    <ItemMoveButton item={item} strong={homeless} onMove={(place) => move(item, place)} />
+  );
   return (
     <>
+      {homeless && moveButton}
       <TakeButton
-        strong
+        strong={!homeless}
         onTake={item.status === "in_place" ? () => changeStatus(item, taken) : undefined}
         onPutBack={() => changeStatus(item, putBack)}
       />
-      <MoveButton item={item} />
+      {!homeless && moveButton}
       <QuantityStepper named value={item.quantity} onChange={changeQuantity} />
       <MoreButton item={item} />
     </>
@@ -91,12 +78,13 @@ function HeaderControls({ item }: { item: Item }) {
 
 /** An item page's header: its name, status and category, and the controls that act on it. */
 export function ItemHeader({ item }: { item: Item }) {
-  const rename = useRename(item);
+  const rename = useRename().act;
   return (
     <PageHeader
       title={item.name ?? ""}
       untitled="Unnamed"
-      onRename={rename}
+      nameInvitation="Add a name"
+      onRename={(name) => name && rename(item, name)}
       since={since(item)}
       status={{ status: item.status, outWith: item.out_with ?? undefined }}
       category={item.category && !item.deleted_at && <ItemCategory item={item} />}

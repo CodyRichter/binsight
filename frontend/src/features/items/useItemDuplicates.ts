@@ -38,8 +38,8 @@ interface Merge {
   into: Item;
 }
 
-/** Folds an item into another, then opens the one merged into, with Undo. */
-export function useMergeItem(): (item: Item, into: Item) => void {
+/** Folds an item into another, then opens the one merged into unless staying, with Undo. */
+export function useMergeItem(stay = false): (item: Item, into: Item) => void {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const undo = useUndo();
@@ -47,7 +47,7 @@ export function useMergeItem(): (item: Item, into: Item) => void {
     mutationFn: ({ item, into }: Merge) =>
       api.post<ItemMerged>(`/api/items/${item.id}/merge`, { into: into.id }),
     onSuccess: (merged, { item }) => {
-      void navigate(`/items/${merged.id}`);
+      if (!stay) void navigate(`/items/${merged.id}`);
       showToast({
         message: `Merged ${itemName(item.name)} into ${itemName(merged.name)}`,
         onUndo: () => undo(merged.history_entry_id),

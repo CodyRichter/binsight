@@ -51,3 +51,16 @@ test("extensible sections render their own group and entries", () => {
   expect(screen.getByRole("group", { name: "Archive" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Old bins/ })).toBeInTheDocument();
 });
+
+test("collapsed, the inbox keeps its count in sight and a view does not", () => {
+  renderWithTheme(
+    <SideNavigation current="home" collapsed inboxCount={3} sections={[viewsSection(false)]} />,
+  );
+  expect(screen.getByText("3")).toHaveAttribute("data-badge");
+  expect(screen.getByText("2")).not.toHaveAttribute("data-badge");
+});
+
+test("an empty inbox has no badge", () => {
+  renderWithTheme(<SideNavigation current="home" collapsed inboxCount={0} />);
+  expect(screen.getByText("0")).not.toHaveAttribute("data-badge");
+});

@@ -4,7 +4,7 @@ import { ListSection } from "@/components/ListSection";
 import { PageLead } from "@/components/PageLead";
 import { PageState } from "@/components/PageState";
 import { timeAgo } from "@/components/timeAgo";
-import { ItemListRow, useItemSelection, type Item } from "@/features/items";
+import { ItemListRow, MergeButton, useItemSelection, type Item } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useViewRows, type ViewName } from "./useViews";
 import { ViewHeader } from "./ViewHeader";
@@ -44,6 +44,7 @@ export function ViewRows({ view }: { view: ViewName }) {
               showPath
               since={since(view, item)}
               select={selection.select?.(item)}
+              action={view === "possible-duplicates" && <MergeButton item={item} />}
             />
           ))}
         </ListSection>

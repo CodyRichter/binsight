@@ -50,3 +50,20 @@ test("merging an item recorded twice adds its count to the other, and Undo separ
   await page.goto(`/locations/${ids.bin}`);
   await expect(page.getByRole("link", { name })).toHaveCount(2);
 });
+
+test("Possible duplicates merges a row into another of its name and stays there", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  const name = uniqueName("AA batteries");
+  await addItem(page.request, name, ids.bin);
+  await addItem(page.request, name, ids.room);
+  await openAtPhoneWidth(page, "/views/possible-duplicates");
+  const rows = page.locator("#content").getByRole("listitem").filter({ hasText: name });
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByRole("button", { name: "Merge" }).click();
+  await page.getByRole("dialog", { name: "Merge into" }).getByRole("button", { name }).click();
+  await expect(page.getByText(`Merged ${name} into ${name}`)).toBeVisible();
+  await expect(page).toHaveURL("/views/possible-duplicates");
+  await expect(rows).toHaveCount(0);
+});

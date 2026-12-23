@@ -29,16 +29,44 @@ test("/ shows each room with what stands in it, then what lies loose in the room
   expect(screen.getByRole("heading", { level: 2, name: "Cabin" })).toBeVisible();
 });
 
-test("/ in a new install says there are no locations and adds the first site", async () => {
+const newHome = { ...site, item_count: 0 };
+const emptyGarage = { ...garage, item_count: 0 };
+
+/** What was sent to add locations, in order. */
+function created(fetched: ReturnType<typeof stubPaths>) {
+  return fetched.mock.calls
+    .filter(([path, init]) => path === "/api/locations" && init?.method === "POST")
+    .map(([, init]) => JSON.parse(String(init?.body)) as unknown);
+}
+
+test("/ in a new home offers the rooms it does not have, each added by one tap", async () => {
+  const fetched = stubPaths({ "/api/locations": { locations: [newHome, emptyGarage] } });
+  renderRoutes(routes, "/");
+  const rooms = within(await screen.findByRole("region", { name: "Add a room" }));
+  expect(rooms.queryByRole("button", { name: "Garage" })).not.toBeInTheDocument();
+  await userEvent.click(rooms.getByRole("button", { name: "Kitchen" }));
+  await userEvent.click(rooms.getByRole("button", { name: "Office" }));
+  expect(created(fetched)).toEqual([
+    { name: "Kitchen", type: "room", parent_id: "home" },
+    { name: "Office", type: "room", parent_id: "home" },
+  ]);
+});
+
+test("/ once something is stored offers rooms only under Add location", async () => {
+  const fetched = stubPaths({ "/api/locations": { locations: [site, garage, shelf] } });
+  renderRoutes(routes, "/");
+  await userEvent.click(await screen.findByRole("button", { name: "Add location" }));
+  expect(screen.queryByRole("region", { name: "Add a room" })).not.toBeInTheDocument();
+  const question = within(await screen.findByRole("dialog", { name: "Add location" }));
+  await userEvent.click(question.getByRole("button", { name: "Attic" }));
+  expect(created(fetched)).toEqual([{ name: "Attic", type: "room", parent_id: "home" }]);
+});
+
+test("/ with every site deleted says there are no locations and adds a site", async () => {
   const fetched = stubPaths({ "/api/locations": { locations: [] } });
   renderRoutes(routes, "/");
   expect(await screen.findByText("No locations")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Add site" }));
   await userEvent.type(await screen.findByRole("textbox", { name: "New site" }), "Home{Enter}");
-  expect(fetched).toHaveBeenCalledWith(
-    "/api/locations",
-    expect.objectContaining({
-      body: JSON.stringify({ name: "Home", type: "site", parent_id: null }),
-    }),
-  );
+  expect(created(fetched)).toEqual([{ name: "Home", type: "site", parent_id: null }]);
 });

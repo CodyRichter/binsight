@@ -7,6 +7,8 @@ export interface NavItem {
   to: string;
   icon: Icon;
   count?: number;
+  /** Keeps its count in sight while the navigation is collapsed, for what waits to be done. */
+  badge?: boolean;
   current?: boolean;
 }
 

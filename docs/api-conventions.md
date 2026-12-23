@@ -106,8 +106,9 @@ to the code, such as which fields failed.
   asked are skipped.
 
 `POST /api/history/{entry_id}/undo` reverses a change. It covers everything
-except creating a location and another undo. It is refused with `already_undone`, or with
-`changed_since` when something it would put back has changed again.
+except another undo. It is refused with `already_undone`, or with
+`changed_since` when something it would put back has changed again, or a
+location it would remove has something in it.
 
 ## Files
 

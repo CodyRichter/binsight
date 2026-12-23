@@ -22,13 +22,9 @@ export function AddByPhotoButton({ onAddByPhoto, tile }: AddByPhotoButtonProps) 
   return (
     <>
       {tile ? (
-        <button
-          type="button"
-          className={classes.tile}
-          aria-label="Add by photo"
-          onClick={openCamera}
-        >
+        <button type="button" className={classes.tile} onClick={openCamera}>
           <IconCamera aria-hidden size={28} />
+          Add by photo
         </button>
       ) : (
         <ActionIcon aria-label="Add by photo" onClick={openCamera}>

@@ -1,25 +1,27 @@
 .tile {
   display: grid;
-  place-items: center;
+  gap: var(--bs-space-sm);
+  place-content: center;
+  justify-items: center;
   width: 100%;
   aspect-ratio: var(--tile-shape);
   padding: 0;
   border: 0;
   border-radius: var(--bs-radius-photo);
   background: var(--bs-fill);
-  color: var(--bs-muted);
+  color: var(--bs-ink);
+  font: inherit;
+  font-weight: var(--bs-text-body-strong-weight);
   cursor: pointer;
 }
 
 .tile:active {
   background: var(--bs-hover);
-  color: var(--bs-ink);
 }
 
 @media (hover: hover) {
   .tile:hover {
     background: var(--bs-hover);
-    color: var(--bs-ink);
   }
 }
 

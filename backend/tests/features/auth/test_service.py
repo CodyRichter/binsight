@@ -7,7 +7,8 @@ from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
 from app.features.auth import service
 from app.features.auth.schemas import AccountChanges, FirstAdmin, NewAccount
-from app.models import Account, LoginSession, McpCredential, Role
+from app.features.locations import service as locations
+from app.models import Account, HistoryEntry, LoginSession, McpCredential, Role
 
 NOW = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
 PASSWORD = "correct horse"  # noqa: S105 -- a made-up password for the tests
@@ -63,6 +64,15 @@ def test_the_first_account_is_an_admin_and_signs_in(migrated_engine: Engine) -> 
     assert status.setup_needed is False
     assert status.account is not None
     assert (status.account.username, status.account.role) == ("sam", Role.admin)
+
+
+def test_a_new_install_starts_with_a_site_named_home(migrated_engine: Engine) -> None:
+    _create_first_admin(migrated_engine)
+    with open_read_session(migrated_engine) as session:
+        made = locations.list_locations(session).locations
+        entry = session.scalars(select(HistoryEntry)).one()
+        assert [(location.name, location.type) for location in made] == [("Home", "site")]
+        assert (entry.action, entry.username) == ("location.created", "sam")
 
 
 def test_a_second_first_admin_is_refused(migrated_engine: Engine) -> None:

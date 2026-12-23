@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ItemRow } from "@/components/ItemRow";
 import type { Mark } from "@/components/markedText";
 import { useAccess } from "@/lib/api/useAccess";
@@ -15,6 +16,10 @@ interface ItemListRowProps {
   /** Since when it has had its status, as a view of items that are out or archived shows. */
   since?: string;
   select?: RowSelect;
+  /** In place of Take or Put back, where a list is about doing something else. */
+  action?: ReactNode;
+  /** In place of the name while it is being typed. */
+  nameField?: ReactNode;
 }
 
 /** The row's one button: Take in its place, Put back while away, nothing once archived. */
@@ -25,14 +30,15 @@ function placeAction(status: Item["status"], change: (to: NewStatus) => void) {
 }
 
 /** An item in a list, taken, put back or counted on screen at once wherever the list came from. */
-export function ItemListRow({ item, showPath, marks, since, select }: ItemListRowProps) {
+export function ItemListRow(props: ItemListRowProps) {
+  const { item, showPath, marks, since, select, action, nameField } = props;
   const { canEdit } = useAccess();
   const { act, changing } = useStatusChange();
   const [quantity, changeQuantity] = useShownQuantity(item);
   const { status, out_with } = changing ?? item;
   const changes = canEdit && {
     onQuantityChange: changeQuantity,
-    ...placeAction(status, (to) => act(item, to)),
+    ...(action ? { action } : placeAction(status, (to) => act(item, to))),
   };
   return (
     <ItemRow
@@ -46,6 +52,7 @@ export function ItemListRow({ item, showPath, marks, since, select }: ItemListRo
       quantity={quantity}
       marks={marks}
       select={select}
+      nameField={nameField}
       {...changes}
     />
   );

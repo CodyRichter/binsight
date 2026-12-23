@@ -1,6 +1,7 @@
 export { InboxList } from "./InboxList";
 export { ItemAdder } from "./ItemAdder";
 export { ItemListRow } from "./ItemListRow";
+export { MergeButton } from "./MergeButton";
 export { ItemRecord } from "./ItemRecord";
 export { ItemAddTile } from "./ItemAddTile";
 export { ItemDetails } from "./ItemDetails";

@@ -122,6 +122,34 @@ test("a site has Add location where other locations have Move", async () => {
   ).toBeVisible();
 });
 
+test("a room asks for a name and a type, which follows the name until one is picked", async () => {
+  const { fetched } = holding();
+  const { user } = renderWithTheme(
+    <LocationHeader location={spareCables({ type: "room" })} hasChildren />,
+  );
+  await user.click(screen.getByRole("button", { name: "Add location" }));
+  const name = await screen.findByRole("textbox", { name: "New location in Spare cables" });
+  expect(screen.getByRole("radio", { name: "Bin" })).toBeChecked();
+  await user.type(name, "Shelf");
+  expect(screen.getByRole("radio", { name: "Shelf" })).toBeChecked();
+  await user.click(screen.getByRole("radio", { name: "Furniture" }));
+  await user.type(name, " 2{Enter}");
+  const posted = fetched.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(JSON.parse(String(posted?.[1]?.body))).toEqual({
+    name: "Shelf 2",
+    type: "furniture",
+    parent_id: "K7Q-4MZ",
+  });
+});
+
+test("a bin keeps Add location in More, since it mostly holds items", async () => {
+  holding();
+  const { user } = renderWithTheme(<LocationHeader location={spareCables()} hasChildren={false} />);
+  expect(screen.queryByRole("button", { name: "Add location" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "More" }));
+  expect(await screen.findByRole("menuitem", { name: "Add location" })).toBeVisible();
+});
+
 test("More opens one sheet for the photo, the icon and the type", async () => {
   const { user } = renderWithTheme(<LocationHeader location={spareCables()} hasChildren={false} />);
   await user.click(screen.getByRole("button", { name: "More" }));

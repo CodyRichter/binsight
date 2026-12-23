@@ -53,13 +53,16 @@ PLACES
 - Nested locations as deep as you need: Home > Room > Furniture/Zone > Shelf >
   Bin > Sub-bin.
 - More than one top-level place: the home, a storage unit, a car, a relative's
-  house.
+  house. A new install starts with one named Home.
+- A home with nothing stored in it yet offers common rooms, each added in one
+  tap. After that they are offered where a location is added.
 - The home page shows each room by photos of what is in it. On a computer the
   tree of every location sits beside it and beside each location and item;
   that is where locations are put in order.
 - Location types (site, room, furniture, shelf, bin, drawer, box) with matching
-  icons. A fixed built-in list, not user-defined. A location's type can be
-  changed later.
+  icons. A fixed built-in list, not user-defined. A new location's type is
+  guessed from its name and can be picked before it is added, or changed
+  later.
 - Optional icon per location, picked from a built-in icon set, so a bakers
   rack can look like a rack. Without one, the type's icon shows.
 - Drill-down pages for each location showing what's directly in it, what's in
@@ -149,7 +152,7 @@ ADDING AND UPDATING QUICKLY
   current bin, named later.
 - A "needs details" inbox of items missing a location or name. Missing
   photos, categories and other optional fields never put an item in the
-  inbox.
+  inbox. Each is given what it lacks from its row.
 - Inline editing on lists and item pages. No separate edit forms.
 - Bulk edit: select many items, then move, tag, change category or change
   status in one step.

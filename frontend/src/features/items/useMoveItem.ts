@@ -16,19 +16,26 @@ interface Move {
   place: Destination;
 }
 
+interface ItemMoving {
+  move: (item: Item, place: Destination) => void;
+  /** The item as it will be, until every list has been read again; for a row to show. */
+  moving: Item | undefined;
+}
+
+function movedItem({ item, place }: Move): Item {
+  const moved = isArchived(item) ? item : withStatus(item, putBack);
+  return { ...moved, home_location_id: place.id, path: place.path };
+}
+
 /** Takes the item out of its old location's list and gives it its new path, before the answer. */
-function showMoved(queryClient: QueryClient, { item, place }: Move) {
+function showMoved(queryClient: QueryClient, move: Move) {
+  const { item } = move;
   const listKey = itemListKey(item.home_location_id ?? "", false);
   const before = { list: queryClient.getQueryData<Item[]>(listKey), item };
   queryClient.setQueryData<Item[]>(listKey, (items) =>
     items?.filter((each) => each.id !== item.id),
   );
-  const moved = isArchived(item) ? item : withStatus(item, putBack);
-  queryClient.setQueryData<Item>(itemKey(item.id), {
-    ...moved,
-    home_location_id: place.id,
-    path: place.path,
-  });
+  queryClient.setQueryData<Item>(itemKey(item.id), movedItem(move));
   return () => {
     queryClient.setQueryData(listKey, before.list);
     queryClient.setQueryData(itemKey(item.id), before.item);
@@ -36,10 +43,10 @@ function showMoved(queryClient: QueryClient, { item, place }: Move) {
 }
 
 /** Moves an item, on screen at once, with Undo; a refusal puts it back where it was. */
-export function useMoveItem(): (item: Item, place: Destination) => void {
+export function useMoveItem(): ItemMoving {
   const queryClient = useQueryClient();
   const undo = useUndo();
-  const { mutate } = useMutation({
+  const { mutate, isPending, variables } = useMutation({
     mutationFn: ({ item, place }: Move) =>
       api.post<ItemMoved>(`/api/items/${item.id}/move`, {
         location_id: place.id,
@@ -59,5 +66,8 @@ export function useMoveItem(): (item: Item, place: Destination) => void {
     },
     onSettled: () => refreshEverything(queryClient),
   });
-  return (item, place) => mutate({ item, place });
+  return {
+    move: (item, place) => mutate({ item, place }),
+    moving: isPending ? movedItem(variables) : undefined,
+  };
 }

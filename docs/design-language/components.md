@@ -51,6 +51,9 @@ navigates.
 **Filter chip** (`Chip`). Unpressed, it opens a sheet to pick a value.
 Pressed, it shows the value, and tapping it clears it.
 
+**Type choice** (`TypeChoice`, built on `Chip`). A new location's type, one
+chip pressed. It follows the name being typed until one is picked.
+
 **Tag** (`Badge`, arranged by `TagList`). Never colored. Tapping one searches
 for it; when editable, its remove button sits beside it, not inside.
 
@@ -162,14 +165,17 @@ Names wrap; nothing is cut with an ellipsis. No swipe gestures. Where a
 search matched part of a name, that part is bold.
 
 **Item row.** The whole row opens the item; no chevron. Inside a location's
-own contents the path is left out. In every list the row ends in one icon
-button: Take, or Put back when the item is out or missing. An archived item
-has neither, and nor does a row in a sheet. Hovering Take, the stepper or
+own contents the path is left out; an item with no home reads "No location".
+The row ends in one icon button: Take, or Put back when the item is out or
+missing. In a list of things to do it is a word that settles the row instead
+([layout.md](layout.md#page-templates)). An archived item has neither, and nor
+does a row in a sheet. Hovering Take, the stepper or
 the select box fills only that control, so the two targets never read as
 one. The select box sits over the thumbnail and never takes a column of its
 own; with a mouse it shows while the row is hovered, holds focus or is
 selected, or while anything in the list is. An item added by photo and not
-named yet reads "Unnamed" in `muted`; it is a fact, not a prompt.
+named yet reads "Unnamed" in `muted`; it is a fact, not a prompt. Its own page
+invites "Add a name".
 
 **Location row.** Shows a count of every item inside. In a tree, everything
 left of the type icon, the indent included, folds the branch in place; the
@@ -318,7 +324,8 @@ button pinned to the bottom. No navigation and no top bar.
 **Gate frame.** Binsight, the page's fields and its one primary button. No
 navigation and no top bar.
 
-**Empty state.** A statement of fact and at most one button, left-aligned:
+**Empty state.** A statement of fact and at most one button (a new home's
+rooms are the exception), left-aligned:
 "Nothing matches "multimeter"", "This bin is empty". A second sentence only
 when it adds a fact. No illustration or large icon. Loading is not an empty
 state. Standing alone without a page header, the statement is the page's

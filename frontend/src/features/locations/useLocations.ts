@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useUndo } from "@/features/history";
 import { ApiError, api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
@@ -59,21 +60,33 @@ export function useRefreshLocationTree(): () => void {
   return () => void queryClient.invalidateQueries({ queryKey: locationTreeKey });
 }
 
-/** Adds a location; the tree shows it once the backend has it. */
-export function useCreateLocation(): (
-  location: NewLocation,
-  onCreated?: (created: LocationCreated) => void,
-) => void {
-  const refresh = useRefreshLocationTree();
-  const create = useMutation({
+const creatingKey = ["create-location"] as const;
+
+/** Adds a location, with Undo; the tree shows it once the backend has it. */
+export function useCreateLocation(): (location: NewLocation) => void {
+  const queryClient = useQueryClient();
+  const undo = useUndo();
+  const { mutate } = useMutation({
+    mutationKey: creatingKey,
     mutationFn: (location: NewLocation) => api.post<LocationCreated>("/api/locations", location),
-    onSuccess: refresh,
+    onSuccess: (created) => {
+      showToast({
+        message: `Added ${created.name}`,
+        onUndo: () => undo(created.history_entry_id),
+      });
+      return queryClient.invalidateQueries({ queryKey: locationTreeKey });
+    },
+    onError: (error, location) =>
+      showToast({ message: error.message, onRetry: () => mutate(location) }),
   });
-  const add = (location: NewLocation, onCreated?: (created: LocationCreated) => void) =>
-    create.mutate(location, {
-      onSuccess: onCreated,
-      onError: (error) =>
-        showToast({ message: error.message, onRetry: () => add(location, onCreated) }),
-    });
-  return add;
+  return (location) => mutate(location);
+}
+
+/** The names of locations on their way into this one, which the tree does not show yet. */
+export function useNamesBeingAdded(parentId: string): string[] {
+  const adding = useMutationState({
+    filters: { mutationKey: creatingKey, status: "pending" },
+    select: (creation) => creation.state.variables as NewLocation,
+  });
+  return adding.filter((location) => location.parent_id === parentId).map(({ name }) => name);
 }

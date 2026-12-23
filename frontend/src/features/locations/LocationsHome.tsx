@@ -9,7 +9,9 @@ import { Section } from "@/components/Section";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useAccess } from "@/lib/api/useAccess";
 import { AddLocationButton } from "./AddLocationButton";
+import { RoomSuggestions } from "./RoomSuggestions";
 import { SiteRooms } from "./SiteRooms";
+import { isNewHome, suggestedRooms } from "./suggestedRooms";
 import { childrenOf } from "./treeRows";
 import { useLocationTree, type Location } from "./useLocations";
 
@@ -53,6 +55,8 @@ function Sites({ locations, lead }: LocationsHomeProps & { locations: Location[]
     );
   }
   const [home, ...others] = sites;
+  const rooms = suggestedRooms(locations, home);
+  const suggesting = canEdit && rooms.length > 0 && isNewHome(locations, home);
   return (
     <>
       <PageHeader
@@ -62,7 +66,7 @@ function Sites({ locations, lead }: LocationsHomeProps & { locations: Location[]
         beside={
           canEdit && (
             <ButtonRow slim>
-              <AddLocationButton inside={home} />
+              <AddLocationButton inside={home} suggestions={suggesting ? [] : rooms} />
             </ButtonRow>
           )
         }
@@ -70,12 +74,13 @@ function Sites({ locations, lead }: LocationsHomeProps & { locations: Location[]
       <HomeSections>
         {lead}
         <SiteRooms site={home} locations={locations} />
+        {suggesting && <RoomSuggestions home={home} names={rooms} />}
         {others.map((site) => (
           <OtherSite key={site.id} site={site} locations={locations} />
         ))}
         {canEdit && (
           <ButtonRow quiet>
-            <AddLocationButton quiet />
+            <AddLocationButton variant="quiet" />
           </ButtonRow>
         )}
       </HomeSections>

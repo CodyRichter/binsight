@@ -16,7 +16,8 @@ from app.features.auth.mcp_credentials import revoke_mcp_credential as revoke_mc
 from app.features.auth.passwords import hash_password, password_matches
 from app.features.auth.schemas import AuthStatus, FirstAdmin, NewAccount, SignedInAccount
 from app.features.auth.sessions import hash_secret, start_login_session
-from app.models import Account, LoginSession, Role
+from app.features.locations import service as locations
+from app.models import Account, Actor, ActorKind, LocationType, LoginSession, Role
 
 ROLE_ORDER = [Role.viewer, Role.editor, Role.admin]
 
@@ -51,11 +52,14 @@ def get_auth_status(session: Session, secret: str | None, now: datetime) -> Auth
 
 
 def create_first_admin(session: Session, first: FirstAdmin, now: datetime) -> str:
-    """Make a new install's first account, an admin, and sign this device in as it."""
+    """Make a new install's first admin and its site, Home, and sign this device in."""
     if session.scalars(select(Account.id)).first() is not None:
         raise AppError(409, "accounts_exist", "This install already has accounts. Sign in.")
     new = NewAccount(username=first.username, password=first.password, role=Role.admin)
-    return start_login_session(session, make_account(session, new, now), now)
+    account = make_account(session, new, now)
+    home = locations.NewLocation(name="Home", type=LocationType.site)
+    locations.create_location(session, home, Actor(ActorKind.app, account.username), now)
+    return start_login_session(session, account, now)
 
 
 def sign_in(session: Session, username: str, password: str, now: datetime) -> str:
