@@ -1,68 +1,58 @@
-# Binsight backend
+# Backend
 
-The FastAPI application: the web API the frontend calls, the MCP server
-Claude calls, and the frontend's built files, in one process.
+A FastAPI app that runs as one process. It serves the web API, the MCP
+server Claude uses, and the built frontend. Data is in one SQLite file,
+through SQLAlchemy.
 
-Each API route needs the role `main.py` groups it under; reading the home
-needs none.
+## Run it
 
-## Tech stack
+You need [uv](https://docs.astral.sh/uv/) and Node 24 or newer. Run
+`scripts/setup.sh` once from the root of the repository, then from
+`backend/`:
 
-| Purpose            | Choice                                           |
-| ------------------ | ------------------------------------------------ |
-| Language           | Python 3.14+                                     |
-| Web framework      | FastAPI                                          |
-| Database           | SQLite, one file, write-ahead-log mode           |
-| Database access    | SQLAlchemy 2                                     |
-| Schema migrations  | Alembic, using batch mode for SQLite             |
-| Validation         | Pydantic v2                                      |
-| MCP server         | The official `mcp` Python SDK, streamable HTTP at `/mcp` |
-| Images             | Pillow, for label images, photos and their smaller sizes |
-| Tests              | pytest                                           |
-| Lint and format    | ruff                                             |
-| Type checks        | mypy, strict                                     |
-
-The server is uvicorn. `segno` draws label QR codes, and
-`python-multipart` reads uploaded photos and files.
-
-## Running it
-
-From `backend/`, with a data directory of your choosing:
-
-```
-BINSIGHT_APP_ADDRESS=http://localhost:8000 BINSIGHT_DATA_DIRECTORY=../data \
-  uv run uvicorn app.main:create_app --factory
+```bash
+BINSIGHT_APP_ADDRESS=http://localhost:5173 BINSIGHT_DATA_DIRECTORY=../data \
+  uv run uvicorn app.main:create_app --factory --reload
 ```
 
-The API is under `/api`, its generated description at `/api/docs`. Every
-other path serves `../frontend/dist`, so run `npm run build` there first.
-After changing a route or schema, run `npm run generate:types` in
-`frontend/` and commit the result.
+It listens on port 8000. The API is under `/api`, documented at `/api/docs`,
+and the MCP server is at `/mcp`. For the pages, start the
+[frontend](../frontend/README.md) beside it.
 
-Claude connects to the MCP server at `/mcp` over streamable HTTP, sending
-an MCP credential as a bearer token. Make one in `/settings`, which shows
-its secret once, inside the command that connects Claude Code.
+After changing a route or schema, run `npm run generate:types` in `frontend/`
+and commit the result.
 
-New migrations are written with `uv run alembic revision --autogenerate`,
-with the same two settings pointing at a scratch data directory. The app
-applies them itself at startup, after copying the database into
-`backups/`. Migrations only go forward; to go back, restore that copy.
+## Features
 
-## Layout
+Each folder in `app/features/` is one feature. The frontend uses the same
+names, with hyphens.
 
-The folder tree is in the [root README](../README.md#repository-layout), and
-the feature list is [below it](../README.md#features). Each folder under
-`app/features/` has the same three files:
+- `attachments`: photos, files and links on items and locations
+- `auth`: accounts, roles, sign-in and MCP credentials
+- `backups`: the daily backup
+- `history`: what changed, undo, and restoring deleted things
+- `import_export`: CSV import, full export, insurance list, contents sheets
+- `items`: adding, editing, taking, putting back, bulk edits and the inbox
+- `labels`: label images and printing
+- `locations`: the tree of places and their codes
+- `scan`: the in-app QR scanner, in the frontend only
+- `search`: search and its filters
+- `views`: built-in lists such as Out and Missing
 
-| File         | Holds                                                        |
-| ------------ | ------------------------------------------------------------ |
-| `service.py` | The feature's public functions. The only file anything outside the feature calls. |
-| `schemas.py` | Pydantic shapes for requests and responses                   |
-| `routes.py`  | Web API endpoints. Thin: validate, call `service.py`, return. |
+A feature's `service.py` is the only file other code may call. Its
+`routes.py` holds the web API, and the matching MCP tools are in `app/mcp/`.
 
-A feature that outgrows `service.py` adds files beside it, each named for
-what it does ([decision 0003](../docs/decisions/0003-feature-folders.md)).
+`scripts/code_map.py items` lists where everything in a feature is.
 
-## Working here
+## Migrations
 
-Rules for contributors and agents are in [AGENTS.md](AGENTS.md).
+After changing a table in `app/models/`, write the migration against a
+scratch data directory:
+
+```bash
+export BINSIGHT_APP_ADDRESS=http://localhost:5173 BINSIGHT_DATA_DIRECTORY=$(mktemp -d)
+uv run alembic upgrade head
+uv run alembic revision --autogenerate -m "Add a column"
+```
+
+The app applies new migrations when it starts, after copying the database.

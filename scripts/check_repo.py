@@ -56,11 +56,11 @@ def check_feature_folders_match() -> Iterator[str]:
 
 
 def check_readme_lists_features() -> Iterator[str]:
-    readme = (ROOT / "README.md").read_text()
-    listed = set(re.findall(r"^\| `(\w+)`", readme, flags=re.MULTILINE))
+    readme = (ROOT / "backend/README.md").read_text()
+    listed = set(re.findall(r"^- `(\w+)`", readme, flags=re.MULTILINE))
     frontend = {name.replace("-", "_") for name in folder_names(FRONTEND_FEATURES)}
     for name in sorted((folder_names(BACKEND_FEATURES) | frontend) - listed):
-        yield f"feature '{name}' is missing from the README feature table"
+        yield f"feature '{name}' is missing from the feature list in backend/README.md"
 
 
 def check_feature_file_layout() -> Iterator[str]:

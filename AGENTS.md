@@ -45,8 +45,9 @@ A change is done only when all of these are true:
   continuous integration on every pull request, and its result counts.
 - New behavior has a test that fails without the change.
 - A new user action exists in both the web API and the MCP tools.
-- Every feature folder and page that exists is in the tables in
-  [README.md](README.md).
+- Every feature folder that exists is in the list in
+  [backend/README.md](backend/README.md).
+- Documents you wrote or changed follow [docs/README.md](docs/README.md).
 - You have said plainly what you ran and what you could not verify. Never
   report something as working that you did not run.
 
@@ -157,8 +158,8 @@ line. An unexplained suppression fails review.
 
 - Planning, summary, notes or changelog files describing your work. Say it
   in the commit message or the reply.
-- New top-level folders, or new feature folders, without the README tables
-  being updated in the same change.
+- New feature folders without the list in `backend/README.md` being updated
+  in the same change.
 - Scripts that duplicate what `scripts/check.sh` already runs.
 
 ## Enforced by tools, not by this file
@@ -172,7 +173,7 @@ the authority; this table says where to look.
 | Python lint, formatting, type hints present, parameters, nesting, complexity, commented-out code, TODO markers, `print` | `ruff.toml` |
 | Python type hints correct                   | mypy, set up in `backend/pyproject.toml` |
 | Python file and function length             | `scripts/check_repo.py`   |
-| Every frontend feature folder has a backend one, and all are in the README; each has its three files; a feature imports another only through its service; no `utils` files; `AGENTS.md` length | `scripts/check_repo.py` |
+| Every frontend feature folder has a backend one, and all are in `backend/README.md`; each has its three files; a feature imports another only through its service; no `utils` files; `AGENTS.md` length | `scripts/check_repo.py` |
 | Frontend size limits, nesting, `any`, `console.log`, TODO markers, feature import boundaries, `fetch` outside `lib/api`, unexplained `eslint-disable`, the design language's no-exception rules | `frontend/eslint.config.mjs` |
 | Design color tokens and type styles match the document; CSS only in `src/components/` and `src/lib/theme/`, with no hex colors | `scripts/check_repo.py` |
 | Frontend formatting                         | Prettier                  |

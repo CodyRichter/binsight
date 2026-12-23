@@ -284,8 +284,8 @@ opens a dialog. Everything else happens in place and reports with a toast.
 
 ## Adding to the layout
 
-- A new page picks a template and adds a row here and to the README page
-  table. If none fits, propose a new template here first.
+- A new page picks a template and adds a row here. If none fits,
+  propose a new template here first.
 - A new destination does not go in the bottom bar. It becomes a view, a
   section of settings, or an action in a page header.
 - A new component is added here first, with its rules, built only from
