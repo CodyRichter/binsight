@@ -35,7 +35,8 @@ def test_the_export_holds_the_data_as_json_and_csv_with_every_file(
     archive = _export(signed_in)
     document = json.loads(archive.read("binsight.json"))
     assert document["format_version"] == 2
-    assert len(document["locations"]) == 5
+    # The five of the acceptance home, and the site every install starts with.
+    assert len(document["locations"]) == 6
     assert {row["name"] for row in document["items"]} == {"HDMI cable", "USB-C charger"}
     assert "labels" not in document
     assert document["history_entries"]

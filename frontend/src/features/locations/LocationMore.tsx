@@ -3,6 +3,7 @@ import { MoreMenu } from "@/components/MoreMenu";
 import { OwnItemSheet } from "@/features/items";
 import { AddLocationQuestion } from "./AddLocationQuestion";
 import { LocationMenu } from "./LocationMenu";
+import { isDivided } from "./newLocationType";
 import { PhotoAndIconSheet } from "./PhotoAndIconSheet";
 import { RemovalSheet, type Removal } from "./RemovalSheet";
 import { useChangeLocation } from "./useLocationChanges";
@@ -39,7 +40,7 @@ export function LocationMore({ location, hasChildren, onPutBack }: LocationMoreP
             <LocationMenu
               location={location}
               onPutBack={onPutBack}
-              onAddLocation={location.parent_id ? () => setAsking("location") : undefined}
+              onAddLocation={isDivided(location.type) ? undefined : () => setAsking("location")}
               onPicture={() => setAsking("picture")}
               onUseExisting={() => setAsking("ownItem")}
               onMerge={() => askWhereTo("merge")}

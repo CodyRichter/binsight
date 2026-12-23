@@ -26,11 +26,11 @@ UNDO_HISTORY_ENTRY = """Undo one change, putting back what it did.
 
 Use this when the owner says a change was a mistake, or straight after you made one
 yourself: entry_id is the history_entry_id the change returned, or an entry's id from
-list_history. Adding an item, adding several or by photo, naming an item, changing its
-quantity, moving an item or a location, deleting or restoring an item, taking items,
-putting them back or changing their status can be undone;
-undoing an add removes what was added, and undoing a delete restores the item. The undo is
-itself a new entry in history.
+list_history. Adding a location, an item, several items or one by photo, naming an item,
+changing its quantity, moving an item or a location, deleting or restoring an item, taking
+items, putting them back or changing their status can be undone; undoing an add removes
+what was added (a location only while it is empty), and undoing a delete restores the
+item. The undo is itself a new entry in history.
 
 Returns {"history_entry_id": ..., "undone_entry_id": ...}, or the error
 history_entry_not_found, already_undone, undo_not_supported, or changed_since when the

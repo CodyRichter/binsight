@@ -18,7 +18,7 @@ interface LocationMenuProps {
   location: Location;
   /** Given when some things inside are out and some are not, so the header's button is Take. */
   onPutBack?: () => void;
-  /** Left out on a site, whose header has it as a button. */
+  /** Left out where the header has it as a button. */
   onAddLocation?: () => void;
   onPicture: () => void;
   onUseExisting: () => void;

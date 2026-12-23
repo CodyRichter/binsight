@@ -37,14 +37,31 @@ test("a site is added on the home page, a room beside its name, and a bin from t
   await place.getByRole("button", { name: "Add location" }).click();
   await answerWith(page, room);
   await place.getByRole("link", { name: room }).click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Add location" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: room })).toBeVisible();
+  await page.locator("#content").getByRole("button", { name: "Add location" }).click();
   await answerWith(page, bin);
   await expect(page.getByRole("link", { name: bin })).toBeVisible();
 
   await page.goto("/");
   await place.getByRole("region", { name: room }).getByRole("link", { name: bin }).click();
   await expect(page.getByRole("heading", { level: 1, name: bin })).toBeVisible();
+});
+
+test("a shelf added to a room is a shelf, and Undo takes it away", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  await openAtPhoneWidth(page, `/locations/${ids.room}`);
+  await page.locator("#content").getByRole("button", { name: "Add location" }).click();
+  const question = page.getByRole("dialog", { name: "Add location" });
+  await question.getByRole("textbox", { name: /^New / }).fill("Shelf 2");
+  await expect(question.getByRole("radio", { name: "Shelf" })).toBeChecked();
+  await question.getByRole("button", { name: "Add location" }).click();
+  await page.getByRole("link", { name: "Shelf 2" }).click();
+  await expect(page.getByText("This shelf is empty")).toBeVisible();
+  const undone = page.waitForResponse((answer) => answer.url().endsWith("/undo"));
+  await page.getByRole("button", { name: "Undo" }).click();
+  await undone;
+  await page.goto(`/locations/${ids.room}`);
+  await expect(page.getByText("1 location")).toBeVisible();
 });
 
 test("a room shows what stands in it by photo, and what lies loose behind one tile", async ({

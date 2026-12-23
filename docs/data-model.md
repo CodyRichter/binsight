@@ -218,7 +218,7 @@ Rules:
 | `role`          | `viewer`, `editor` or `admin`.                           |
 
 - The first account is made on the first visit to a new install, and is an
-  admin. Admins make every other account.
+  admin. The site Home is made with it. Admins make every other account.
 - There is always at least one admin: the last one can be neither demoted
   nor deleted.
 - Deleting an account, or setting its password, ends its login sessions.

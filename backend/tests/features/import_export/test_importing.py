@@ -96,7 +96,7 @@ def test_a_file_with_bad_rows_is_refused_whole_saying_which_rows(signed_in: Test
         (4, "name"),
         (5, None),
     ]
-    assert _paths(signed_in) == []
+    assert _paths(signed_in) == ["Home"]
 
 
 @pytest.mark.usefixtures("home")

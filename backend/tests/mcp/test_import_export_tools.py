@@ -26,6 +26,7 @@ def test_claude_exports_everything_as_a_zip(claude: Claude, home: AcceptanceHome
 def test_importing_asks_first_then_adds_everything(
     claude: Claude, signed_in: TestClient, home: AcceptanceHome
 ) -> None:
+    before = signed_in.get("/api/locations").json()
     asked = claude.call("import_items", csv_text=_csv(home))
     preview = asked["preview"]
     assert (preview["items_to_create"], preview["locations_to_create"]) == (
@@ -33,7 +34,7 @@ def test_importing_asks_first_then_adds_everything(
         ["Shed", "Shed > Bench"],
     )
     assert preview["first_item_names"] == ["Drill", "Saw"]
-    assert len(signed_in.get("/api/locations").json()["locations"]) == 5
+    assert signed_in.get("/api/locations").json() == before
     token = preview["confirmation_token"]
     done = claude.call("import_items", csv_text=_csv(home), confirmation_token=token)["done"]
     assert (done["items_created"], done["locations_created"]) == (2, 2)

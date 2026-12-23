@@ -27,6 +27,7 @@ UNDOABLE = {
     "item.file_attached",
     "item.web_link_attached",
     "item.attachment_removed",
+    "location.created",
     "location.photo_changed",
     "location.checked",
     "location.moved",
