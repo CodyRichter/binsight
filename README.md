@@ -80,7 +80,7 @@ binsight/
 │   │   ├── lib/api/         The one client used to call the backend
 │   │   ├── lib/theme/       The Mantine theme: every design token, set once
 │   │   └── types/           Shared data shapes, including the generated ones
-│   └── e2e/                 End-to-end tests of the flows above, the pages, accessibility and /design
+│   └── e2e/                 End-to-end tests of the flows above, the pages and accessibility
 ├── deploy/                  Container image and compose file
 ├── scripts/                 setup.sh, check.sh, check_container.sh, code_map.py, the agent hooks
 ├── .claude/                 Shared Claude Code permissions and hooks
@@ -118,7 +118,6 @@ is listed here.
 | `import_export` | CSV import, full export, insurance list, contents sheets    |
 | `backups`       | Scheduled backups and restore                               |
 | `scan`          | Frontend only: the in-app scanner used for scan-to-move     |
-| `design`        | Frontend only, development builds: the design language rendered |
 
 The frontend folder for `import_export` is named `import-export`.
 
@@ -140,7 +139,6 @@ The frontend folder for `import_export` is named `import-export`.
 | `/locations/{id}/insurance` | The insurance list of one location, to print   |
 | `/locations/{id}/sheet` | A location's contents sheet, to print               |
 | `/login`            | Sign in, and making the first admin on a new install    |
-| `/design`           | Development builds only: every component and token      |
 
 `/l/{code}` is printed on every label, so it can never change
 ([decision 0004](docs/decisions/0004-permanent-labels.md)).

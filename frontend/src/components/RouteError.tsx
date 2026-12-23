@@ -15,7 +15,6 @@ import classes from "./RouteError.module.css";
 
 interface RouteErrorProps {
   error: unknown;
-  standalone?: boolean;
   onRetry?: () => void;
   onGoHome?: () => void;
   onScan?: () => void;
@@ -58,24 +57,17 @@ function notFoundSuggestions(onGoHome?: () => void, onScan?: () => void) {
   );
 }
 
-export function RouteError({
-  error,
-  standalone = true,
-  onRetry,
-  onGoHome,
-  onScan,
-}: RouteErrorProps) {
+export function RouteError({ error, onRetry, onGoHome, onScan }: RouteErrorProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const info = summarizeError(error, pathname);
-  const Heading = standalone ? "h1" : "h2";
 
   return (
     <div className={classes.error}>
       <div className={classes.header}>
-        <Heading className={classes.heading} tabIndex={-1}>
+        <h1 className={classes.heading} tabIndex={-1}>
           {info.title}
-        </Heading>
+        </h1>
         <p className={classes.summary}>{info.summary}</p>
         <div className={classes.actions}>
           {info.kind === "notFound" ? (

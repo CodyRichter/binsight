@@ -9,7 +9,6 @@ import {
 import { AppFrame } from "@/components/AppFrame";
 import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAdditions";
 import { RouteError } from "@/components/RouteError";
-import { developmentRoutes, page } from "@/developmentRoutes";
 import { useInboxCount } from "@/features/items";
 import {
   AddSheet,
@@ -74,6 +73,11 @@ function AppPages() {
   );
 }
 
+/** A route whose page loads on its first visit. */
+function page(path: string, load: () => Promise<{ Component: () => React.JSX.Element }>) {
+  return { path, lazy: load };
+}
+
 const appRoutes: RouteObject[] = [
   {
     Component: AppPages,
@@ -130,7 +134,7 @@ export const routes: RouteObject[] = [
     Component: Root,
     HydrateFallback: NothingYet,
     ErrorBoundary: RootError,
-    children: [...developmentRoutes, ...appRoutes],
+    children: appRoutes,
   },
 ];
 

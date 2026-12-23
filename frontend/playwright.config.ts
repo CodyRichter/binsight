@@ -21,21 +21,7 @@ export const projects: Project[] = [
   },
   {
     name: "signed in",
-    testIgnore: [
-      "auth.setup.ts",
-      "auth.spec.ts",
-      "design.spec.ts",
-      "designSpacing.spec.ts",
-      "built.spec.ts",
-      "look.spec.ts",
-    ],
-    use: signedIn,
-    dependencies: ["owner"],
-  },
-  // Development builds only, so the container run leaves them out.
-  {
-    name: "design",
-    testMatch: ["design.spec.ts", "designSpacing.spec.ts"],
+    testIgnore: ["auth.setup.ts", "auth.spec.ts", "look.spec.ts"],
     use: signedIn,
     dependencies: ["owner"],
   },
@@ -62,7 +48,7 @@ export default defineConfig({
     },
     {
       command: "npm run dev -- --port 5183 --strictPort",
-      url: `${appAddress}/design`,
+      url: appAddress,
       reuseExistingServer: false,
       env: { BINSIGHT_BACKEND_PORT: backendPort },
     },
