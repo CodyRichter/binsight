@@ -1,4 +1,4 @@
-import { MoveSheet } from "./MoveSheet";
+import { MoveQuestion } from "./MoveQuestion";
 import { useDeleteLocation, useMergeLocation } from "./useLocationRemoval";
 import type { Location } from "./useLocations";
 
@@ -17,7 +17,7 @@ export function RemovalSheet({ location, removal, opened, onClose }: RemovalShee
   const merge = useMergeLocation(location);
   const remove = useDeleteLocation(location);
   return (
-    <MoveSheet
+    <MoveQuestion
       opened={opened}
       onClose={onClose}
       title={removal === "merge" ? "Merge into" : "Move contents to"}

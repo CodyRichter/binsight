@@ -22,9 +22,8 @@ COLUMNS = (
     "price",
     "order_link",
     "warranty_ends",
-    "return_ends",
     "status",
-    "lent_to",
+    "out_with",
 )
 
 

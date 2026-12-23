@@ -1,0 +1,29 @@
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--tile-shape);
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-fill);
+  color: var(--bs-muted);
+  cursor: pointer;
+}
+
+.tile:active {
+  background: var(--bs-hover);
+  color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--bs-hover);
+    color: var(--bs-ink);
+  }
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}

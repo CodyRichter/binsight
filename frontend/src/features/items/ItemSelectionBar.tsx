@@ -1,134 +1,84 @@
-import { ActionIcon, Button, Menu } from "@mantine/core";
-import {
-  IconArrowsMove,
-  IconCategory,
-  IconDotsVertical,
-  IconHandGrab,
-  IconHome,
-  IconTag,
-  IconTrash,
-  IconUserShare,
-} from "@tabler/icons-react";
+import { Button } from "@mantine/core";
+import { IconArrowsMove } from "@tabler/icons-react";
 import { useContext, useState } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { SelectionBar } from "@/components/SelectionBar";
-import { CategorySheet } from "./CategorySheet";
-import { LendSheet } from "./LendSheet";
-import { retiring } from "./statusChoices";
-import { TagSheet } from "./TagSheet";
+import { CategoryQuestion } from "./CategoryQuestion";
+import { putBack, taken } from "./newStatus";
+import { OutWithQuestion } from "./OutWithQuestion";
+import { itemCount } from "./placeName";
+import { selectionMenu } from "./selectionMenu";
+import { TagQuestion } from "./TagQuestion";
+import { TakeButton } from "./TakeButton";
 import { useBulkEdits } from "./useBulkEdit";
-import type { SettableStatus } from "./useStatusChange";
+import type { Item } from "./useItems";
 
 interface ItemSelectionBarProps {
-  ids: string[];
+  selected: Pick<Item, "id" | "status">[];
   /** The location whose page holds the list, left out of where to move to. */
   here: string | null;
   /** Ends the selection: on Close, and once an edit is stored. */
   onEnd: () => void;
 }
 
-interface MoreChoices {
-  onCategory: () => void;
-  onLend: () => void;
-  onStatus: (status: SettableStatus) => void;
-  onDelete: () => void;
-}
-
-function moreMenu({ onCategory, onLend, onStatus, onDelete }: MoreChoices) {
-  const statuses = [
-    { status: "in_use" as const, words: "Mark in use", Icon: IconHandGrab },
-    { status: "in_place" as const, words: "Back in place", Icon: IconHome },
-    ...retiring,
-  ];
-  return (
-    <Menu position="top-end">
-      <Menu.Target>
-        <ActionIcon variant="default" aria-label="More">
-          <IconDotsVertical aria-hidden />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item leftSection={<IconCategory aria-hidden size={20} />} onClick={onCategory}>
-          Change category…
-        </Menu.Item>
-        <Menu.Item leftSection={<IconUserShare aria-hidden size={20} />} onClick={onLend}>
-          Lend to…
-        </Menu.Item>
-        <Menu.Divider />
-        {statuses.map(({ status, words, Icon }) => (
-          <Menu.Item
-            key={status}
-            leftSection={<Icon aria-hidden size={20} />}
-            onClick={() => onStatus(status)}
-          >
-            {words}
-          </Menu.Item>
-        ))}
-        <Menu.Divider />
-        <Menu.Item
-          color="danger"
-          leftSection={<IconTrash aria-hidden size={20} />}
-          onClick={onDelete}
-        >
-          Delete
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
-  );
-}
-
-/** The bar shown while items are selected: Move, Tag, and More for category, lending, status and delete. */
-export function ItemSelectionBar({ ids, here, onEnd }: ItemSelectionBarProps) {
-  const { MoveSheet } = useContext(FrameAdditionsContext);
-  const [sheet, setSheet] = useState<"move" | "tag" | "category" | "lend">();
+/** The bar shown while items are selected: Take or Put back, Move, and More for the rest. */
+export function ItemSelectionBar({ selected, here, onEnd }: ItemSelectionBarProps) {
+  const { MoveQuestion } = useContext(FrameAdditionsContext);
+  const [sheet, setSheet] = useState<"move" | "tag" | "category" | "outWith">();
   const edits = useBulkEdits(onEnd);
   const close = () => setSheet(undefined);
-  const count = ids.length === 1 ? "1 item" : `${ids.length} items`;
+  const ids = selected.map((item) => item.id);
+  const inPlace = selected.some((item) => item.status === "in_place");
+  const away = selected.some((item) => item.status !== "in_place");
+  const onPutBack = away ? () => edits.status(ids, putBack) : undefined;
   const actions = (
     <>
-      {MoveSheet && (
+      <TakeButton
+        onTake={inPlace ? () => edits.status(ids, taken) : undefined}
+        onPutBack={onPutBack}
+      />
+      {MoveQuestion && (
         <Button leftSection={<IconArrowsMove aria-hidden />} onClick={() => setSheet("move")}>
           Move
         </Button>
       )}
-      <Button leftSection={<IconTag aria-hidden />} onClick={() => setSheet("tag")}>
-        Tag
-      </Button>
-      {moreMenu({
+      {selectionMenu({
+        onPutBack: inPlace ? onPutBack : undefined,
+        onOutWith: () => setSheet("outWith"),
+        onStatus: (change) => edits.status(ids, change),
+        onTag: () => setSheet("tag"),
         onCategory: () => setSheet("category"),
-        onLend: () => setSheet("lend"),
-        onStatus: (status) => edits.status(ids, status),
         onDelete: () => edits.remove(ids, null),
       })}
     </>
   );
   return (
     <>
-      <SelectionBar count={ids.length} actions={actions} onClose={onEnd} />
-      {MoveSheet && (
-        <MoveSheet
+      <SelectionBar count={ids.length} actions={ids.length > 0 && actions} onClose={onEnd} />
+      {MoveQuestion && (
+        <MoveQuestion
           opened={sheet === "move"}
           onClose={close}
           currentId={here}
-          title={`Move ${count} to`}
+          title={`Move ${itemCount(ids.length)} to`}
           onPick={(place) => edits.move(ids, place)}
         />
       )}
-      <TagSheet
+      <TagQuestion
         opened={sheet === "tag"}
         current={[]}
         onAdd={(tag) => edits.tag(ids, tag)}
         onClose={close}
       />
-      <CategorySheet
+      <CategoryQuestion
         opened={sheet === "category"}
         current={undefined}
         onPick={(category) => edits.category(ids, category)}
         onClose={close}
       />
-      <LendSheet
-        opened={sheet === "lend"}
-        onLend={(lentTo) => edits.lend(ids, lentTo)}
+      <OutWithQuestion
+        opened={sheet === "outWith"}
+        onTake={(outWith) => edits.status(ids, { ...taken, out_with: outWith })}
         onClose={close}
       />
     </>

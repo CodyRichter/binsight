@@ -15,7 +15,6 @@ from app.features.items.bulk_schemas import (
     ItemsCategory,
     ItemsChanged,
     ItemsDelete,
-    ItemsLend,
     ItemsMove,
     ItemsStatus,
     ItemsTag,
@@ -24,7 +23,7 @@ from app.features.items.schemas import Item
 from app.features.locations import service as locations
 from app.mcp import confirmation
 from app.mcp.actions import run_action
-from app.models import MCP_ACTOR, Actor
+from app.models import ARCHIVED, MCP_ACTOR, Actor, ItemStatus
 
 TWO_CALLS = """Call it first without a confirmation_token: nothing changes, and it returns
 {"preview": {"items": [...], "confirmation_token", "expires_at"}, "changed": null}, listing
@@ -62,24 +61,29 @@ item use update_item. Refused with category_unchanged when every item already ha
 
 {TWO_CALLS}"""
 
-CHANGE_ITEMS_STATUS = f"""Give many items one status at once, in two calls.
+CHANGE_ITEMS_STATUS = f"""Take items, put them back, mark them missing, or retire them.
 
-Use this when the owner says several things are in use, back in place, or sold, given away
-or thrown away (the archive). status is in_place, in_use, sold, given_away or thrown_away;
-lending has lend_items, and marking missing or found goes one item at a time. Refused
-with status_unchanged when every item already has it, and use_mark_found when putting a
-missing item back in place, which mark_item_found does with where it was found.
+Use this as soon as the owner says where things went. status is one of:
+- out: taken, and coming back. "I'm packing the camera", "I'm using the drill", "Sam
+  borrowed the ladder". Give out_with only when a person has it, such as "Sam".
+- in_place: put back where it belongs. "I'm home, everything's back."
+- missing: looked for, and not there.
+- sold, given_away or thrown_away: gone for good, into the archive.
+An item keeps its home location, so one that is out still shows where it goes. If it lives
+somewhere else now, use move_item instead.
 
-{TWO_CALLS}"""
+Give item_ids, or location_id with out or in_place for everything inside a location and the
+location's own item, such as a toolbox or a packed suitcase. Putting a location back
+leaves out what a person has; put those back by item_ids when they return them. To put
+everything back, list the view "out" with list_view_rows and leave out what a person has.
 
+out, in_place and missing happen in one call, with no confirmation_token: it returns
+{{"preview": null, "changed": {{"items": [...], "history_entry_id"}}}}. Say what changed;
+undo_history_entry reverses it in one step. Only sold, given_away and thrown_away are
+confirmed first.
 
-LEND_ITEMS = f"""Lend many items to one person at once, in two calls.
-
-Use this when the owner lends several things together, such as camping gear to a friend;
-for one item use lend_item. lent_to is the person's name; list_lent_to_names gives names
-used before. Each item keeps its home location to come back to. Refused with
-status_unchanged when every item is already lent to them, and item_archived when one is
-in the archive.
+Refused with status_unchanged when nothing would change, and item_archived when taking an
+item in the archive or marking it missing. For sold, given_away and thrown_away:
 
 {TWO_CALLS}"""
 
@@ -135,6 +139,15 @@ def _move(session: Session, item_ids: list[str], location: str, token: str | Non
     return _in_two_calls(session, "move_items", move, steps, token)
 
 
+def _change_status(session: Session, change: ItemsStatus, token: str | None) -> BulkAnswer:
+    # Taking and putting back must cost one call, or nobody keeps it up (decision 0029).
+    if change.status not in ARCHIVED:
+        done = service.change_items_status(session, change, MCP_ACTOR, clock.now())
+        return BulkAnswer(preview=None, changed=done)
+    steps = (service.preview_change_items_status, service.change_items_status)
+    return _in_two_calls(session, "change_items_status", change, steps, token)
+
+
 def _add_move_and_tag_tools(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=MOVE_ITEMS)
     async def move_items(
@@ -184,40 +197,28 @@ def _add_category_and_status_tools(server: MCPServer, app: FastAPI) -> None:
 
     @server.tool(description=CHANGE_ITEMS_STATUS)
     async def change_items_status(
-        item_ids: list[str], status: str, confirmation_token: str | None = None
+        status: ItemStatus,
+        item_ids: list[str] | None = None,
+        location_id: str | None = None,
+        out_with: str | None = None,
+        confirmation_token: str | None = None,
     ) -> Annotated[CallToolResult, BulkAnswer]:
-        steps = (service.preview_change_items_status, service.change_items_status)
+        given = {
+            "status": status,
+            "item_ids": item_ids,
+            "location_id": location_id and locations.location_code(location_id),
+            "out_with": out_with,
+        }
         return await run_action(
             app,
             open_write_session,
-            lambda session: _in_two_calls(
-                session,
-                "change_items_status",
-                ItemsStatus.model_validate({"item_ids": item_ids, "status": status}),
-                steps,
-                confirmation_token,
+            lambda session: _change_status(
+                session, ItemsStatus.model_validate(given), confirmation_token
             ),
         )
 
 
-def _add_lend_and_delete_tools(server: MCPServer, app: FastAPI) -> None:
-    @server.tool(description=LEND_ITEMS)
-    async def lend_items(
-        item_ids: list[str], lent_to: str, confirmation_token: str | None = None
-    ) -> Annotated[CallToolResult, BulkAnswer]:
-        steps = (service.preview_lend_items, service.lend_items)
-        return await run_action(
-            app,
-            open_write_session,
-            lambda session: _in_two_calls(
-                session,
-                "lend_items",
-                ItemsLend(item_ids=item_ids, lent_to=lent_to),
-                steps,
-                confirmation_token,
-            ),
-        )
-
+def _add_delete_tool(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=DELETE_ITEMS)
     async def delete_items(
         item_ids: list[str], confirmation_token: str | None = None
@@ -233,7 +234,7 @@ def _add_lend_and_delete_tools(server: MCPServer, app: FastAPI) -> None:
 
 
 def add_bulk_tools(server: MCPServer, app: FastAPI) -> None:
-    """Give Claude bulk edit: moving, tagging, recategorizing, restatusing, lending or deleting."""
+    """Give Claude bulk edit: moving, tagging, recategorizing, restatusing or deleting."""
     _add_move_and_tag_tools(server, app)
     _add_category_and_status_tools(server, app)
-    _add_lend_and_delete_tools(server, app)
+    _add_delete_tool(server, app)

@@ -28,11 +28,12 @@ export function ControlsSpecimen() {
   return (
     <Specimen title="Buttons and controls" gap="xl">
       <Group gap="sm">
-        <Button variant="primary" leftSection={<IconCheck aria-hidden />}>
-          Mark found
+        <Button variant="strong" leftSection={<IconCheck aria-hidden />}>
+          Attach
         </Button>
         <Button leftSection={<IconArrowsMove aria-hidden />}>Move</Button>
         <Button variant="quiet">Add several</Button>
+        <Button variant="risky">Delete account</Button>
         <Button variant="danger">Delete forever</Button>
         <Button disabled>Move</Button>
       </Group>

@@ -35,7 +35,8 @@ Everything else is secondary to these:
 1. Scan a bin label and see what's in it.
 2. Scan a bin label and add things to it by name or photo.
 3. Search for a thing and see its full location path.
-4. Move a thing or a whole bin in two taps or two scans.
+4. Take a thing or a whole bin in one tap, put it back in one, or move it in
+   two.
 5. Ask Claude any of the above through MCP.
 
 ## Technology
@@ -113,10 +114,10 @@ plan for all of them; a folder that exists must be listed here.
 | `auth`          | Accounts and roles, long-lived sessions, MCP credentials    |
 | `locations`     | The nested tree of places, their codes, moving, merging, deleting |
 | `labels`        | A location's label as a printable QR image, and Direct Print to the print address |
-| `items`         | Items, quantity, status, "lent to", links, categories, tags, quick and batch add, bulk edit, inbox |
+| `items`         | Items, quantity, taking and putting back, status, categories, tags, quick and batch add, bulk edit, inbox |
 | `attachments`   | Photos and files on items and locations                     |
 | `search`        | Global fuzzy search and filters                             |
-| `views`         | Built-in views and pinned saved searches                    |
+| `views`         | Built-in views across the whole home, and what is out on the home page |
 | `history`       | Change history, undo, restoring deleted items, MCP confirmations |
 | `import_export` | CSV import, full export, insurance list, contents sheets    |
 | `backups`       | Scheduled backups and restore                               |
@@ -129,13 +130,13 @@ The frontend folder for `import_export` is named `import-export`.
 
 | Path                | Page                                                    |
 | ------------------- | ------------------------------------------------------- |
-| `/`                 | The tree of the whole home; `/?add` opens Add, the home screen shortcut |
+| `/`                 | What is out, and every room as photos of what is in it; `/?add` opens Add, the home screen shortcut |
 | `/l/{code}`         | Where a scanned QR code lands, e.g. `/l/K7Q-4MZ`; opens `/locations/{code}` |
 | `/locations/{id}`   | A location and its contents                             |
 | `/items/{id}`       | An item                                                 |
 | `/search`           | Search results                                          |
 | `/views`            | Every view, with its count                              |
-| `/views/{view}`     | A built-in view or saved search                         |
+| `/views/{view}`     | A built-in view                                         |
 | `/inbox`            | Items still missing a name or location                  |
 | `/scan`             | The in-app scanner                                      |
 | `/settings`         | Your account, access, labels, reports, export, backups  |

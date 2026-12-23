@@ -3,7 +3,7 @@ import { addItem, addLocation, addPhotoItem, siteRoomBin, uniqueName } from "./h
 import type { Locator } from "@playwright/test";
 import { box, open, settled } from "./measure";
 
-/** A panel's rows have a hairline between them but not after the last, so measure without it. */
+/** A sheet's rows have a hairline between them, so measure without it. */
 async function heightWithoutHairline(row: Locator) {
   const hairline = await row.evaluate((element) =>
     parseFloat(getComputedStyle(element).borderBottomWidth),
@@ -11,8 +11,7 @@ async function heightWithoutHairline(row: Locator) {
   return (await box(row)).height - hairline;
 }
 
-// A panel's border sits at the 16px gutter, and its rows keep 12px inside it.
-const panelInnerEdge = 16 + 1 + 12;
+const gutter = 16;
 
 test("an item row with a path is row-min", async ({ page }) => {
   const shed = uniqueName("Shed");
@@ -33,13 +32,6 @@ test("a search result row with a path is row-min", async ({ page }) => {
   expect(await heightWithoutHairline(row)).toBe(64);
 });
 
-test("a flat location row puts its type icon at its panel's inner edge", async ({ page }) => {
-  const { ids } = await siteRoomBin(page.request);
-  await open(page, `/locations/${ids.site}`);
-  const locations = page.locator("#content section").filter({ hasText: "Locations" });
-  expect((await box(locations.locator("li svg").first())).left).toBe(panelInnerEdge);
-});
-
 test("in search results a location's name starts where an item's name does", async ({ page }) => {
   const word = uniqueName("Spanner");
   const site = await addLocation(page.request, `${word} shelf`, "site");
@@ -52,30 +44,36 @@ test("in search results a location's name starts where an item's name does", asy
   expect(location.left).toBe(item.left);
 });
 
-test("a move sheet's rows are flat, touch-min plus a hairline, with the type icon at the gutter", async ({
+test("Move's rows are touch-min, their icons space-sm inside the edge of its field", async ({
   page,
 }) => {
   const { ids, names } = await siteRoomBin(page.request);
   await open(page, `/locations/${ids.bin}`);
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Move to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(names.site);
+  const field = sheet.getByRole("textbox", { name: "Search locations" });
+  await field.fill(names.site);
   const row = sheet.locator("li").first();
   await settled(page);
-  expect((await box(row)).height).toBe(49);
-  expect((await box(row.locator("svg").first())).left).toBe(16);
+  expect((await box(row)).height).toBe(48);
+  expect((await box(row.locator("svg").first())).left).toBe((await box(field)).left + 8);
 });
 
-test("a tree puts the top level's toggle glyph at its panel's inner edge", async ({ page }) => {
+test("Add's tree of locations puts the top level's toggle glyph at the gutter", async ({
+  page,
+}) => {
   const { names } = await siteRoomBin(page.request);
   await open(page, "/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: /^Add to Inbox/ }).click();
   const toggle = page.getByRole("button", { name: `Expand ${names.site}` });
-  expect((await box(toggle.locator("svg"))).left).toBe(panelInnerEdge);
+  await settled(page);
+  expect((await box(toggle.locator("svg"))).left).toBe(gutter);
 });
 
 test("a sheet's Close is touch-min with its glyph at the gutter", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("button", { name: "Add location" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Add" }).click();
   const close = page.getByRole("dialog").locator(".mantine-Drawer-close");
   await settled(page);
   expect((await box(close)).height).toBe(48);
@@ -102,33 +100,38 @@ test("typing a multi-digit quantity expands the stepper input without clipping",
   expect(overflows).toBe(false);
 });
 
-test("hovering an item row fills the row, and hovering its Move fills only Move", async ({
+test("hovering an item row fills the row, and hovering its Take fills only Take", async ({
   page,
 }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Torch");
   await addItem(page.request, name, ids.bin);
-  await open(page, `/locations/${ids.bin}`);
+  await open(page, `/search?q=${encodeURIComponent(name)}`);
   const row = page.locator("#content li").filter({ hasText: name });
-  const move = row.getByRole("button", { name: `Move ${name}` });
+  const take = row.getByRole("button", { name: `Take ${name}` });
   const fill = (locator: typeof row) =>
     locator.evaluate((element) => getComputedStyle(element).backgroundColor);
   const clear = await fill(row);
   await row.getByRole("link", { name }).hover();
   const hovered = await fill(row);
   expect(hovered).not.toBe(clear);
-  await move.hover();
+  await take.hover();
   await expect.poll(() => fill(row)).toBe(clear);
-  await expect.poll(() => fill(move)).toBe(hovered);
-  expect((await box(row)).right - (await box(move)).right).toBe(12);
+  await expect.poll(() => fill(take)).toBe(hovered);
+  expect((await box(row)).right - (await box(take)).right).toBe(12);
 });
 
 test("a tree row's fold area and the rest of the row each fill on their own", async ({ page }) => {
   const { names } = await siteRoomBin(page.request);
-  await open(page, "/");
-  const link = page.getByRole("link", { name: names.site });
-  const row = page.locator("#content li").filter({ has: link });
-  const toggle = row.getByRole("button", { name: `Expand ${names.site}` });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const tree = page.getByRole("complementary", { name: "Locations" });
+  const link = tree.getByRole("link", { name: names.room });
+  const row = tree
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: names.room }) });
+  const toggle = row.getByRole("button", { name: `Expand ${names.room}` });
+  await row.scrollIntoViewIfNeeded();
   const fill = (locator: Locator, pseudo: string | null = null) =>
     locator.evaluate((element, part) => getComputedStyle(element, part).backgroundColor, pseudo);
   const clear = await fill(toggle);
@@ -148,27 +151,25 @@ test("a tree item row fills from its left edge on hover, and the lit row stays o
   const { names, ids } = await siteRoomBin(page.request);
   const item = uniqueName("Drill");
   const itemId = await addItem(page.request, item, ids.bin);
-  await open(page, "/");
-  for (const name of [names.site, names.room, names.bin]) {
-    await page.getByRole("button", { name: `Expand ${name}` }).click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const tree = page.getByRole("complementary", { name: "Locations" });
+  for (const name of [names.room, names.bin]) {
+    await tree.getByRole("button", { name: `Expand ${name}` }).click();
   }
-  const link = page.getByRole("link", { name: item });
-  const row = page.locator("#content li").filter({ has: link });
+  const link = tree.getByRole("link", { name: item });
+  const row = tree.getByRole("listitem").filter({ has: page.getByRole("link", { name: item }) });
   const fill = () =>
     link.evaluate((element) => getComputedStyle(element, "::after").backgroundColor);
   const clear = await fill();
-  // Raw pointer moves skip Playwright's covered-element check, and the phone's bottom bar can cover a low row.
-  await row.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await row.scrollIntoViewIfNeeded();
   const rowBox = await box(row);
   await page.mouse.move(rowBox.left + 4, rowBox.top + rowBox.height / 2);
   await expect.poll(fill).not.toBe(clear);
   expect(await link.evaluate((element) => getComputedStyle(element, "::after").left)).toBe("0px");
   await page.mouse.click(rowBox.left + 4, rowBox.top + rowBox.height / 2);
   await expect(page).toHaveURL(new RegExp(`/items/${itemId}$`));
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const lit = page
-    .getByRole("complementary", { name: "Locations" })
-    .getByRole("link", { name: item });
+  const lit = tree.getByRole("link", { name: item });
   await expect(lit).toHaveAttribute("aria-current", "page");
   await lit.hover();
   expect(
@@ -176,14 +177,20 @@ test("a tree item row fills from its left edge on hover, and the lit row stays o
   ).toBe(clear);
 });
 
-test("a location's add bar sits a group's space under its header buttons, with no rule", async ({
-  page,
-}) => {
+test("tiles are one width and one height of photo, and start at the gutter", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
+  await addItem(page.request, "HDMI cable", ids.bin);
+  await addItem(page.request, "A much longer name that takes several lines", ids.bin);
   await open(page, `/locations/${ids.bin}`);
-  const buttons = await box(page.getByRole("button", { name: "Move", exact: true }));
-  const field = page.getByRole("textbox", { name: "Add an item" });
-  const bar = await field.evaluate((input) => input.parentElement?.getBoundingClientRect().top);
-  expect(bar).toBeDefined();
-  expect((bar ?? 0) - buttons.bottom).toBe(16);
+  const camera = await box(page.getByRole("button", { name: "Add by photo" }));
+  const field = await box(page.getByRole("textbox", { name: "Add an item" }));
+  expect(camera.left).toBe(gutter);
+  expect(field.left).toBe(gutter);
+  expect(field.height).toBe(48);
+  const tiles = page.locator("#content li").filter({ has: page.getByRole("link") });
+  for (const tile of await tiles.all()) {
+    const photo = await box(tile.locator("div").first());
+    expect(photo.height).toBe(camera.height);
+    expect(photo.right - photo.left).toBe(camera.right - camera.left);
+  }
 });

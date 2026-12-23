@@ -8,7 +8,6 @@ from app.core.errors import AppError
 from app.core.identifiers import new_identifier
 from app.features.attachments import service as attachments
 from app.features.history import service as history
-from app.features.items.links import move_links
 from app.features.items.own_items import leaving
 from app.features.items.records import live_item
 from app.features.items.schemas import ItemCreated, ItemMerge, ItemMerged, MergePreview
@@ -27,7 +26,6 @@ COPIED = (
     "price_cents",
     "order_link",
     "warranty_ends",
-    "return_ends",
 )
 FILLED = (*COPIED[2:], "serial_number")
 
@@ -99,7 +97,7 @@ def _gone(item: models.Item, now: datetime) -> history.RecordChange:
 def merge_item(
     session: Session, item_id: str, merge: ItemMerge, actor: Actor, now: datetime
 ) -> ItemMerged:
-    """Fold an item into another: its count, tags, empty details, files and links, then it goes."""
+    """Fold an item into another: its count, tags, empty details and files, then it goes."""
     item, into = _merging(session, item_id, merge.into)
     changes = [
         _folded(item, into, now),
@@ -109,7 +107,6 @@ def merge_item(
                 session, item.id, into.id, now
             )
         ),
-        *move_links(session, item.id, into.id),
         _gone(item, now),
     ]
     session.flush()

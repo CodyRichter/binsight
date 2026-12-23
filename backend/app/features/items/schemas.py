@@ -6,7 +6,7 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_
 
 from app.features.attachments.service import Attachment
 from app.features.locations.service import PathStep
-from app.models import ItemStatus, LinkKind
+from app.models import ItemStatus
 
 ItemName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -56,7 +56,6 @@ class ItemChanges(BaseModel):
     price_cents: int | None = Field(default=None, ge=0)
     order_link: WebAddress | None = None
     warranty_ends: date | None = None
-    return_ends: date | None = None
     # A location's code makes the item that location's own item, moving it there; null unlinks.
     own_item_of: str | None = None
 
@@ -77,7 +76,7 @@ class ImportedItem(BaseModel):
     quantity: int = Field(default=1, ge=0)
     home_location_id: str | None = None
     status: ItemStatus = ItemStatus.in_place
-    lent_to: DetailText | None = None
+    out_with: DetailText | None = None
     category: DetailText | None = None
     tags: Annotated[list[TagName], AfterValidator(_each_once)] = Field(
         default_factory=list, max_length=50
@@ -90,12 +89,11 @@ class ImportedItem(BaseModel):
     price_cents: int | None = Field(default=None, ge=0)
     order_link: WebAddress | None = None
     warranty_ends: date | None = None
-    return_ends: date | None = None
 
     @model_validator(mode="after")
-    def _lent_to_only_when_lent_out(self) -> Self:
-        if (self.status == ItemStatus.lent_out) != (self.lent_to is not None):
-            raise ValueError("An item is lent out exactly when it says who it is lent to.")
+    def _with_someone_only_when_out(self) -> Self:
+        if self.out_with is not None and self.status != ItemStatus.out:
+            raise ValueError("Only an item that is out can be with someone.")
         return self
 
 
@@ -127,9 +125,8 @@ class Item(BaseModel):
     price_cents: int | None
     order_link: str | None
     warranty_ends: date | None
-    return_ends: date | None
-    lent_to: str | None
-    lent_at: datetime | None
+    out_with: str | None
+    out_at: datetime | None
     retired_at: datetime | None
     path: list[PathStep]
     photo_url: str | None
@@ -154,18 +151,6 @@ class ItemMoved(Item):
     history_entry_id: str
 
 
-class ItemFound(BaseModel):
-    location_id: str
-
-
-class ItemMarkedMissing(Item):
-    history_entry_id: str
-
-
-class ItemMarkedFound(Item):
-    history_entry_id: str
-
-
 class ItemDeleted(Item):
     history_entry_id: str
 
@@ -187,56 +172,6 @@ class ItemMerged(Item):
 class MergePreview(BaseModel):
     item: Item
     into: Item
-
-
-class ItemStatusChange(BaseModel):
-    """A status to set directly; lending, returning, missing and found have their own."""
-
-    status: Literal["in_place", "in_use", "sold", "given_away", "thrown_away"]
-
-
-class ItemLending(BaseModel):
-    lent_to: ItemName
-
-
-class ItemStatusChanged(Item):
-    history_entry_id: str
-
-
-class ItemLent(Item):
-    history_entry_id: str
-
-
-class ItemReturned(Item):
-    history_entry_id: str
-
-
-class LentToName(BaseModel):
-    name: str
-
-
-class ItemLinkNew(BaseModel):
-    """A link from this item: it belongs with the other, or it is part of the other."""
-
-    other_item_id: str
-    kind: LinkKind
-
-
-class LinkedItem(BaseModel):
-    """An item linked to this one; "part" means the linked item is part of this one."""
-
-    link_id: str
-    kind: Literal["belongs_with", "part_of", "part"]
-    item: Item
-
-
-class ItemLinked(BaseModel):
-    link_id: str
-    history_entry_id: str
-
-
-class ItemUnlinked(BaseModel):
-    history_entry_id: str
 
 
 class NewWebLink(BaseModel):

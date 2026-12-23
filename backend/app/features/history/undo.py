@@ -22,13 +22,7 @@ UNDOABLE = {
     "item.deleted",
     "item.restored",
     "item.merged",
-    "item.marked_missing",
-    "item.found",
     "item.status_changed",
-    "item.lent",
-    "item.returned",
-    "item.linked",
-    "item.unlinked",
     "item.photo_added",
     "item.file_attached",
     "item.web_link_attached",
@@ -41,16 +35,9 @@ UNDOABLE = {
     "location.merged",
     "location.restored",
     "location.reordered",
-    "saved_search.created",
-    "saved_search.renamed",
-    "saved_search.pinned",
-    "saved_search.unpinned",
-    "saved_search.deleted",
 }
 
-type Undoable = (
-    models.Item | models.Attachment | models.Location | models.ItemLink | models.SavedSearch
-)
+type Undoable = models.Item | models.Attachment | models.Location
 
 
 def _entry(session: Session, entry_id: str) -> models.HistoryEntry:
@@ -69,20 +56,15 @@ def _record(session: Session, change: models.HistoryChange) -> Undoable | None:
         return session.get(models.Attachment, change.record_id)
     if change.record_type == "location":
         return session.get(models.Location, change.record_id)
-    if change.record_type == "link":
-        return session.get(models.ItemLink, change.record_id)
-    if change.record_type == "saved_search":
-        return session.get(models.SavedSearch, change.record_id)
     return session.get(models.Item, change.record_id)
 
 
 DATED_FIELDS = {
     "deleted_at": datetime.fromisoformat,
-    "lent_at": datetime.fromisoformat,
+    "out_at": datetime.fromisoformat,
     "retired_at": datetime.fromisoformat,
     "purchase_date": date.fromisoformat,
     "warranty_ends": date.fromisoformat,
-    "return_ends": date.fromisoformat,
 }
 
 
@@ -160,16 +142,6 @@ def _changed_since() -> AppError:
     return AppError(409, "changed_since", "That can't be undone, because it has changed since.")
 
 
-def _recreate_link(
-    session: Session, record_id: str, removed: dict[str, Any], now: datetime
-) -> None:
-    # The same two items may have been linked again since, which a second link would duplicate.
-    same = select(models.ItemLink.id).filter_by(**removed)
-    if session.scalar(same) is not None:
-        raise _changed_since()
-    session.add(models.ItemLink(id=record_id, **removed, created_at=now, updated_at=now))
-
-
 def _recreate_attachment(
     session: Session, record_id: str, removed: dict[str, Any], now: datetime
 ) -> None:
@@ -183,27 +155,16 @@ def _recreate_attachment(
     session.add(models.Attachment(id=record_id, **fields, created_at=now, updated_at=now))
 
 
-def _recreate(session: Session, change: models.HistoryChange, now: datetime) -> None:
-    removed: dict[str, Any] = change.before or {}
-    if change.record_type == "saved_search":
-        session.add(
-            models.SavedSearch(id=change.record_id, **removed, created_at=now, updated_at=now)
-        )
-    elif change.record_type == "attachment":
-        _recreate_attachment(session, change.record_id, removed, now)
-    else:
-        _recreate_link(session, change.record_id, removed, now)
-
-
 def _reverse(
     session: Session, settings: Settings, change: models.HistoryChange, now: datetime
 ) -> RecordChange:
     record_type = cast(RecordType, change.record_type)
-    # Links, saved searches and attachments are removed outright, so nothing is recorded after.
+    # An attachment is removed outright, so nothing is recorded after.
     if not change.after:
-        _recreate(session, change, now)
+        removed: dict[str, Any] = change.before or {}
+        _recreate_attachment(session, change.record_id, removed, now)
         session.flush()
-        return RecordChange(record_type, change.record_id, {}, change.before or {})
+        return RecordChange(record_type, change.record_id, {}, removed)
     current = _current(session, change)
     after: dict[str, Any] = change.after
     if change.before is None and isinstance(current, models.Attachment):

@@ -33,12 +33,11 @@ function changedWords(changes: Change, updated: LocationUpdated): string {
 }
 
 /** Renames a location or changes its summary, type or icon, shown at once and put back if refused. */
-
 export function useChangeLocation(location: Location): (changes: Change) => void {
   const undo = useUndo();
   const show = useShowInTree();
   const refresh = useRefreshAfterHousekeeping();
-  const { mutate } = useMutation({
+  const { mutateAsync } = useMutation({
     mutationFn: (changes: Change) =>
       api.patch<LocationUpdated>(
         `/api/locations/${location.id}`,
@@ -52,19 +51,20 @@ export function useChangeLocation(location: Location): (changes: Change) => void
     show((locations) =>
       locations.map((shown) => (shown.id === location.id ? { ...shown, ...changes } : shown)),
     );
-    mutate(changes, {
-      onSuccess: (updated) =>
+    // Not mutate's own callbacks: those are dropped when the page is left before the answer.
+    void mutateAsync(changes).then(
+      (updated) =>
         showToast({
           message: changedWords(changes, updated),
           onUndo: () => undo(updated.history_entry_id),
         }),
-      onError: (error) => {
+      (error: Error) => {
         show((locations) =>
           locations.map((shown) => (shown.id === location.id ? location : shown)),
         );
         showToast({ message: error.message, onRetry: () => change(changes) });
       },
-    });
+    );
   };
   return change;
 }

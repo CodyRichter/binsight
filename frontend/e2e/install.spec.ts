@@ -46,6 +46,6 @@ test("the Add shortcut opens Add, and closing it leaves an address that won't re
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(sheet).toBeHidden();
 });

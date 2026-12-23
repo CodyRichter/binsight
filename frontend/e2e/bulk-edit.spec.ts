@@ -44,6 +44,27 @@ test("selecting items in a bin floats the bar above the bottom bar, and Close en
   await expect(page.getByRole("checkbox", { name: `Select ${first}` })).not.toBeChecked();
 });
 
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("Select turns taps on tiles into picks, and Close gives them back", async ({ page }) => {
+    const { ids, first, second, firstId } = await twoItemsInABin(page);
+    await page.goto(`/locations/${ids.bin}`);
+    await page.getByRole("button", { name: "Select", exact: true }).tap();
+    await expect(bar(page)).toContainText("Tap items to select");
+    for (const name of [first, second]) {
+      await page
+        .locator("#content li")
+        .filter({ hasText: name })
+        .tap({ position: { x: 80, y: 60 } });
+    }
+    await expect(bar(page)).toContainText("2 selected");
+    await bar(page).getByRole("button", { name: "Close" }).tap();
+    await page.getByRole("link", { name: first }).tap();
+    await expect(page).toHaveURL(new RegExp(`/items/${firstId}$`));
+  });
+});
+
 test("moving two items from a bin at once, and Undo puts both back", async ({ page }) => {
   const { ids, first, second } = await twoItemsInABin(page);
   const otherName = uniqueName("Tools");
@@ -72,7 +93,8 @@ test("tagging search results, and the tag shows on each item's page", async ({ p
   const tag = uniqueName("camping").toLowerCase();
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
   await select(page, first, second);
-  await bar(page).getByRole("button", { name: "Tag" }).click();
+  await bar(page).getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Add tag…" }).click();
   await page
     .getByRole("dialog", { name: "Add tag" })
     .getByRole("textbox", { name: "Tag" })
@@ -85,13 +107,13 @@ test("tagging search results, and the tag shows on each item's page", async ({ p
   }
 });
 
-test("giving lent-out items a category from their view", async ({ page }) => {
+test("giving items that are out a category from their view", async ({ page }) => {
   const { first, second, firstId, secondId } = await twoItemsInABin(page);
-  for (const id of [firstId, secondId]) {
-    await page.request.post(`/api/items/${id}/lend`, { data: { lent_to: "Dana" } });
-  }
+  await page.request.post("/api/items/bulk/status", {
+    data: { item_ids: [firstId, secondId], status: "out" },
+  });
   const category = uniqueName("Camping gear");
-  await openAtPhoneWidth(page, "/views/lent-out");
+  await openAtPhoneWidth(page, "/views/out");
   await select(page, first, second);
   await bar(page).getByRole("button", { name: "More" }).click();
   await page.getByRole("menuitem", { name: "Change category…" }).click();
@@ -101,6 +123,21 @@ test("giving lent-out items a category from their view", async ({ page }) => {
   await expect(toast(page, `Changed the category of 2 items to ${category}`)).toBeVisible();
   await page.goto(`/items/${firstId}`);
   await expect(page.getByText(category, { exact: true })).toBeVisible();
+});
+
+test("packing: selected items are taken at once, and selecting them again puts them back", async ({
+  page,
+}) => {
+  const { word, first, second } = await twoItemsInABin(page);
+  await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
+  await select(page, first, second);
+  await bar(page).getByRole("button", { name: "Take" }).click();
+  await expect(toast(page, "Took 2 items")).toBeVisible();
+  await expect(page.getByRole("button", { name: `Put back ${first}` })).toBeVisible();
+  await select(page, first, second);
+  await bar(page).getByRole("button", { name: "Put back" }).click();
+  await expect(toast(page, "Put back 2 items")).toBeVisible();
+  await expect(page.getByRole("button", { name: `Take ${first}` })).toBeVisible();
 });
 
 test("marking searched items sold moves them into the archive view", async ({ page }) => {

@@ -1,9 +1,10 @@
 import { Button } from "@mantine/core";
+import { IconDownload, IconFileText, IconTableImport } from "@tabler/icons-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { Link } from "react-router";
 import { AdminOnly } from "@/components/AdminOnly";
-import { ListSection } from "@/components/ListSection";
-import { SettingRow } from "@/components/SettingRow";
+import { ButtonRow } from "@/components/ButtonRow";
+import { Section } from "@/components/Section";
 import { exportAddress } from "@/lib/api/exportAddress";
 import type { ImportProblem } from "./importProblems";
 import { ImportProblemsSheet } from "./ImportProblemsSheet";
@@ -20,33 +21,37 @@ export function DataSection() {
     if (chosen) importFile(chosen);
   };
   return (
-    <>
-      <ListSection title="Data">
-        <SettingRow name="Insurance list">
-          <Button component={Link} to="/insurance">
-            Open
-          </Button>
-        </SettingRow>
+    <Section title="Data">
+      <ButtonRow>
+        <Button component={Link} to="/insurance" leftSection={<IconFileText aria-hidden />}>
+          Insurance list
+        </Button>
         <AdminOnly>
-          <SettingRow name="Export everything">
-            <Button component="a" href={exportAddress()} download>
-              Download
-            </Button>
-          </SettingRow>
-          <SettingRow name="Import from CSV">
-            <Button onClick={() => input.current?.click()}>Choose file</Button>
-            <input
-              ref={input}
-              hidden
-              type="file"
-              accept=".csv,text/csv"
-              aria-label="CSV file"
-              onChange={picked}
-            />
-          </SettingRow>
+          <Button
+            component="a"
+            href={exportAddress()}
+            download
+            leftSection={<IconDownload aria-hidden />}
+          >
+            Export everything
+          </Button>
+          <Button
+            leftSection={<IconTableImport aria-hidden />}
+            onClick={() => input.current?.click()}
+          >
+            Import from CSV
+          </Button>
+          <input
+            ref={input}
+            hidden
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="CSV file"
+            onChange={picked}
+          />
         </AdminOnly>
-      </ListSection>
+      </ButtonRow>
       <ImportProblemsSheet problems={problems} onClose={() => setProblems([])} />
-    </>
+    </Section>
   );
 }

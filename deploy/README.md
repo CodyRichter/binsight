@@ -64,6 +64,7 @@ One container, one process, one port, one volume.
 data/                    The mounted volume
 ├── binsight.db          The SQLite database
 ├── attachments/         Photos and files
+├── photo-sizes/         Smaller copies of photos, made again when missing
 └── backups/             Daily backups, and the copy taken before each upgrade
 ```
 
@@ -76,7 +77,8 @@ Binsight backs itself up when it starts and then once a day while it runs,
 keeping the newest 14. Each backup is a folder, `backups/{time}/`, such as
 `backups/20261118T030000Z/`, holding a copy of `binsight.db` taken with
 SQLite's own backup command and `attachments/` as hard links to the stored
-files, which never change, so they take no extra space. "Back up now" in
+files, which never change, so they take no extra space. `photo-sizes/` is
+left out, since the app makes it again from the photos. "Back up now" in
 `/settings` takes one at once. The copies taken before upgrades,
 `backups/before-upgrade-*.db`, are kept until removed by hand.
 

@@ -1,0 +1,105 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: block;
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  cursor: pointer;
+}
+
+.photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* One fill for the name and its remove button, each hovered on its own. */
+.file {
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+}
+
+.name,
+.remove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bs-slim);
+  border-radius: var(--bs-radius-md);
+  color: var(--bs-ink);
+}
+
+.name {
+  gap: var(--bs-space-sm);
+  min-width: 0;
+  padding: var(--bs-space-xs) var(--bs-space-md);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.name > svg {
+  flex: none;
+}
+
+.name > b {
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+.detail {
+  color: var(--bs-muted);
+}
+
+.remove {
+  flex: none;
+  justify-content: center;
+  width: var(--bs-slim);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bs-muted);
+  cursor: pointer;
+}
+
+/* Drawn 32px high with a mouse; the tap area stays touch-min high. */
+.name::after,
+.remove::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - var(--bs-touch-min)) / 2) 0;
+}
+
+.name:active,
+.remove:active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .name:hover,
+  .remove:hover {
+    background: var(--bs-hover);
+  }
+}
+
+.photo:focus-visible,
+.name:focus-visible,
+.remove:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}

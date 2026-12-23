@@ -24,7 +24,7 @@ PRINCIPLES
 - Only a name is required. Every other field is optional and can be filled in
   later, and the app never nags for it.
 - Phone first. Most use happens standing at a shelf holding a bin.
-- Two taps for common actions: find, add, move, update.
+- Two taps for common actions: find, add, take, put back, update.
 - Updating must be cheaper than not updating. If recording a change takes
   longer than making it, the data goes stale.
 - Rough and right beats detailed and wrong. A bin with one photo and a
@@ -43,7 +43,8 @@ Everything else in this document is secondary to these five flows:
 1. Scan a bin label -> see what's in it.
 2. Scan a bin label -> add things to it by name or photo.
 3. Search for a thing -> see its full location path.
-4. Move a thing or a whole bin -> done in two taps or two scans.
+4. Take a thing or a whole bin, or put it back -> done in one tap from where
+   it is listed. Move it -> two taps or two scans from its page.
 5. Ask Claude any of the above through MCP.
 
 
@@ -53,6 +54,9 @@ PLACES
   Bin > Sub-bin.
 - More than one top-level place: the home, a storage unit, a car, a relative's
   house.
+- The home page shows each room by photos of what is in it. On a computer the
+  tree of every location sits beside it and beside each location and item;
+  that is where locations are put in order.
 - Location types (site, room, furniture, shelf, bin, drawer, box) with matching
   icons. A fixed built-in list, not user-defined. A location's type can be
   changed later.
@@ -63,7 +67,10 @@ PLACES
 - Tree view of the whole home with counts. Collapse or expand any branch;
   an open location lists the items kept in it.
 - Moving a location moves everything inside it, e.g. moving a bin to another
-  shelf.
+  shelf. What is out stays out: only its home has moved.
+- Taking a bin or a box takes everything inside it at once, e.g. a toolbox
+  or a packed suitcase, and putting it back puts it all back, except what a
+  person has.
 - Optional photo per location, so "Shelf 2" is easy to recognize.
 - Optional one-line contents summary per location ("spare network cables"),
   searchable, for bins not worth itemizing.
@@ -97,8 +104,8 @@ LABELS AND QR CODES
   downloaded to print on any printer, or, once an admin has set a print
   address, sent straight to that label printer with Direct Print. The app
   does no print layout itself.
-- The page after a scan shows contents, quick add, quick remove and "move
-  this bin".
+- The page after a scan shows contents, quick add, "take" and "put back" on
+  every item, and "take" and "move" for the bin itself.
 - Scan-to-move from inside the app: pick an item or scan a bin, then scan
   the destination.
 - Download a label's image again at any time to replace a damaged one. The
@@ -112,7 +119,7 @@ ITEMS
 - Core fields: name, photos, location, quantity, category, tags, notes.
 - Optional details: brand, model, serial number, purchase date, price,
   store/order link.
-- Warranty and return windows: end dates and status.
+- Warranty: its end date and status.
 - Attachments: receipts, manuals, warranty documents, links.
 - Photos are taken straight from the phone camera in the add flow. A photo
   alone, with the name filled in afterwards, is an acceptable way to add.
@@ -122,15 +129,14 @@ ITEMS
   be approximate. Used for consumables as well as multiples.
 - Tags and notes carry any extra detail (connector type, cable length,
   battery size). No custom fields in the first version.
-- Optional "lent to" field: a name. Filling it in sets the status to lent
-  out; clearing it marks the item returned.
-- Status: in place, in use, lent out, missing, sold, given away, thrown away.
-  Items with an ended status move to an archive, not deleted.
-- An item keeps its home location while it is in use, lent out or missing,
-  so it's clear where it goes back to.
-- Links between items: belongs with (charger <-> drill) and part of (kit).
+- Status: in place, out, missing, sold, given away, thrown away. Items with
+  an ended status move to an archive, not deleted.
+- "Out" is one status for anything away from its place and coming back: in
+  use, on a trip, or lent. It shows since when, and may name who has it.
+- An item keeps its home location while it is out or missing, so it's clear
+  where it goes back to.
 - Duplicate an item to quickly add similar things.
-- Item history: created, edited, every move, lent and returned.
+- Item history: created, edited, every move, taken and put back.
 
 
 ADDING AND UPDATING QUICKLY
@@ -157,23 +163,28 @@ ADDING AND UPDATING QUICKLY
 KEEPING IT TRUE
 ---------------
 The features that stop the data going stale.
-- "It's not there": from any item, one tap marks it missing. Finding it
-  later asks where it is now.
+- "I've got it": from any list or search result, one tap takes an item, and
+  one tap puts it back.
+- The home page shows what is out and since when, so something forgotten
+  shows itself. When nothing is out it shows nothing.
+- "It's not there": an item's page marks it missing. Once it turns up, put
+  it back, or move it to where it is now.
 - No scheduled audits, streaks or nagging.
 
 
 SEARCH
 ------
 - One global search box on every page.
-- Searches names, brand/model, serial numbers, notes, tags, "lent to" names,
-  location names, location summaries and label codes.
+- Searches names, brand/model, serial numbers, notes, tags, the names of
+  people who have an item, location names, location summaries and label
+  codes.
 - Fuzzy and typo-tolerant, matching words in any order (e.g. "hdmi adapter"
   finds "USB-C to HDMI adapter").
 - Results show the location path and a thumbnail, and you can act on them
-  right there (move, edit, lend).
+  right there: take or put back in one tap, or select several to move, tag
+  or change.
 - Filters: location (including everything under it), category, tag, status,
   warranty status.
-- Saved searches that you can pin.
 - Instant results as you type.
 - A search with no results offers to add the item right there.
 
@@ -183,10 +194,9 @@ VIEWS ACROSS THE WHOLE HOME
 - By category or tag regardless of location: all cables, all chargers, all
   tools, all documents.
 - Built-in views:
-    - Lent out
+    - Out
     - Missing
     - Warranty expiring soon
-    - Return window closing
     - Inbox / no location
     - Recently added
     - Recently moved
@@ -196,10 +206,12 @@ VIEWS ACROSS THE WHOLE HOME
 
 LIFE OF AN ITEM
 ---------------
-- Lending is just the "lent to" field. The lent-out view lists those items
-  with the name and the date it was set. Past loans are in each item's
-  history. No due dates, no borrower records.
-- Mark missing, and mark found with its new location.
+- Take: it's out and coming back. Optionally say who has it, which is all
+  that lending is. No due dates, no borrower records.
+- Put back: it's home again. The Out view puts everything back at once,
+  except what a person has.
+- Move: it lives here now, even if it was out or missing.
+- Past times out are in each item's history.
 - Retire items (sold, given away, thrown away) with a date. They stay
   searchable in the archive.
 
@@ -209,17 +221,19 @@ MCP
 Claude should be able to do everything you can do, through tools:
 - Find: search, "where is X," list a location's contents, run a view.
 - Add: add an item, add several items, create a location or bin.
-- Change: edit an item, move an item, move a bin, change quantity, change
-  status, lend, return.
-- Organize: tag, recategorize, link items, merge duplicates.
+- Change: edit an item, move an item, move a bin, change quantity, take
+  things or a whole bin, put them back, change status.
+- Organize: tag, recategorize, merge duplicates.
 - Attach: attach a file or link to an item. Claude sends a photo or file to
   a short-lived upload address, not inside the tool call, so one upload can
   go on several items.
 
 Also:
 - Answers include the full location path and the label code or link.
-- Destructive or bulk actions (delete, merge, many items at once) need
-  confirmation.
+- Destructive or bulk actions (delete, merge, retire, or moving, tagging or
+  recategorizing many items at once) need confirmation. Taking things,
+  putting them back and marking them missing happen at once, and can be
+  undone.
 - MCP access has its own credential that can be revoked without affecting
   the app login.
 - Claude connects from Claude Code or Claude Desktop on a device that can
@@ -227,8 +241,9 @@ Also:
 - The history records who made each change: the account that made it in the
   app, or Claude through MCP. Claude acts with the Edit role.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
-  the garage bins?", "Put the new drill in B-014.", "How many AA batteries do
-  we have?"
+  the garage bins?", "Put the new drill in B-014.", "How many AA batteries
+  do we have?", "I'm packing the camera and both chargers.", "I'm home,
+  everything's back."
 
 
 IMPORT, EXPORT, REPORTS
@@ -299,8 +314,11 @@ Things Binsight deliberately does not do.
   enough.
 - User-defined location types, workflows, statuses or dashboards.
 - Hand-maintained synonym lists. Fuzzy search and Claude cover this.
-- Tracking where an item is moment to moment (check-in/check-out for
-  everyday use). "In use" is optional and manual.
+- Tracking where an item that is out is right now. Out says it left, when,
+  and maybe who has it; taking and putting back stay optional and manual.
+- Trips, packing lists and places outside the home. What is out is the list.
+- Saved searches and links between items. Nobody used them (decision 0030).
+- Return windows and return dates.
 - Per-item labels and asset tags.
 - Lending management: due dates, overdue tracking, borrower pages.
 - Gamification, streaks, audit schedules or completeness scores.
@@ -319,9 +337,8 @@ Not ruled out, but not part of the first version.
 - NFC tags as an alternative to QR codes.
 - Home Assistant hooks.
 - Keyboard shortcuts and a command palette on desktop.
-- More item links: uses (batteries a remote takes), replaces.
-- Notifications: a periodic digest for warranty or return windows about to
-  end. Until then the built-in views show the same information.
+- Notifications: a periodic digest of warranties about to end. Until then the
+  built-in view shows the same information.
 - Label print layouts: label-printer sizes and sticker-sheet templates.
 - Custom fields per category.
 - Working without a connection: recently viewed bins stay readable, and

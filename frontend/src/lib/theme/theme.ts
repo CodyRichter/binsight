@@ -25,8 +25,8 @@ export const theme = createTheme({
     fontWeight: "700",
     sizes: {
       h1: {
-        fontSize: typeStyles["text-title"].size,
-        lineHeight: typeStyles["text-title"].lineHeight,
+        fontSize: "var(--bs-title-size)",
+        lineHeight: "var(--bs-title-line-height)",
       },
       h2: {
         fontSize: typeStyles["text-heading"].size,
@@ -64,17 +64,17 @@ function schemeVariables(scheme: "light" | "dark"): Record<string, string> {
   return {
     ...Object.fromEntries(tokens),
     "--bs-shadow-overlay": shadowOverlay[scheme],
-    "--mantine-color-body": token("ground"),
+    "--mantine-color-body": token("surface"),
     "--mantine-color-text": token("ink"),
     "--mantine-color-bright": token("ink"),
     "--mantine-color-anchor": token("ink"),
     "--mantine-color-dimmed": token("muted"),
     "--mantine-color-placeholder": token("muted"),
-    "--mantine-color-default": token("surface"),
+    "--mantine-color-default": token("fill"),
     "--mantine-color-default-hover": token("hover"),
     "--mantine-color-default-color": token("ink"),
-    "--mantine-color-default-border": token("control-border"),
-    "--mantine-color-disabled": token("ground"),
+    "--mantine-color-default-border": token("hairline"),
+    "--mantine-color-disabled": token("fill"),
     "--mantine-color-disabled-color": token("muted"),
     "--mantine-color-disabled-border": token("hairline"),
     "--mantine-color-error": token("danger"),

@@ -16,6 +16,7 @@ from app.features.items.bulk_schemas import (
 from app.features.items.categories import category_name
 from app.features.items.details import apply_changes
 from app.features.items.own_items import leaving
+from app.features.items.placement import can_move, rehome
 from app.features.items.records import live_item
 from app.features.items.schemas import Item, ItemChanges
 from app.features.items.shaping import refuse_deleted_home, shaped
@@ -55,7 +56,7 @@ def _moving(session: Session, move: ItemsMove) -> list[models.Item]:
     return changing_items(
         session,
         move.item_ids,
-        lambda item: item.home_location_id != move.location_id,
+        lambda item: can_move(item, move.location_id),
         AppError(409, "already_there", "Those items are already there."),
     )
 
@@ -66,15 +67,8 @@ def preview_move_items(session: Session, move: ItemsMove) -> list[Item]:
 
 
 def move_items(session: Session, move: ItemsMove, actor: Actor, now: datetime) -> ItemsChanged:
-    """Move many items into one location, as one change to undo."""
-    changes = []
-    for item in _moving(session, move):
-        released_before, released_after = leaving(item, move.location_id)
-        before = {"home_location_id": item.home_location_id, **released_before}
-        item.home_location_id = move.location_id
-        item.updated_at = now
-        after = {"home_location_id": move.location_id, **released_after}
-        changes.append((item, history.RecordChange("item", item.id, before, after)))
+    """Move many items into one location, in place there, as one change to undo."""
+    changes = [(item, rehome(item, move.location_id, now)) for item in _moving(session, move)]
     return recorded(session, "item.moved", changes, actor, now)
 
 

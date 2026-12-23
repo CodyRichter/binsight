@@ -1,23 +1,11 @@
 import { expect, test } from "vitest";
+import { sampleLocation } from "@/lib/testing/sampleLocation";
 import { reorderedTree } from "./reorderedTree";
 import { childrenOf } from "./treeRows";
 import type { Location } from "./useLocations";
 
 function place(id: string, parentId: string | null): Location {
-  return {
-    id,
-    name: id,
-    type: "bin",
-    parent_id: parentId,
-    summary: null,
-    icon: null,
-    own_item_id: null,
-    path: [],
-    direct_item_count: 0,
-    photo_url: null,
-    deleted_at: null,
-    item_count: 0,
-  };
+  return sampleLocation({ id, type: "bin", parent_id: parentId });
 }
 
 const tree = [

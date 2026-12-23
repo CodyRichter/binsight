@@ -1,0 +1,48 @@
+.contents {
+  container-type: inline-size;
+  max-width: calc(1480px + 2 * var(--bs-gutter));
+  padding: var(--bs-space-xl) var(--bs-gutter) 0;
+}
+
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.inside,
+.beside {
+  min-width: 0;
+}
+
+/* Side by side, the photo comes first; stacked, where it is comes first and what it holds next. */
+@container (width >= 760px) {
+  .columns {
+    display: grid;
+    grid-template:
+      "inside photo" auto "inside home" auto "inside details" 1fr / minmax(0, 1fr)
+      320px;
+    gap: 0 48px;
+    align-items: start;
+  }
+
+  .inside {
+    grid-area: inside;
+  }
+
+  .beside {
+    margin-bottom: 28px;
+  }
+
+  .photo {
+    grid-area: photo;
+  }
+
+  .home {
+    grid-area: home;
+  }
+
+  .details {
+    grid-area: details;
+  }
+}

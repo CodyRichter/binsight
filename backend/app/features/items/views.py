@@ -11,10 +11,9 @@ from app.features.items.schemas import Item
 from app.features.items.shaping import shaped
 
 ItemView = Literal[
-    "lent-out",
+    "out",
     "missing",
     "warranty-ending",
-    "return-closing",
     "recently-added",
     "possible-duplicates",
     "archive",
@@ -52,10 +51,10 @@ def _view(view: ItemView, now: datetime) -> tuple[list[ColumnElement[bool]], Ord
     soon = (today, today + SOON)
     newest = item.created_at.desc()
     views: dict[ItemView, tuple[list[ColumnElement[bool]], Order]] = {
-        "lent-out": ([item.status == models.ItemStatus.lent_out], [item.lent_at.desc()]),
+        # Longest out first, so one that was forgotten shows itself; no date is longest of all.
+        "out": ([item.status == models.ItemStatus.out], [item.out_at.asc()]),
         "missing": ([item.status == models.ItemStatus.missing], [item.updated_at.desc()]),
         "warranty-ending": ([item.warranty_ends.between(*soon)], [item.warranty_ends.asc()]),
-        "return-closing": ([item.return_ends.between(*soon)], [item.return_ends.asc()]),
         "recently-added": ([item.created_at >= now - RECENT], [newest]),
         "possible-duplicates": ([_duplicated()], [_same_name(), item.created_at.asc()]),
         "archive": ([item.status.in_(models.ARCHIVED)], [item.retired_at.desc()]),

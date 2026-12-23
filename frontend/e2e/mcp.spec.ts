@@ -29,7 +29,7 @@ test("changes Claude makes through MCP show in the app, and deleting waits for c
   await expect(page.getByRole("link", { name: charger })).toHaveCount(0);
 
   await page.goto(`/items/${chargerId}`);
-  const history = page.locator("#content section").filter({ hasText: "History" }).locator("li");
+  const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Deleted");
   await expect(history.first()).toContainText("Claude");
 });

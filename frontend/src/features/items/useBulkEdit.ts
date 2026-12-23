@@ -3,16 +3,17 @@ import { useUndo } from "@/features/history";
 import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
-import { placeName } from "./placeName";
+import { statusMessage, type NewStatus } from "./newStatus";
+import { itemCount, placeName } from "./placeName";
+import { refreshEverything } from "./refreshEverything";
 import { itemListsKey, type Destination, type Item } from "./useItems";
-import type { SettableStatus } from "./useStatusChange";
 
 type ItemsChanged = components["schemas"]["ItemsChanged"];
 
 interface BulkEdit<Input> {
-  path: "move" | "tag" | "category" | "status" | "lend" | "delete";
+  path: "move" | "tag" | "category" | "status" | "delete";
   body: (input: Input) => object;
-  message: (count: string, input: Input) => string;
+  message: (count: string, input: Input, several: boolean) => string;
   /** Changes the screen before the answer, returning what puts it back. */
   shown?: (queryClient: QueryClient, ids: string[]) => () => void;
 }
@@ -20,19 +21,6 @@ interface BulkEdit<Input> {
 interface Call<Input> {
   ids: string[];
   input: Input;
-}
-
-function itemCount(count: number): string {
-  return count === 1 ? "1 item" : `${count} items`;
-}
-
-async function refreshAll(queryClient: QueryClient) {
-  // Every list an item can be in, its page and history, and counts; most keys are other features'.
-  await Promise.all(
-    ["items", "search", "views", "saved-searches", "locations", "history"].map((key) =>
-      queryClient.invalidateQueries({ queryKey: [key] }),
-    ),
-  );
 }
 
 /** One bulk edit: every item selected changed as one step, with Undo and Retry. */
@@ -56,7 +44,7 @@ function useBulkEdit<Input>(
     onSuccess: (changed, { input }) => {
       onDone();
       showToast({
-        message: edit.message(itemCount(changed.items.length), input),
+        message: edit.message(itemCount(changed.items.length), input, changed.items.length > 1),
         onUndo: () => undo(changed.history_entry_id),
       });
     },
@@ -64,7 +52,7 @@ function useBulkEdit<Input>(
       context?.putBack();
       showToast({ message: error.message, onRetry: () => mutate(call) });
     },
-    onSettled: () => refreshAll(queryClient),
+    onSettled: () => refreshEverything(queryClient),
   });
   return (ids, input) => mutate({ ids, input });
 }
@@ -77,14 +65,6 @@ function showMoved(queryClient: QueryClient, ids: string[]) {
   );
   return () => before.forEach(([key, items]) => queryClient.setQueryData(key, items));
 }
-
-const statusWords: Record<SettableStatus, (count: string) => string> = {
-  in_place: (count) => `${count} back in place`,
-  in_use: (count) => `Marked ${count} in use`,
-  sold: (count) => `Marked ${count} sold`,
-  given_away: (count) => `Marked ${count} given away`,
-  thrown_away: (count) => `Marked ${count} thrown away`,
-};
 
 const moving: BulkEdit<Destination> = {
   path: "move",
@@ -108,16 +88,10 @@ const categorizing: BulkEdit<string | null> = {
       : `Removed the category from ${count}`,
 };
 
-const restatusing: BulkEdit<SettableStatus> = {
+const restatusing: BulkEdit<NewStatus> = {
   path: "status",
-  body: (status) => ({ status }),
-  message: (count, status) => statusWords[status](count),
-};
-
-const lending: BulkEdit<string> = {
-  path: "lend",
-  body: (lentTo) => ({ lent_to: lentTo }),
-  message: (count, lentTo) => `Lent ${count} to ${lentTo}`,
+  body: (change) => change,
+  message: statusMessage,
 };
 
 const deleting: BulkEdit<null> = {
@@ -134,7 +108,6 @@ export function useBulkEdits(onDone: () => void) {
     tag: useBulkEdit(tagging, onDone),
     category: useBulkEdit(categorizing, onDone),
     status: useBulkEdit(restatusing, onDone),
-    lend: useBulkEdit(lending, onDone),
     remove: useBulkEdit(deleting, onDone),
   };
 }

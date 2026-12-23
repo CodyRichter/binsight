@@ -11,22 +11,22 @@ test("rejects trailing slashes on API paths", async () => {
 
 test("sends JSON payloads with null preserved and returns parsed JSON", async () => {
   const fetchMock = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify({ id: "1", lent_to: null }), {
+    new Response(JSON.stringify({ id: "1", notes: null }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     }),
   );
   vi.stubGlobal("fetch", fetchMock);
 
-  const result = await api.patch<{ id: string; lent_to: string | null }>("/api/items/1", {
-    lent_to: null,
+  const result = await api.patch<{ id: string; notes: string | null }>("/api/items/1", {
+    notes: null,
   });
 
-  expect(result).toEqual({ id: "1", lent_to: null });
+  expect(result).toEqual({ id: "1", notes: null });
   const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
   expect(url).toBe("/api/items/1");
   expect(init.method).toBe("PATCH");
-  expect(init.body).toBe('{"lent_to":null}');
+  expect(init.body).toBe('{"notes":null}');
   expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
 });
 

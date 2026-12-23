@@ -1,6 +1,8 @@
 import { ActionIcon, Button, Group, Menu, TextInput } from "@mantine/core";
 import { IconListDetails, IconPhoto, IconScan, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
+import { ActionPopover } from "@/components/ActionPopover";
+import { ButtonRow } from "@/components/ButtonRow";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LocationRow } from "@/components/LocationRow";
 import { PhotoView } from "@/components/PhotoView";
@@ -11,6 +13,7 @@ import { Specimen } from "./Specimen";
 
 export function OverlaysSpecimen() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const undoToast = () => showToast({ message: "Moved to Power tools", onUndo: () => undefined });
@@ -26,7 +29,23 @@ export function OverlaysSpecimen() {
   return (
     <Specimen title="Overlays and toast">
       <Group gap="sm">
-        <Button onClick={() => setSheetOpen(true)}>Move</Button>
+        <ActionPopover
+          label="Out with"
+          target={<Button onClick={() => setAsking(true)}>Out with…</Button>}
+          opened={asking}
+          onClose={() => setAsking(false)}
+        >
+          <TextInput label="Who has it?" />
+          <ButtonRow slim>
+            <Button variant="strong" onClick={() => setAsking(false)}>
+              Take
+            </Button>
+            <Button variant="quiet" onClick={() => setAsking(false)}>
+              Cancel
+            </Button>
+          </ButtonRow>
+        </ActionPopover>
+        <Button onClick={() => setSheetOpen(true)}>Sheet</Button>
         <Button onClick={() => setDialogOpen(true)}>Revoke a credential</Button>
         <Button onClick={() => setPhotoOpen(true)}>Photo view</Button>
         <Menu position="bottom-start">

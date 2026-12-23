@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { CodeChip } from "@/components/CodeChip";
+import { LocationCode } from "@/components/LocationCode";
 import { ListSection } from "@/components/ListSection";
 import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
@@ -37,7 +37,7 @@ function SheetBody({ sheet }: { sheet: ContentsSheet }) {
           key={group.location_id}
           title={groupTitle(group, sheet)}
           count={group.items.length}
-          action={<CodeChip code={group.location_id} />}
+          action={<LocationCode code={group.location_id} />}
           bare
         >
           {group.items.map((item) => (

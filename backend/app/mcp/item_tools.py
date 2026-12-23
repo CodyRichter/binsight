@@ -74,7 +74,7 @@ changes holds only what to change; anything left out stays as it is:
   so to add a tag send the item's tags plus the new one. Tags are lower-cased; see
   list_tags for the ones in use. [] removes them all.
 - notes, brand, model, serial_number: text. order_link: an http(s) address.
-- purchase_date, warranty_ends, return_ends: dates as YYYY-MM-DD.
+- purchase_date, warranty_ends: dates as YYYY-MM-DD.
 - price_cents: the price as a whole number of cents, so 24.99 is 2499.
 - own_item_of: a location's code, to say this item is that location itself (a desk, a
   toolbox); the item moves into it. null says it is no longer. See make_own_item.

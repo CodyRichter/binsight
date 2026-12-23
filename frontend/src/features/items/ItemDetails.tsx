@@ -1,73 +1,117 @@
-import { useState } from "react";
-import { ChosenValue } from "@/components/ChosenValue";
-import { ListSection } from "@/components/ListSection";
+import { Button, Stack } from "@mantine/core";
+import { IconPaperclip, IconPlus } from "@tabler/icons-react";
+import { useState, type ReactNode } from "react";
+import { ButtonRow } from "@/components/ButtonRow";
+import { Fact } from "@/components/Fact";
+import { Facts } from "@/components/Facts";
+import { Section } from "@/components/Section";
 import { TagList } from "@/components/TagList";
-import { ValueRow } from "@/components/ValueRow";
-import { CategorySheet } from "./CategorySheet";
-import { AddDetail, DetailRow } from "./DetailRows";
-import { TagSheet } from "./TagSheet";
+import { AddDetail } from "./AddDetail";
+import { AttachChoices } from "./AttachChoices";
+import { inReadingOrder, isLong, type DetailField } from "./detailFields";
+import { DetailValue } from "./DetailValue";
+import { ItemTagAdder } from "./ItemTagAdder";
 import { useDetailChange } from "./useDetailChange";
-import { useShownDetails } from "./useShownDetails";
+import { useAttach } from "./useItemAttachments";
 import type { Item } from "./useItems";
+import { useShownDetails } from "./useShownDetails";
 
-/** An item's category, tags and details, each changed where it is shown. */
-export function ItemDetails({ item }: { item: Item }) {
+function ItemTags({ item }: { item: Item }) {
   const change = useDetailChange(item);
-  const [picking, setPicking] = useState<"category" | "tag">();
-  const details = useShownDetails(item);
-  const setCategory = (category: string | null) =>
-    change({ category }, category ? `Category set to ${category}` : "Removed category");
-  const addTag = (tag: string) => change({ tags: [...item.tags, tag].sort() }, `Tagged ${tag}`);
-  const removeTag = (tag: string) =>
-    change({ tags: item.tags.filter((each) => each !== tag) }, `Removed tag ${tag}`);
   return (
-    <>
-      <ListSection
-        title="Details"
-        footer={
-          details.empty.length > 0 && <AddDetail empty={details.empty} onPick={details.add} />
-        }
-      >
-        <ValueRow beside name="Category">
-          <ChosenValue
-            value={item.category}
-            label="Category"
-            invitation="Add a category"
-            onChoose={() => setPicking("category")}
-          />
-        </ValueRow>
-        <ValueRow beside name="Tags">
-          <TagList
-            tags={item.tags}
-            tagHref={(tag) => `/search?q=${encodeURIComponent(tag)}`}
-            onRemoveTag={removeTag}
-            onAddTag={() => setPicking("tag")}
-          />
-        </ValueRow>
-        <DetailRow item={item} detail={details.notes} invitation="Add notes" />
-        {details.shown.map((detail) => (
-          <DetailRow
-            key={detail.field}
+    <TagList
+      tags={item.tags}
+      tagHref={(tag) => `/search?q=${encodeURIComponent(tag)}`}
+      onRemoveTag={(tag) =>
+        change({ tags: item.tags.filter((each) => each !== tag) }, `Removed tag ${tag}`)
+      }
+      adder={
+        <ItemTagAdder
+          item={item}
+          button={(ask) => (
+            <ButtonRow slim>
+              <Button variant="quiet" onClick={ask}>
+                Add tag
+              </Button>
+            </ButtonRow>
+          )}
+        />
+      }
+    />
+  );
+}
+
+interface ItemDetailsProps {
+  item: Item;
+  /** Above the details, such as the summary of the location this item is. */
+  before?: ReactNode;
+  /** Beside "Add detail": what else can be added. */
+  others?: ReactNode;
+}
+
+/** What is known of an item, each part changed where it stands, and what can be added. */
+export function ItemDetails({ item, before, others }: ItemDetailsProps) {
+  const details = useShownDetails(item);
+  const attach = useAttach(item);
+  const [offering, setOffering] = useState<"detail" | "attachment">();
+  const offer = (what: typeof offering) => setOffering(offering === what ? undefined : what);
+  const value = (detail: DetailField): ReactNode => (
+    <DetailValue
+      key={detail.field}
+      item={item}
+      detail={detail}
+      added={detail.field === details.added}
+      onLeftEmpty={(hadValue) => details.leftEmpty(detail, hadValue)}
+    />
+  );
+  const notes = details.shown.find((detail) => detail.field === "notes");
+  const facts = details.shown.filter((detail) => detail !== notes);
+  return (
+    <Section title="Details">
+      <Stack gap="lg">
+        {before}
+        {notes && value(notes)}
+        {facts.length > 0 && (
+          <Facts>
+            {inReadingOrder(item, facts).map((detail) => (
+              <Fact key={detail.field} name={detail.name} wide={isLong(item, detail)}>
+                {value(detail)}
+              </Fact>
+            ))}
+          </Facts>
+        )}
+        {item.tags.length > 0 && <ItemTags item={item} />}
+        <ButtonRow quiet>
+          {others}
+          <Button
+            variant="quiet"
+            leftSection={<IconPlus aria-hidden />}
+            aria-expanded={offering === "detail"}
+            onClick={() => offer("detail")}
+          >
+            Add detail
+          </Button>
+          <Button
+            variant="quiet"
+            leftSection={<IconPaperclip aria-hidden />}
+            aria-expanded={offering === "attachment"}
+            onClick={() => offer("attachment")}
+          >
+            Attach
+          </Button>
+        </ButtonRow>
+        {offering === "detail" && (
+          <AddDetail
             item={item}
-            detail={detail}
-            invitation="Add"
-            added={detail.field === details.added}
-            onLeftEmpty={(hadValue) => details.leftEmpty(detail, hadValue)}
+            empty={details.empty}
+            onPick={(detail) => {
+              setOffering(undefined);
+              details.add(detail);
+            }}
           />
-        ))}
-      </ListSection>
-      <CategorySheet
-        opened={picking === "category"}
-        current={item.category}
-        onPick={setCategory}
-        onClose={() => setPicking(undefined)}
-      />
-      <TagSheet
-        opened={picking === "tag"}
-        current={item.tags}
-        onAdd={addTag}
-        onClose={() => setPicking(undefined)}
-      />
-    </>
+        )}
+        {offering === "attachment" && <AttachChoices onAttach={attach} />}
+      </Stack>
+    </Section>
   );
 }

@@ -52,11 +52,12 @@ async function everyItem(locationId: string, everythingInside: boolean, signal: 
 }
 
 /** The items in a location, oldest first, or in it and every location beneath it. */
-export function useLocationItems(locationId: string, everythingInside: boolean) {
+export function useLocationItems(locationId: string, everythingInside: boolean, enabled = true) {
   return useQuery({
     queryKey: itemListKey(locationId, everythingInside),
     queryFn: ({ signal }) => everyItem(locationId, everythingInside, signal),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -77,9 +78,10 @@ export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
 }
 
 /** One item, with the path of its home location. */
-export function useItem(itemId: string) {
+export function useItem(itemId: string, enabled = true) {
   return useQuery({
     queryKey: itemKey(itemId),
     queryFn: ({ signal }) => api.get<Item>(`/api/items/${itemId}`, signal),
+    enabled,
   });
 }

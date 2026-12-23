@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--bs-space-lg);
-  padding: 0 var(--bs-space-lg);
+  padding: 0 var(--bs-gutter);
 }
 
 .controls > * {
@@ -21,7 +21,7 @@
   display: flex;
   gap: var(--bs-space-sm);
   margin-block: calc(-1 * var(--bs-space-xs));
-  padding: var(--bs-space-xs) var(--bs-space-lg);
+  padding: var(--bs-space-xs) var(--bs-gutter);
   overflow-x: auto;
   scrollbar-width: none;
 }

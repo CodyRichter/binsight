@@ -12,7 +12,6 @@ Item ──home location──> Location       (optional; none means inbox)
 Item ──own item of──> Location         (optional; at most one item per location)
 Item ──0..1──> Category
 Item <──many──> Tag
-Item <──Link──> Item
 Attachment ──> Item or Location
 HistoryEntry ──> any of the above
 ```
@@ -90,13 +89,13 @@ its QR code; it is not stored.
 | `home_location`     | A location, or none.                                 |
 | `own_item_of`       | A location this item is itself (its own item), or none. Always its home location. |
 | `status`            | `in_place` by default.                               |
-| `lent_to`           | A name. Present only when status is `lent_out`.      |
-| `lent_at`           | When `lent_to` was set.                              |
+| `out_with`          | Who has it: a name, or none. Only while status is `out`. |
+| `out_at`            | When it was taken, or given to whoever has it. Only while status is `out`; none for what was in use before taking existed. |
 | `category`          | At most one.                                         |
 | `notes`             | Free text.                                           |
 | `brand`, `model`, `serial_number` | Optional.                              |
 | `purchase_date`, `price_cents`, `order_link` | Optional. Price is in the install's one currency; the link is http(s). |
-| `warranty_ends`, `return_ends` | Optional dates.                           |
+| `warranty_ends`     | Optional date.                                       |
 | `retired_at`        | When status became sold, given away or thrown away.  |
 | `deleted_at`        | Set when deleted.                                    |
 
@@ -108,16 +107,20 @@ Rules:
 - An item is in the **archive** when its status is `sold`, `given_away` or
   `thrown_away`. Archived items keep their last home location for the record
   but do not count toward that location's contents.
-- Setting `lent_to` sets status to `lent_out`. Clearing it sets status back
-  to `in_place`. The two never disagree.
-- Leaving `lent_out` clears `lent_to` and `lent_at`. Entering the archive
-  sets `retired_at` to the moment it happened; moving between archive
-  statuses keeps it, and leaving the archive clears it.
-- An archived item cannot be lent or marked missing; it is put back in
-  place first. A missing item is put back only by marking it found.
+- Taking an item sets status to `out` and `out_at` to that moment. Leaving
+  `out` clears `out_with` and `out_at`. Naming someone for an item already
+  out sets `out_at` again; taking it again without a name changes nothing.
+- Entering the archive sets `retired_at` to the moment it happened; moving
+  between archive statuses keeps it, and leaving the archive clears it.
+- An archived item cannot be taken or marked missing; it is put back in
+  place first.
 - Changing status never clears `home_location`.
-- Marking a `missing` item found asks for its home location, which may be
-  the same one.
+- Moving an item that is `out` or `missing` also sets it `in_place`, in the
+  same change. It may be moved to the home it already has. Moving a
+  location changes no item's status.
+- Taking a location takes every item in it and beneath it that is
+  `in_place`, its own item included. Putting a location back puts back every
+  one that is `out` with no `out_with`: whatever a person has stays out.
 - A location has at most one own item. Making one ("track as an item")
   adds an item named like the location, at home in it, with a copy of its
   photo, as one `item.created` entry. Making an existing item a location's
@@ -127,7 +130,7 @@ Rules:
   the location's items and its count, but counts in every location around
   it, and in insurance lists.
 - An item stops being its location's own item when it moves elsewhere
-  (moved, bulk moved or found somewhere else), is deleted or is merged
+  (moved or bulk moved), is deleted or is merged
   into another item, in that same change, so Undo makes it so again.
   Archiving keeps it.
 - Merging a location takes its own item along, as the other location's own
@@ -138,14 +141,11 @@ Rules:
   quantity 1. There is no separate kind of item.
 - A duplicate is a new item with quantity 1 and the original's name, home,
   category, tags, brand, model, notes, purchase date, price, order link and
-  warranty and return dates. Its history entry is `item.created`.
+  warranty end. Its history entry is `item.created`.
 - Merging an item into another adds its quantity to the other's, joins
   their tags, and copies each detail the other has empty; the other's own
-  values win. Its attachments move to the other after the other's own. Its
-  links are pointed at the other, and any that would then link the other
-  to itself, repeat a link it has, or make a part of one of its own parts
-  are removed. It is then deleted. All of it is one `item.merged` entry,
-  undone in one step.
+  values win. Its attachments move to the other after the other's own. It is
+  then deleted. All of it is one `item.merged` entry, undone in one step.
 
 ## Category and tag
 
@@ -156,20 +156,6 @@ Rules:
 - A tag is just its name, lower-cased, stored as a row joining it to the
   item, with no identifier of its own. A tag exists while at least one item
   has it.
-
-## Link
-
-- Joins two different items with a kind: `belongs_with` (either direction
-  means the same) or `part_of` (the first is part of the second).
-- The same pair has at most one link of each kind.
-- A `belongs_with` link is stored with the smaller identifier first, so
-  either direction is the same row.
-- `part_of` never makes a cycle: an item cannot be part of one of its own
-  parts.
-- Removing a link deletes its row; the history entry keeps both items'
-  identifiers, so undo puts the same link back and both items' history
-  shows it.
-- Deleting or archiving an item leaves its links in place.
 
 ## Attachment
 
@@ -187,7 +173,8 @@ Rules:
 - File bytes live on disk in the data directory, never in the database.
 - A photo is stored as JPEG under `attachments/`, turned upright from its
   orientation tag, at most 2048 pixels on its longest edge, and without its
-  metadata, so it never carries where it was taken.
+  metadata, so it never carries where it was taken. Copies 160, 640 and
+  1280 pixels wide are made under `photo-sizes/` as they are first shown.
 - A file is a PDF, JPEG, PNG or WebP, judged by its bytes, at most 50 MB,
   and stored exactly as sent. It has no type of its own: its filename says
   whether it is a receipt, a manual or a warranty document.
@@ -213,19 +200,6 @@ Rules:
   (a bulk move), so it can be undone in one step.
 - When undo is allowed and when it is refused is in
   [decision 0009](decisions/0009-transactions-and-history.md).
-
-## Saved search
-
-| Field       | Notes                                                        |
-| ----------- | ------------------------------------------------------------ |
-| `name`      | Required, at most 100 characters.                           |
-| `query`     | The words searched for; may be empty when a filter is set.  |
-| `location_id`, `category`, `tag`, `status`, `warranty` | The filters, each null when not used. |
-| `pinned`    | Pinned searches are listed first and shown in the navigation. |
-
-- Saved searches are listed pinned first, then by name.
-- Deleting one removes its row; the history entry keeps its fields, so undo
-  puts the same saved search back.
 
 ## Export
 

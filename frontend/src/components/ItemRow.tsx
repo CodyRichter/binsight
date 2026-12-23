@@ -1,5 +1,5 @@
 import { ActionIcon, Checkbox } from "@mantine/core";
-import { IconArrowsMove, IconUnlink } from "@tabler/icons-react";
+import { IconPackageExport, IconPackageImport } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { markedText, type Mark } from "./markedText";
@@ -15,14 +15,16 @@ type ItemRowProps = {
   path?: PathSegment[];
   photoUrl?: string;
   status?: Status;
-  lentTo?: string;
-  /** Since when it has had its status, read after the badge: "Lent 2 days ago". */
+  /** Who has it, while it is out. */
+  outWith?: string;
+  /** Since when it has had its status, read after the badge: "Out 2 days ago". */
   since?: string;
   quantity?: number;
   onQuantityChange?: (quantity: number) => void;
-  onMove?: () => void;
-  /** On a linked item's row: removes the link, not the item. */
-  onRemoveLink?: () => void;
+  /** Given while it is in its place; the row's one button. */
+  onTake?: () => void;
+  /** Given while it is out or missing, in Take's place. */
+  onPutBack?: () => void;
   /** The parts of the name a search matched. */
   marks?: Mark[];
   selected?: boolean;
@@ -52,19 +54,37 @@ function rowName(props: ItemRowProps): ReactNode {
 }
 
 function metaLine(props: ItemRowProps): ReactNode {
-  const { path, status = "in_place", lentTo, since } = props;
+  const { path, status = "in_place", outWith, since } = props;
   if (!path && status === "in_place") return null;
   return (
     <div className={classes.meta}>
       {path && <Path segments={path} />}
-      <StatusBadge status={status} lentTo={lentTo} />
+      <StatusBadge status={status} outWith={outWith} />
       {since && <span className={classes.since}>{since}</span>}
     </div>
   );
 }
 
+function placeButton({ name, onTake, onPutBack }: ItemRowProps): ReactNode {
+  const onClick = onTake ?? onPutBack;
+  if (!onClick) return null;
+  const [verb, PlaceIcon] = onTake
+    ? (["Take", IconPackageExport] as const)
+    : (["Put back", IconPackageImport] as const);
+  // One button for both, so focus stays on it when a tap turns one into the other.
+  return (
+    <ActionIcon
+      className={classes.action}
+      aria-label={`${verb} ${name ?? "Unnamed"}`}
+      onClick={onClick}
+    >
+      <PlaceIcon aria-hidden />
+    </ActionIcon>
+  );
+}
+
 function rowControls(props: ItemRowProps): ReactNode {
-  const { name, quantity = 1, onQuantityChange, onMove, onRemoveLink } = props;
+  const { quantity = 1, onQuantityChange } = props;
   return (
     <>
       {quantity > 1 && onQuantityChange && (
@@ -73,24 +93,7 @@ function rowControls(props: ItemRowProps): ReactNode {
         </span>
       )}
       {quantity > 1 && !onQuantityChange && <span className={classes.count}>×{quantity}</span>}
-      {onMove && (
-        <ActionIcon
-          className={classes.move}
-          aria-label={`Move ${name ?? "Unnamed"}`}
-          onClick={onMove}
-        >
-          <IconArrowsMove aria-hidden />
-        </ActionIcon>
-      )}
-      {onRemoveLink && (
-        <ActionIcon
-          className={classes.move}
-          aria-label={`Remove link to ${name ?? "Unnamed"}`}
-          onClick={onRemoveLink}
-        >
-          <IconUnlink aria-hidden />
-        </ActionIcon>
-      )}
+      {placeButton(props)}
     </>
   );
 }
@@ -118,7 +121,7 @@ export function ItemRow(props: ItemRowProps) {
     <li
       className={classes.row}
       data-selected={props.selected || props.select?.selected || undefined}
-      data-movable={props.onMove || props.onRemoveLink ? true : undefined}
+      data-action={props.onTake || props.onPutBack ? true : undefined}
     >
       {leading(props)}
       <div className={classes.main}>

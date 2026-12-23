@@ -7,18 +7,12 @@ interface NewPasswordFieldsProps {
   /** Whether the form was sent, so a mismatch is shown. */
   checked: boolean;
   error?: string;
-  label?: string;
   /** The chosen password once both boxes match, otherwise null. */
   onChange: (password: string | null) => void;
 }
 
 /** A new password typed twice, so a slip of the finger is caught before it is saved. */
-export function NewPasswordFields({
-  checked,
-  error,
-  label = "Password",
-  onChange,
-}: NewPasswordFieldsProps) {
+export function NewPasswordFields({ checked, error, onChange }: NewPasswordFieldsProps) {
   const [password, setPassword] = useState("");
   const [repeated, setRepeated] = useState("");
   const typed = (first: string, second: string) => {
@@ -29,7 +23,7 @@ export function NewPasswordFields({
   return (
     <>
       <TextInput
-        label={label}
+        label="Password"
         type="password"
         autoComplete="new-password"
         value={password}
@@ -37,7 +31,7 @@ export function NewPasswordFields({
         error={error}
       />
       <TextInput
-        label={`Repeat ${label.toLowerCase()}`}
+        label="Repeat password"
         type="password"
         autoComplete="new-password"
         value={repeated}

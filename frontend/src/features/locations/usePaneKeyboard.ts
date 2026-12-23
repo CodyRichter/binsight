@@ -18,6 +18,7 @@ export function usePaneKeyboard(pane: RefObject<HTMLElement | null>) {
     if (pane.current) keepOneTabStop(pane.current);
   });
   return (event: KeyboardEvent<HTMLElement>) => {
+    if (event.altKey) return;
     const links = [...event.currentTarget.querySelectorAll<HTMLElement>("a")];
     const index = links.findIndex((link) => link === document.activeElement);
     if (index < 0) return;
