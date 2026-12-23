@@ -239,7 +239,10 @@ Also:
 - Claude connects from Claude Code or Claude Desktop on a device that can
   already reach the app.
 - The history records who made each change: the account that made it in the
-  app, or Claude through MCP. Claude acts with the Edit role.
+  app, or Claude through MCP.
+- Claude can do what the Edit role can, and also import, export and take
+  backups. It can't manage accounts or MCP credentials, or set the print
+  address.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
   the garage bins?", "Put the new drill in K7Q-4MZ.", "How many AA
   batteries do we have?", "I'm packing the camera and both chargers.", "I'm home,

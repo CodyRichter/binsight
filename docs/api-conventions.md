@@ -141,7 +141,8 @@ no name are only in `binsight.json`, since an import would refuse them.
   ([decision 0010](decisions/0010-mcp-access.md)). Without a current one, it
   gets 401 `invalid_mcp_credential`.
 - Tools don't check a role. A credential can use all of them, including import,
-  export and backups, which need an admin in the app.
+  export and backups, which need an admin in the app
+  ([decision 0035](decisions/0035-what-claude-may-do.md)).
 - Tools use the API's field names and error codes. A location can be given by
   its code, in any case and with or without the hyphen.
 - To send a photo or file, Claude calls `create_upload`, sends the file to the

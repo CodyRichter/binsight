@@ -27,7 +27,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0019 | [A location's icon is a Tabler icon name, loaded when shown](0019-location-icons-from-tabler.md) | Accepted |
 | 0020 | [Location contents are not checked](0020-no-checks.md) | Accepted |
 | 0021 | [A location is known by its code](0021-location-codes.md) | Accepted |
-| 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted |
+| 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035 |
 | 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028 and 0032 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted |
@@ -40,3 +40,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
+| 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |

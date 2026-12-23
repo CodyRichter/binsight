@@ -1,6 +1,6 @@
 # 0022: Accounts with three fixed roles, and reading without signing in
 
-Status: Accepted
+Status: Accepted. Amended by [0035](0035-what-claude-may-do.md).
 
 ## Context
 
