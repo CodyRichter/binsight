@@ -24,6 +24,14 @@ export function childrenOf(locations: Location[], parentId: string | null): Loca
   return locations.filter((location) => location.parent_id === parentId);
 }
 
+/** Everything inside a location, or in the whole home when given none, in tree order. */
+export function locationsInside(locations: Location[], parentId: string | null): Location[] {
+  return childrenOf(locations, parentId).flatMap((location) => [
+    location,
+    ...locationsInside(locations, location.id),
+  ]);
+}
+
 /**
  * The rows a tree shows: the sites, and inside each open location the locations it holds,
  * then, when the tree lists items, the items kept there.

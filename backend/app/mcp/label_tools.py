@@ -18,6 +18,10 @@ Every location has its code from the moment it is made, and the code and the add
 the QR code never change, so an old label still scans after a rename; only its name is out
 of date. A name in letters the label's font lacks prints "Binsight" instead.
 
+For several labels on ordinary paper, point the owner to the label sheet in the app, at
+/locations/{code}/labels: it prints a location's label and those of everything inside it,
+ten to a sheet.
+
 Returns the image, or the error location_not_found."""
 
 GET_PRINT_ADDRESS = """Say whether a label printer is set up: the print address labels are sent to.

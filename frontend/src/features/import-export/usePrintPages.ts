@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
 
@@ -23,11 +22,4 @@ export function useContentsSheet(locationId: string) {
     queryFn: ({ signal }) =>
       api.get<ContentsSheet>(`/api/contents-sheet/${encodeURIComponent(locationId)}`, signal),
   });
-}
-
-/** Close goes back, or to the page that opens this one when it was opened from its address. */
-export function useClosePrint(opener: string): () => void {
-  const navigate = useNavigate();
-  const { key } = useLocation();
-  return () => (key === "default" ? navigate(opener, { replace: true }) : navigate(-1));
 }

@@ -41,7 +41,8 @@ whose place already says what it is for ("Add item"). Nothing is marked
 required. The line under a field exists only for an error.
 
 **Checkbox** (`Checkbox`). For bulk selection, over the corner of a row's
-thumbnail or a tile's photo, named "Select {name}". Settings that are on or
+thumbnail or a tile's photo, named "Select {name}". On a label sheet it sits
+under the label with the location's name, to keep off the QR code. Settings that are on or
 off use `Switch`.
 
 **Segmented control** (`SegmentedControl`). Two or three choices of one
@@ -241,9 +242,17 @@ a sheet from the selection bar, where several items are changed.
 
 **Label.** Opens under its button: the label image as it prints. With a print
 address set, someone who can edit gets a strong "Direct Print"; otherwise
-"Download" is the strong one. While it prints, further taps do nothing.
+"Print" is the strong one and opens the label sheet. "Download" is beside
+either. While it prints, further taps do nothing.
 Once printed the panel closes; a refusal keeps it open, with a toast that
-says why. The app does no print layout.
+says why.
+
+**Label sheet** (`LabelSheet`, holding `LabelTile`s). Labels to pick from,
+two across on a phone and three from 48em. A tap anywhere on one picks it or
+leaves it out, and one left out is faded. On paper only the picked ones
+print, two across and five down at 3x2 inches, with one dashed line between
+neighbors to cut along. The same layout fits Letter and A4, so nothing asks
+for a paper size.
 
 The label image is black on the stock with only small fills, because thermal
 printers fade wide solid areas. The name shrinks and wraps to three lines at

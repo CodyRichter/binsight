@@ -16,6 +16,7 @@ function stubPrinter(
 ) {
   const fetchMock = vi.fn((path: string, init?: RequestInit) => {
     if (path === "/api/auth/status") return Promise.resolve(answer(200, signedIn));
+    if (path === "/api/locations") return Promise.resolve(answer(200, { locations: [] }));
     if (init?.method === "POST") return printed();
     return Promise.resolve(answer(200, { print_address: printAddress }));
   });
@@ -34,6 +35,7 @@ test("with a printer set up, Direct Print sends the label and Download stays", a
     "href",
     "/api/labels/WQA-G5P/image",
   );
+  expect(screen.queryByRole("link", { name: "Print" })).toBeNull();
   await user.click(print);
   expect(fetchMock).toHaveBeenCalledWith(
     "/api/labels/WQA-G5P/print",
@@ -41,14 +43,16 @@ test("with a printer set up, Direct Print sends the label and Download stays", a
   );
 });
 
-test("with no printer set up, Download is the only way to print", async () => {
-  const fetchMock = stubPrinter(null);
+test("with no printer set up, Print opens the label sheet and Download stays", async () => {
+  stubPrinter(null);
   const { user } = renderWithTheme(<LabelButton code="WQA-G5P" />);
   await user.click(screen.getByRole("button", { name: "Label" }));
-  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-  expect(await screen.findByRole("link", { name: "Download" })).toBeVisible();
+  expect(await screen.findByRole("link", { name: "Print" })).toHaveAttribute(
+    "href",
+    "/locations/WQA-G5P/labels?only=WQA-G5P",
+  );
+  expect(screen.getByRole("link", { name: "Download" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Direct Print" })).toBeNull();
-  expect(screen.queryByText("Open to print")).toBeNull();
 });
 
 function printCalls(fetchMock: ReturnType<typeof stubPrinter>) {

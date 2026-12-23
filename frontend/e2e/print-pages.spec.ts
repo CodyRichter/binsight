@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { uniqueName } from "./homeData";
+import { addLocation, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 async function imported(request: APIRequestContext, site: string, csv: string): Promise<string> {
@@ -50,3 +50,22 @@ test("a location's contents sheet lists its items grouped by the bin they are in
   await expect(shelf).toContainText("Jam");
   await expect(page.locator("section").first()).toContainText("Cider");
 });
+
+for (const format of ["Letter", "A4"]) {
+  test(`a room's label sheet prints its twelve bins on two sheets of ${format}`, async ({
+    page,
+  }) => {
+    const { ids } = await siteRoomBin(page.request);
+    for (let bin = 2; bin <= 12; bin++) {
+      await addLocation(page.request, `Bin ${bin}`, "bin", ids.room);
+    }
+    await openAtPhoneWidth(page, `/locations/${ids.room}`);
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Label sheet" }).click();
+    await expect(page.getByText("12 labels")).toBeVisible();
+    await expect(page.getByText("2 sheets")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const pdf = (await page.pdf({ format })).toString("latin1");
+    expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(2);
+  });
+}

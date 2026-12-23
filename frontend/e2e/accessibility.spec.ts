@@ -39,6 +39,7 @@ async function pages(page: Page): Promise<string[]> {
     "/settings",
     "/insurance",
     `/locations/${ids.bin}/sheet`,
+    `/locations/${ids.room}/labels`,
     "/nowhere",
   ];
 }

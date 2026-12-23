@@ -1,6 +1,6 @@
 # 0026: Labels are 3x2 and print to a print address
 
-Status: Accepted.
+Status: Accepted, amended by [0037](0037-labels-on-ordinary-paper.md).
 
 ## Context
 

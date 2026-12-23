@@ -4,10 +4,11 @@ import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
 import { PrintFrame } from "@/components/PrintFrame";
 import { PrintItem } from "@/components/PrintItem";
+import { useClosePrint } from "@/components/useClosePrint";
 import { itemName, pathSegments } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { insuranceCounts, insuredDetails, statusNote } from "./printWords";
-import { useClosePrint, useInsuranceList, type InsuranceList } from "./usePrintPages";
+import { useInsuranceList, type InsuranceList } from "./usePrintPages";
 
 function madeOn(madeAt: string): string {
   return `Made ${new Date(madeAt).toLocaleDateString(undefined, { dateStyle: "medium" })}`;

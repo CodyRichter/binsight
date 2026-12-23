@@ -1,0 +1,58 @@
+.tile {
+  position: relative;
+  min-width: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--bs-hairline);
+  border-radius: 5% / 7.5%;
+  opacity: 0.45;
+}
+
+.tile[data-selected] .image {
+  opacity: 1;
+}
+
+.choice {
+  margin-top: var(--bs-space-sm);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+/* The whole label picks, not only its box and name. */
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+@media print {
+  .tile {
+    display: none;
+  }
+
+  .tile[data-selected] {
+    display: block;
+    width: 3in;
+    height: 2in;
+    /* Neighbors share one line to cut along. */
+    outline: 1px dashed var(--bs-muted);
+    outline-offset: -0.5px;
+  }
+
+  .image {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .choice {
+    display: none;
+  }
+}

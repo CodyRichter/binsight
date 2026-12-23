@@ -93,6 +93,9 @@ const appRoutes: RouteObject[] = [
       page("/locations/:id/sheet", async () => ({
         Component: (await import("@/pages/ContentsSheetPage")).ContentsSheetPage,
       })),
+      page("/locations/:id/labels", async () => ({
+        Component: (await import("@/pages/LabelSheetPage")).LabelSheetPage,
+      })),
       ...["/insurance", "/locations/:id/insurance"].map((path) =>
         page(path, async () => ({
           Component: (await import("@/pages/InsurancePage")).InsurancePage,
