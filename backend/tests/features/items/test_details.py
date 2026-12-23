@@ -55,7 +55,6 @@ DETAILS: dict[str, object] = {
     "price_cents": 1299,
     "order_link": "https://example.com/order/42",
     "warranty_ends": "2027-03-01",
-    "return_ends": "2025-04-01",
 }
 
 

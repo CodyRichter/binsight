@@ -19,8 +19,8 @@ DUPLICATE_ITEM = """Add a copy of an item beside it, to record a similar thing q
 
 Use this when the owner has another thing like one already recorded, such as a second
 drill of the same model. The copy keeps the name, home location, category, tags, brand,
-model, notes, purchase date, price, order link and warranty and return dates. It gets
-quantity 1 and none of the serial number, photos, files, links or status, which belong to
+model, notes, purchase date, price, order link and warranty end date. It gets
+quantity 1 and none of the serial number, photos, files, web links or status, which belong to
 the original. Rename it afterwards with update_item if the owner says how it differs.
 
 Returns the new item with its path and the history_entry_id, which undo_history_entry takes
@@ -31,7 +31,7 @@ MERGE_ITEM = """Merge one item into another, in two calls: a preview, then the m
 Use this when two items are really the same thing recorded twice, as the possible
 duplicates view lists. item_id is folded into into: its quantity is added to into's, its
 tags join into's, any detail into lacks (category, notes, brand, serial number, dates,
-price) is filled from it, and its photos, files and links move across. Then item_id is
+price) is filled from it, and its photos, files and web links move across. Then item_id is
 deleted. Call it first without a confirmation_token: nothing changes, and it returns
 {"preview": {"item", "into", "confirmation_token", "expires_at"}, "merged": null}. Tell the
 owner which item will be folded into which and ask them. Only when they agree, call it

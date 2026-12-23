@@ -1,0 +1,19 @@
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+  font-size: var(--bs-text-state-size);
+  font-weight: var(--bs-text-title-weight);
+  text-transform: uppercase;
+}
+
+.mark[data-large] {
+  width: 88px;
+  height: 88px;
+  font-size: 2.25rem;
+}

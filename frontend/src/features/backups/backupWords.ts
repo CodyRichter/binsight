@@ -1,4 +1,7 @@
+import type { Backup } from "./useBackups";
+
 const units = ["bytes", "KB", "MB", "GB", "TB"];
+const shownDays = 14;
 
 /** A backup's size as people read it: "820 KB", "12.4 MB". */
 export function sizeText(bytes: number): string {
@@ -12,7 +15,32 @@ export function sizeText(bytes: number): string {
   return `${shown} ${units[unit]}`;
 }
 
-/** When a backup was taken, in the owner's own date and time format. */
-export function takenText(takenAt: string): string {
-  return new Date(takenAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+/** The two weeks that end today, the oldest day first. */
+export function lastDays(today: Date): Date[] {
+  return Array.from(
+    { length: shownDays },
+    (_, index) =>
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - shownDays + 1 + index),
+  );
+}
+
+/** The backups taken on a day, in the owner's time zone, newest first. */
+export function backupsOn(backups: Backup[], day: Date): Backup[] {
+  return backups.filter(
+    (backup) => new Date(backup.taken_at).toDateString() === day.toDateString(),
+  );
+}
+
+export function timeText(takenAt: string): string {
+  return new Date(takenAt).toLocaleTimeString(undefined, { timeStyle: "short" });
+}
+
+/** When a backup was taken: "Backed up today, 9:20 PM", or with its date. */
+export function takenText(takenAt: string, today: Date): string {
+  const taken = new Date(takenAt);
+  const day =
+    taken.toDateString() === today.toDateString()
+      ? "today"
+      : taken.toLocaleDateString(undefined, { dateStyle: "medium" });
+  return `Backed up ${day}, ${timeText(takenAt)}`;
 }

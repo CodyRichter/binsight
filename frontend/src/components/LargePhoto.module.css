@@ -1,0 +1,55 @@
+.photo,
+.add {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+  cursor: pointer;
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+}
+
+.photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.add {
+  display: grid;
+  gap: var(--bs-space-sm);
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: 3 / 1;
+  font: inherit;
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+@media (width >= 48em) {
+  .add {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+.add:active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: var(--bs-hover);
+  }
+}
+
+.photo:focus-visible,
+.add:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}

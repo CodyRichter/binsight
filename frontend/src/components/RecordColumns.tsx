@@ -2,17 +2,18 @@ import type { ReactNode } from "react";
 import classes from "./RecordColumns.module.css";
 
 interface RecordColumnsProps {
-  main: ReactNode;
-  side: ReactNode;
+  /** Left out when there is nothing to picture; the facts then take the whole width. */
+  picture?: ReactNode;
+  facts: ReactNode;
 }
 
-/** A record's sections below its header: side by side in a wide column, stacked otherwise. */
-export function RecordColumns({ main, side }: RecordColumnsProps) {
+/** A record under its header: its photo beside what is known of it, or above it on a phone. */
+export function RecordColumns({ picture, facts }: RecordColumnsProps) {
   return (
     <div className={classes.record}>
-      <div className={classes.columns}>
-        <div className={classes.column}>{main}</div>
-        <div className={classes.column}>{side}</div>
+      <div className={classes.columns} data-pictured={Boolean(picture) || undefined}>
+        {picture && <div className={classes.column}>{picture}</div>}
+        <div className={`${classes.column} ${classes.facts}`}>{facts}</div>
       </div>
     </div>
   );

@@ -1,23 +1,15 @@
-import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useUndo } from "@/features/history";
 import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
 import { itemName } from "./placeName";
+import { refreshEverything } from "./refreshEverything";
 import type { Item } from "./useItems";
 
 type ItemCreated = components["schemas"]["ItemCreated"];
 type ItemMerged = components["schemas"]["ItemMerged"];
-
-async function refreshAll(queryClient: QueryClient) {
-  // Both items' pages and history, every list they are in, and counts; most keys are other features'.
-  await Promise.all(
-    ["items", "search", "views", "saved-searches", "locations", "history"].map((key) =>
-      queryClient.invalidateQueries({ queryKey: [key] }),
-    ),
-  );
-}
 
 // Leaving once stored, and toasts in the options, which outlive the page that asked.
 
@@ -36,7 +28,7 @@ export function useDuplicateItem(): (item: Item) => void {
       });
     },
     onError: (error, item) => showToast({ message: error.message, onRetry: () => mutate(item) }),
-    onSettled: () => refreshAll(queryClient),
+    onSettled: () => refreshEverything(queryClient),
   });
   return (item) => mutate(item);
 }
@@ -62,7 +54,7 @@ export function useMergeItem(): (item: Item, into: Item) => void {
       });
     },
     onError: (error, merge) => showToast({ message: error.message, onRetry: () => mutate(merge) }),
-    onSettled: () => refreshAll(queryClient),
+    onSettled: () => refreshEverything(queryClient),
   });
   return (item, into) => mutate({ item, into });
 }

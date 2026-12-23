@@ -7,6 +7,8 @@ export interface LocationTreeRow {
   depth: number;
   hasChildren: boolean;
   expanded: boolean;
+  /** What is listed under it while it is open. */
+  inside: TreeRow[];
 }
 
 export interface ItemTreeRow {
@@ -30,21 +32,20 @@ export function treeRows(
   locations: Location[],
   open: Set<string>,
   itemsIn?: Map<string, Item[]>,
-): TreeRow[] {
-  const rowsUnder = (parentId: string | null, depth: number): TreeRow[] =>
-    childrenOf(locations, parentId).flatMap((location) => {
+): LocationTreeRow[] {
+  const rowsUnder = (parentId: string | null, depth: number): LocationTreeRow[] =>
+    childrenOf(locations, parentId).map((location) => {
       const hasChildren =
         locations.some((other) => other.parent_id === location.id) ||
         (itemsIn !== undefined && location.direct_item_count > 0);
       const expanded = hasChildren && open.has(location.id);
-      const row: TreeRow = { kind: "location", location, depth, hasChildren, expanded };
-      if (!expanded) return [row];
       const items = (itemsIn?.get(location.id) ?? []).map((item): TreeRow => ({
         kind: "item",
         item,
         depth: depth + 1,
       }));
-      return [row, ...rowsUnder(location.id, depth + 1), ...items];
+      const inside = expanded ? [...rowsUnder(location.id, depth + 1), ...items] : [];
+      return { kind: "location", location, depth, hasChildren, expanded, inside };
     });
   return rowsUnder(null, 0);
 }

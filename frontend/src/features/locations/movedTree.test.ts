@@ -1,22 +1,15 @@
 import { expect, test } from "vitest";
+import { sampleLocation } from "@/lib/testing/sampleLocation";
 import { movedTree } from "./movedTree";
 import type { Location } from "./useLocations";
 
 function place(id: string, path: string[], parentId: string | null): Location {
-  return {
+  return sampleLocation({
     id,
-    name: id,
     type: "bin",
     parent_id: parentId,
-    summary: null,
-    icon: null,
-    own_item_id: null,
     path: path.map((step) => ({ id: step, name: step, type: "bin" })),
-    direct_item_count: 0,
-    photo_url: null,
-    deleted_at: null,
-    item_count: 0,
-  };
+  });
 }
 
 test("a moved location takes everything inside it to the new parent", () => {

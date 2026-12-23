@@ -4,7 +4,8 @@ import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
 import { itemName } from "./placeName";
-import { itemKey, refreshItemLists, type Item } from "./useItems";
+import { refreshEverything } from "./refreshEverything";
+import { itemKey, type Item } from "./useItems";
 
 type AttachmentPage = components["schemas"]["Page_Attachment_"];
 export type Attachment = AttachmentPage["items"][number];
@@ -39,8 +40,8 @@ function useRefresh(item: Item) {
       queryClient.invalidateQueries({ queryKey: attachmentsKey(item.id) }),
       queryClient.invalidateQueries({ queryKey: itemKey(item.id) }),
       queryClient.invalidateQueries({ queryKey: itemHistoryKey(item.id) }),
-      // The first photo is the item's picture in every list.
-      refreshItemLists(queryClient),
+      // The first photo is the item's picture in every list, and among its location's.
+      refreshEverything(queryClient),
     ]);
 }
 

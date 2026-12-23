@@ -25,14 +25,17 @@ def test_the_whole_home_lists_every_item_still_owned_by_path(
     drill = signed_in.post("/api/items", json={"name": "Drill", "home_location_id": home.tools})
     sold = signed_in.post("/api/items", json={"name": "Old saw", "home_location_id": home.tools})
     gone = signed_in.post("/api/items", json={"name": "Torch", "home_location_id": home.tools})
-    signed_in.post(f"/api/items/{sold.json()['id']}/status", json={"status": "sold"})
+    for item_id, status in (
+        (sold.json()["id"], "sold"),
+        (home.usb_c_charger, "missing"),
+        (drill.json()["id"], "out"),
+    ):
+        signed_in.post("/api/items/bulk/status", json={"item_ids": [item_id], "status": status})
     signed_in.delete(f"/api/items/{gone.json()['id']}")
-    signed_in.post(f"/api/items/{home.usb_c_charger}/mark-missing")
-    signed_in.post(f"/api/items/{drill.json()['id']}/lend", json={"lent_to": "Sam"})
     listing = _insurance(signed_in)
     assert (listing["title"], listing["path"], listing["item_count"]) == ("Everything", [], 4)
     assert _named(listing) == ["Passport", "HDMI cable", "USB-C charger", "Drill"]
-    assert [item["status"] for item in listing["items"]][2:] == ["missing", "lent_out"]
+    assert [item["status"] for item in listing["items"]][2:] == ["missing", "out"]
 
 
 def test_one_location_lists_what_is_in_it_and_everything_inside(

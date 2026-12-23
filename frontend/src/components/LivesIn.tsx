@@ -1,0 +1,37 @@
+import { IconChevronRight } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { Photo } from "./Photo";
+import { Section } from "./Section";
+import classes from "./LivesIn.module.css";
+
+interface LivesInProps {
+  /** "Lives in", or "Lived in" once it was sold, given away or thrown away. */
+  title: string;
+  name: string;
+  to: string;
+  /** The names of the locations around it, the nearest first. */
+  above: string[];
+  photoUrl?: string;
+  /** What shows with no photo, 32px. */
+  icon: ReactNode;
+}
+
+/** Where a thing is kept, apart from the thing itself: the location's picture, name and path. */
+export function LivesIn(props: LivesInProps) {
+  const { title, name, to, above, photoUrl, icon } = props;
+  return (
+    <Section title={title}>
+      <Link className={classes.place} to={to}>
+        <span className={classes.picture}>
+          {photoUrl ? <Photo className={classes.photo} photoUrl={photoUrl} size="row" /> : icon}
+        </span>
+        <span className={classes.words}>
+          <span className={classes.name}>{name}</span>
+          {above.length > 0 && <span className={classes.above}>{above.join(", ")}</span>}
+        </span>
+        <IconChevronRight aria-hidden size={18} className={classes.arrow} />
+      </Link>
+    </Section>
+  );
+}

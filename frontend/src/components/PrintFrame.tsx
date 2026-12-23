@@ -1,7 +1,6 @@
 import { ActionIcon, Button } from "@mantine/core";
 import { IconPrinter, IconX } from "@tabler/icons-react";
 import { useEffect, type ReactNode } from "react";
-import { barIconVars } from "./barControls";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { SessionCheck, type PageAudience } from "./SessionCheck";
 import classes from "./PrintFrame.module.css";
@@ -41,12 +40,12 @@ export function PrintFrame({ name, onClose, audience = "anyone", children }: Pri
   return (
     <div className={classes.frame} data-frame="print">
       <header className={classes.bar}>
-        <ActionIcon aria-label="Close" vars={barIconVars} onClick={onClose}>
+        <ActionIcon aria-label="Close" onClick={onClose}>
           <IconX aria-hidden />
         </ActionIcon>
         <span className={classes.name}>{name}</span>
         <Button
-          variant="primary"
+          variant="strong"
           leftSection={<IconPrinter aria-hidden />}
           onClick={() => window.print()}
         >

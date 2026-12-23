@@ -9,3 +9,7 @@ export function placeName(home: Destination | null): string {
 export function itemName(name: string | null): string {
   return name ?? "Unnamed";
 }
+
+export function itemCount(count: number): string {
+  return count === 1 ? "1 item" : `${count} items`;
+}

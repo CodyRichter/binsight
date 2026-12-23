@@ -48,6 +48,12 @@ class Location(BaseModel):
     direct_item_count: int
     item_count: int
     photo_url: str | None
+    # Its own photo, or its own item's when it has none.
+    picture_url: str | None
+    # Up to three: its picture, then those of items in it at any depth.
+    tile_photo_urls: list[str]
+    # Up to three, of the items kept directly in it.
+    direct_photo_urls: list[str]
     deleted_at: datetime | None
 
 

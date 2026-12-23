@@ -81,7 +81,7 @@ export function RouteError({
           {info.kind === "notFound" ? (
             <>
               {onGoHome && (
-                <Button variant="primary" leftSection={<IconHome aria-hidden />} onClick={onGoHome}>
+                <Button variant="strong" leftSection={<IconHome aria-hidden />} onClick={onGoHome}>
                   Go home
                 </Button>
               )}
@@ -93,7 +93,7 @@ export function RouteError({
             <>
               {onRetry && (
                 <Button
-                  variant="primary"
+                  variant="strong"
                   leftSection={<IconRefresh aria-hidden />}
                   onClick={onRetry}
                 >

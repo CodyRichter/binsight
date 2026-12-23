@@ -1,0 +1,25 @@
+.grid {
+  --tile-shape: 4 / 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px var(--bs-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid[data-large] {
+  --tile-shape: 3 / 2;
+}
+
+@media (width >= 48em) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+    gap: 22px var(--bs-space-lg);
+  }
+
+  .grid[data-large] {
+    grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+    gap: var(--bs-space-xl) 20px;
+  }
+}

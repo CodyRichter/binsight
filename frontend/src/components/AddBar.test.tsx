@@ -68,11 +68,6 @@ test("blank multi-line input is ignored", async () => {
   expect(onAdd).not.toHaveBeenCalled();
 });
 
-test("photo button draws 40px inside the bar while keeping its touch target", () => {
-  renderBar();
-  expect(screen.getByRole("button", { name: "Add by photo" })).toHaveStyle({ "--ai-size": "40px" });
-});
-
 test("Add sits to the right of Add several and submits a single item", async () => {
   const { user, onAdd } = renderBar();
   const addSeveral = screen.getByRole("button", { name: "Add several" });

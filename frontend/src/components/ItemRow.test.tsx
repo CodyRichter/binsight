@@ -49,16 +49,29 @@ test("a missing item says so", () => {
   expect(screen.getByText("Missing")).toBeInTheDocument();
 });
 
-test("a lent out item without a name reads Lent out", () => {
-  renderRow({ status: "lent_out" });
-  expect(screen.getByText("Lent out")).toBeInTheDocument();
+test("an item that is out says so, and who has it when someone does", () => {
+  const { rerender } = renderRow({ status: "out" });
+  expect(screen.getByText("Out")).toBeInTheDocument();
+  rerender(
+    <ul>
+      <ItemRow name="AA batteries" to="/items/1" status="out" outWith="Sam" />
+    </ul>,
+  );
+  expect(screen.getByText("Out with Sam")).toBeInTheDocument();
 });
 
-test("Move on the row moves that item in one tap", async () => {
-  const onMove = vi.fn();
-  const { user } = renderRow({ onMove });
-  await user.click(screen.getByRole("button", { name: "Move AA batteries" }));
-  expect(onMove).toHaveBeenCalledOnce();
+test("the row's button takes that item in one tap", async () => {
+  const onTake = vi.fn();
+  const { user } = renderRow({ onTake });
+  await user.click(screen.getByRole("button", { name: "Take AA batteries" }));
+  expect(onTake).toHaveBeenCalledOnce();
+});
+
+test("the row's button puts an item that is out back in one tap", async () => {
+  const onPutBack = vi.fn();
+  const { user } = renderRow({ status: "out", onPutBack });
+  await user.click(screen.getByRole("button", { name: "Put back AA batteries" }));
+  expect(onPutBack).toHaveBeenCalledOnce();
 });
 
 test("a row in a sheet picks its item instead of opening it", () => {
@@ -71,13 +84,6 @@ test("a row in a sheet picks its item instead of opening it", () => {
   screen.getByRole("button", { name: "Drill" }).click();
   expect(onPick).toHaveBeenCalled();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
-});
-
-test("a linked item's row removes the link, named for the item", () => {
-  const onRemoveLink = vi.fn();
-  renderRow({ onRemoveLink });
-  screen.getByRole("button", { name: "Remove link to AA batteries" }).click();
-  expect(onRemoveLink).toHaveBeenCalled();
 });
 
 test("a selectable row keeps its link, and its box selects it", async () => {

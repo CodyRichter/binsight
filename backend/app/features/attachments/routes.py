@@ -23,12 +23,16 @@ SERVED_TYPES = ("image/jpeg", "image/png", "image/webp", "application/pdf")
     "/{attachment_id}/file",
     operation_id="get_attachment_file",
     response_class=FileResponse,
-    responses={200: {"content": {kind: {} for kind in SERVED_TYPES}}, **refusals(401, 404)},
+    responses={200: {"content": {kind: {} for kind in SERVED_TYPES}}, **refusals(401, 404, 422)},
 )
 def get_attachment_file(
-    attachment_id: str, session: ReadSession, settings: AppSettings, visitor: IsVisitor
+    attachment_id: str,
+    session: ReadSession,
+    settings: AppSettings,
+    visitor: IsVisitor,
+    width: service.PhotoWidth | None = None,
 ) -> FileResponse:
-    file = service.attachment_file(session, settings, attachment_id, visitor)
+    file = service.attachment_file(session, settings, attachment_id, visitor, width)
     return FileResponse(
         file.path,
         media_type=file.content_type,

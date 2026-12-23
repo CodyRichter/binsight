@@ -27,12 +27,15 @@ def test_a_backup_holds_the_database_and_links_to_every_stored_file(
     settings.attachments_directory.mkdir()
     photo = settings.attachments_directory / "photo.jpg"
     photo.write_bytes(b"jpeg")
+    settings.photo_sizes_directory.mkdir()
+    (settings.photo_sizes_directory / "photo-160.jpg").write_bytes(b"small")
     backup = service.take_backup(settings, NOON)
     folder = settings.backups_directory / backup.name
     assert backup.name == "20261118T120000Z"
     assert backup.taken_at == NOON
     assert _names_in(str(folder / "binsight.db")) == ["HDMI cable"]
     assert (folder / "attachments" / "photo.jpg").stat().st_ino == photo.stat().st_ino
+    assert not (folder / "photo-sizes").exists()
     assert backup.size == sum(file.stat().st_size for file in folder.rglob("*") if file.is_file())
 
 

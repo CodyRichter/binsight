@@ -1,27 +1,24 @@
-import { Badge } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import classes from "./TagList.module.css";
 
 interface TagListProps {
   tags: string[];
-  tagHref?: (tag: string) => string;
+  tagHref: (tag: string) => string;
   onRemoveTag?: (tag: string) => void;
-  onAddTag?: () => void;
+  /** After the tags: the button that adds one. */
+  adder?: ReactNode;
 }
 
-export function TagList({ tags, tagHref, onRemoveTag, onAddTag }: TagListProps) {
+export function TagList({ tags, tagHref, onRemoveTag, adder }: TagListProps) {
   return (
     <div className={classes.list}>
       {tags.map((tag) => (
         <span key={tag} className={classes.item}>
-          {tagHref ? (
-            <Badge component={Link} to={tagHref(tag)} className={classes.interactive}>
-              {tag}
-            </Badge>
-          ) : (
-            <Badge>{tag}</Badge>
-          )}
+          <Link to={tagHref(tag)} className={classes.tag}>
+            {tag}
+          </Link>
           {onRemoveTag && (
             <button
               type="button"
@@ -29,16 +26,12 @@ export function TagList({ tags, tagHref, onRemoveTag, onAddTag }: TagListProps) 
               aria-label={`Remove tag ${tag}`}
               onClick={() => onRemoveTag(tag)}
             >
-              <IconX aria-hidden size={14} />
+              <IconX aria-hidden size={16} />
             </button>
           )}
         </span>
       ))}
-      {onAddTag && (
-        <button type="button" className={classes.add} onClick={onAddTag}>
-          Add tag
-        </button>
-      )}
+      {adder}
     </div>
   );
 }

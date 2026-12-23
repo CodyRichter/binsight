@@ -1,32 +1,32 @@
-import { IconArchive, IconHandGrab, IconUser, IconZoomQuestion } from "@tabler/icons-react";
 import classes from "./StatusBadge.module.css";
 
-export type Status =
-  "in_place" | "in_use" | "lent_out" | "missing" | "sold" | "given_away" | "thrown_away";
+export type Status = "in_place" | "out" | "missing" | "sold" | "given_away" | "thrown_away";
 
 interface StatusBadgeProps {
   status: Status;
-  lentTo?: string;
+  /** Who has it, while it is out. */
+  outWith?: string;
+  /** How many things in a location have it: "2 out". */
+  count?: number;
 }
 
 const archivedWords = { sold: "Sold", given_away: "Given away", thrown_away: "Thrown away" };
 
-function badgeLook(status: Exclude<Status, "in_place">, lentTo?: string) {
-  if (status === "in_use") return { tone: "ink", Icon: IconHandGrab, words: "In use" };
-  if (status === "lent_out") {
-    return { tone: "lent", Icon: IconUser, words: lentTo ? `Lent to ${lentTo}` : "Lent out" };
+function statusLook(status: Exclude<Status, "in_place">, outWith?: string) {
+  if (status === "out") {
+    return { tone: "out", words: outWith ? `Out with ${outWith}` : "Out" };
   }
-  if (status === "missing") return { tone: "danger", Icon: IconZoomQuestion, words: "Missing" };
-  return { tone: "archived", Icon: IconArchive, words: archivedWords[status] };
+  if (status === "missing") return { tone: "danger", words: "Missing" };
+  return { tone: "archived", words: archivedWords[status] };
 }
 
-export function StatusBadge({ status, lentTo }: StatusBadgeProps) {
+/** The status in words and its color; in its place shows nothing. */
+export function StatusBadge({ status, outWith, count }: StatusBadgeProps) {
   if (status === "in_place") return null;
-  const { tone, Icon, words } = badgeLook(status, lentTo);
+  const { tone, words } = statusLook(status, outWith);
   return (
-    <span className={classes.badge} data-tone={tone}>
-      <Icon aria-hidden size={16} />
-      {words}
+    <span className={classes.status} data-tone={tone}>
+      {count ? `${count} ${words.toLowerCase()}` : words}
     </span>
   );
 }

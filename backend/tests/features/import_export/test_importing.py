@@ -85,7 +85,7 @@ def test_undo_is_refused_once_something_was_put_in_a_new_location(
 
 
 def test_a_file_with_bad_rows_is_refused_whole_saying_which_rows(signed_in: TestClient) -> None:
-    text = "name,quantity,price,status\nDrill,two,,\nSaw,1,abc,\n,1,,\nTape,1,,lent_out\n"
+    text = "name,quantity,price,status,out_with\nDrill,two,,,\nSaw,1,abc,,\n,1,,,\nTape,1,,,Sam\n"
     response = _import(signed_in, text)
     assert response.status_code == 422
     error = response.json()["error"]

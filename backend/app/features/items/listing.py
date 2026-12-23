@@ -98,7 +98,7 @@ def count_inbox(session: Session) -> InboxCount:
 
 
 def _details(item: models.Item) -> str:
-    details = [item.brand, item.model, item.serial_number, item.notes, item.lent_to, *item.tags]
+    details = [item.brand, item.model, item.serial_number, item.notes, item.out_with, *item.tags]
     return " ".join(detail for detail in details if detail)
 
 

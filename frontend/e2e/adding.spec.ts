@@ -52,20 +52,19 @@ test("pasting three lines into the add field adds three items, and one Undo take
     page.getByRole("textbox", { name: "Add an item" }),
     "Patch cable\nCable ties\nVelcro",
   );
-  await page.locator("#content").getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Add 3 items" }).click();
   for (const name of ["Patch cable", "Cable ties", "Velcro"]) {
     await expect(itemRows(page).filter({ hasText: name })).toBeVisible();
   }
   await expect(page.getByText(`Added 3 items to ${names.bin}`)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(itemRows(page).filter({ hasText: "Velcro" })).toHaveCount(0);
-  await expect(itemRows(page)).toHaveCount(2);
+  await expect(itemRows(page).filter({ has: page.getByRole("link") })).toHaveCount(2);
 });
 
 test("a photo adds an Unnamed item that waits in the inbox until it is named", async ({ page }) => {
   const { code, names } = await cablesBin(page);
   await openAtPhoneWidth(page, `/l/${code}`);
-  // The add bar's camera input; the header's photo input for the bin is the other one.
   await page.locator('input[type="file"][aria-hidden="true"]').setInputFiles(photoFile);
   await expect(page.getByText(`Added a photo to ${names.bin}`)).toBeVisible();
   const unnamed = itemRows(page).filter({ hasText: "Unnamed" });

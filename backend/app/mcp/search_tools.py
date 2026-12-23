@@ -24,10 +24,10 @@ found; see list_inbox.
 
 filters keeps only the items that match every filter given: location_id (that location and
 everything inside it, by its code), category (its name), tag, status (in_place,
-in_use, lent_out, missing, sold, given_away, thrown_away) and warranty ("active",
+out, missing, sold, given_away, thrown_away) and warranty ("active",
 "ending_soon" within 30 days, or "ended"). Locations are left out when any filter but
 location_id is given. With filters, query may be empty to list every item they keep, by
-name: {"category": "Cables"} with no query is "all cables". For lent out, missing,
+name: {"category": "Cables"} with no query is "all cables". For what is out, missing,
 warranties ending and the like, list_view_rows answers directly. limit is 1 to 200 (50 if
 left out); when next_cursor is not null, pass it as cursor for the next page.
 

@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import type { HistoryEntry } from "./useItemHistory";
 import { whatHappened } from "./whatHappened";
 
+type Change = HistoryEntry["changes"][number];
+
 function entry(action: string, before: HistoryEntry["changes"][number]["before"], after = {}) {
   return {
     id: "entry",
@@ -61,13 +63,6 @@ test("deleting and restoring read Deleted and Restored", () => {
   ).toBe("Restored");
 });
 
-test("missing and found read Marked missing and Found", () => {
-  const marked = entry("item.marked_missing", { status: "in_place" }, { status: "missing" });
-  const found = entry("item.found", { status: "missing" }, { status: "in_place" });
-  expect(whatHappened(marked, "item")).toBe("Marked missing");
-  expect(whatHappened(found, "item")).toBe("Found");
-});
-
 test("a check that marked the item missing says so", () => {
   const checked = entry("location.checked", { status: "in_place" }, { status: "missing" });
   expect(whatHappened(checked, "item")).toBe("Marked missing in a check");
@@ -95,44 +90,19 @@ test("several details changed at once read Details changed", () => {
   expect(whatHappened(changed, "item")).toBe("Details changed");
 });
 
-test("lending, returning and each status read as what happened", () => {
-  expect(whatHappened(entry("item.lent", { status: "in_place" }, { lent_to: "Sam" }), "item")).toBe(
-    "Lent to Sam",
-  );
-  expect(whatHappened(entry("item.returned", { lent_to: "Sam" }, { lent_to: null }), "item")).toBe(
-    "Returned",
-  );
-  const sold = entry("item.status_changed", { status: "in_place" }, { status: "sold" });
-  expect(whatHappened(sold, "item")).toBe("Sold");
-  const back = entry("item.status_changed", { status: "in_use" }, { status: "in_place" });
-  expect(whatHappened(back, "item")).toBe("Back in place");
+test("each status reads as what happened", () => {
+  const words = (after: Change["after"]) =>
+    whatHappened(entry("item.status_changed", { status: "in_place" }, after), "item");
+  expect(words({ status: "out", out_at: "2026-11-16T12:00:00Z" })).toBe("Taken");
+  expect(words({ status: "out", out_with: "Sam" })).toBe("Out with Sam");
+  expect(words({ status: "in_place", out_with: null })).toBe("Put back");
+  expect(words({ status: "missing" })).toBe("Marked missing");
+  expect(words({ status: "sold" })).toBe("Sold");
 });
 
-type Change = HistoryEntry["changes"][number];
-
-function link(action: string, before: Change["before"], after: Change["after"]) {
-  return {
-    id: "entry",
-    at: "2026-11-16T12:00:00Z",
-    actor: "app",
-    username: "sam",
-    action,
-    changes: [{ record_type: "link", record_id: "link", before, after }],
-    undone_by: null,
-  } satisfies HistoryEntry;
-}
-
-test("a link reads from each item's own side", () => {
-  const partOf = link("item.linked", null, {
-    item_id: "bit",
-    other_item_id: "kit",
-    kind: "part_of",
-  });
-  expect(whatHappened(partOf, "bit")).toBe("Linked: part of");
-  expect(whatHappened(partOf, "kit")).toBe("Linked: a part");
-  const together = { item_id: "drill", other_item_id: "charger", kind: "belongs_with" };
-  expect(whatHappened(link("item.linked", null, together), "charger")).toBe("Linked: belongs with");
-  expect(whatHappened(link("item.unlinked", together, {}), "drill")).toBe("Link removed");
+test("handing over a thing that was already out reads who has it", () => {
+  const handed = entry("item.status_changed", { out_with: null }, { out_with: "Sam" });
+  expect(whatHappened(handed, "item")).toBe("Out with Sam");
 });
 
 test("attaching a file reads Attached and its name", () => {

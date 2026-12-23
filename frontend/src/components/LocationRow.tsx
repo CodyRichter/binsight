@@ -2,7 +2,8 @@ import { ActionIcon } from "@mantine/core";
 import { IconChevronDown, IconChevronRight, IconPlus } from "@tabler/icons-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
-import { CodeChip } from "./CodeChip";
+import { countWords } from "./countWords";
+import { LocationCode } from "./LocationCode";
 import { markedText, type Mark } from "./markedText";
 import { LocationIcon } from "./LocationIcon";
 import type { LocationType } from "./locationIcons";
@@ -51,7 +52,13 @@ function toggleControl({ name, tree, expanded, onToggle }: LocationRowProps): Re
 
 function nameControl(props: LocationRowProps, shownName: ReactNode): ReactNode {
   return props.to !== undefined ? (
-    <Link className={classes.name} to={props.to} aria-current={props.current ? "page" : undefined}>
+    <Link
+      className={classes.name}
+      to={props.to}
+      aria-current={props.current ? "page" : undefined}
+      aria-keyshortcuts={props.sortable && "Alt+ArrowUp Alt+ArrowDown"}
+      onKeyDown={props.sortable?.onKeyDown}
+    >
       {shownName}
     </Link>
   ) : (
@@ -81,6 +88,7 @@ function endControls({ name, onAddInside, sortable }: LocationRowProps): ReactNo
 function rowFlags({ tree, sortable, current, compact, alongItems }: LocationRowProps) {
   return {
     "data-tree": tree || undefined,
+    "data-sortable": Boolean(sortable) || undefined,
     "data-dragging": sortable?.dragging || undefined,
     "data-current": current || undefined,
     "data-compact": compact || undefined,
@@ -107,8 +115,10 @@ export function LocationRow(props: LocationRowProps) {
         className={classes.type}
       />
       {nameControl(props, shownName)}
-      {code && <CodeChip code={code} />}
-      <span className={classes.count}>{itemCount}</span>
+      {code && <LocationCode code={code} />}
+      <span className={classes.count}>
+        {props.compact ? itemCount : countWords(itemCount, "item")}
+      </span>
       {endControls(props)}
     </li>
   );

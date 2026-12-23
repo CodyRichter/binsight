@@ -1,15 +1,36 @@
 .record {
   container-type: inline-size;
+  max-width: calc(1400px + 2 * var(--bs-gutter));
+  padding: 14px var(--bs-gutter) 0;
+}
+
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .column {
   min-width: 0;
 }
 
-@container (width >= 760px) {
-  .columns {
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+@media (width >= 48em) {
+  .record {
+    padding-top: var(--bs-space-xl);
+  }
+}
+
+@container (width >= 680px) {
+  .columns[data-pictured] {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
     align-items: start;
   }
 }

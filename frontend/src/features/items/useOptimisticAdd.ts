@@ -59,12 +59,15 @@ export function useOptimisticAdd<Sent, Answer extends { history_entry_id: string
       return shown.map((item) => item.id);
     },
     onSuccess: (answer, _sent, shownIds) => {
+      showToast({ message: options.told(answer), onUndo: () => undo(answer.history_entry_id) });
       if (!shownIds) return;
       const realIds = options.createdIds(answer);
       updateLists(queryClient, lists, (items) => replaceIds(items, shownIds, realIds));
     },
-    onError: (_error, _sent, shownIds) =>
-      updateLists(queryClient, lists, (items) => items.filter((i) => !shownIds?.includes(i.id))),
+    onError: (error, sent, shownIds) => {
+      updateLists(queryClient, lists, (items) => items.filter((i) => !shownIds?.includes(i.id)));
+      showToast({ message: error.message, onRetry: () => add(sent) });
+    },
     onSettled: async () => {
       // Reading the list while another add is on its way would drop that one from the screen.
       if (queryClient.isMutating({ mutationKey: addingKey }) > 1) return;
@@ -72,12 +75,6 @@ export function useOptimisticAdd<Sent, Answer extends { history_entry_id: string
       options.onSettled();
     },
   });
-  const add = (sent: Sent) =>
-    create.mutate(sent, {
-      onSuccess: (answer) =>
-        showToast({ message: options.told(answer), onUndo: () => undo(answer.history_entry_id) }),
-      onError: (error) => showToast({ message: error.message, onRetry: () => add(sent) }),
-      onSettled: options.afterwards,
-    });
+  const add = (sent: Sent) => create.mutate(sent, { onSettled: options.afterwards });
   return add;
 }

@@ -17,8 +17,10 @@ async function home(page: Page) {
   const { ids } = await siteRoomBin(page.request);
   const word = uniqueName("Audit");
   const itemId = await addItem(page.request, `${word} lantern`, ids.bin);
-  const lentId = await addItem(page.request, `${word} tent`, ids.bin);
-  await page.request.post(`/api/items/${lentId}/lend`, { data: { lent_to: "Dana" } });
+  const takenId = await addItem(page.request, `${word} tent`, ids.bin);
+  await page.request.post("/api/items/bulk/status", {
+    data: { item_ids: [takenId], status: "out", out_with: "Dana" },
+  });
   return { ids, word, itemId };
 }
 
@@ -31,7 +33,7 @@ async function pages(page: Page): Promise<string[]> {
     `/search?q=${encodeURIComponent(word)}`,
     "/search",
     "/views",
-    "/views/lent-out",
+    "/views/out",
     "/inbox",
     "/scan",
     "/settings",
@@ -60,11 +62,16 @@ async function auditLocationOverlays(page: Page) {
   await expect(page.getByRole("dialog", { name: "Add" })).toBeVisible();
   expect(await violations(page), "Add").toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: `Move ${word} lantern` }).click();
+  await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Move to" })).toBeVisible();
   expect(await violations(page), "Move").toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Change photo and icon" }).click();
+  await page.getByRole("button", { name: "Label", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Label" })).toBeVisible();
+  expect(await violations(page), "Label").toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Photo and icon…" }).click();
   await expect(page.getByRole("dialog", { name: "Photo and icon" })).toBeVisible();
   expect(await violations(page), "Photo and icon").toEqual([]);
   await page.keyboard.press("Escape");
@@ -78,7 +85,8 @@ async function auditLocationOverlays(page: Page) {
 async function auditItemOverlays(page: Page) {
   const { itemId } = await home(page);
   await openAtPhoneWidth(page, `/items/${itemId}`);
-  await page.getByRole("button", { name: "Category: Add" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
+  await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
   await expect(sheet).toBeVisible();
   expect(await violations(page), "Category").toEqual([]);

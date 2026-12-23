@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { sampleLocation } from "@/lib/testing/sampleLocation";
 import { moveDestinations } from "./moveDestinations";
 import type { Location } from "./useLocations";
 
@@ -7,20 +8,13 @@ const tools = "K7Q-4MZ";
 const names: Record<string, string> = { shelf: "Shelf 2", [cables]: "Cables", [tools]: "Tools" };
 
 function place(id: string, path: string[]): Location {
-  return {
+  return sampleLocation({
     id,
     name: names[id] ?? id[0].toUpperCase() + id.slice(1),
     type: "bin",
     parent_id: path.at(-2) ?? null,
-    summary: null,
-    icon: null,
-    own_item_id: null,
     path: path.map((step) => ({ id: step, name: step, type: "bin" })),
-    direct_item_count: 0,
-    photo_url: null,
-    deleted_at: null,
-    item_count: 0,
-  };
+  });
 }
 
 const tree = [
