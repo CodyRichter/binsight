@@ -5,11 +5,6 @@ steps and results. Each flow has one end-to-end test in `frontend/e2e/`, run
 at phone width, that follows these steps exactly. A flow is not done until
 its test passes.
 
-The backend phase named for a flow in the [build order](build-order.md)
-makes its results reachable through the API and MCP. The flow's end-to-end
-test starts in the frontend phase that builds its page, and all five pass
-before `v0.1.0`.
-
 "Tap" counts start once the page named in the first step is showing.
 Typing a name is not counted as a tap.
 
@@ -76,7 +71,7 @@ Also:
 
 - `hdmi cabel` (a typo) still finds it.
 - `cable hdmi` (words reversed) still finds it.
-- `b14` finds the bin `Cables`.
+- `{Cables}`, typed in lower case without its hyphen, finds the bin `Cables`.
 - A search with no results offers to add an item with that name.
 
 ## 4. Take a thing or a whole bin, put it back, or move it

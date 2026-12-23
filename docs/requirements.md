@@ -241,8 +241,8 @@ Also:
 - The history records who made each change: the account that made it in the
   app, or Claude through MCP. Claude acts with the Edit role.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
-  the garage bins?", "Put the new drill in B-014.", "How many AA batteries
-  do we have?", "I'm packing the camera and both chargers.", "I'm home,
+  the garage bins?", "Put the new drill in K7Q-4MZ.", "How many AA
+  batteries do we have?", "I'm packing the camera and both chargers.", "I'm home,
   everything's back."
 
 

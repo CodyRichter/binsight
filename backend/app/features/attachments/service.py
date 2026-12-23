@@ -240,12 +240,6 @@ def location_photo_file(
     return attachment_file(session, settings, photo, visitor=False) if photo else None
 
 
-def location_photo_url(session: Session, location_id: str) -> str | None:
-    """The address of a location's photo, or None when it has none."""
-    photo = location_photo_id(session, location_id)
-    return f"/api/attachments/{photo}/file" if photo else None
-
-
 def attachment_file(
     session: Session,
     settings: Settings,

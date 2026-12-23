@@ -22,5 +22,3 @@ export const binPath: PathSegment[] = [
   { name: "Shelf 2", to: "/design" },
   { name: "Network cables", to: "/design" },
 ];
-
-export const shelfPath: PathSegment[] = binPath.slice(0, 2);

@@ -4,22 +4,19 @@ Status: Accepted
 
 ## Context
 
-Deleting a location moves its items and the locations inside it, and
-merging also moves its checks and its label. Those records belong to
-`items`, `checks` and `labels`, and each of those features already builds
-on `locations` through its service: an item's path, a check's location, a
-label's location. If `locations/service.py` called them back, the import
-graph would have a cycle, and [decision 0003](0003-feature-folders.md)
-says the feature whose data changes owns the action without saying which
-one when four features change.
+Deleting or merging a location moves its items and the locations inside it.
+The items belong to `items`, which already builds on `locations` through its
+service, for an item's path. If `locations/service.py` called it back, the
+import graph would have a cycle, and
+[decision 0003](0003-feature-folders.md) says the feature whose data changes
+owns the action without saying which one when two features change.
 
 ## Decision
 
-- Each feature moves its own records, through one public function in its
-  `service.py` that changes the rows and returns the history changes for
-  the caller to record: `items.rehome_items`, `checks.move_checks`,
-  `labels.move_label`, and `locations.move_children` and
-  `locations.mark_deleted`.
+- Each feature moves its own records, through public functions in its
+  `service.py` that change the rows and return the history changes for
+  the caller to record: `items.rehome_items` and `items.release_own_item`,
+  and `locations.move_children` and `locations.mark_deleted`.
 - `features/locations/housekeeping.py` runs deleting and merging: it calls
   those functions and records one history entry, so one Undo reverses it.
 - The locations routes and the MCP tools call `housekeeping.py` directly.
