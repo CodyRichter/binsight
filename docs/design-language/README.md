@@ -74,11 +74,17 @@ Write the way you would label a bin: short, literal, no decoration.
 
 ## The rest of it
 
-Read the part for what you change; each `**Name**` lead starts that
-component or template, so `grep -n "^\*\*Fold list" docs/design-language/*.md`
-finds where to read from.
+These hold what the code can't say: what a part is for, when to use it, and
+what must stay true. A control's exact words, size or icon is in its code;
+write one here only where another choice would be a mistake.
 
-- [Tokens](tokens.md): Color, Type, Space, shape and size, Vertical rhythm, Icons and motion, States.
-- [Layout](layout.md): The frame, Page templates, States every page in the frame handles, Sheets and the keyboard, Where things go on a page, Adding to the layout. In it, each as a bold lead: Installed, Top bar, Bottom bar, Location pane, Side navigation, Browse, Location, List, Record, Task, Settings, Print, Print item row, Gate.
-- [Components](components.md): Mantine, themed, Binsight components. In it, each as a bold lead: Button, Icon button, Menu, Text field, Checkbox, Segmented control, Filter chip, Tag, Toast, Dialog, Photo view, Editable text, Date field, Sheet, Scanner, Path, Location code, Status, Quantity stepper, Thumbnail, Item row, Large photo, Attached, Location row, Tree item row, History lines, View row, Name row, Icon grid, Setting state, Mark, Fold list, In-place form, Password field, Day grid, Value row, List section, Section, Button row, Photo tile, Tile grid, Lives in, Facts, Action popover, Add tile, Out strip, Add bar, Page header, Page lead, Selection bar, Task frame, Gate frame, Empty state, Page state.
+Read the part for what you change. Each component, template and part of the
+frame starts with its name in bold, so
+`grep -n "^\*\*Fold list" docs/design-language/*.md` finds where to read
+from, and `grep -n "^\*\*" docs/design-language/*.md` lists them all.
+
+- [Tokens](tokens.md): color, type, space, rhythm, icons, motion and states.
+- [Layout](layout.md): the frame, the page templates, and the states every
+  page handles.
+- [Components](components.md): Mantine's, as themed, and Binsight's own.
 - [Building it with Mantine](mantine.md).
