@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { RouteObject } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
-import { DesignFrame } from "@/features/design";
+import { AppFrame } from "@/components/AppFrame";
 import { ApiError } from "@/lib/api/client";
 import {
   answer,
@@ -52,9 +52,9 @@ function BrokenContent(): React.JSX.Element {
 
 function PageWithBrokenChild() {
   return (
-    <DesignFrame>
+    <AppFrame>
       <BrokenContent />
-    </DesignFrame>
+    </AppFrame>
   );
 }
 
@@ -70,23 +70,23 @@ test("signed in, an unmatched route keeps the outer frame around the 404 message
 
 test("render error inside Frame stays inside #content while keeping the outer frame mounted", async () => {
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  stubPaths({ "/api/locations": { locations: [] } });
   const [root] = routes;
-  const devGroup = root.children?.[0];
+  const appPages = root.children?.[0];
   const withBroken: RouteObject[] = [
     {
       Component: root.Component,
       ErrorBoundary: root.ErrorBoundary,
-      children: devGroup
-        ? [
-            {
-              ErrorBoundary: devGroup.ErrorBoundary,
-              children: [{ path: "/design/broken", Component: PageWithBrokenChild }],
-            },
-          ]
-        : [],
+      children: [
+        {
+          Component: appPages?.Component,
+          ErrorBoundary: appPages?.ErrorBoundary,
+          children: [{ path: "/broken", Component: PageWithBrokenChild }],
+        },
+      ],
     },
   ];
-  renderRoutes(withBroken, "/design/broken");
+  renderRoutes(withBroken, "/broken");
   expect(
     await screen.findByRole("heading", { level: 1, name: "Something went wrong" }),
   ).toBeVisible();

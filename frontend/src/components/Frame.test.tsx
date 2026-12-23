@@ -38,7 +38,7 @@ function renderFrame(
 }
 
 test("a destination's page has no Back, whatever its address", () => {
-  renderFrame(["/search", "/design/settings"], { destination: true });
+  renderFrame(["/search", "/locations/cables"], { destination: true });
   expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
 });
 

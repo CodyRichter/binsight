@@ -1,7 +1,8 @@
 # 0033: A change ships both sides together, and a page is shown only as itself
 
 Status: Accepted. Replaces 0013, 0014 and 0015, which ordered the building
-of version 1.0 and are in git history.
+of version 1.0 and are in git history. Amended by
+[0034](0034-no-design-page.md).
 
 ## Context
 

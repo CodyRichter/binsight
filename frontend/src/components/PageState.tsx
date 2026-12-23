@@ -13,7 +13,6 @@ export type PageStatus = "ready" | "loading" | "unreachable" | "notFound" | "emp
 interface PageStateProps {
   status: PageStatus;
   standalone?: boolean;
-  delayMs?: number;
   onRetry?: () => void;
   empty?: EmptyMessage;
   notFound?: EmptyMessage;
@@ -39,19 +38,19 @@ function fallbackMessage(props: PageStateProps, timedOut: boolean): EmptyMessage
 }
 
 export function PageState(props: PageStateProps) {
-  const { status, standalone = false, delayMs = 1000, children } = props;
+  const { status, standalone = false, children } = props;
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    if (status !== "loading" || delayMs <= 0) return;
-    const timer = window.setTimeout(() => setTimedOut(true), delayMs);
+    if (status !== "loading") return;
+    const timer = window.setTimeout(() => setTimedOut(true), 1000);
     return () => {
       window.clearTimeout(timer);
       setTimedOut(false);
     };
-  }, [status, delayMs]);
+  }, [status]);
 
   if (status === "ready") return <>{children}</>;
-  const message = fallbackMessage(props, delayMs <= 0 || timedOut);
+  const message = fallbackMessage(props, timedOut);
   return message ? <EmptyState {...message} standalone={standalone} /> : null;
 }

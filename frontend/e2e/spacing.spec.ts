@@ -177,6 +177,19 @@ test("a tree item row fills from its left edge on hover, and the lit row stays o
   ).toBe(clear);
 });
 
+test("a refusal's toast stays compact at phone width", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const item = await addItem(page.request, "Cat6 patch cable", ids.bin);
+  const message = "Could not save. Cat6 patch cable is back in Network cables.";
+  await page.route("/api/items/bulk/status", (route) =>
+    route.fulfill({ status: 409, json: { error: { code: "refused", message, details: {} } } }),
+  );
+  await open(page, `/items/${item}`);
+  await page.getByRole("button", { name: "Take", exact: true }).click();
+  const toast = page.getByRole("alert").filter({ hasText: message });
+  expect((await box(toast)).height).toBeLessThanOrEqual(68);
+});
+
 test("tiles are one width and one height of photo, and start at the gutter", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   await addItem(page.request, "HDMI cable", ids.bin);

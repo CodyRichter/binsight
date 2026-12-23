@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND_FEATURES = ROOT / "backend/app/features"
 FRONTEND_FEATURES = ROOT / "frontend/src/features"
-FRONTEND_ONLY_FEATURES = {"scan", "design"}
+FRONTEND_ONLY_FEATURES = {"scan"}
 FRONTEND_SOURCE = ROOT / "frontend/src"
 CSS_FOLDERS = (FRONTEND_SOURCE / "components", FRONTEND_SOURCE / "lib/theme")
 DESIGN_TOKENS = ROOT / "docs/design-language/tokens.md"

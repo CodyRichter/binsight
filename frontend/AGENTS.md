@@ -14,8 +14,7 @@ npm run format
 ```
 
 `npm run typecheck`, `npm test` and `npm run build` are part of
-`scripts/check.sh`. `npm run dev` serves the app; `/design` shows every
-component and token.
+`scripts/check.sh`. `npm run dev` serves the app.
 
 `npm run e2e -- e2e/settings.spec.ts` runs the Playwright specs you name
 against development servers it starts on ports 8100 and 5183, beside any

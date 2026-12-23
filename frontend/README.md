@@ -45,8 +45,8 @@ npm run dev
 Then open `http://localhost:5173`. `npm run e2e` starts its own pair on
 ports 8100 and 5183, with the backend on an empty data directory, so it
 runs beside these. `npm run e2e:container` builds the
-container image and runs the same tests, all but `/design`, against it on
-port 18001; it needs Docker.
+container image and runs the same tests against it on port 18001; it needs
+Docker.
 
 ## Working here
 

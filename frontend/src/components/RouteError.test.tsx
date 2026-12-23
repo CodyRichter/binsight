@@ -13,11 +13,11 @@ test("renders 404 details, recovery buttons, and navigation rows", async () => {
       onGoHome={onGoHome}
       onScan={onScan}
     />,
-    ["/design/missing-bin"],
+    ["/missing-bin"],
   );
 
   expect(screen.getByRole("heading", { level: 1, name: "Nothing at this address" })).toBeVisible();
-  expect(screen.getByText("There is no page at /design/missing-bin.")).toBeVisible();
+  expect(screen.getByText("There is no page at /missing-bin.")).toBeVisible();
 
   await user.click(screen.getByRole("button", { name: "Go home" }));
   expect(onGoHome).toHaveBeenCalledOnce();
