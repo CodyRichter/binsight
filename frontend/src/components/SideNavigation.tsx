@@ -22,7 +22,8 @@ interface SideNavigationProps {
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-function entry({ name, to, icon: EntryIcon, count, current }: NavItem, collapsed: boolean) {
+function entry(item: NavItem, collapsed: boolean) {
+  const { name, to, icon: EntryIcon, count, badge, current } = item;
   const label = count === undefined ? name : `${name} ${count}`;
   return (
     <li key={to}>
@@ -34,7 +35,11 @@ function entry({ name, to, icon: EntryIcon, count, current }: NavItem, collapsed
       >
         <EntryIcon aria-hidden size={20} className={classes.icon} />
         <span className={classes.name}>{name}</span>
-        {count !== undefined && <span className={classes.count}>{count}</span>}
+        {count !== undefined && (
+          <span className={classes.count} data-badge={(badge && count > 0) || undefined}>
+            {count}
+          </span>
+        )}
       </Link>
     </li>
   );
@@ -91,7 +96,7 @@ export function SideNavigation(props: SideNavigationProps) {
   const { current, inboxCount, sections = [], signInAt, collapsed = false } = props;
   const visibleSections = sections.filter((section) => section.items.length > 0 || section.to);
   const home = { name: "Home", to: "/", icon: IconHome, current: current === "home" };
-  const inbox = { name: "Inbox", to: "/inbox", icon: IconInbox, count: inboxCount };
+  const inbox = { name: "Inbox", to: "/inbox", icon: IconInbox, count: inboxCount, badge: true };
   const settings = { name: "Settings", to: "/settings", icon: IconSettings };
   return (
     <nav className={classes.navigation} aria-label="Main" data-collapsed={collapsed || undefined}>

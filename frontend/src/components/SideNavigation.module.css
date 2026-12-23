@@ -159,7 +159,7 @@
 }
 
 /* Names stay in the links, read aloud and shown in tooltips, while only icons are drawn. */
-.navigation[data-collapsed] :is(.name, .count) {
+.navigation[data-collapsed] :is(.name, .count:not([data-badge])) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -171,6 +171,29 @@
 .navigation[data-collapsed] :is(.brand, .entry, .sectionLink) {
   justify-content: center;
   padding-inline: 0;
+}
+
+.navigation[data-collapsed] .entry {
+  position: relative;
+}
+
+/* Over the icon's corner, as on the bottom bar's Inbox. */
+.navigation[data-collapsed] .count[data-badge] {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0 var(--bs-space-xs);
+  border-radius: var(--bs-radius-sm);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
+  font-size: var(--bs-text-nav-size);
+  line-height: var(--bs-text-nav-line-height);
 }
 
 .navigation[data-collapsed] .sectionIcon {

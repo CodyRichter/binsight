@@ -1,5 +1,7 @@
 import { screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAdditions";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { ItemHeader } from "./ItemHeader";
 import type { Item } from "./useItems";
@@ -7,6 +9,12 @@ import type { Item } from "./useItems";
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+const noAdditions: FrameAdditions = {
+  useInboxCount: () => undefined,
+  useKnownLocation: () => undefined,
+  useViewsSection: () => undefined,
+};
 
 /** Answers every call, returning what each one asked for. */
 function answering() {
@@ -86,6 +94,21 @@ test("Put back takes Take's place while the item is out, and Move stays", async 
   expect(screen.queryByRole("button", { name: "Take" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Put back" }));
   expect(sent().body).toEqual({ item_ids: ["item-1"], status: "in_place" });
+});
+
+test("an item with no home asks for a location first, and for a name where it has none", () => {
+  const { unmount } = renderHeader();
+  expect(screen.getByRole("button", { name: "Take" })).toHaveAttribute("data-variant", "strong");
+  unmount();
+  const MoveQuestion = ({ target }: { target?: ReactNode }) => <>{target}</>;
+  renderWithTheme(
+    <FrameAdditionsContext.Provider value={{ ...noAdditions, MoveQuestion }}>
+      <ItemHeader item={sampleItem({ name: null, home_location_id: null, path: [] })} />
+    </FrameAdditionsContext.Provider>,
+  );
+  expect(screen.getByRole("button", { name: "Move" })).toHaveAttribute("data-variant", "strong");
+  expect(screen.getByRole("button", { name: "Take" })).toHaveAttribute("data-variant", "default");
+  expect(screen.getByRole("button", { name: "Name: Add a name" })).toBeVisible();
 });
 
 test("More says who has it, by a typed name", async () => {

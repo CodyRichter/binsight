@@ -4,6 +4,7 @@ import { api } from "@/lib/api/client";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
 import { itemName } from "./placeName";
+import { useItemAction } from "./useItemAction";
 import { showQuantity } from "./useQuantity";
 import { itemKey, refreshItemLists, type Item } from "./useItems";
 
@@ -47,26 +48,10 @@ export function useAddToExisting(): (item: Item) => void {
 }
 
 /** Gives an item its name, shown at once and put back if refused. */
-export function useRename(item: Item): (name: string) => void {
-  const queryClient = useQueryClient();
-  const undo = useUndo();
-  const { mutateAsync } = useSendChange();
-  const showName = (name: string | null) =>
-    queryClient.setQueryData<Item>(itemKey(item.id), (shown) => shown && { ...shown, name });
-  const rename = (name: string) => {
-    if (!name) return;
-    showName(name);
-    void mutateAsync({ id: item.id, changes: { name } }).then(
-      (updated) =>
-        showToast({
-          message: `Named ${itemName(updated.name)}`,
-          onUndo: () => undo(updated.history_entry_id),
-        }),
-      (error: Error) => {
-        showName(item.name);
-        showToast({ message: error.message, onRetry: () => rename(name) });
-      },
-    );
-  };
-  return rename;
+export function useRename() {
+  return useItemAction<string>({
+    send: (item, name) => api.patch<ItemUpdated>(`/api/items/${item.id}`, { name }),
+    shown: (item, name) => ({ ...item, name }),
+    message: (_item, name) => `Named ${name}`,
+  });
 }

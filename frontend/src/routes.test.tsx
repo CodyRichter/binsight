@@ -300,10 +300,10 @@ test("/inbox lists an item with no name as Unnamed, with its photo and path", as
   expect(screen.getByRole("link", { name: "Inbox 1" })).toHaveAttribute("aria-current", "page");
 });
 
-test("/inbox with nothing in it says Nothing is missing", async () => {
+test("/inbox with nothing in it says so", async () => {
   stubPaths({ "/api/items/inbox": { items: [], next_cursor: null } });
   renderRoutes(routes, "/inbox");
-  expect(await screen.findByText("Nothing is missing")).toBeVisible();
+  expect(await screen.findByText("The inbox is empty")).toBeVisible();
 });
 
 test("Add in the bottom bar opens the add sheet, adding to the inbox", async () => {

@@ -25,6 +25,10 @@ type ItemRowProps = {
   onTake?: () => void;
   /** Given while it is out or missing, in Take's place. */
   onPutBack?: () => void;
+  /** In place of Take or Put back, where a list is about doing something else. */
+  action?: ReactNode;
+  /** In place of the name while it is being typed. */
+  nameField?: ReactNode;
   /** The parts of the name a search matched. */
   marks?: Mark[];
   selected?: boolean;
@@ -37,6 +41,7 @@ type ItemRowProps = {
 );
 
 function rowName(props: ItemRowProps): ReactNode {
+  if (props.nameField) return <div className={classes.nameField}>{props.nameField}</div>;
   const name = markedText(props.name ?? "Unnamed", props.marks, classes.match);
   const unnamed = props.name === null || undefined;
   if (props.to === undefined) {
@@ -58,14 +63,16 @@ function metaLine(props: ItemRowProps): ReactNode {
   if (!path && status === "in_place") return null;
   return (
     <div className={classes.meta}>
-      {path && <Path segments={path} />}
+      {path && path.length > 0 && <Path segments={path} />}
+      {path?.length === 0 && <span className={classes.since}>No location</span>}
       <StatusBadge status={status} outWith={outWith} />
       {since && <span className={classes.since}>{since}</span>}
     </div>
   );
 }
 
-function placeButton({ name, onTake, onPutBack }: ItemRowProps): ReactNode {
+function placeButton({ name, onTake, onPutBack, action }: ItemRowProps): ReactNode {
+  if (action) return <div className={classes.action}>{action}</div>;
   const onClick = onTake ?? onPutBack;
   if (!onClick) return null;
   const [verb, PlaceIcon] = onTake
@@ -121,7 +128,7 @@ export function ItemRow(props: ItemRowProps) {
     <li
       className={classes.row}
       data-selected={props.selected || props.select?.selected || undefined}
-      data-action={props.onTake || props.onPutBack ? true : undefined}
+      data-action={props.onTake || props.onPutBack || props.action ? true : undefined}
     >
       {leading(props)}
       <div className={classes.main}>

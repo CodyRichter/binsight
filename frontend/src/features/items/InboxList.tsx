@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PageLead } from "@/components/PageLead";
 import { PageState } from "@/components/PageState";
 import { pageStatusOf } from "@/lib/api/pageStatus";
-import { ItemListRow } from "./ItemListRow";
+import { InboxRow } from "./InboxRow";
 import { useInbox, useInboxCount } from "./useInbox";
 import { useItemSelection } from "./useItemSelection";
 
@@ -26,12 +26,12 @@ export function InboxList() {
       <PageLead header={<PageHeader title="Inbox" counts={countLine(count)} />} />
       <PageState
         status={status === "ready" && items.length === 0 ? "empty" : status}
-        empty={{ statement: "Nothing is missing" }}
+        empty={{ statement: "The inbox is empty" }}
         onRetry={() => void inbox.refetch()}
       >
         <ListSection>
           {items.map((item) => (
-            <ItemListRow key={item.id} item={item} showPath select={selection.select?.(item)} />
+            <InboxRow key={item.id} item={item} select={selection.select?.(item)} />
           ))}
         </ListSection>
         {inbox.hasNextPage && (

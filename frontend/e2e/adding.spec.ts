@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addItem, photoFile, siteRoomBin, uniqueName } from "./homeData";
+import { addPhotoItem, addItem, photoFile, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 /** Cables as in docs/acceptance.md: an HDMI cable, quantity 3, and a USB-C charger. */
@@ -76,7 +76,7 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
   await waiting.getByRole("link", { name: "Unnamed" }).click();
   await expect(page).toHaveTitle("Unnamed – Binsight");
   const name = uniqueName("Multimeter");
-  await page.getByRole("button", { name: "Name: Unnamed" }).click();
+  await page.getByRole("button", { name: "Name: Add a name" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill(name);
   await page.getByRole("textbox", { name: "Name" }).press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
@@ -84,6 +84,29 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
 
   await page.goto("/inbox");
   await expect(itemRows(page).filter({ hasText: name })).toHaveCount(0);
+});
+
+test("the inbox names an item and then gives it a home, in its own row", async ({ page }) => {
+  const { names } = await cablesBin(page);
+  const itemId = await addPhotoItem(page.request);
+  await openAtPhoneWidth(page, "/inbox");
+  const lacking = itemRows(page).filter({ has: page.locator(`a[href="/items/${itemId}"]`) });
+  await expect(lacking).toContainText("No location");
+  await lacking.getByRole("button", { name: "Name" }).click();
+  const name = uniqueName("Multimeter");
+  await page.getByRole("textbox", { name: "Name" }).fill(name);
+  await page.getByRole("textbox", { name: "Name" }).press("Enter");
+  await expect(page.getByText(`Named ${name}`)).toBeVisible();
+  const named = itemRows(page).filter({ hasText: name });
+  await named.getByRole("button", { name: "Move" }).click();
+  const question = page.getByRole("dialog", { name: "Move to" });
+  await question.getByRole("textbox", { name: "Search locations" }).fill(names.bin);
+  await question.getByRole("button", { name: names.bin }).click();
+  await expect(named).toHaveCount(0);
+  // Not the toast for the name, still leaving, whose Undo would take the name back instead.
+  const moved = page.getByRole("status").filter({ hasText: `Moved to ${names.bin}` });
+  await moved.getByRole("button", { name: "Undo" }).click();
+  await expect(named).toContainText("No location");
 });
 
 test("typing a name already in the bin offers Add to existing, which raises its quantity", async ({

@@ -83,7 +83,8 @@ bottom. A visitor has no Inbox, and "Sign in" in Settings' place.
 - The current entry is `ink` and strong, with no fill or bar, which are for
   the location pane's lit row.
 - It starts collapsed to its icons, each named by its title on hover and in
-  the link's name. Each device remembers the choice.
+  the link's name. The Inbox keeps its count over its icon. Each device
+  remembers the choice.
 - On `/views/{view}` only that view is lit. The Inbox is not repeated among
   the views.
 - The bin mark (`BrandMark`) keeps its shape against the dark ground by
@@ -99,14 +100,18 @@ Every change to the home offers Undo.
 
 `/` shows the home as photos. Every name of a place opens that place's page.
 
-1. Header: the first site's name, its count and "Add location".
+1. Header: the first site's name, its count and "Add location", which also
+   lists the common rooms it does not have.
 2. What is out, only while anything is: the three items out longest, and a
    way to all of them.
 3. A section for each room that has locations in it, over a tile for each.
    What is kept in the room itself is behind one last tile.
 4. The rooms with no locations in them, as tiles together with no heading.
-5. Every other site, with its own "Add location" and its rooms as above.
-6. "Add site".
+5. While nothing is stored anywhere, "Add a room": a button for each common
+   room the home does not have, and one for any other
+   ([decision 0036](../decisions/0036-next-step-is-a-button.md)).
+6. Every other site, with its own "Add location" and its rooms as above.
+7. "Add site".
 
 `/views` is one list of view rows, every built-in view with its count.
 `/l/{code}` opens `/locations/{code}`, since a location's code is its
@@ -115,8 +120,10 @@ identifier.
 **Location** (`/l/{code}`, `/locations/{id}`)
 
 1. Header: the name, edited in place, how many are out, and the code; then
-   Take or Put back on a bin or a box that holds something, Move ("Add
-   location" on a site), Label and More.
+   Take or Put back on a bin or a box that holds something, "Add location" on
+   a site, a room, furniture or a shelf, Move except on a site, Label and
+   More. "Add location" is strong until something is inside. A bin, a drawer
+   and a box mostly hold items, so there it is in More.
 2. Lives in. Left out on a site.
 3. Inside, with its count, as tiles: the add tile, then the locations in it
    in their own order, then its items. "Here / Everything inside" shows when
@@ -156,12 +163,16 @@ nothing found, its button adds an item with the words typed. With no query,
 nothing is listed until a filter is set. Out lists the longest out first, and
 "Put all back" leaves out what a person has.
 
+The inbox and Possible duplicates are lists of things to do, so their rows end
+in what settles each one: Name or Move in the inbox, Merge among duplicates.
+Merging there stays on the list.
+
 **Record** (`/items/{id}`)
 
 1. Header: the name, edited in place; the status and since when; the
    category. Under it, everything that acts on the item: Take or Put back,
-   Move, the quantity stepper and More. Nothing on this page acts on the
-   location the item is in.
+   Move, the quantity stepper and More. Until it has a home location, Move is
+   first and strong. Nothing on this page acts on the location the item is in.
 2. The large photo, with the other attachments under it, photos first. A
    file can be a receipt, a manual or anything else: its filename says which.
 3. Lives in: the item's home location, or the inbox. A location's own item

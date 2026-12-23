@@ -70,6 +70,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The field draws its border outside its text, which would reach the thumbnail and the button. */
+.nameField {
+  padding: 0 var(--bs-space-lg) var(--bs-space-xs) var(--bs-space-xs);
+}
+
 .name[data-unnamed] {
   color: var(--bs-muted);
 }

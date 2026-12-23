@@ -11,16 +11,20 @@ import type { Item } from "./useItems";
 interface MergeSheetProps {
   opened: boolean;
   item: Item;
+  /** Searched for from the start, so items of that name are there to pick. */
+  startWith?: string;
+  /** Stays on the page once merged, for a list with more to merge. */
+  stay?: boolean;
   onClose: () => void;
 }
 
 /** Merging an item recorded twice: search for the other record, and picking it merges. */
-export function MergeSheet({ opened, item, onClose }: MergeSheetProps) {
-  const [query, setQuery] = useState("");
+export function MergeSheet({ opened, item, startWith = "", stay, onClose }: MergeSheetProps) {
+  const [query, setQuery] = useState(startWith);
   const found = useItemSearch(opened ? query : "").data ?? [];
-  const merge = useMergeItem();
+  const merge = useMergeItem(stay);
   const close = () => {
-    setQuery("");
+    setQuery(startWith);
     onClose();
   };
   const rows = found

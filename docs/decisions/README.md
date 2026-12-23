@@ -18,7 +18,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0008 | [The frontend is a client-only app served by the backend](0008-frontend-served-by-backend.md) | Accepted |
 | 0009 | [One transaction per action, with history recorded inside it](0009-transactions-and-history.md) | Accepted |
 | 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted |
-| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027 and 0032 |
+| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027, 0032 and 0036 |
 | 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 and 0032 |
 | 0013 to 0015 | The order version 1.0 was built in, in git history | Replaced by 0033 |
 | 0016 | [Search scores names in Python, with no index](0016-search-in-python.md) | Accepted |
@@ -34,10 +34,11 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
-| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted |
+| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |
+| 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted |
