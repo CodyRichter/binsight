@@ -37,11 +37,12 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
-| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0039 |
+| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040 |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |
 | 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted |
 | 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
-| 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Accepted |
+| 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
+| 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted |

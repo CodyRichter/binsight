@@ -1,6 +1,6 @@
 # 0032: The page is one surface, and photos lead
 
-Status: Accepted, amended by [0039](0039-a-locations-photo-is-beside-its-name.md)
+Status: Accepted, amended by [0040](0040-a-location-is-two-areas.md)
 
 Amends [0011](0011-design-language.md), [0012](0012-three-width-frame.md),
 [0023](0023-desktop-panes-and-mouse-density.md),

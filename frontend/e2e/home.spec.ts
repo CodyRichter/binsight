@@ -61,7 +61,7 @@ test("a shelf added to a room is a shelf, and Undo takes it away", async ({ page
   await page.getByRole("button", { name: "Undo" }).click();
   await undone;
   await page.goto(`/locations/${ids.room}`);
-  await expect(page.getByText("1 location")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Inside 1" })).toBeVisible();
 });
 
 test("a room shows what stands in it by photo, and what lies loose behind one tile", async ({

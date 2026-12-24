@@ -6,3 +6,10 @@
   font-weight: var(--bs-code-weight);
   white-space: nowrap;
 }
+
+.code[data-marked] {
+  padding: 2px var(--bs-space-sm);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+}

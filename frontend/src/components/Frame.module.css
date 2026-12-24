@@ -1,5 +1,6 @@
 .frame {
   --app-shell-border-color: transparent;
+  --bs-page-foot: var(--bs-space-2xl);
 }
 
 .skip {
@@ -47,7 +48,7 @@
 
 .main > .column {
   height: auto;
-  padding-bottom: var(--bs-space-2xl);
+  padding-bottom: var(--bs-page-foot);
 }
 
 /* Floats over the column's foot while rows are selected; the page scrolls clear of it. */
@@ -71,8 +72,8 @@
   pointer-events: auto;
 }
 
-.frame[data-selecting] .main > .column {
-  padding-bottom: calc(var(--bs-space-2xl) + var(--bs-nav-height) + var(--bs-space-lg));
+.frame[data-selecting] {
+  --bs-page-foot: calc(var(--bs-space-2xl) + var(--bs-nav-height) + var(--bs-space-lg));
 }
 
 @media (width >= 62em) {

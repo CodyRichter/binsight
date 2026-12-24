@@ -1,0 +1,7 @@
+.count {
+  margin-left: var(--bs-space-xs);
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  font-weight: var(--bs-text-small-weight);
+  font-variant-numeric: tabular-nums;
+}

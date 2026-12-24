@@ -1,6 +1,7 @@
 # 0039: A location's photo and where it is sit with its name
 
-Status: Accepted. Amends [0032](0032-one-surface-and-photos-lead.md).
+Status: Replaced by [0040](0040-a-location-is-two-areas.md). Amended
+[0032](0032-one-surface-and-photos-lead.md).
 
 ## Context
 

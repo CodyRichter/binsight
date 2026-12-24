@@ -110,42 +110,17 @@ test("someone who may not change a location still gets its label", async () => {
   expect(await screen.findByRole("dialog", { name: "Label" })).toBeVisible();
 });
 
-test("a site has Add location where other locations have Move", async () => {
+test("a site is the top of its tree, so it has no Move", () => {
   holding();
-  const { user } = renderWithTheme(
+  renderWithTheme(
     <LocationHeader location={spareCables({ type: "site", parent_id: null })} hasChildren />,
   );
   expect(screen.queryByRole("button", { name: "Move" })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Add location" }));
-  expect(
-    await screen.findByRole("textbox", { name: "New location in Spare cables" }),
-  ).toBeVisible();
-});
-
-test("a room asks for a name and a type, which follows the name until one is picked", async () => {
-  const { fetched } = holding();
-  const { user } = renderWithTheme(
-    <LocationHeader location={spareCables({ type: "room" })} hasChildren />,
-  );
-  await user.click(screen.getByRole("button", { name: "Add location" }));
-  const name = await screen.findByRole("textbox", { name: "New location in Spare cables" });
-  expect(screen.getByRole("radio", { name: "Bin" })).toBeChecked();
-  await user.type(name, "Shelf");
-  expect(screen.getByRole("radio", { name: "Shelf" })).toBeChecked();
-  await user.click(screen.getByRole("radio", { name: "Furniture" }));
-  await user.type(name, " 2{Enter}");
-  const posted = fetched.mock.calls.find(([, init]) => init?.method === "POST");
-  expect(JSON.parse(String(posted?.[1]?.body))).toEqual({
-    name: "Shelf 2",
-    type: "furniture",
-    parent_id: "K7Q-4MZ",
-  });
 });
 
 test("a bin keeps Add location in More, since it mostly holds items", async () => {
   holding();
   const { user } = renderWithTheme(<LocationHeader location={spareCables()} hasChildren={false} />);
-  expect(screen.queryByRole("button", { name: "Add location" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "More" }));
   expect(await screen.findByRole("menuitem", { name: "Add location" })).toBeVisible();
 });
@@ -173,4 +148,15 @@ test("with a photo, the sheet offers to replace or remove it", async () => {
   const sheet = await screen.findByRole("dialog", { name: "Photo and icon" });
   expect(within(sheet).getByRole("button", { name: "Replace photo" })).toBeVisible();
   expect(within(sheet).getByRole("button", { name: "Remove photo" })).toBeVisible();
+});
+
+test("where a location is comes before its code, and a site has its code alone", () => {
+  holding();
+  const { unmount } = renderWithTheme(<LocationShownHeader location={spareCables()} />);
+  expect(screen.getByText(/^Lives in/).parentElement).toHaveTextContent("Lives in GarageK7Q-4MZ");
+  unmount();
+  const site = spareCables({ path: [{ id: "K7Q-4MZ", name: "Spare cables", type: "site" }] });
+  renderWithTheme(<LocationShownHeader location={site} />);
+  expect(screen.getByText("K7Q-4MZ")).toBeVisible();
+  expect(screen.queryByText(/^Lives in/)).not.toBeInTheDocument();
 });

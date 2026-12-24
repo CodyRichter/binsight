@@ -1,16 +1,24 @@
 import { useState } from "react";
 import { HeaderPhoto } from "@/components/HeaderPhoto";
+import { LargePhoto } from "@/components/LargePhoto";
 import { PhotoView } from "@/components/PhotoView";
 import type { Location } from "./useLocations";
 
-/** A location's photo, or its own item's, beside its name. */
-export function LocationPhoto({ location }: { location: Location }) {
+interface LocationPhotoProps {
+  location: Location;
+  /** Above its details, rather than small across from its name. */
+  large?: boolean;
+}
+
+/** A location's photo, or its own item's, opened at its whole size by tapping it. */
+export function LocationPhoto({ location, large }: LocationPhotoProps) {
   const [viewing, setViewing] = useState(false);
   const photoUrl = location.picture_url;
   if (!photoUrl) return null;
+  const Shown = large ? LargePhoto : HeaderPhoto;
   return (
     <>
-      <HeaderPhoto photoUrl={photoUrl} onView={() => setViewing(true)} />
+      <Shown photoUrl={photoUrl} onView={() => setViewing(true)} />
       <PhotoView
         photoUrl={viewing ? photoUrl : undefined}
         title={location.name}

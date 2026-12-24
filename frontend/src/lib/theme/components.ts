@@ -12,6 +12,7 @@ import {
   Modal,
   SegmentedControl,
   Switch,
+  Tabs,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { Notifications } from "@mantine/notifications";
@@ -95,6 +96,12 @@ export const components = {
       input: classes.segmentedInput,
       indicator: classes.segmentedIndicator,
       label: classes.segmentedLabel,
+    },
+  }),
+  Tabs: Tabs.extend({
+    classNames: {
+      list: classes.tabList,
+      tab: classes.tab,
     },
   }),
   Chip: Chip.extend({

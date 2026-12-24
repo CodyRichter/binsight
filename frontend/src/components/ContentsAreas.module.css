@@ -1,0 +1,79 @@
+.areas[data-areas="beside"] {
+  display: grid;
+  grid-template-columns: min(376px, 42%) minmax(0, 1fr);
+  min-height: calc(
+    100dvh - var(--app-shell-header-offset, 0rem) - var(--app-shell-footer-offset, 0rem)
+  );
+  /* The page ends in room for the selection bar; the ground runs down through it. */
+  margin-bottom: calc(-1 * var(--bs-page-foot));
+}
+
+/* Stays in sight as the tiles scroll, and scrolls apart from them when it is the taller. */
+.areas[data-areas="beside"] > .subject {
+  position: sticky;
+  top: var(--app-shell-header-offset, 0rem);
+  align-self: start;
+  max-height: calc(
+    100dvh - var(--app-shell-header-offset, 0rem) - var(--app-shell-footer-offset, 0rem)
+  );
+  overflow-y: auto;
+}
+
+.details {
+  padding: 20px var(--bs-gutter) var(--bs-space-2xl);
+}
+
+.inside {
+  min-width: 0;
+  padding: var(--bs-space-lg) var(--bs-gutter) 0;
+}
+
+.details[hidden],
+.inside[hidden] {
+  display: none;
+}
+
+/* What is filled on the page's surface would vanish on the ground, so it is lit there instead. */
+.areas[data-areas="beside"] > .inside {
+  --bs-fill: var(--bs-lit);
+  padding-bottom: var(--bs-page-foot);
+  background: var(--bs-ground);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--bs-space-sm);
+  margin: var(--bs-space-sm) var(--bs-gutter) 0;
+  border-bottom: 1px solid var(--bs-hairline);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-sm) var(--bs-space-md);
+  margin-bottom: var(--bs-space-md);
+}
+
+.areas[data-areas="beside"] .heading {
+  min-height: var(--bs-text-title-line-height);
+}
+
+/* On the ground a choice's track is a step darker, so the picked one still stands out. */
+.areas[data-areas="beside"] .heading > :global(.mantine-SegmentedControl-root) {
+  --bs-fill: var(--bs-hover);
+}
+
+.words {
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  margin-left: auto;
+}

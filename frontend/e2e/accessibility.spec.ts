@@ -76,6 +76,9 @@ async function auditLocationOverlays(page: Page) {
   await expect(page.getByRole("dialog", { name: "Photo and icon" })).toBeVisible();
   expect(await violations(page), "Photo and icon").toEqual([]);
   await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Details" }).click();
+  expect(await violations(page), "Details").toEqual([]);
+  await page.getByRole("tab", { name: /^Inside/ }).click();
   await page.getByRole("checkbox", { name: `Select ${word} lantern` }).check();
   const bar = page.getByRole("toolbar", { name: "Selected rows" });
   await bar.getByRole("button", { name: "More", exact: true }).click();
@@ -107,9 +110,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("the side navigation at desktop width meets WCAG 2.1 AA", async ({ page }) => {
       const { ids } = await home(page);
       await page.setViewportSize({ width: 1280, height: 900 });
-      await page.goto(`/locations/${ids.bin}`);
-      await expect(page.getByRole("navigation").first()).toBeVisible();
-      expect(await violations(page)).toEqual([]);
+      // A room, whose page also has the choice of what is shown inside it.
+      for (const id of [ids.bin, ids.room]) {
+        await page.goto(`/locations/${id}`);
+        await expect(page.getByRole("region", { name: "Inside" })).toBeVisible();
+        expect(await violations(page)).toEqual([]);
+      }
     });
 
     test("the sign-in page meets WCAG 2.1 AA", async ({ browser }) => {

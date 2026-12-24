@@ -6,36 +6,25 @@
   padding: var(--bs-space-lg) var(--bs-gutter) 0;
 }
 
-/* The photo stands beside the name, and beside the controls too where there is room. */
+/* The name keeps the left edge whether or not there is a photo across from it. */
 .header[data-pictured] {
   display: grid;
-  grid-template:
-    "photo identity" auto
-    "actions actions" auto / auto minmax(0, 1fr);
-  column-gap: 14px;
-  align-items: center;
-}
-
-.photo {
-  grid-area: photo;
-}
-
-.header[data-pictured] > .identity {
-  grid-area: identity;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--bs-space-lg);
+  align-items: start;
 }
 
 .header[data-pictured] > .actions {
-  grid-area: actions;
+  grid-column: 1 / -1;
 }
 
-@media (width >= 48em) {
-  .header[data-pictured] {
-    grid-template:
-      "photo identity" 1fr
-      "photo actions" auto / auto minmax(0, 1fr);
-    column-gap: var(--bs-space-xl);
-    align-items: start;
-  }
+/* Beside its contents a location's photo is shown large, under these. */
+:global([data-areas="beside"]) .header[data-pictured] {
+  display: flex;
+}
+
+:global([data-areas="beside"]) .photo {
+  display: none;
 }
 
 .identity {
@@ -103,4 +92,54 @@
   .actions :global(.mantine-Button-section) {
     display: none;
   }
+}
+
+/* A location's controls share the width evenly, so they stay put from one location to the next. */
+:global([data-areas]) .actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: 100%;
+  max-width: 480px;
+}
+
+:global([data-areas]) .actions > *,
+:global([data-areas]) .actions :global(.mantine-Button-root) {
+  width: 100%;
+  padding-inline: var(--bs-space-xs);
+}
+
+:global([data-areas]) .actions > span {
+  padding: 0;
+}
+
+:global([data-areas="stacked"]) .actions :global(.mantine-Button-section),
+:global([data-areas="stacked"]) .actions [data-more] :global(.mantine-Button-label) {
+  display: none;
+}
+
+:global([data-areas="stacked"]) .actions [data-more] :global(.mantine-Button-section) {
+  display: flex;
+  margin: 0;
+}
+
+/* In the narrow column each icon stands over its word, so four fit in a row. */
+:global([data-areas="beside"]) .actions :global(.mantine-Button-root) {
+  height: 60px;
+}
+
+:global([data-areas="beside"]) .actions :global(.mantine-Button-inner) {
+  flex-direction: column;
+  gap: var(--bs-space-xs);
+}
+
+:global([data-areas="beside"]) .actions :global(.mantine-Button-section) {
+  display: flex;
+  margin: 0;
+}
+
+:global([data-areas="beside"]) .actions :global(.mantine-Button-label) {
+  height: auto;
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
 }

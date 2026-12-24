@@ -1,4 +1,4 @@
-import { centsFrom, dateText, priceText } from "./detailValues";
+import { centsFrom, dateText, priceText, siteName } from "./detailValues";
 import type { ItemChanges } from "./useItemChange";
 import type { Item } from "./useItems";
 
@@ -49,6 +49,17 @@ export function shownValue(item: Item, { field, kind }: DetailField): string | u
   return kind === "date" ? dateText(item[field] as string | null) : undefined;
 }
 
+/** The detail as text to read, empty when it has no value. */
+export function readValue(item: Item, detail: DetailField): string {
+  return shownValue(item, detail) ?? typedValue(item, detail);
+}
+
+/** The same where there is one narrow line for it: a web address as its site. */
+export function briefValue(item: Item, detail: DetailField): string {
+  const value = readValue(item, detail);
+  return detail.kind === "url" ? siteName(value) : value;
+}
+
 /** The change a typed value makes, or undefined when it isn't a value the field takes. */
 export function changeFor({ field, kind }: DetailField, typed: string): ItemChanges | undefined {
   if (!typed) return { [field]: null };
@@ -61,7 +72,7 @@ const longest = 24;
 
 /** Whether a detail's value is too long to share a line with another. */
 export function isLong(item: Item, detail: DetailField): boolean {
-  return (shownValue(item, detail) ?? typedValue(item, detail)).length > longest;
+  return readValue(item, detail).length > longest;
 }
 
 /** Details as a page lists them: the short ones, two to a line, then the long ones. */

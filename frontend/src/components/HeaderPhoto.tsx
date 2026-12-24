@@ -7,7 +7,7 @@ interface HeaderPhotoProps {
   onView: () => void;
 }
 
-/** What a page is about, as its photo beside its name. */
+/** What a page is about, as a small photo across from its name. */
 export function HeaderPhoto({ photoUrl, onView }: HeaderPhotoProps) {
   return (
     <button type="button" className={classes.photo} aria-label="View photo" onClick={onView}>

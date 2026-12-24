@@ -10,7 +10,7 @@ theme in the same change, before it is used.
 
 | Token            | Light     | Dark      | Used for |
 | ---------------- | --------- | --------- | -------- |
-| `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the location pane and the bottom bar. |
+| `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the location pane and the bottom bar, and behind what is inside a location. |
 | `surface`        | `#ffffff` | `#1b1e21` | The page, and what floats over it: sheets, dialogs, menus, popovers. The chosen segment. |
 | `fill`           | `#eceff1` | `#2a2f34` | A button at rest, a tile or thumbnail with no photo, and the hover and pressed fill of a row, a quiet button or a value. |
 | `hover`          | `#dfe4e7` | `#363c42` | Hover and pressed fill of what is already filled, and of anything on `ground`. |

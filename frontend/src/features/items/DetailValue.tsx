@@ -1,5 +1,5 @@
 import { EditableText } from "@/components/EditableText";
-import { changeFor, shownValue, typedValue, type DetailField } from "./detailFields";
+import { briefValue, changeFor, shownValue, typedValue, type DetailField } from "./detailFields";
 import { useDetailChange } from "./useDetailChange";
 import type { Item } from "./useItems";
 
@@ -14,6 +14,8 @@ const inputKinds = {
 interface DetailValueProps {
   item: Item;
   detail: DetailField;
+  /** On one narrow line, where a web address reads as its site. */
+  brief?: boolean;
   /** Just picked from "Add detail", so it opens being edited. */
   added: boolean;
   /** Told when editing ends with nothing typed, and whether there was a value before. */
@@ -21,7 +23,7 @@ interface DetailValueProps {
 }
 
 /** One detail's value, edited where it stands. */
-export function DetailValue({ item, detail, added, onLeftEmpty }: DetailValueProps) {
+export function DetailValue({ item, detail, brief, added, onLeftEmpty }: DetailValueProps) {
   const change = useDetailChange(item);
   const save = (typed: string) => {
     // What isn't a price is not saved, so the field goes back to the price it had.
@@ -34,7 +36,7 @@ export function DetailValue({ item, detail, added, onLeftEmpty }: DetailValuePro
   return (
     <EditableText
       value={typedValue(item, detail)}
-      display={shownValue(item, detail)}
+      display={brief ? briefValue(item, detail) : shownValue(item, detail)}
       label={detail.name}
       invitation="Add"
       onSave={save}
