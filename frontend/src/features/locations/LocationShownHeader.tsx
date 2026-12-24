@@ -1,6 +1,8 @@
 import { MoreMenu } from "@/components/MoreMenu";
 import { PageHeader } from "@/components/PageHeader";
 import { LabelButton } from "./LabelButton";
+import { LocationHome } from "./LocationHome";
+import { LocationPhoto } from "./LocationPhoto";
 import { PrintPagesMenu } from "./PrintPagesMenu";
 import type { Location } from "./useLocations";
 
@@ -10,6 +12,8 @@ export function LocationShownHeader({ location }: { location: Location }) {
     <PageHeader
       title={location.name}
       code={location.id}
+      photo={location.picture_url && <LocationPhoto location={location} />}
+      where={<LocationHome location={location} />}
       actions={
         <>
           <LabelButton code={location.id} />

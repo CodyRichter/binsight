@@ -10,39 +10,15 @@
   gap: 28px;
 }
 
-.inside,
-.beside {
+.column {
   min-width: 0;
 }
 
-/* Side by side, the photo comes first; stacked, where it is comes first and what it holds next. */
 @container (width >= 760px) {
   .columns {
     display: grid;
-    grid-template:
-      "inside photo" auto "inside home" auto "inside details" 1fr / minmax(0, 1fr)
-      320px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 0 48px;
     align-items: start;
-  }
-
-  .inside {
-    grid-area: inside;
-  }
-
-  .beside {
-    margin-bottom: 28px;
-  }
-
-  .photo {
-    grid-area: photo;
-  }
-
-  .home {
-    grid-area: home;
-  }
-
-  .details {
-    grid-area: details;
   }
 }

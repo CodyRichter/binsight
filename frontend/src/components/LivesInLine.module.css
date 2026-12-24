@@ -1,0 +1,27 @@
+.line {
+  margin: 0;
+  color: var(--bs-muted);
+  overflow-wrap: anywhere;
+}
+
+.place {
+  position: relative;
+  color: var(--bs-ink);
+  font-weight: var(--bs-text-body-strong-weight);
+  text-decoration: underline;
+  text-decoration-color: var(--bs-muted);
+  text-underline-offset: 4px;
+}
+
+/* The tappable area grows past the text, but not onto the controls under the line. */
+.place::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--bs-space-sm)) 0;
+}
+
+@media (hover: hover) {
+  .place:hover {
+    text-decoration-color: currentcolor;
+  }
+}

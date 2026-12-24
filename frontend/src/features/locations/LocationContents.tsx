@@ -1,3 +1,4 @@
+import { Stack } from "@mantine/core";
 import { useParams } from "react-router";
 import { AppFrame } from "@/components/AppFrame";
 import { ContentsColumns } from "@/components/ContentsColumns";
@@ -6,11 +7,10 @@ import { useItemSelection, type ItemSelection } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useAccess } from "@/lib/api/useAccess";
 import { DeletedLocation } from "./DeletedLocation";
+import { LocationAttachments } from "./LocationAttachments";
 import { LocationDetails } from "./LocationDetails";
 import { LocationHeader } from "./LocationHeader";
-import { LocationHome } from "./LocationHome";
 import { LocationInside } from "./LocationInside";
-import { LocationPicture } from "./LocationPicture";
 import { LocationShownHeader } from "./LocationShownHeader";
 import { parentPage } from "./parentPage";
 import { childrenOf } from "./treeRows";
@@ -33,12 +33,13 @@ function LocationBody({ location, locations, selection }: LocationBodyProps) {
         <LocationShownHeader location={location} />
       )}
       <ContentsColumns
-        home={location.parent_id && <LocationHome location={location} />}
         inside={<LocationInside location={location} inside={inside} selection={selection} />}
-        photo={
-          (location.picture_url || location.own_item_id) && <LocationPicture location={location} />
+        details={
+          <Stack gap="lg">
+            <LocationDetails location={location} />
+            <LocationAttachments location={location} />
+          </Stack>
         }
-        details={<LocationDetails location={location} />}
       />
     </>
   );

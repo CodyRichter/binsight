@@ -18,9 +18,7 @@ test("a label opens its bin at its code, with where it is, its items and quick a
   await page.goto(`/l/${ids.bin}`);
   await expect(page).toHaveURL(`/locations/${ids.bin}`);
   await expectTitle(page, names.bin, ids.bin);
-  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
-    `${names.room}${names.site}`,
-  );
+  await expect(page.getByText(`Lives in ${names.room}, ${names.site}`)).toBeVisible();
   await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Add an item" })).toBeInViewport({ ratio: 1 });
 });

@@ -1028,6 +1028,8 @@ export interface components {
             size: number | null;
             /** File Url */
             file_url: string | null;
+            /** Copies Location Photo */
+            copies_location_photo: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1049,6 +1051,8 @@ export interface components {
             size: number | null;
             /** File Url */
             file_url: string | null;
+            /** Copies Location Photo */
+            copies_location_photo: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1077,6 +1081,8 @@ export interface components {
             size: number | null;
             /** File Url */
             file_url: string | null;
+            /** Copies Location Photo */
+            copies_location_photo: boolean;
             /**
              * Created At
              * Format: date-time

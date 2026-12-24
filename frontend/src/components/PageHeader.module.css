@@ -6,6 +6,38 @@
   padding: var(--bs-space-lg) var(--bs-gutter) 0;
 }
 
+/* The photo stands beside the name, and beside the controls too where there is room. */
+.header[data-pictured] {
+  display: grid;
+  grid-template:
+    "photo identity" auto
+    "actions actions" auto / auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+
+.photo {
+  grid-area: photo;
+}
+
+.header[data-pictured] > .identity {
+  grid-area: identity;
+}
+
+.header[data-pictured] > .actions {
+  grid-area: actions;
+}
+
+@media (width >= 48em) {
+  .header[data-pictured] {
+    grid-template:
+      "photo identity" 1fr
+      "photo actions" auto / auto minmax(0, 1fr);
+    column-gap: var(--bs-space-xl);
+    align-items: start;
+  }
+}
+
 .identity {
   display: flex;
   flex-direction: column;

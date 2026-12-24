@@ -119,26 +119,25 @@ identifier.
 
 **Location** (`/l/{code}`, `/locations/{id}`)
 
-1. Header: the name, edited in place, how many are out, and the code; then
+1. Header: its photo, or its own item's, beside the name, edited in place,
+   how many are out, and the code; under them "Lives in", but on a site; then
    Take or Put back on a bin or a box that holds something, "Add location" on
    a site, a room, furniture or a shelf, Move except on a site, Label and
    More. "Add location" is strong until something is inside. A bin, a drawer
    and a box mostly hold items, so there it is in More.
-2. Lives in. Left out on a site.
-3. Inside, with its count, as tiles: the add tile, then the locations in it
+2. Inside, with its count, as tiles: the add tile, then the locations in it
    in their own order, then its items. "Here / Everything inside" shows when
    a location in it holds items; Everything inside lists items alone, each
    saying where it is. An item just added comes first until the page is
    left.
-4. Its photo, or its own item's, and that item's other attachments. Left out
-   with neither.
-5. Details: the summary, then what is known of its own item, edited as on an
-   item's page. With no own item, "Track as an item", but on a room or a
-   site only in More.
+3. Details: the summary, then what is known of its own item, edited as on an
+   item's page, then that item's other attachments. With no own item, "Track
+   as an item", but on a room or a site only in More.
 
 On a phone this is one column in this order, so where a label was scanned and
 the add tile's field both show on a 375 by 667 screen. With room there are
-two: Inside, and beside it the photo, Lives in and Details.
+two: Inside, and beside it Details
+([decision 0039](../decisions/0039-a-locations-photo-is-beside-its-name.md)).
 
 Take makes everything inside out, its own item with it. Once nothing inside
 is in its place it reads Put back, which leaves out whatever a person has.
@@ -147,8 +146,8 @@ Deleting an empty location happens at once; one with something in it first
 asks where the contents go. Deleting goes to the parent (`/` for a site) and
 merging to the location picked. Neither has a dialog.
 
-A deleted location's page is its header, saying when it was deleted, with
-"Restore" as the one button; then "Lived in". It comes back empty.
+A deleted location's page is its header, saying when it was deleted and where
+it "Lived in", with "Restore" as the one button. It comes back empty.
 
 **List** (`/search`, `/views/{view}`, `/inbox`)
 

@@ -86,7 +86,7 @@ test("moving a bin by scanning the destination's label takes everything in it al
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await page.getByRole("button", { name: "Scan destination" }).click();
   await expect(page.getByText(`Moved to ${toolsName}`)).toBeVisible();
-  const home = page.getByRole("region", { name: "Lives in" });
+  const home = page.getByText(/^Lives in/);
   await home.getByRole("link", { name: toolsName }).click();
   await page.getByText(/^Everything inside/).click();
   const cable = page.locator("#content li").filter({ hasText: "HDMI cable" });
@@ -108,7 +108,7 @@ test("scanning a label inside the bin being moved says it can't go there", async
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: cablesName })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Lives in" })).not.toContainText(boxName);
+  await expect(page.getByText(/^Lives in/)).not.toContainText(boxName);
 });
 
 test("/scan opens a scanned label's page", async ({ page }) => {

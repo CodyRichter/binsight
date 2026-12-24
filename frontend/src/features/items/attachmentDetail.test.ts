@@ -10,6 +10,7 @@ const file: Attachment = {
   content_type: "application/pdf",
   size: 2048,
   file_url: "/api/attachments/receipt/file",
+  copies_location_photo: false,
   created_at: "2026-11-16T12:00:00Z",
 };
 

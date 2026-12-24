@@ -11,6 +11,7 @@ from app.core.settings import Settings
 from app.core.stored_files import remove_after_commit
 from app.core.table_rows import ExportTables, table_rows
 from app.features.attachments.location_pictures import LocationPictures as LocationPictures
+from app.features.attachments.location_pictures import location_photo_copies
 from app.features.attachments.location_pictures import location_pictures as location_pictures
 from app.features.attachments.schemas import (
     Attachment as Attachment,
@@ -133,7 +134,7 @@ def _file_url(attachment: models.Attachment) -> str | None:
     return f"/api/attachments/{attachment.id}/file" if attachment.path else None
 
 
-def _shaped(attachment: models.Attachment) -> Attachment:
+def _shaped(attachment: models.Attachment, copies: set[str]) -> Attachment:
     return Attachment(
         id=attachment.id,
         kind=attachment.kind,
@@ -142,6 +143,7 @@ def _shaped(attachment: models.Attachment) -> Attachment:
         content_type=attachment.content_type,
         size=attachment.size,
         file_url=_file_url(attachment),
+        copies_location_photo=attachment.id in copies,
         created_at=attachment.created_at,
     )
 
@@ -151,7 +153,7 @@ def get_item_attachment(session: Session, item_id: str, attachment_id: str) -> A
     attachment = _get(session, attachment_id)
     if attachment.item_id != item_id:
         raise _not_found()
-    return _shaped(attachment)
+    return _shaped(attachment, location_photo_copies(session, [item_id]))
 
 
 def attachments_by_item(session: Session, item_ids: list[str]) -> dict[str, list[Attachment]]:
@@ -162,10 +164,11 @@ def attachments_by_item(session: Session, item_ids: list[str]) -> dict[str, list
         .where(models.Attachment.item_id.in_(item_ids))
         .order_by(photos_first, models.Attachment.position, models.Attachment.id)
     )
+    copies = location_photo_copies(session, item_ids)
     found: dict[str, list[Attachment]] = {item_id: [] for item_id in item_ids}
     for attachment in session.scalars(query):
         if attachment.item_id is not None:
-            found[attachment.item_id].append(_shaped(attachment))
+            found[attachment.item_id].append(_shaped(attachment, copies))
     return found
 
 
