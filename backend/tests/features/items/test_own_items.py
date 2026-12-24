@@ -78,6 +78,26 @@ def test_the_own_item_gets_a_copy_of_the_location_photo_and_one_undo_removes_bot
     assert _location(signed_in, home.shelf)["photo_url"] == location_photo
 
 
+def _copies(client: TestClient, item_id: str) -> list[bool]:
+    page = _ok(client.get(f"{ITEMS}/{item_id}/attachments"))
+    return [attached["copies_location_photo"] for attached in page["items"]]
+
+
+def test_only_the_copy_of_the_location_s_present_photo_is_named_as_one(
+    signed_in: TestClient, home: AcceptanceHome
+) -> None:
+    def add_photo(address: str, width: int) -> None:
+        files = {"photo": ("photo.jpg", photo(size=(width, 60)), "image/jpeg")}
+        _ok(signed_in.post(address, files=files))
+
+    add_photo(f"{LOCATIONS}/{home.shelf}/photo", 80)
+    made = _make(signed_in, home.shelf)
+    add_photo(f"{ITEMS}/{made['id']}/photos", 300)
+    assert _copies(signed_in, made["id"]) == [True, False]
+    add_photo(f"{LOCATIONS}/{home.shelf}/photo", 500)
+    assert _copies(signed_in, made["id"]) == [False, False]
+
+
 def test_a_location_has_one_own_item(signed_in: TestClient, home: AcceptanceHome) -> None:
     _make(signed_in, home.shelf)
     again = signed_in.post(f"{ITEMS}/own-item", json={"location_id": home.shelf})

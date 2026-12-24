@@ -6,10 +6,12 @@ import type { components } from "@/types/api.generated";
 
 type PrintAddress = components["schemas"]["PrintAddress"];
 type PrintedLabel = components["schemas"]["PrintedLabel"];
+type PrinterCheck = components["schemas"]["PrinterCheck"];
 
 const printAddressKey = ["labels", "print-address"] as const;
+const printerCheckKey = ["labels", "printer"] as const;
 
-/** Where Direct Print sends labels; null until an admin sets up a printer. Asked only when `needed`. */
+/** Where labelqueue is, which prints labels; null until an admin sets it up. Asked only when `needed`. */
 export function usePrintAddress(needed = true) {
   return useQuery({
     queryKey: printAddressKey,
@@ -18,16 +20,48 @@ export function usePrintAddress(needed = true) {
   });
 }
 
-/** Saves the print address; an empty value clears it. */
-export function useSetPrintAddress(): (typed: string) => void {
-  const queryClient = useQueryClient();
-  const { mutate } = useMutation({
-    mutationFn: (typed: string) =>
-      api.patch<PrintAddress>("/api/labels/print-address", { print_address: typed || null }),
-    onSuccess: (saved) => queryClient.setQueryData(printAddressKey, saved),
-    onError: (error, typed) => showToast({ message: error.message, onRetry: () => mutate(typed) }),
+/** Whether labelqueue answers now, asked again each time it is shown. */
+export function useCheckPrinter() {
+  return useQuery({
+    queryKey: printerCheckKey,
+    queryFn: ({ signal }) => api.get<PrinterCheck>("/api/labels/printer", signal),
   });
-  return mutate;
+}
+
+function sendPrintAddress(address: string | null): Promise<PrintAddress> {
+  return api.patch<PrintAddress>("/api/labels/print-address", { print_address: address });
+}
+
+function useShowSaved(): (saved: PrintAddress) => void {
+  const queryClient = useQueryClient();
+  return (saved) => {
+    queryClient.setQueryData(printAddressKey, saved);
+    // An address is saved only once labelqueue has answered there.
+    queryClient.setQueryData<PrinterCheck>(printerCheckKey, {
+      connected: saved.print_address !== null,
+    });
+  };
+}
+
+/** Connects labelqueue at the address typed; refused when it does not answer there. */
+export function useConnectPrinter() {
+  return useMutation({ mutationFn: sendPrintAddress, onSuccess: useShowSaved() });
+}
+
+/** Removes the label printer; Undo connects it again at the address it had. */
+export function useRemovePrinter(address: string): () => void {
+  const showSaved = useShowSaved();
+  const { mutate } = useMutation({
+    mutationFn: sendPrintAddress,
+    onSuccess: (saved) => {
+      showSaved(saved);
+      if (saved.print_address === null) {
+        showToast({ message: "Removed the label printer", onUndo: () => mutate(address) });
+      }
+    },
+    onError: (error, sent) => showToast({ message: error.message, onRetry: () => mutate(sent) }),
+  });
+  return () => mutate(null);
 }
 
 /**

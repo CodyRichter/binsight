@@ -23,6 +23,7 @@ EDITOR = {
     "attach_web_link",
     "change_items_category",
     "change_items_status",
+    "check_printer",
     "create_item",
     "create_location",
     "delete_item",

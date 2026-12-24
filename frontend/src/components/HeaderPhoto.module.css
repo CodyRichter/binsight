@@ -1,0 +1,30 @@
+.photo {
+  display: block;
+  width: 88px;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-fill);
+  cursor: pointer;
+}
+
+.photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+
+@media (width >= 48em) {
+  .photo {
+    width: 168px;
+    aspect-ratio: 4 / 3;
+  }
+}

@@ -1,6 +1,7 @@
 # 0037: Labels show the name, and print ten to a sheet of paper
 
-Status: Accepted. Amends [0026](0026-labels-print-to-a-print-address.md).
+Status: Accepted, amended by [0038](0038-label-printers-through-labelqueue.md).
+Amends [0026](0026-labels-print-to-a-print-address.md).
 
 ## Context
 

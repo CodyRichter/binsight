@@ -20,7 +20,7 @@ function ItemBody({ item }: { item: Item }) {
     <>
       {canEdit ? <ItemHeader item={item} /> : <ItemShownHeader item={item} />}
       <RecordColumns
-        picture={pictured && <ItemPictures item={item} photoUrl={item.photo_url} />}
+        picture={pictured && <ItemPictures item={item} />}
         facts={
           <>
             <ItemHome item={item} />

@@ -5,7 +5,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { TakeButton, useEverythingInside } from "@/features/items";
 import { AddLocationButton } from "./AddLocationButton";
 import { LabelButton } from "./LabelButton";
+import { LocationHome } from "./LocationHome";
 import { LocationMore } from "./LocationMore";
+import { LocationPhoto } from "./LocationPhoto";
 import { MoveQuestion } from "./MoveQuestion";
 import { isDivided } from "./newLocationType";
 import { suggestedRooms } from "./suggestedRooms";
@@ -62,6 +64,8 @@ export function LocationHeader({ location, hasChildren }: LocationHeaderProps) {
       onRename={(name) => change({ name })}
       status={awayCount > 0 ? { status: "out", count: allAway ? undefined : awayCount } : undefined}
       code={location.id}
+      photo={location.picture_url && <LocationPhoto location={location} />}
+      where={<LocationHome location={location} />}
       actions={
         <>
           {carried && <TakeButton strong onTake={onTake} onPutBack={onPutBack} />}

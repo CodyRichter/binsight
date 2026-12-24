@@ -528,3 +528,21 @@ def test_saved_searches_links_and_return_dates_go_and_everything_else_stays(
         "detailed": ("item.updated", [({"warranty_ends": None}, {"warranty_ends": "2028-01-05"})]),
         "bare": ("location.checked", []),
     }
+
+
+def test_a_print_address_keeps_only_where_labelqueue_is(settings: Settings) -> None:
+    image_route = "http://printer.test:8000/api/print/image?size=3x2&margin=0&wait=true"
+    other = "http://other.test/print"
+    rows: Rows = {
+        "install_settings": [
+            {"id": 1, "print_address": image_route},
+            {"id": 2, "print_address": other},
+            {"id": 3, "print_address": None},
+        ]
+    }
+    engine = _a_home_at_0020(settings, rows)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        query = "SELECT print_address FROM install_settings ORDER BY id"
+        kept = list(connection.execute(text(query)).scalars())
+    assert kept == ["http://printer.test:8000", other, None]

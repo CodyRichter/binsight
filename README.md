@@ -8,7 +8,7 @@ it is: `Garage > Shelf 2 > Cables`.
 
 - Add things by name or photo
 - Mark things as out when you take them, and put them back in one tap
-- Print labels on ordinary paper, or send them straight to a label printer
+- Print labels on ordinary paper, or one at a time on a label printer
 - Ask Claude where something is, or have it update things, over MCP
 
 ## Run it

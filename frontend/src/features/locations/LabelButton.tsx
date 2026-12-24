@@ -1,40 +1,28 @@
-import { Button, Loader } from "@mantine/core";
-import { IconDownload, IconPrinter, IconQrcode } from "@tabler/icons-react";
+import { Button, Stack } from "@mantine/core";
+import { IconDownload, IconFileText, IconQrcode } from "@tabler/icons-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { ActionPopover } from "@/components/ActionPopover";
-import { ButtonRow } from "@/components/ButtonRow";
 import { PrintedLabel } from "@/components/PrintedLabel";
-import { ownLabelAddress, usePrintAddress, usePrintLabel } from "@/features/labels";
+import { ownLabelAddress, PrinterButton, usePrintAddress, usePrintLabel } from "@/features/labels";
 import { labelImageAddress } from "@/lib/api/labelImageAddress";
 import { useAccess } from "@/lib/api/useAccess";
 import { useLocationTree } from "./useLocations";
 
-/** Direct Print: "Printing" with a spinner while the label is on its way. */
-function DirectPrintButton({ print, printing }: { print: () => void; printing: boolean }) {
-  return (
-    <Button
-      variant="strong"
-      aria-busy={printing}
-      onClick={print}
-      leftSection={printing ? <Loader size={18} aria-hidden /> : <IconPrinter aria-hidden />}
-    >
-      {printing ? "Printing" : "Direct Print"}
-    </Button>
-  );
-}
+const wide = { fullWidth: true, justify: "flex-start" } as const;
 
-/** Print: the label on a sheet of paper, beside its neighbors' to fill it. */
-function PaperPrintButton({ code }: { code: string }) {
+/** Print on paper: the label on a sheet, beside its neighbors' to fill it. */
+function PaperButton({ code, strong }: { code: string; strong: boolean }) {
   const locations = useLocationTree().data ?? [];
   return (
     <Button
+      {...wide}
       component={Link}
       to={ownLabelAddress(locations, code)}
-      variant="strong"
-      leftSection={<IconPrinter aria-hidden />}
+      variant={strong ? "strong" : "default"}
+      leftSection={<IconFileText aria-hidden />}
     >
-      Print
+      Print on paper
     </Button>
   );
 }
@@ -43,10 +31,11 @@ function PaperPrintButton({ code }: { code: string }) {
 export function LabelButton({ code }: { code: string }) {
   const [opened, setOpened] = useState(false);
   const address = labelImageAddress(code);
-  const printAddress = usePrintAddress(opened);
+  const { canEdit } = useAccess();
+  // Asked before the panel opens, so its buttons do not move once it has.
+  const hasPrinter = Boolean(usePrintAddress(canEdit).data?.print_address) && canEdit;
   // Held here, not in the panel, so the toast's Print again still works once the panel closes.
   const { print, printing } = usePrintLabel(code, () => setOpened(false));
-  const canPrint = useAccess().canEdit && Boolean(printAddress.data?.print_address);
   return (
     <ActionPopover
       label="Label"
@@ -58,16 +47,23 @@ export function LabelButton({ code }: { code: string }) {
       opened={opened}
       onClose={() => setOpened(false)}
       buttons={
-        <ButtonRow slim>
-          {canPrint && <DirectPrintButton print={print} printing={printing} />}
-          {!canPrint && !printAddress.isPending && <PaperPrintButton code={code} />}
-          <Button component="a" href={address} download leftSection={<IconDownload aria-hidden />}>
-            Download
+        <Stack gap="sm">
+          {hasPrinter && (
+            <PrinterButton {...wide} variant="strong" print={print} printing={printing}>
+              Print to label printer
+            </PrinterButton>
+          )}
+          <PaperButton code={code} strong={!hasPrinter} />
+          <Button
+            {...wide}
+            component="a"
+            href={address}
+            download
+            leftSection={<IconDownload aria-hidden />}
+          >
+            Download image
           </Button>
-          <Button variant="quiet" onClick={() => setOpened(false)}>
-            Cancel
-          </Button>
-        </ButtonRow>
+        </Stack>
       }
     >
       <PrintedLabel code={code} imageUrl={address} large />

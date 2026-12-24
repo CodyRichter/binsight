@@ -35,6 +35,8 @@ class Attachment(BaseModel):
     content_type: str | None
     size: int | None
     file_url: str | None
+    # The same picture as the location the item is, so that location's page shows it once.
+    copies_location_photo: bool
     created_at: datetime
 
 

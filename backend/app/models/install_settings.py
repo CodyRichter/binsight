@@ -10,5 +10,5 @@ class InstallSettings(Model):
     __tablename__ = "install_settings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    # Where Direct Print sends a label's PNG; null until an admin sets it.
+    # Where labelqueue is, which prints labels; null until an admin sets it.
     print_address: Mapped[str | None]

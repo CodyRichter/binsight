@@ -1,5 +1,6 @@
 export { LabelAddress } from "./LabelAddress";
-export { LabelPrintingSection } from "./LabelPrintingSection";
+export { LabelPrinterSection } from "./LabelPrinterSection";
 export { LabelSheetPrint } from "./LabelSheetPrint";
+export { PrinterButton } from "./PrinterButton";
 export { ownLabelAddress } from "./sheetLabels";
 export { usePrintAddress, usePrintLabel } from "./useLabelPrinting";

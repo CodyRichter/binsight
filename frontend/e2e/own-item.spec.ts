@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { addLocation, siteRoomBin, uniqueName } from "./homeData";
+import { addLocation, photoFile, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 test("a desk tracked as an item shows its price on its page and in its room's insurance list", async ({
@@ -24,4 +25,29 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await expect(page.getByRole("button", { name: "Price: 1500.00" })).toBeVisible();
   await page.goto(`/locations/${ids.room}/insurance`);
   await expect(page.getByText(desk).first()).toBeVisible();
+});
+
+test("a tracked desk's photo shows once, beside its name, and its receipt under its details", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  const desk = uniqueName("Desk");
+  const deskId = await addLocation(page.request, desk, "furniture", ids.room);
+  const photo = { name: "desk.jpg", mimeType: "image/jpeg", buffer: readFileSync(photoFile) };
+  await page.request.post(`/api/locations/${deskId}/photo`, { multipart: { photo } });
+  await openAtPhoneWidth(page, `/locations/${deskId}`);
+  await page.getByRole("button", { name: "Track as an item" }).click();
+  await page.getByRole("button", { name: "Attach" }).click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "File", exact: true }).click(),
+  ]);
+  await chooser.setFiles({ ...photo, name: "receipt.jpg" });
+  await expect(page.getByRole("link", { name: "receipt.jpg" })).toBeVisible();
+  await expect(page.locator('#content img[src^="/api/attachments/"]')).toHaveCount(1);
+  await expect(page.locator("#content header")).toContainText(
+    `Lives in ${names.room}, ${names.site}`,
+  );
+  await page.locator("#content header").getByRole("button", { name: "View photo" }).click();
+  await expect(page.getByRole("img", { name: desk })).toBeVisible();
 });

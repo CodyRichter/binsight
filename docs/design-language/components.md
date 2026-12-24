@@ -131,6 +131,10 @@ item's or the location's icon. Every photo is read at the size it is shown,
 and only as it nears the screen
 ([decision 0031](../decisions/0031-photo-sizes.md)).
 
+**Header photo** (`HeaderPhoto`). A location's photo beside its name, 88px
+square on a phone and 168px wide from 48em. Tapping it opens the photo view.
+Left out when there is none.
+
 **Large photo** (`LargePhoto`). What an item's page is about; tapping it
 opens the photo view. With none, "Add photo" opens the camera. Someone who
 may not add one sees nothing there.
@@ -140,7 +144,8 @@ fitted inside the screen. An item's photo is removed from here; a location's
 from its photo and icon sheet.
 
 **Attached** (`Attached`, arranged by `AttachedList`). An item's other
-photos, files and web links under its large photo. A file or link opens in
+photos, files and web links, under its large photo or, for a location's own
+item, under its details. A file or link opens in
 a new tab. A link without a name reads its address.
 
 **Photo tile** (`PhotoTile`, arranged by `TileGrid`). A location or an item
@@ -240,12 +245,12 @@ a sheet from the selection bar, where several items are changed.
   the type. "Type's icon" clears a chosen icon. A site has no types to pick,
   as it cannot change.
 
-**Label.** Opens under its button: the label image as it prints. With a print
-address set, someone who can edit gets a strong "Direct Print"; otherwise
-"Print" is the strong one and opens the label sheet. "Download" is beside
-either. While it prints, further taps do nothing.
-Once printed the panel closes; a refusal keeps it open, with a toast that
-says why.
+**Label.** Opens under its button: the label image as it prints, then one
+button to a line, each as wide as the label. "Print to label printer" is
+first and strong for someone who can edit, once a label printer is set up;
+otherwise "Print on paper", which opens the label sheet, is. "Download image"
+is last. While it prints, further taps do nothing. Once printed the panel
+closes; a refusal keeps it open, with a toast that says why.
 
 **Label sheet** (`LabelSheet`, holding `LabelTile`s). Labels to pick from,
 two across on a phone and three from 48em. A tap anywhere on one picks it or
@@ -288,8 +293,9 @@ changes nothing on screen.
 **Page header** (`PageHeader`). The name, the first thing on every page,
 with its status, counts and code on its line. Under it, one row of controls
 that act on the thing named: the strong button first, then the default
-ones, then More. No eyebrow, no path, no summary: where a thing is and what
-is known of it are further down the page. It scrolls with the page and sets
+ones, then More. A location's has its photo beside these and where it is on a
+line under the name. No eyebrow, no path, no summary: what is known of a
+thing is further down the page. It scrolls with the page and sets
 the document title.
 
 **Page lead** (`PageLead`). The top of a List page: the page header, then the
@@ -302,9 +308,11 @@ name. A title that names a place opens its page.
 **Button row** (`ButtonRow`). Buttons side by side under what they act on.
 Slim ones are for one part of a page.
 
-**Lives in** (`LivesIn`). Where a thing is kept, as a thing of its own, so it
-never reads as part of the subject. It is the only way a page shows where
-its subject is. "Lived in" once an item is archived.
+**Lives in** (`LivesIn`, `LivesInLine`). Where the page's subject is kept. On
+an item's page it is a thing of its own, with the place's picture, so it
+never reads as part of the item. On a location's page it is one line under
+the name, whose first place is a link. "Lived in" once an item is archived or
+a location deleted.
 
 **Setting state** (`SettingState`). One part of Settings: a picture of it, how
 it is now, and what can be done to it.

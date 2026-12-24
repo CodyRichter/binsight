@@ -119,26 +119,25 @@ identifier.
 
 **Location** (`/l/{code}`, `/locations/{id}`)
 
-1. Header: the name, edited in place, how many are out, and the code; then
+1. Header: its photo, or its own item's, beside the name, edited in place,
+   how many are out, and the code; under them "Lives in", but on a site; then
    Take or Put back on a bin or a box that holds something, "Add location" on
    a site, a room, furniture or a shelf, Move except on a site, Label and
    More. "Add location" is strong until something is inside. A bin, a drawer
    and a box mostly hold items, so there it is in More.
-2. Lives in. Left out on a site.
-3. Inside, with its count, as tiles: the add tile, then the locations in it
+2. Inside, with its count, as tiles: the add tile, then the locations in it
    in their own order, then its items. "Here / Everything inside" shows when
    a location in it holds items; Everything inside lists items alone, each
    saying where it is. An item just added comes first until the page is
    left.
-4. Its photo, or its own item's, and that item's other attachments. Left out
-   with neither.
-5. Details: the summary, then what is known of its own item, edited as on an
-   item's page. With no own item, "Track as an item", but on a room or a
-   site only in More.
+3. Details: the summary, then what is known of its own item, edited as on an
+   item's page, then that item's other attachments. With no own item, "Track
+   as an item", but on a room or a site only in More.
 
 On a phone this is one column in this order, so where a label was scanned and
 the add tile's field both show on a 375 by 667 screen. With room there are
-two: Inside, and beside it the photo, Lives in and Details.
+two: Inside, and beside it Details
+([decision 0039](../decisions/0039-a-locations-photo-is-beside-its-name.md)).
 
 Take makes everything inside out, its own item with it. Once nothing inside
 is in its place it reads Put back, which leaves out whatever a person has.
@@ -147,8 +146,8 @@ Deleting an empty location happens at once; one with something in it first
 asks where the contents go. Deleting goes to the parent (`/` for a site) and
 merging to the location picked. Neither has a dialog.
 
-A deleted location's page is its header, saying when it was deleted, with
-"Restore" as the one button; then "Lived in". It comes back empty.
+A deleted location's page is its header, saying when it was deleted and where
+it "Lived in", with "Restore" as the one button. It comes back empty.
 
 **List** (`/search`, `/views/{view}`, `/inbox`)
 
@@ -201,7 +200,7 @@ and the primary button swaps the scanner for a field to type the code. Close
 goes back, or home when `/scan` was the first page.
 
 **Settings** (`/settings`, signed in only). Access and Data, for every role,
-then Backups and Labels, for admins. Each part shows a picture of the thing,
+then Backups and Label printer, for admins. Each part shows a picture of the thing,
 how it is now, and what can be done to it, all touching (Setting state).
 Nothing but an import's problems opens a sheet: a form opens in place under
 the button that asks for it, and the same button or Cancel closes it.
@@ -215,8 +214,10 @@ the button that asks for it, and the same button or Cancel closes it.
 - **Backups**: a day grid beside the newest backup. A new one shows as the
   newest with no toast, since there is nothing to undo. Restoring is done on
   the server, not in the app.
-- **Labels**: a label from the home as it prints, beside the print address.
-  Clearing the address turns Direct Print off.
+- **Label printer**: a label from the home as it prints, beside whether
+  labelqueue answers and its address, with "Print a test label", "Change" and
+  "Remove", which offers Undo. Before that it is "Not set up", with "Set up"
+  and a link to labelqueue.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
 `/locations/{id}/sheet`, `/locations/{id}/labels`). A page made to be printed, outside the frame, with
@@ -235,8 +236,8 @@ The label sheet lists the labels of a location and everything inside it, in
 tree order, with its bins and boxes picked. Its counts say how many labels
 and sheets will print, and its one button is "Clear", or "Select all" when
 none is picked, which also leaves out Print. More opens it on a site, a room,
-furniture or a shelf. Print under a location's Label opens it with only that
-label picked, on its parent's sheet when nothing is inside it, so its
+furniture or a shelf. "Print on paper" under a location's Label opens it with
+only that label picked, on its parent's sheet when nothing is inside it, so its
 neighbors can fill the paper.
 
 **Print item row** (`PrintItem`). An item on a printed page, with its details

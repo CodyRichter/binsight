@@ -59,3 +59,18 @@ test("an MCP credential with no name keeps the form open with the field's error"
   await expect(form.getByLabel("Name")).toHaveAccessibleDescription(/\S/);
   await expect(form.getByLabel("Name")).toBeVisible();
 });
+
+test("a label printer's address is not saved until labelqueue answers there", async ({ page }) => {
+  await openAtPhoneWidth(page, "/settings");
+  const section = page.getByRole("region", { name: "Label printer" });
+  await expect(section.getByText("Not set up")).toBeVisible();
+  await section.getByRole("button", { name: "Set up" }).click();
+  const address = section.getByRole("textbox", { name: "labelqueue address" });
+  await expect(address).toBeFocused();
+  // Nothing listens on port 1, on this machine or in the container.
+  await address.fill("127.0.0.1:1");
+  await section.getByRole("button", { name: "Connect" }).click();
+  await expect(address).toHaveAccessibleDescription(/labelqueue did not answer/);
+  await page.reload();
+  await expect(section.getByText("Not set up")).toBeVisible();
+});

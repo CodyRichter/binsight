@@ -22,6 +22,10 @@ interface PageHeaderProps {
   /** After the status: what kind of thing it is, changed by tapping it. */
   category?: ReactNode;
   code?: string;
+  /** The photo of the page's thing, beside its name. */
+  photo?: ReactNode;
+  /** Where the page's thing is, on a line under its name. */
+  where?: ReactNode;
   status?: { status: Status; outWith?: string; count?: number };
   counts?: string[];
   /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */
@@ -73,13 +77,15 @@ function titleLine(props: PageHeaderProps): ReactNode {
 }
 
 export function PageHeader(props: PageHeaderProps) {
-  const { parents = [], actions } = props;
+  const { parents = [], photo, where, actions } = props;
   return (
-    <header className={classes.header}>
+    <header className={classes.header} data-pictured={Boolean(photo) || undefined}>
       <title>{`${props.title || props.untitled} – Binsight`}</title>
+      {photo && <div className={classes.photo}>{photo}</div>}
       <div className={classes.identity}>
         {parents.length > 0 && <Path segments={parents} linked />}
         {titleLine(props)}
+        {where}
       </div>
       {actions && <div className={classes.actions}>{actions}</div>}
     </header>

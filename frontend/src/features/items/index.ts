@@ -5,7 +5,7 @@ export { MergeButton } from "./MergeButton";
 export { ItemRecord } from "./ItemRecord";
 export { ItemAddTile } from "./ItemAddTile";
 export { ItemDetails } from "./ItemDetails";
-export { ItemPictures } from "./ItemPictures";
+export { OtherAttachments } from "./OtherAttachments";
 export { ItemShownDetails } from "./ItemShownDetails";
 export { OutItem } from "./OutItem";
 export { ItemTile } from "./ItemTile";

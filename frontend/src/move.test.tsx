@@ -46,6 +46,7 @@ function home(moved = vi.fn(), answered = true) {
     const answers: Record<string, unknown> = {
       "/api/auth/status": signedIn,
       "/api/items/inbox/count": { count: 0 },
+      "/api/labels/print-address": { print_address: null },
       "/api/locations": { locations: [site, bin, tools, box] },
       "/api/items": { items: [cable, charger], next_cursor: null },
       "/api/locations/cables/move": { ...bin, parent_id: "K7Q-4MZ", history_entry_id: "e2" },

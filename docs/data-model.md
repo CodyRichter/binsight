@@ -236,7 +236,7 @@ One row of settings an admin keeps for the whole install.
 
 | Field           | Notes                                                    |
 | --------------- | -------------------------------------------------------- |
-| `print_address` | Optional. An `http` or `https` address, at most 500 characters, that Direct Print sends a label's PNG to ([decision 0026](decisions/0026-labels-print-to-a-print-address.md)). |
+| `print_address` | Optional. The `http` or `https` address, at most 500 characters, where labelqueue is ([decision 0038](decisions/0038-label-printers-through-labelqueue.md)). |
 
 ## Confirmation
 
