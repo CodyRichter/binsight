@@ -32,7 +32,8 @@ everything the ones before it can.
 - **Anyone:** reading the home, signing in, and sending a file to an upload
   address, which is a secret in itself
 - **Viewer:** files, history, the insurance list and their own password
-- **Editor:** every change to the home, undo, and printing a label
+- **Editor:** every change to the home, undo, and printing a label or
+  checking the label printer
 - **Admin:** accounts, MCP credentials, backups, import, export and setting
   the print address
 

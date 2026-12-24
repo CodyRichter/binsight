@@ -110,10 +110,12 @@ LABELS AND QR CODES
 - The label sheet prints the labels of a location and everything inside it
   on ordinary paper, ten to a sheet at full size, to cut out and tape on.
   Bins and boxes are picked at first, and any label can be picked or left
-  out. A location's own Print opens it with only that label picked.
-- Once an admin has set a print address, a label can be sent straight to
-  that label printer with Direct Print. A label's image can also be
-  downloaded.
+  out. "Print on paper" under a location's label opens it with only that
+  label picked.
+- A label can also be printed on a label printer, one at a time, through
+  labelqueue. An admin connects it in settings by its address, which is saved
+  only if labelqueue answers there. Settings shows whether it answers now,
+  and prints a test label.
 - The page after a scan shows contents, quick add, "take" and "put back" on
   every item, and "take" and "move" for the bin itself.
 - Scan-to-move from inside the app: pick an item or scan a bin, then scan

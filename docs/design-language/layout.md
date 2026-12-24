@@ -201,7 +201,7 @@ and the primary button swaps the scanner for a field to type the code. Close
 goes back, or home when `/scan` was the first page.
 
 **Settings** (`/settings`, signed in only). Access and Data, for every role,
-then Backups and Labels, for admins. Each part shows a picture of the thing,
+then Backups and Label printer, for admins. Each part shows a picture of the thing,
 how it is now, and what can be done to it, all touching (Setting state).
 Nothing but an import's problems opens a sheet: a form opens in place under
 the button that asks for it, and the same button or Cancel closes it.
@@ -215,8 +215,10 @@ the button that asks for it, and the same button or Cancel closes it.
 - **Backups**: a day grid beside the newest backup. A new one shows as the
   newest with no toast, since there is nothing to undo. Restoring is done on
   the server, not in the app.
-- **Labels**: a label from the home as it prints, beside the print address.
-  Clearing the address turns Direct Print off.
+- **Label printer**: a label from the home as it prints, beside whether
+  labelqueue answers and its address, with "Print a test label", "Change" and
+  "Remove", which offers Undo. Before that it is "Not set up", with "Set up"
+  and a link to labelqueue.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
 `/locations/{id}/sheet`, `/locations/{id}/labels`). A page made to be printed, outside the frame, with
@@ -235,8 +237,8 @@ The label sheet lists the labels of a location and everything inside it, in
 tree order, with its bins and boxes picked. Its counts say how many labels
 and sheets will print, and its one button is "Clear", or "Select all" when
 none is picked, which also leaves out Print. More opens it on a site, a room,
-furniture or a shelf. Print under a location's Label opens it with only that
-label picked, on its parent's sheet when nothing is inside it, so its
+furniture or a shelf. "Print on paper" under a location's Label opens it with
+only that label picked, on its parent's sheet when nothing is inside it, so its
 neighbors can fill the paper.
 
 **Print item row** (`PrintItem`). An item on a printed page, with its details

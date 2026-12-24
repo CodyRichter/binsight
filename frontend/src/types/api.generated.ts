@@ -828,6 +828,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labels/printer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Printer */
+        get: operations["check_printer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labels/{code}/print": {
         parameters: {
             query?: never;
@@ -2318,7 +2335,7 @@ export interface components {
         PhotoWidth: 160 | 640 | 1280;
         /**
          * PrintAddress
-         * @description Where Direct Print sends a label's PNG; null when no printer is set up.
+         * @description Where labelqueue is, which prints labels; null when no label printer is set up.
          */
         PrintAddress: {
             /** Print Address */
@@ -2328,6 +2345,14 @@ export interface components {
         PrintedLabel: {
             /** Code */
             code: string;
+        };
+        /**
+         * PrinterCheck
+         * @description Whether labelqueue answers now; it cannot tell if the printer itself is on.
+         */
+        PrinterCheck: {
+            /** Connected */
+            connected: boolean;
         };
         /**
          * Receipt
@@ -4879,6 +4904,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_printer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrinterCheck"];
                 };
             };
         };

@@ -45,9 +45,9 @@ test("Label shows a location's label, which downloads as its code", async ({ pag
   await page.getByRole("button", { name: "Label", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Label" });
   await expect(sheet.getByRole("img", { name: `Label ${ids.bin}` })).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Direct Print" })).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Print to label printer" })).toHaveCount(0);
   const download = page.waitForEvent("download");
-  await sheet.getByRole("link", { name: "Download" }).click();
+  await sheet.getByRole("link", { name: "Download image" }).click();
   expect((await download).suggestedFilename()).toBe(`${ids.bin}.png`);
 });
 
@@ -56,7 +56,10 @@ test("a bin's label prints on paper beside a neighbor's", async ({ page }) => {
   await addLocation(page.request, "Camping", "bin", ids.room);
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
   await page.getByRole("button", { name: "Label", exact: true }).click();
-  await page.getByRole("dialog", { name: "Label" }).getByRole("link", { name: "Print" }).click();
+  await page
+    .getByRole("dialog", { name: "Label" })
+    .getByRole("link", { name: "Print on paper" })
+    .click();
   await expect(page).toHaveURL(`/locations/${ids.room}/labels?only=${ids.bin}`);
   await expect(page.getByRole("checkbox", { name: names.bin })).toBeChecked();
   await expect(page.getByText("1 label", { exact: true })).toBeVisible();

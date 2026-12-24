@@ -31,7 +31,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028 and 0032 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted |
-| 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 |
+| 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
 | 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 |
@@ -42,4 +42,5 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |
 | 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted |
-| 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted |
+| 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
+| 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |

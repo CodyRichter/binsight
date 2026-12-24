@@ -58,6 +58,7 @@ def test_printing_without_a_printer_is_refused_with_the_api_s_code(
     claude: Claude, home: AcceptanceHome
 ) -> None:
     assert claude.call("get_print_address") == {"print_address": None}
+    assert claude.call("check_printer") == {"connected": False}
     params = {"name": "print_label", "arguments": {"code": home.cables}}
     result = mcp_request(claude.client, claude.secret, "tools/call", params).json()["result"]
     assert result["isError"]

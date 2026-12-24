@@ -45,7 +45,7 @@ owner's data and the controls to change it, and almost nothing else.
 - Nothing narrates a change. No "Saved", "Updated just now" or "New"
   markers. The screen changing is the confirmation; a toast appears only
   when there is something to undo or a refusal to report. The one
-  exception is Direct Print: the label comes out of a printer that is
+  exception is a label printer: the label comes out of a printer that is
   usually somewhere else, so a toast confirms it.
 - No welcome text, tours, tips, or tooltips that carry information.
 - A fact is said once per screen. A row does not repeat what the page title

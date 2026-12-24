@@ -5,7 +5,7 @@ import { SettingsColumns } from "@/components/SettingsColumns";
 import { AccessSection } from "@/features/auth";
 import { BackupsSection } from "@/features/backups";
 import { DataSection } from "@/features/import-export";
-import { LabelPrintingSection } from "@/features/labels";
+import { LabelPrinterSection } from "@/features/labels";
 
 export function SettingsPage() {
   return (
@@ -21,7 +21,7 @@ export function SettingsPage() {
         second={
           <AdminOnly>
             <BackupsSection />
-            <LabelPrintingSection />
+            <LabelPrinterSection />
           </AdminOnly>
         }
       />

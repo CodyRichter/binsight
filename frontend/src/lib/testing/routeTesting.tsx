@@ -58,6 +58,8 @@ export function stubPaths(bodies: Record<string, unknown>) {
       // Every frame's navigation counts the views.
       "/api/views": { items: [], next_cursor: null },
       "/api/views/out": { items: [], next_cursor: null },
+      // A location's page asks whether its label can go to a label printer.
+      "/api/labels/print-address": { print_address: null },
     };
     const body: unknown = { ...known, ...bodies }[route];
     return Promise.resolve(body instanceof Response ? body.clone() : answer(200, body));

@@ -7,7 +7,7 @@ from mcp.types import CallToolResult
 from app.core.database import open_read_session
 from app.core.settings import Settings
 from app.features.labels import service
-from app.features.labels.schemas import PrintAddress, PrintedLabel
+from app.features.labels.schemas import PrintAddress, PrintedLabel, PrinterCheck
 from app.mcp.actions import run_action, run_image_action
 
 GET_LABEL_IMAGE = """Draw a location's 3x2-inch label as a PNG: its QR code, name and code.
@@ -24,10 +24,16 @@ ten to a sheet.
 
 Returns the image, or the error location_not_found."""
 
-GET_PRINT_ADDRESS = """Say whether a label printer is set up: the print address labels are sent to.
+GET_PRINT_ADDRESS = """Say whether a label printer is set up: the address of its labelqueue server.
 
-Returns print_address, or null when no printer is set up. Only an admin can change it, in
-the app's settings."""
+Returns print_address, or null when no label printer is set up. Only an admin can change it,
+in the app's settings."""
+
+CHECK_PRINTER = """Ask whether the label printer's labelqueue server answers now. Prints nothing.
+
+Use this when a label did not print, to tell a server that is down from another problem.
+Returns connected: false when it does not answer or no label printer is set up. True does not
+mean the printer itself is switched on or has labels in it."""
 
 PRINT_LABEL = """Print a location's label on the household's label printer, one copy.
 
@@ -58,6 +64,10 @@ def add_label_tools(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=GET_PRINT_ADDRESS)
     async def get_print_address() -> Annotated[CallToolResult, PrintAddress]:
         return await run_action(app, open_read_session, service.get_print_address)
+
+    @server.tool(description=CHECK_PRINTER)
+    async def check_printer() -> Annotated[CallToolResult, PrinterCheck]:
+        return await run_action(app, open_read_session, service.check_printer)
 
     @server.tool(description=PRINT_LABEL)
     async def print_label(code: str) -> Annotated[CallToolResult, PrintedLabel]:

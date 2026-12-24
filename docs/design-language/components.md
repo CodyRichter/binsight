@@ -240,12 +240,12 @@ a sheet from the selection bar, where several items are changed.
   the type. "Type's icon" clears a chosen icon. A site has no types to pick,
   as it cannot change.
 
-**Label.** Opens under its button: the label image as it prints. With a print
-address set, someone who can edit gets a strong "Direct Print"; otherwise
-"Print" is the strong one and opens the label sheet. "Download" is beside
-either. While it prints, further taps do nothing.
-Once printed the panel closes; a refusal keeps it open, with a toast that
-says why.
+**Label.** Opens under its button: the label image as it prints, then one
+button to a line, each as wide as the label. "Print to label printer" is
+first and strong for someone who can edit, once a label printer is set up;
+otherwise "Print on paper", which opens the label sheet, is. "Download image"
+is last. While it prints, further taps do nothing. Once printed the panel
+closes; a refusal keeps it open, with a toast that says why.
 
 **Label sheet** (`LabelSheet`, holding `LabelTile`s). Labels to pick from,
 two across on a phone and three from 48em. A tap anywhere on one picks it or

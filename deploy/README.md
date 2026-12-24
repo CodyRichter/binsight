@@ -37,6 +37,16 @@ These go in `deploy/.env`.
 | `BINSIGHT_APP_ADDRESS` | none | The address you open the app at, such as `https://binsight.example.com`. It is printed on every label, so changing it later breaks them. If it starts with `https`, signing in only works over `https`. |
 | `BINSIGHT_DATA_DIRECTORY` | `./data` | Where data is kept, relative to `deploy/`. Use a local disk: SQLite can corrupt on a network share. |
 
+## Connect a label printer
+
+Labels print on ordinary paper with nothing to set up. To print them on a
+Bluetooth label printer, install
+[labelqueue](https://github.com/CodyRichter/labelqueue#install-debian-13) and
+load 3x2-inch labels. Then choose "Set up" under Label printer in Settings
+and give labelqueue's address, such as `http://192.168.1.20:8000`.
+
+Binsight's container calls that address itself, so `localhost` won't work.
+
 ## Connect Claude
 
 In Settings, add an MCP credential. It shows a command to paste into a
