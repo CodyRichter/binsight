@@ -11,13 +11,12 @@ export function LocationShownHeader({ location }: { location: Location }) {
   return (
     <PageHeader
       title={location.name}
-      code={location.id}
       photo={location.picture_url && <LocationPhoto location={location} />}
       where={<LocationHome location={location} />}
       actions={
         <>
           <LabelButton code={location.id} />
-          <MoreMenu>
+          <MoreMenu worded>
             <PrintPagesMenu location={location} />
           </MoreMenu>
         </>

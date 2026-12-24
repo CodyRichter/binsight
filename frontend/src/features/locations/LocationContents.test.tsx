@@ -15,7 +15,13 @@ const adapter = { ...cable, id: "adapter", name: "Adapter", home_location_id: "p
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
+
+/** Gives the page room for its two areas side by side, as jsdom lays nothing out. */
+function onAComputer() {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1000);
+}
 
 function openCables(changes: object = {}) {
   stubPaths({
@@ -30,6 +36,7 @@ function openCables(changes: object = {}) {
 }
 
 test("what is inside is counted, and Everything inside says where each thing is", async () => {
+  onAComputer();
   openCables();
   expect(await screen.findByText("1 location, 1 item")).toBeVisible();
   expect(screen.getByRole("link", { name: "Pouch" })).toHaveAttribute("href", "/locations/pouch");
@@ -40,6 +47,7 @@ test("what is inside is counted, and Everything inside says where each thing is"
 });
 
 test("with nothing in the locations inside there is no Everything inside", async () => {
+  onAComputer();
   openCables({ item_count: 1 });
   expect(await screen.findByText("1 location, 1 item")).toBeVisible();
   expect(screen.queryByText("Everything inside")).not.toBeInTheDocument();
@@ -54,4 +62,27 @@ test("a location's tile shows the photos the backend picked for it", async () =>
   renderRoutes(routes, "/locations/cables");
   const tile = (await screen.findByRole("link", { name: "Pouch" })).closest("li");
   await waitFor(() => expect(tile?.querySelectorAll("img")).toHaveLength(2));
+});
+
+test("with room, what is inside and the details both show, with no tabs", async () => {
+  onAComputer();
+  openCables({ summary: "Spare network cables" });
+  expect(await screen.findByRole("region", { name: "Inside" })).toBeVisible();
+  expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("Spare network cables");
+  expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+});
+
+test("on a phone a location opens on what is inside, with its details one tap away", async () => {
+  openCables({ summary: "Spare network cables" });
+  expect(await screen.findByRole("tab", { name: "Inside 2" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByRole("textbox", { name: "Add an item" })).toBeVisible();
+  expect(screen.getByText("Spare network cables")).not.toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Details" }));
+  expect(screen.getByRole("tabpanel", { name: "Details" })).toHaveTextContent(
+    "Spare network cables",
+  );
+  expect(screen.queryByRole("textbox", { name: "Add an item" })).not.toBeInTheDocument();
 });

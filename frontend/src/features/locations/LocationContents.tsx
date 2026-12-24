@@ -1,19 +1,20 @@
-import { Stack } from "@mantine/core";
+import { SegmentedControl } from "@mantine/core";
 import { useParams } from "react-router";
 import { AppFrame } from "@/components/AppFrame";
-import { ContentsColumns } from "@/components/ContentsColumns";
+import { ContentsAreas } from "@/components/ContentsAreas";
 import { PageState } from "@/components/PageState";
 import { useItemSelection, type ItemSelection } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useAccess } from "@/lib/api/useAccess";
 import { DeletedLocation } from "./DeletedLocation";
-import { LocationAttachments } from "./LocationAttachments";
+import { InsideControls } from "./InsideControls";
+import { InsideTiles } from "./InsideTiles";
 import { LocationDetails } from "./LocationDetails";
 import { LocationHeader } from "./LocationHeader";
-import { LocationInside } from "./LocationInside";
 import { LocationShownHeader } from "./LocationShownHeader";
 import { parentPage } from "./parentPage";
 import { childrenOf } from "./treeRows";
+import { useInside, type InsideScope } from "./useInside";
 import { useLocationTree, type Location } from "./useLocations";
 
 interface LocationBodyProps {
@@ -22,30 +23,60 @@ interface LocationBodyProps {
   selection: ItemSelection;
 }
 
+const scopes = [
+  { label: "Here", value: "here" },
+  { label: "Everything inside", value: "everything" },
+] satisfies { label: string; value: InsideScope }[];
+
 function LocationBody({ location, locations, selection }: LocationBodyProps) {
   const { canEdit } = useAccess();
-  const inside = childrenOf(locations, location.id);
+  const children = childrenOf(locations, location.id);
+  const inside = useInside(location, children);
+  const known = canEdit || location.picture_url || location.summary || location.own_item_id;
+  const hasChildren = children.length > 0;
   return (
-    <>
-      {canEdit ? (
-        <LocationHeader location={location} hasChildren={inside.length > 0} />
-      ) : (
-        <LocationShownHeader location={location} />
+    <ContentsAreas
+      header={
+        canEdit ? (
+          <LocationHeader location={location} hasChildren={hasChildren} />
+        ) : (
+          <LocationShownHeader location={location} />
+        )
+      }
+      details={known && <LocationDetails location={location} />}
+      count={inside.count}
+      words={inside.words}
+      filter={
+        location.item_count > location.direct_item_count && (
+          <SegmentedControl data={scopes} value={inside.scope} onChange={inside.setScope} />
+        )
+      }
+      controls={(beside) => (
+        <InsideControls
+          location={location}
+          hasItems={Boolean(inside.items.data?.length)}
+          empty={location.item_count === 0 && !hasChildren}
+          selection={selection}
+          roomy={beside}
+        />
       )}
-      <ContentsColumns
-        inside={<LocationInside location={location} inside={inside} selection={selection} />}
-        details={
-          <Stack gap="lg">
-            <LocationDetails location={location} />
-            <LocationAttachments location={location} />
-          </Stack>
-        }
-      />
-    </>
+    >
+      <PageState status={pageStatusOf(inside.items)} onRetry={() => void inside.items.refetch()}>
+        {inside.items.data && (
+          <InsideTiles
+            key={inside.scope}
+            location={location}
+            locations={inside.locations}
+            items={inside.items.data}
+            select={selection.select}
+          />
+        )}
+      </PageState>
+    </ContentsAreas>
   );
 }
 
-/** A location's page: its header, what is inside it, and what is known of it. */
+/** A location's page: what it is and what is known of it, and what is inside it. */
 export function LocationView({ id }: { id: string }) {
   const tree = useLocationTree();
   const selection = useItemSelection(id, id);

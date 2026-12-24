@@ -36,7 +36,7 @@ export function LocationMore({ location, hasChildren, onPutBack }: LocationMoreP
     <>
       <AddLocationQuestion
         target={
-          <MoreMenu>
+          <MoreMenu worded>
             <LocationMenu
               location={location}
               onPutBack={onPutBack}

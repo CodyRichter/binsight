@@ -95,7 +95,8 @@ answers "where is it?". In a row the path is plain text, since the whole row
 opens the item.
 
 **Location code** (`LocationCode`). The code exactly as printed on the
-label. Beside a location's name, never alone.
+label. Beside a location's name, never alone. On the location's own page it
+is `ink` on a `fill` chip, so it reads as a code and not as a word.
 
 **Status** (`StatusBadge`). A word in its color, then since when in `muted`.
 In place shows nothing, and nothing is marked "New" or "Incomplete".
@@ -113,7 +114,9 @@ one Undo. Tapping the number types an exact value. Minus stops at 1. No
 reads "×3".
 
 **Facts** (`Facts`, holding `Fact`). Short named values, two to a line; a
-long value takes the line. The name is never heavier than its value.
+long value takes the line. The name is never heavier than its value. In a
+location's narrow column they are rows instead, one to a line with its name
+at the left, and a web address reads as its site.
 
 **Value row** (`ValueRow`). A name and its value in a list of them, such as
 an import's problems.
@@ -131,13 +134,14 @@ item's or the location's icon. Every photo is read at the size it is shown,
 and only as it nears the screen
 ([decision 0031](../decisions/0031-photo-sizes.md)).
 
-**Header photo** (`HeaderPhoto`). A location's photo beside its name, 88px
-square on a phone and 168px wide from 48em. Tapping it opens the photo view.
-Left out when there is none.
+**Header photo** (`HeaderPhoto`). A location's photo across from its name,
+72px square, where its two areas do not fit side by side. Tapping it opens
+the photo view. Left out when there is none.
 
-**Large photo** (`LargePhoto`). What an item's page is about; tapping it
-opens the photo view. With none, "Add photo" opens the camera. Someone who
-may not add one sees nothing there.
+**Large photo** (`LargePhoto`). What an item's page is about, or a location,
+above its details; tapping it opens the photo view. On an item with none,
+"Add photo" opens the camera, and someone who may not add one sees nothing
+there.
 
 **Photo view** (`PhotoView`, built on `Modal`). A photo at its whole size,
 fitted inside the screen. An item's photo is removed from here; a location's
@@ -291,12 +295,17 @@ changes nothing on screen.
 ### Page parts
 
 **Page header** (`PageHeader`). The name, the first thing on every page,
-with its status, counts and code on its line. Under it, one row of controls
-that act on the thing named: the strong button first, then the default
-ones, then More. A location's has its photo beside these and where it is on a
-line under the name. No eyebrow, no path, no summary: what is known of a
-thing is further down the page. It scrolls with the page and sets
-the document title.
+with its status and counts on its line. Under it, one row of controls that
+act on the thing named: the strong button first, then the default ones, then
+More. A location's has where it is and its code on a line between the two,
+and its controls share the width evenly. No eyebrow, no path, no summary:
+what is known of a thing is further down the page. It sets the document
+title.
+
+**Contents areas** (`ContentsAreas`, `AreaTabs`). A location's page: what it
+is, and what is inside it. Side by side from 800px of page, which the
+location pane's width changes too, and otherwise by tabs. The tabs are for
+this page only.
 
 **Page lead** (`PageLead`). The top of a List page: the page header, then the
 filter chips.

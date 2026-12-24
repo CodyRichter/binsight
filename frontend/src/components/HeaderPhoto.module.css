@@ -1,6 +1,6 @@
 .photo {
   display: block;
-  width: 88px;
+  width: 72px;
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
@@ -20,11 +20,4 @@
 .photo:focus-visible {
   outline: 2px solid var(--bs-focus);
   outline-offset: 2px;
-}
-
-@media (width >= 48em) {
-  .photo {
-    width: 168px;
-    aspect-ratio: 4 / 3;
-  }
 }

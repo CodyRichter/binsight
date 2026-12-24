@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { centsFrom, dateText, priceText } from "./detailValues";
+import { centsFrom, dateText, priceText, siteName } from "./detailValues";
 
 test("a typed price becomes whole cents", () => {
   expect(centsFrom("24.99")).toBe(2499);
@@ -25,4 +25,9 @@ test("a date reads as that same day wherever the owner is", () => {
     new Date(2027, 2, 1).toLocaleDateString(undefined, { dateStyle: "medium" }),
   );
   expect(dateText(null)).toBeUndefined();
+});
+
+test("a web address reads as its site", () => {
+  expect(siteName("https://www.example.com/dp/B000?ref=1")).toBe("example.com");
+  expect(siteName("http://shop.example.com?id=2")).toBe("shop.example.com");
 });

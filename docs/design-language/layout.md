@@ -19,9 +19,10 @@ Four widths. Design the narrow one first.
 | Toast           | Above the bottom bar, centered | The same | At the foot of the page, centered | The same |
 | Selection bar   | Floating above the bottom bar | The same | Floating at the foot of the page, centered | The same |
 
-- The page is `surface` out to the window's right edge, and everything on it
-  starts at the gutter. Nothing is centered and there is no widest page;
-  each thing on it stops where it stops being easy to read.
+- The page is `surface` out to the window's right edge, but for what is
+  inside a location, and everything on it starts at the gutter. Nothing is
+  centered and there is no widest page; each thing on it stops where it
+  stops being easy to read.
 - A row's or a link's hover fill may reach past the gutter so its words line
   up with everything else.
 - Only one navigation is in the page at a time. The other is not rendered,
@@ -119,25 +120,36 @@ identifier.
 
 **Location** (`/l/{code}`, `/locations/{id}`)
 
-1. Header: its photo, or its own item's, beside the name, edited in place,
-   how many are out, and the code; under them "Lives in", but on a site; then
-   Take or Put back on a bin or a box that holds something, "Add location" on
-   a site, a room, furniture or a shelf, Move except on a site, Label and
-   More. "Add location" is strong until something is inside. A bin, a drawer
-   and a box mostly hold items, so there it is in More.
-2. Inside, with its count, as tiles: the add tile, then the locations in it
-   in their own order, then its items. "Here / Everything inside" shows when
-   a location in it holds items; Everything inside lists items alone, each
-   saying where it is. An item just added comes first until the page is
-   left.
-3. Details: the summary, then what is known of its own item, edited as on an
-   item's page, then that item's other attachments. With no own item, "Track
-   as an item", but on a room or a site only in More.
+The page has two areas: what the location is, and what is inside it.
 
-On a phone this is one column in this order, so where a label was scanned and
-the add tile's field both show on a 375 by 667 screen. With room there are
-two: Inside, and beside it Details
-([decision 0039](../decisions/0039-a-locations-photo-is-beside-its-name.md)).
+What it is, always in this order:
+
+1. The name, edited in place, and how many are out. It keeps the top left
+   whether or not there is a photo.
+2. "Lives in", but on a site, then the code.
+3. What is done to the location: Take or Put back on a bin or a box that
+   holds something, Move except on a site, Label and More.
+4. Its photo, or its own item's.
+5. What is known of it: the summary, then its own item's details, edited as
+   on an item's page, then that item's other attachments. "Add detail"
+   offers everything that can still be added. With no own item, "Add
+   summary" and "Track as an item", but on a room or a site the second is
+   only in More.
+
+What is inside it, with its count, as tiles: the add tile, then the
+locations in it in their own order, then its items. "Add location" is here,
+on a site, a room, furniture or a shelf, and strong until something is
+inside. A bin, a drawer and a box mostly hold items, so there it is in More.
+"Here / Everything inside" shows when a location in it holds items;
+Everything inside lists items alone, each saying where it is. An item just
+added comes first until the page is left.
+
+With room the areas are side by side: what it is on `surface`, staying in
+sight as the page scrolls, and what is inside it on `ground`. Without, the
+first three lines above stay, with the photo small across from the name, and
+two tabs show either Inside or Details. It opens on Inside, so where a label
+was scanned and the add tile's field both show on a 375 by 667 screen
+([decision 0040](../decisions/0040-a-location-is-two-areas.md)).
 
 Take makes everything inside out, its own item with it. Once nothing inside
 is in its place it reads Put back, which leaves out whatever a person has.
@@ -293,9 +305,11 @@ is checked on a real phone.
 
 1. Identity: the page header says what this is.
 2. What is done to it: the row of controls under its name.
-3. What it looks like or holds: an item's photo, a location's contents.
-   Locations inside come before items.
-4. Where it is, what is known of it, and what happened to it.
+3. What it looks like: its photo.
+4. Where it is, what is known of it, and what happened to it. A location's
+   page says where it is under its name.
+
+What a location holds is an area of its own, locations before items.
 
 Actions on the page's subject live in the page header. Actions on one row
 live on that row or on its page. Actions on many rows appear in the selection

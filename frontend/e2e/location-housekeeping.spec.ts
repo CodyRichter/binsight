@@ -35,11 +35,13 @@ test("renaming a location and giving it a summary, in place", async ({ page }) =
   await page.getByRole("textbox", { name: "Name" }).press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(renamed);
   await expect(page.getByRole("status").filter({ hasText: `Renamed to ${renamed}` })).toBeVisible();
+  await page.getByRole("tab", { name: "Details" }).click();
   await page.getByRole("button", { name: "Add summary" }).click();
   await page.getByRole("textbox", { name: "Summary" }).fill("spare network cables");
   await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await expect(page.getByRole("status").filter({ hasText: "Summary changed" })).toBeVisible();
   await page.reload();
+  await page.getByRole("tab", { name: "Details" }).click();
   await expect(page.getByText("spare network cables")).toBeVisible();
 });
 

@@ -46,6 +46,7 @@ test("every page starts at one left edge and Add ends at one right edge, with or
     ["/views", 64],
     ["/settings", 64],
     [`/items/${item}`, 64 + 288],
+    [`/locations/${ids.bin}`, 64 + 288],
   ] as const) {
     await page.goto(path);
     const title = await page.getByRole("heading", { level: 1 }).boundingBox();
@@ -97,13 +98,45 @@ test("beside the pane only the pane's row is lit, and the pane starts at the top
   expect((await pane(page).boundingBox())?.y).toBe(0);
 });
 
-test("a location's controls start under its name", async ({ page }) => {
+test("a location's controls start under its name and code", async ({ page }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await page.goto(`/locations/${ids.bin}`);
   const title = await page.getByRole("heading", { level: 1, name: names.bin }).boundingBox();
+  const code = await page.getByText(ids.bin, { exact: true }).boundingBox();
   const move = await page.getByRole("button", { name: "Move", exact: true }).boundingBox();
-  expect(move?.y).toBeGreaterThanOrEqual(bottom(title));
-  expect(move?.y).toBeLessThan(bottom(title) + 48);
+  expect(code?.y).toBeGreaterThanOrEqual(bottom(title));
+  expect(move?.y).toBeGreaterThanOrEqual(bottom(code));
+  expect(move?.y).toBeLessThan(bottom(code) + 48);
+});
+
+test("what a location is stays in sight beside what is inside it as that scrolls", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  for (let added = 0; added < 16; added += 1) {
+    await addItem(page.request, uniqueName("Drill"), ids.bin);
+  }
+  await page.goto(`/locations/${ids.bin}`);
+  const title = page.getByRole("heading", { level: 1, name: names.bin });
+  const inside = page.getByRole("region", { name: "Inside" });
+  await expect(inside).toContainText("16 items");
+  const before = await title.boundingBox();
+  expect((await inside.boundingBox())?.x).toBeGreaterThan(right(before));
+  await inside.getByRole("listitem").last().scrollIntoViewIfNeeded();
+  expect((await title.boundingBox())?.y).toBe(before?.y);
+  await expect(inside.getByRole("heading", { name: "Inside" })).not.toBeInViewport();
+});
+
+test("widening the location pane until two areas do not fit turns them into tabs", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/locations/${ids.bin}`);
+  await expect(page.getByRole("region", { name: "Inside" })).toBeVisible();
+  await page.getByRole("separator", { name: "Resize locations" }).focus();
+  for (let presses = 0; presses < 20; presses += 1) await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Inside" })).toBeVisible();
 });
 
 test("the navigation starts collapsed, and expanding it moves the page and is kept after a reload", async ({

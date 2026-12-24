@@ -23,3 +23,23 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.facts[data-rows] {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0;
+}
+
+.facts[data-rows] > .fact {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: var(--bs-space-lg);
+  align-items: baseline;
+  align-content: center;
+  min-height: var(--bs-touch-min);
+  padding: var(--bs-space-sm) 0;
+}
+
+.facts[data-rows] > .fact + .fact {
+  border-top: 1px solid var(--bs-hairline);
+}

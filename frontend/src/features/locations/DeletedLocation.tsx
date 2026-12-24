@@ -31,7 +31,6 @@ function deletedHeader(location: Location, deletedAt: string, onRestore: () => v
   return (
     <PageHeader
       title={location.name}
-      code={location.id}
       where={<LocationHome location={location} />}
       since={{ words: "Deleted", at: new Date(deletedAt) }}
       actions={

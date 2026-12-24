@@ -18,3 +18,8 @@ export function dateText(isoDate: string | null): string | undefined {
   // Built from its parts in local time, so the day never shifts with the time zone.
   return new Date(year, month - 1, day).toLocaleDateString(undefined, { dateStyle: "medium" });
 }
+
+/** The site a web address opens, such as "example.com". */
+export function siteName(address: string): string {
+  return address.replace(/^https?:\/\/(www\.)?/, "").replace(/[/?#].*$/, "");
+}

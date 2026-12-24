@@ -186,6 +186,44 @@ textarea.input {
   font-weight: var(--bs-text-body-strong-weight);
 }
 
+/* The row the tabs stand in draws the line under them. */
+.tabList {
+  gap: var(--bs-space-xl);
+}
+
+.tabList::before {
+  display: none;
+}
+
+.tab {
+  min-height: var(--bs-touch-min);
+  padding: 0;
+  border-width: 3px 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--bs-muted);
+  font-size: var(--bs-text-body-strong-size);
+  line-height: var(--bs-text-body-strong-line-height);
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+.tab[data-active] {
+  border-bottom-color: var(--bs-ink);
+  color: var(--bs-ink);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    background: none;
+    color: var(--bs-ink);
+  }
+
+  .tab:hover:not([data-active]) {
+    border-color: transparent;
+  }
+}
+
 .chip {
   position: relative;
   display: inline-flex;

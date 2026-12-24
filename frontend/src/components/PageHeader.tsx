@@ -22,9 +22,9 @@ interface PageHeaderProps {
   /** After the status: what kind of thing it is, changed by tapping it. */
   category?: ReactNode;
   code?: string;
-  /** The photo of the page's thing, beside its name. */
+  /** The photo of the page's thing, across from its name. */
   photo?: ReactNode;
-  /** Where the page's thing is, on a line under its name. */
+  /** Where the page's thing is, and its code, on a line under its name. */
   where?: ReactNode;
   status?: { status: Status; outWith?: string; count?: number };
   counts?: string[];
@@ -81,12 +81,12 @@ export function PageHeader(props: PageHeaderProps) {
   return (
     <header className={classes.header} data-pictured={Boolean(photo) || undefined}>
       <title>{`${props.title || props.untitled} – Binsight`}</title>
-      {photo && <div className={classes.photo}>{photo}</div>}
       <div className={classes.identity}>
         {parents.length > 0 && <Path segments={parents} linked />}
         {titleLine(props)}
         {where}
       </div>
+      {photo && <div className={classes.photo}>{photo}</div>}
       {actions && <div className={classes.actions}>{actions}</div>}
     </header>
   );

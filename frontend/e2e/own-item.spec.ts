@@ -10,6 +10,8 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   const desk = uniqueName("Desk");
   const deskId = await addLocation(page.request, desk, "furniture", ids.room);
   await openAtPhoneWidth(page, `/locations/${deskId}`);
+  await expect(page.getByText("This furniture is empty")).toBeVisible();
+  await page.getByRole("tab", { name: "Details" }).click();
   await page.getByRole("button", { name: "Track as an item" }).click();
   await expect(page.getByRole("status")).toContainText("Tracked as an item");
   await page.getByRole("button", { name: "Add detail" }).click();
@@ -18,7 +20,6 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await price.fill("1500");
   await price.press("Enter");
   await expect(page.getByRole("button", { name: "Price: 1500.00" })).toBeVisible();
-  await expect(page.getByText("This furniture is empty")).toBeVisible();
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Open item" }).click();
   await expect(page).toHaveURL(/\/items\//);
@@ -27,7 +28,7 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await expect(page.getByText(desk).first()).toBeVisible();
 });
 
-test("a tracked desk's photo shows once, beside its name, and its receipt under its details", async ({
+test("a tracked desk's photo shows once among its details, with its receipt under them", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
@@ -36,15 +37,17 @@ test("a tracked desk's photo shows once, beside its name, and its receipt under 
   const photo = { name: "desk.jpg", mimeType: "image/jpeg", buffer: readFileSync(photoFile) };
   await page.request.post(`/api/locations/${deskId}/photo`, { multipart: { photo } });
   await openAtPhoneWidth(page, `/locations/${deskId}`);
+  await page.getByRole("tab", { name: "Details" }).click();
   await page.getByRole("button", { name: "Track as an item" }).click();
-  await page.getByRole("button", { name: "Attach" }).click();
+  await page.getByRole("button", { name: "Add detail" }).click();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.getByRole("button", { name: "File", exact: true }).click(),
   ]);
   await chooser.setFiles({ ...photo, name: "receipt.jpg" });
   await expect(page.getByRole("link", { name: "receipt.jpg" })).toBeVisible();
-  await expect(page.locator('#content img[src^="/api/attachments/"]')).toHaveCount(1);
+  const details = page.getByRole("tabpanel", { name: "Details" });
+  await expect(details.locator('img[src^="/api/attachments/"]')).toHaveCount(1);
   await expect(page.locator("#content header")).toContainText(
     `Lives in ${names.room}, ${names.site}`,
   );

@@ -1,7 +1,8 @@
 import { Link } from "react-router";
+import { LocationCode } from "./LocationCode";
 import classes from "./LivesInLine.module.css";
 
-interface LivesInLineProps {
+interface Place {
   /** "Lives in", or "Lived in" once it was deleted. */
   title: string;
   name: string;
@@ -10,15 +11,26 @@ interface LivesInLineProps {
   above: string[];
 }
 
-/** Where a location is, as one line under its name. */
-export function LivesInLine({ title, name, to, above }: LivesInLineProps) {
+interface LivesInLineProps {
+  /** Left out for a site, which is inside nothing. */
+  place?: Place;
+  code: string;
+}
+
+/** Where a location is, then its code, as one line under its name. */
+export function LivesInLine({ place, code }: LivesInLineProps) {
   return (
-    <p className={classes.line}>
-      {title}{" "}
-      <Link className={classes.place} to={to}>
-        {name}
-      </Link>
-      {above.map((each) => `, ${each}`).join("")}
-    </p>
+    <div className={classes.line}>
+      {place && (
+        <p className={classes.words}>
+          {place.title}{" "}
+          <Link className={classes.place} to={place.to}>
+            {place.name}
+          </Link>
+          {place.above.map((each) => `, ${each}`).join("")}
+        </p>
+      )}
+      <LocationCode code={code} marked />
+    </div>
   );
 }
