@@ -7,12 +7,11 @@ interface TopBarProps {
   wide: boolean;
   onBack?: () => void;
   search: { query: string; onChange: (query: string) => void };
-  autoFocusSearch?: boolean;
   onScan?: () => void;
   onAdd?: () => void;
 }
 
-export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }: TopBarProps) {
+export function TopBar({ wide, onBack, search, onScan, onAdd }: TopBarProps) {
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (field.current && field.current.value !== search.query) {
@@ -52,8 +51,6 @@ export function TopBar({ wide, onBack, search, autoFocusSearch, onScan, onAdd }:
           placeholder="Search"
           ref={field}
           defaultValue={search.query}
-          // Typing moves to the results page, which mounts a new frame; this keeps the cursor there.
-          autoFocus={autoFocusSearch}
           onChange={(event) => search.onChange(event.currentTarget.value)}
           leftSection={<IconSearch aria-hidden size={20} />}
           rightSection={clear}

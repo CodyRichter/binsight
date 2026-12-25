@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { useEffect, useState, type ReactNode } from "react";
 import { EmptyState } from "./EmptyState";
+import classes from "./PageState.module.css";
 
 interface EmptyMessage {
   statement: string;
@@ -13,6 +14,8 @@ export type PageStatus = "ready" | "loading" | "unreachable" | "notFound" | "emp
 interface PageStateProps {
   status: PageStatus;
   standalone?: boolean;
+  /** What shows while loading, in place of words. */
+  shapes?: ReactNode;
   onRetry?: () => void;
   empty?: EmptyMessage;
   notFound?: EmptyMessage;
@@ -38,11 +41,13 @@ function fallbackMessage(props: PageStateProps, timedOut: boolean): EmptyMessage
 }
 
 export function PageState(props: PageStateProps) {
-  const { status, standalone = false, children } = props;
+  const { status, standalone = false, shapes, children } = props;
   const [timedOut, setTimedOut] = useState(false);
+  const [waited, setWaited] = useState(false);
 
   useEffect(() => {
     if (status !== "loading") return;
+    setWaited(true);
     const timer = window.setTimeout(() => setTimedOut(true), 1000);
     return () => {
       window.clearTimeout(timer);
@@ -50,7 +55,11 @@ export function PageState(props: PageStateProps) {
     };
   }, [status]);
 
-  if (status === "ready") return <>{children}</>;
+  if (status === "ready") {
+    if (!shapes) return <>{children}</>;
+    return <div className={waited ? classes.arrived : undefined}>{children}</div>;
+  }
+  if (status === "loading" && shapes) return <>{shapes}</>;
   const message = fallbackMessage(props, timedOut);
   return message ? <EmptyState {...message} standalone={standalone} /> : null;
 }

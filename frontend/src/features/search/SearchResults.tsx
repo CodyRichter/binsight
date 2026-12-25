@@ -1,7 +1,8 @@
 import { Button } from "@mantine/core";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLead } from "@/components/PageLead";
 import { PageState, type PageStatus } from "@/components/PageState";
@@ -45,7 +46,7 @@ export function SearchResults() {
     <PageHeader title={title(search)} counts={searching ? resultCount(pages[0]?.count) : []} />
   );
   return (
-    <AppFrame selectionBar={selection.bar}>
+    <AppPage selectionBar={selection.bar}>
       <PageLead
         header={header}
         filters={
@@ -58,6 +59,7 @@ export function SearchResults() {
       <PageState
         status={shownStatus(searching, pageStatusOf(results), found.length)}
         empty={emptyMessage(search.query, () => setAdding(true))}
+        shapes={<LoadingShapes of="rows" />}
         onRetry={() => void results.refetch()}
       >
         <FoundList found={found} selection={selection} />
@@ -68,6 +70,6 @@ export function SearchResults() {
         )}
       </PageState>
       <AddSheet opened={adding} onClose={() => setAdding(false)} name={search.query} />
-    </AppFrame>
+    </AppPage>
   );
 }

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { ButtonRow } from "@/components/ButtonRow";
 import { countWords } from "@/components/countWords";
 import { HomeSections } from "@/components/HomeSections";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageHeader } from "@/components/PageHeader";
 import { PageState } from "@/components/PageState";
 import { Section } from "@/components/Section";
@@ -92,10 +93,16 @@ function Sites({ locations, lead }: LocationsHomeProps & { locations: Location[]
 export function LocationsHome({ lead }: LocationsHomeProps) {
   const tree = useLocationTree();
   return (
-    <AppFrame current="home" destination paneLocation={null}>
+    <AppPage
+      current="home"
+      destination
+      paneLocation={null}
+      loading={tree.isPending}
+      shapes={<LoadingShapes of="home" />}
+    >
       <PageState status={pageStatusOf(tree)} onRetry={() => void tree.refetch()}>
         {tree.data && <Sites locations={tree.data} lead={lead} />}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }

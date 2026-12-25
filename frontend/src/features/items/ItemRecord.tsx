@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageState } from "@/components/PageState";
 import { RecordColumns } from "@/components/RecordColumns";
 import { ItemHistory } from "@/features/history";
@@ -41,16 +42,20 @@ export function ItemRecord() {
   const { id = "" } = useParams();
   const item = useItem(id);
   const home = item.data?.home_location_id;
+  const inInbox = item.data !== undefined && !home;
   return (
-    <AppFrame
+    <AppPage
       current="home"
       parent={home ? `/locations/${home}` : "/"}
-      paneLocation={home ?? undefined}
+      // Until its location is read the pane stays as it is, lighting the item if its row shows.
+      paneLocation={inInbox ? undefined : (home ?? null)}
       paneItem={id}
+      loading={item.isPending}
+      shapes={<LoadingShapes of="item" />}
     >
       <PageState status={pageStatusOf(item)} onRetry={() => void item.refetch()}>
         {item.data && <ItemBody key={item.data.id} item={item.data} />}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }

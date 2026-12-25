@@ -1,5 +1,5 @@
 import { AdminOnly } from "@/components/AdminOnly";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { PageHeader } from "@/components/PageHeader";
 import { SettingsColumns } from "@/components/SettingsColumns";
 import { AccessSection } from "@/features/auth";
@@ -9,7 +9,7 @@ import { LabelPrinterSection } from "@/features/labels";
 
 export function SettingsPage() {
   return (
-    <AppFrame current="settings" destination audience="signed in">
+    <AppPage current="settings" destination audience="signed in">
       <PageHeader title="Settings" />
       <SettingsColumns
         first={
@@ -25,6 +25,6 @@ export function SettingsPage() {
           </AdminOnly>
         }
       />
-    </AppFrame>
+    </AppPage>
   );
 }

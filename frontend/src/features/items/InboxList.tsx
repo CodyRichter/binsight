@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { ListSection } from "@/components/ListSection";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLead } from "@/components/PageLead";
 import { PageState } from "@/components/PageState";
@@ -22,11 +23,12 @@ export function InboxList() {
   const status = pageStatusOf(inbox);
   const selection = useItemSelection("inbox");
   return (
-    <AppFrame current="inbox" destination selectionBar={selection.bar}>
+    <AppPage current="inbox" destination selectionBar={selection.bar}>
       <PageLead header={<PageHeader title="Inbox" counts={countLine(count)} />} />
       <PageState
         status={status === "ready" && items.length === 0 ? "empty" : status}
         empty={{ statement: "The inbox is empty" }}
+        shapes={<LoadingShapes of="rows" />}
         onRetry={() => void inbox.refetch()}
       >
         <ListSection>
@@ -40,6 +42,6 @@ export function InboxList() {
           </Button>
         )}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }

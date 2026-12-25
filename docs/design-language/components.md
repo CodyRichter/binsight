@@ -139,7 +139,8 @@ and only as it nears the screen
 the photo view. Left out when there is none.
 
 **Large photo** (`LargePhoto`). What an item's page is about, or a location,
-above its details; tapping it opens the photo view. On an item with none,
+above its details; tapping it opens the photo view. Its smallest size shows
+softened until the sharp one is read, which fades in over it. On an item with none,
 "Add photo" opens the camera, and someone who may not add one sees nothing
 there.
 
@@ -368,6 +369,11 @@ rooms are the exception), left-aligned:
 when it adds a fact. No illustration or large icon. Loading is not an empty
 state. Standing alone without a page header, the statement is the page's
 `h1`.
+
+**Loading shapes** (`LoadingShapes`). A page's own layout in plain `fill`,
+where its name, photo and lines will be, while there is nothing to show yet.
+No words, icons or shine; a screen reader hears "Loading". They come after
+150ms, so a quick answer never shows them.
 
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
 `PageState` wraps a page's main body and shows the states in

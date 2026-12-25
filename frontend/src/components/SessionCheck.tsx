@@ -11,10 +11,14 @@ export type PageAudience = "anyone" | "signed in" | "admin";
 
 interface SessionCheckProps {
   audience: PageAudience;
+  /** What shows while waiting, for the session or for what the page is about. */
+  shapes?: ReactNode;
+  /** Whether the page is still waiting for what it is about. */
+  loading?: boolean;
   children: ReactNode;
 }
 
-export function SessionCheck({ audience, children }: SessionCheckProps) {
+export function SessionCheck({ audience, shapes, loading, children }: SessionCheckProps) {
   const status = useAuthStatus();
   const { canView, isAdmin } = useAccess();
   const { pathname, search, hash } = useLocation();
@@ -23,7 +27,11 @@ export function SessionCheck({ audience, children }: SessionCheckProps) {
     return <Navigate replace to={gateAddress(pathname + search + hash)} />;
   }
   return (
-    <PageState status={pageStatusOf(status)} onRetry={() => void status.refetch()}>
+    <PageState
+      status={status.data && loading ? "loading" : pageStatusOf(status)}
+      shapes={shapes}
+      onRetry={() => void status.refetch()}
+    >
       {children}
     </PageState>
   );

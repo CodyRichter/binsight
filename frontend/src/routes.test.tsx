@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { RouteObject } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -304,6 +304,17 @@ test("/inbox with nothing in it says so", async () => {
   stubPaths({ "/api/items/inbox": { items: [], next_cursor: null } });
   renderRoutes(routes, "/inbox");
   expect(await screen.findByText("The inbox is empty")).toBeVisible();
+});
+
+test("moving to another page closes the add sheet", async () => {
+  stubPaths({ "/api/locations": { locations: [site, bin] } });
+  const { router } = renderRoutes(routes, "/");
+  await userEvent.click(await screen.findByRole("button", { name: "Add" }));
+  await screen.findByRole("textbox", { name: "Add an item" });
+  await act(() => router.navigate("/views"));
+  await waitFor(() =>
+    expect(screen.queryByRole("textbox", { name: "Add an item" })).not.toBeInTheDocument(),
+  );
 });
 
 test("Add in the bottom bar opens the add sheet, adding to the inbox", async () => {

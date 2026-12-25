@@ -28,7 +28,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0020 | [Location contents are not checked](0020-no-checks.md) | Accepted |
 | 0021 | [A location is known by its code](0021-location-codes.md) | Accepted |
 | 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035 |
-| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028, 0032 and 0043 |
+| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028, 0032, 0043 and 0044 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted, amended by 0041 |
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
@@ -49,3 +49,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |
 | 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
+| 0044 | [The frame stays from page to page, and content fades in](0044-the-frame-stays-and-content-fades-in.md) | Accepted |

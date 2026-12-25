@@ -12,13 +12,14 @@ import { useOpenBranches } from "./useOpenBranches";
 import { usePaneKeyboard } from "./usePaneKeyboard";
 
 function branchesFor(locations: Location[], current: string | null, onItem: boolean): string[] {
+  if (current === null && onItem) return [];
   if (current === null) return childrenOf(locations, null).map((site) => site.id);
   const above = ancestorIds(locations, current);
   return onItem ? [current, ...above] : above;
 }
 
 interface LocationPaneProps {
-  /** Null on the home page, whose sites are open instead. */
+  /** Null on the home page, whose sites are open instead, and for an item still being read. */
   current: string | null;
   /** On an item's page, the item, lit among the items in its open location. */
   currentItem?: string;

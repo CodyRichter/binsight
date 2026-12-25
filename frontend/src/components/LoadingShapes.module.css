@@ -1,0 +1,120 @@
+/* Waits before it shows, so a quick answer never flashes it. */
+.shapes {
+  animation: appear 120ms ease-out 150ms backwards;
+}
+
+.shape {
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-md);
+  padding: var(--bs-space-lg) var(--bs-gutter) 0;
+}
+
+.title {
+  width: min(60%, 260px);
+  height: var(--bs-title-line-height);
+}
+
+.actions {
+  display: flex;
+  gap: var(--bs-space-sm);
+}
+
+.action {
+  width: 92px;
+  height: var(--bs-touch-min);
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--bs-radius-photo);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-md);
+}
+
+.line {
+  width: 55%;
+  height: var(--bs-text-small-line-height);
+}
+
+.line:first-child {
+  width: 30%;
+}
+
+.tile {
+  list-style: none;
+}
+
+.tilePhoto {
+  aspect-ratio: var(--tile-shape);
+  border-radius: var(--bs-radius-photo);
+}
+
+.tileName {
+  width: 60%;
+  height: var(--bs-text-small-line-height);
+  margin-top: var(--bs-space-sm);
+}
+
+.tiles {
+  padding: var(--bs-space-lg) var(--bs-gutter) 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-md);
+  min-height: var(--bs-row-min);
+  padding: var(--bs-space-sm) var(--bs-row-inset);
+}
+
+.rowPhoto {
+  flex: none;
+  width: var(--bs-touch-min);
+  height: var(--bs-touch-min);
+}
+
+.rowName {
+  width: 45%;
+  height: var(--bs-text-small-line-height);
+}
+
+.location {
+  container-type: inline-size;
+}
+
+/* The width at which a location's two areas sit side by side, as ContentsAreas measures it. */
+@container (width >= 800px) {
+  .areas {
+    display: grid;
+    grid-template-columns: min(376px, 42%) minmax(0, 1fr);
+    min-height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+  }
+
+  .areas > .tiles {
+    --bs-fill: var(--bs-lit);
+    background: var(--bs-ground);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}

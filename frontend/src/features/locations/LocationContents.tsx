@@ -1,7 +1,8 @@
 import { SegmentedControl } from "@mantine/core";
 import { useParams } from "react-router";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { ContentsAreas } from "@/components/ContentsAreas";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageState } from "@/components/PageState";
 import { useItemSelection, type ItemSelection } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
@@ -61,7 +62,11 @@ function LocationBody({ location, locations, selection }: LocationBodyProps) {
         />
       )}
     >
-      <PageState status={pageStatusOf(inside.items)} onRetry={() => void inside.items.refetch()}>
+      <PageState
+        status={pageStatusOf(inside.items)}
+        shapes={<LoadingShapes of="tiles" count={children.length + location.direct_item_count} />}
+        onRetry={() => void inside.items.refetch()}
+      >
         {inside.items.data && (
           <InsideTiles
             key={inside.scope}
@@ -83,12 +88,14 @@ export function LocationView({ id }: { id: string }) {
   const location = tree.data?.find((candidate) => candidate.id === id);
   if (tree.data && !location) return <DeletedLocation id={id} />;
   return (
-    <AppFrame
+    <AppPage
       current="home"
       parent={parentPage(location)}
       addTo={location?.id}
-      paneLocation={location?.id}
+      paneLocation={id}
       selectionBar={selection.bar}
+      loading={tree.isPending}
+      shapes={<LoadingShapes of="location" />}
     >
       <PageState status={pageStatusOf(tree)} standalone onRetry={() => void tree.refetch()}>
         {location && tree.data && (
@@ -100,7 +107,7 @@ export function LocationView({ id }: { id: string }) {
           />
         )}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }
 

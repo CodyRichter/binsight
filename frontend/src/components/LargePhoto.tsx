@@ -1,4 +1,5 @@
 import { IconCamera } from "@tabler/icons-react";
+import { useState } from "react";
 import { Photo } from "./Photo";
 import classes from "./LargePhoto.module.css";
 
@@ -12,10 +13,17 @@ interface LargePhotoProps {
 
 /** What a page is about, as its photo, or a button to add one. */
 export function LargePhoto({ photoUrl, onView, onAdd }: LargePhotoProps) {
+  const [sharpShown, setSharpShown] = useState(false);
   if (photoUrl) {
     return (
       <button type="button" className={classes.photo} aria-label="View photo" onClick={onView}>
-        <Photo photoUrl={photoUrl} size="page" />
+        {!sharpShown && <Photo className={classes.softened} photoUrl={photoUrl} size="row" />}
+        <Photo
+          className={classes.sharp}
+          photoUrl={photoUrl}
+          size="page"
+          onShown={() => setSharpShown(true)}
+        />
       </button>
     );
   }

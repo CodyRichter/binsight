@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { ListSection } from "@/components/ListSection";
+import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageLead } from "@/components/PageLead";
 import { PageState } from "@/components/PageState";
 import { timeAgo } from "@/components/timeAgo";
@@ -24,7 +25,7 @@ export function ViewRows({ view }: { view: ViewName }) {
   const status = pageStatusOf(rows);
   const selection = useItemSelection(view);
   return (
-    <AppFrame
+    <AppPage
       current="views"
       currentView={`/views/${view}`}
       parent="/views"
@@ -34,6 +35,7 @@ export function ViewRows({ view }: { view: ViewName }) {
       <PageState
         status={status === "ready" && shown.length === 0 ? "empty" : status}
         empty={{ statement: viewEmptyStatements[view] }}
+        shapes={<LoadingShapes of="rows" />}
         onRetry={() => void rows.refetch()}
       >
         <ListSection>
@@ -54,6 +56,6 @@ export function ViewRows({ view }: { view: ViewName }) {
           </Button>
         )}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }
