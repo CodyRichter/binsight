@@ -3,47 +3,28 @@ from typing import Annotated
 from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.database import open_read_session, open_write_session
 from app.core.pagination import DEFAULT_LIMIT, Page, PageLimit
-from app.core.settings import Settings
 from app.features.items import service
-from app.features.items.schemas import (
-    InboxCount,
-    Item,
-    ItemChanges,
-    ItemCreated,
-    ItemsCreated,
-    ItemUpdated,
-    NewItem,
-    NewItems,
-)
+from app.features.items.bulk_schemas import ItemsUpdate
+from app.features.items.schemas import InboxCount, ItemChanges
 from app.features.locations import service as locations
-from app.mcp.actions import run_action, run_photo_action
+from app.mcp.actions import run_action
+from app.mcp.answers import (
+    ItemChange,
+    ItemDetails,
+    ItemRow,
+    ItemsChange,
+    item_change,
+    item_details,
+    item_rows,
+    items_change,
+)
 from app.models import MCP_ACTOR
-
-CREATE_ITEM = """Add an item to the home by name.
-
-Use this when the owner says they have something, or asks to add or put a thing somewhere.
-home_location_id is where it lives: find it with list_locations, or give the code on the
-label of the bin it goes in, such as K7Q-4MZ. Leave it out and the item
-goes to the inbox, the items still waiting for a name or a home location. A new item has
-quantity 1; change it afterwards with update_item.
-
-Returns the new item with its path, the names from its location's site down to the
-location, and the history_entry_id of the change."""
-
-MAKE_OWN_ITEM = """Track a location itself as an item, such as a desk, a cabinet or a toolbox.
-
-Use this when the owner wants to record what a piece of furniture or a container that holds
-things is worth, or keep its receipt, serial number or warranty. location_id is the
-location's code, such as K7Q-4MZ. The new item is named like the location, lives in it, and
-gets a copy of its photo; it is the location's own item, not counted among its contents.
-Fill in its price and other details afterwards with update_item. To make an item that
-already exists a location's own item instead, give update_item own_item_of.
-
-Returns the new item, or the error own_item_taken when the location already has one."""
 
 LIST_ITEMS = """List the items in one location, oldest first, a page at a time.
 
@@ -52,14 +33,20 @@ such as K7Q-4MZ. With everything_inside set to true it also
 includes the items in every location beneath it, such as every bin on a shelf. limit is
 1 to 200 (50 if left out); when next_cursor is not null, pass it as cursor for the next page.
 
-Returns {"items": [...], "next_cursor": ...}; each item has its quantity and its path."""
+Returns {"items": [...], "next_cursor": ...}. Each item is a short row: id, name, path, such
+as "Garage > Shelf 3", home_location_id (that location's code), quantity and status, and its
+category, brand, model, out_with, out_at and warranty_ends when it has them. A field left out
+is empty. For tags, notes, price and the rest, give the ids to get_item."""
 
-GET_ITEM = """Read one item by its identifier.
+GET_ITEM = """Read everything recorded about one item, or up to 50 at once.
 
-Use this to say where an item is: its path runs from the site down to its home location,
-and an empty path means it is in the inbox.
+Use this for the details lists and searches leave out: tags, notes, serial number, price in
+cents, purchase date, order link and photo_url. item_ids holds 1 to 50 identifiers; ask for
+several in one call rather than one at a time. A deleted item has deleted_at.
 
-Returns the item, or the error item_not_found."""
+Returns {"items": [...]} in the order asked for. A field left out is empty, and an item with
+no path is in the inbox. An unknown item refuses the call with item_not_found, naming it in
+details."""
 
 UPDATE_ITEM = """Change an item: its name, quantity, category, tags or other details.
 
@@ -81,30 +68,21 @@ changes holds only what to change; anything left out stays as it is:
 Every detail but name, quantity and tags is cleared by giving it as null. Search finds
 items by brand, model, serial number, notes and tags as well as by name.
 
-Returns the item as it is now, with the history_entry_id of the change, which
-undo_history_entry takes to put it all back."""
+To change several items, use update_items instead of calling this for each.
 
-ADD_ITEMS = """Add several items by name at once, all to the same place.
+Returns the item's short row, as list_items gives it, with the history_entry_id of the
+change, which undo_history_entry takes to put it all back."""
 
-Use this when the owner lists several things that go in one bin or location, rather than
-calling create_item for each. names is 1 to 100 names, kept in the order given;
-home_location_id works as in create_item, and leaving it out puts them all in the inbox.
-Each new item has quantity 1. The whole batch is one change: undo_history_entry with its
-history_entry_id removes every item in it.
+UPDATE_ITEMS = """Change many items at once, each in its own way.
 
-Returns {"items": [...], "history_entry_id": ...}, each item with its path."""
+Use this rather than several update_item calls, such as to fill in the brand and price of
+everything in a bin. items is 1 to 100 of {"item_id": ..., "changes": {...}}, where changes
+is what update_item takes, and each item is given once. It is all or nothing, and needs no
+confirmation, since undo_history_entry with the history_entry_id reverses it all in one
+step. To give many items the same tag or category, use tag_items or change_items_category.
 
-ADD_ITEM_BY_PHOTO = """Add an item from a photo, with no name.
-
-Use this when the owner gives you a picture of something to keep track of and no name
-for it, or asks for the photo itself to be kept. upload_id is an upload the photo was sent
-to, a JPEG, PNG or WebP of at most 20 MB: see create_upload. home_location_id works as in
-create_item. The
-item has no name, so it waits in the inbox until it is named with update_item; if you
-can tell what the photo shows, name it straight away.
-
-Returns the new item with its photo_url and the history_entry_id, or the error
-unsupported_photo, photo_too_large, upload_not_found, upload_not_sent or upload_expired."""
+Returns {"count", "names", "history_entry_id"}, names being the first 50 changed. An
+unknown or deleted item refuses them all, with its item_id in details."""
 
 LIST_INBOX = """List the inbox, oldest first, a page at a time: items with no name or no home.
 
@@ -112,8 +90,8 @@ Use this when the owner asks what is still waiting to be sorted, or to find item
 by photo that need a name. limit is 1 to 200 (50 if left out); when next_cursor is not
 null, pass it as cursor for the next page.
 
-Returns {"items": [...], "next_cursor": ...}; each item has its path, empty when it has
-no home location, and its photo_url."""
+Returns {"items": [...], "next_cursor": ...}, each a short row as in list_items. An item with
+no home location has no path, and one with no name has its photo_url."""
 
 COUNT_INBOX = """Count the items in the inbox: those with no name or no home location.
 
@@ -122,87 +100,60 @@ Use this to say how many items are waiting to be sorted, without listing them.
 Returns {"count": ...}."""
 
 
-def add_item_tools(server: MCPServer, app: FastAPI) -> None:
-    """Give Claude the tools for adding, reading and changing items."""
-    _add_reading_tools(server, app)
-    _add_inbox_tools(server, app)
-    _add_changing_tools(server, app)
-    _add_adding_tools(server, app)
+class ItemsWanted(BaseModel):
+    item_ids: list[str] = Field(min_length=1, max_length=50)
 
 
-def _home(home_location_id: str | None) -> str | None:
-    return locations.location_code(home_location_id) if home_location_id else None
+class ItemsDetails(BaseModel):
+    items: list[ItemDetails]
+
+
+def _with_location_code(changes: dict[str, object]) -> dict[str, object]:
+    code = changes.get("own_item_of")
+    if not isinstance(code, str):
+        return changes
+    return {**changes, "own_item_of": locations.location_code(code)}
+
+
+def _item_with_code(item: dict[str, object]) -> dict[str, object]:
+    changes = item.get("changes")
+    return {**item, "changes": _with_location_code(changes)} if isinstance(changes, dict) else item
+
+
+def _updated(session: Session, item_id: str, changes: dict[str, object]) -> ItemChange:
+    wanted = ItemChanges.model_validate(_with_location_code(changes))
+    updated = service.update_item(session, item_id, wanted, MCP_ACTOR, clock.now())
+    return item_change(updated, updated.history_entry_id)
+
+
+def _all_updated(session: Session, items: list[dict[str, object]]) -> ItemsChange:
+    wanted = ItemsUpdate.model_validate({"items": [_item_with_code(each) for each in items]})
+    return items_change(service.update_items(session, wanted, MCP_ACTOR, clock.now()))
+
+
+def _details(session: Session, item_ids: list[str]) -> ItemsDetails:
+    wanted = ItemsWanted(item_ids=item_ids).item_ids
+    return ItemsDetails(items=[item_details(service.get_item(session, each)) for each in wanted])
 
 
 def _add_changing_tools(server: MCPServer, app: FastAPI) -> None:
-    @server.tool(description=CREATE_ITEM)
-    async def create_item(
-        name: str, home_location_id: str | None = None
-    ) -> Annotated[CallToolResult, ItemCreated]:
-        return await run_action(
-            app,
-            open_write_session,
-            lambda session: service.create_item(
-                session,
-                NewItem(name=name, home_location_id=_home(home_location_id)),
-                MCP_ACTOR,
-                clock.now(),
-            ),
-        )
-
     @server.tool(description=UPDATE_ITEM)
     async def update_item(
         item_id: str, changes: dict[str, object]
-    ) -> Annotated[CallToolResult, ItemUpdated]:
+    ) -> Annotated[CallToolResult, ItemChange]:
         # Validated in the action, so a bad value is refused with the API's validation_failed.
-        if isinstance(changes.get("own_item_of"), str):
-            changes["own_item_of"] = locations.location_code(str(changes["own_item_of"]))
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.update_item(
-                session, item_id, ItemChanges.model_validate(changes), MCP_ACTOR, clock.now()
-            ),
+            lambda session: _updated(session, item_id, changes),
         )
 
-
-def _add_adding_tools(server: MCPServer, app: FastAPI) -> None:
-    @server.tool(description=ADD_ITEMS)
-    async def add_items(
-        names: list[str], home_location_id: str | None = None
-    ) -> Annotated[CallToolResult, ItemsCreated]:
+    @server.tool(description=UPDATE_ITEMS)
+    async def update_items(
+        items: list[dict[str, object]],
+    ) -> Annotated[CallToolResult, ItemsChange]:
         return await run_action(
-            app,
-            open_write_session,
-            lambda session: service.create_items(
-                session,
-                NewItems(names=names, home_location_id=_home(home_location_id)),
-                MCP_ACTOR,
-                clock.now(),
-            ),
-        )
-
-    @server.tool(description=ADD_ITEM_BY_PHOTO)
-    async def add_item_by_photo(
-        upload_id: str, home_location_id: str | None = None
-    ) -> Annotated[CallToolResult, ItemCreated]:
-        return await run_photo_action(
-            app,
-            upload_id,
-            lambda session, photo: service.create_item_by_photo(
-                session, photo, _home(home_location_id), MCP_ACTOR, clock.now()
-            ),
-        )
-
-    @server.tool(description=MAKE_OWN_ITEM)
-    async def make_own_item(location_id: str) -> Annotated[CallToolResult, ItemCreated]:
-        settings: Settings = app.state.settings
-        return await run_action(
-            app,
-            open_write_session,
-            lambda session: service.make_own_item(
-                session, settings, locations.location_code(location_id), MCP_ACTOR, clock.now()
-            ),
+            app, open_write_session, lambda session: _all_updated(session, items)
         )
 
 
@@ -213,37 +164,46 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
         everything_inside: bool = False,
         limit: int = DEFAULT_LIMIT,
         cursor: str | None = None,
-    ) -> Annotated[CallToolResult, Page[Item]]:
+    ) -> Annotated[CallToolResult, Page[ItemRow]]:
         return await run_action(
             app,
             open_read_session,
-            lambda session: service.list_items(
-                session,
-                locations.location_code(location_id),
-                everything_inside,
-                PageLimit(limit=limit).limit,
-                cursor,
+            lambda session: item_rows(
+                service.list_items(
+                    session,
+                    locations.location_code(location_id),
+                    everything_inside,
+                    PageLimit(limit=limit).limit,
+                    cursor,
+                )
             ),
         )
 
     @server.tool(description=GET_ITEM)
-    async def get_item(item_id: str) -> Annotated[CallToolResult, Item]:
-        return await run_action(
-            app, open_read_session, lambda session: service.get_item(session, item_id)
-        )
+    async def get_item(item_ids: list[str]) -> Annotated[CallToolResult, ItemsDetails]:
+        return await run_action(app, open_read_session, lambda session: _details(session, item_ids))
 
 
 def _add_inbox_tools(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=LIST_INBOX)
     async def list_inbox(
         limit: int = DEFAULT_LIMIT, cursor: str | None = None
-    ) -> Annotated[CallToolResult, Page[Item]]:
+    ) -> Annotated[CallToolResult, Page[ItemRow]]:
         return await run_action(
             app,
             open_read_session,
-            lambda session: service.list_inbox(session, PageLimit(limit=limit).limit, cursor),
+            lambda session: item_rows(
+                service.list_inbox(session, PageLimit(limit=limit).limit, cursor)
+            ),
         )
 
     @server.tool(description=COUNT_INBOX)
     async def count_inbox() -> Annotated[CallToolResult, InboxCount]:
         return await run_action(app, open_read_session, service.count_inbox)
+
+
+def add_item_tools(server: MCPServer, app: FastAPI) -> None:
+    """Give Claude the tools for reading and changing items."""
+    _add_reading_tools(server, app)
+    _add_inbox_tools(server, app)
+    _add_changing_tools(server, app)

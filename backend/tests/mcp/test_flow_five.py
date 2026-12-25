@@ -17,8 +17,7 @@ def test_what_is_in_cables_gives_both_items_and_the_bin_s_path(
 ) -> None:
     listed = claude.call("list_items", location_id=home.cables)
     assert [item["name"] for item in listed["items"]] == ["HDMI cable", "USB-C charger"]
-    path = [step["name"] for step in listed["items"][0]["path"]]
-    assert path == ["Home", "Garage", "Shelf 2", "Cables"]
+    assert listed["items"][0]["path"] == "Home > Garage > Shelf 2 > Cables"
 
 
 def test_adding_ethernet_cable_to_cables_puts_it_in_cables(
@@ -32,9 +31,11 @@ def test_adding_ethernet_cable_to_cables_puts_it_in_cables(
 def test_where_is_the_hdmi_cable_gives_its_path_code_and_quantity(
     claude: Claude, home: AcceptanceHome
 ) -> None:
-    found = claude.call("search_home", query="HDMI cable")["results"][0]["item"]
-    assert [step["name"] for step in found["path"]] == ["Home", "Garage", "Shelf 2", "Cables"]
-    assert found["path"][-1]["id"] == home.cables
+    found = claude.call("search_home", query="HDMI cable")["results"][0]
+    assert (found["path"], found["home_location_id"]) == (
+        "Home > Garage > Shelf 2 > Cables",
+        home.cables,
+    )
     assert found["quantity"] == 3
 
 

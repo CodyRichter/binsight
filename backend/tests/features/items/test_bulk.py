@@ -163,3 +163,32 @@ def test_a_deleted_item_refuses_the_whole_delete(
     signed_in.delete(f"/api/items/{home.hdmi_cable}")
     assert _refusal(signed_in, "delete", {"item_ids": _both(home)}) == (409, "item_deleted")
     assert _item(signed_in, home.usb_c_charger)["deleted_at"] is None
+
+
+def test_each_item_s_history_shows_only_its_own_part_of_a_bulk_edit(
+    signed_in: TestClient, home: AcceptanceHome
+) -> None:
+    updates = [
+        {"item_id": home.hdmi_cable, "changes": {"quantity": 5}},
+        {"item_id": home.usb_c_charger, "changes": {"brand": "Anker"}},
+    ]
+    updated = signed_in.post(f"{BULK}/update", json={"items": updates}).json()
+    own_changes = {home.hdmi_cable: {"quantity": 5}, home.usb_c_charger: {"brand": "Anker"}}
+    for item_id, after in own_changes.items():
+        listed = signed_in.get("/api/history", params={"item_id": item_id}).json()["items"][0]
+        assert listed["id"] == updated["history_entry_id"]
+        assert [(each["record_id"], each["after"]) for each in listed["changes"]] == [
+            (item_id, after)
+        ]
+    _undo(signed_in, updated)
+    assert _item(signed_in, home.hdmi_cable)["quantity"] == 3
+    assert _item(signed_in, home.usb_c_charger)["brand"] is None
+
+
+def test_updating_many_items_changes_none_when_one_is_deleted(
+    signed_in: TestClient, home: AcceptanceHome
+) -> None:
+    signed_in.post(f"{BULK}/delete", json={"item_ids": [home.usb_c_charger]})
+    updates = [{"item_id": item_id, "changes": {"quantity": 9}} for item_id in _both(home)]
+    assert _refusal(signed_in, "update", {"items": updates}) == (409, "item_deleted")
+    assert _item(signed_in, home.hdmi_cable)["quantity"] == 3

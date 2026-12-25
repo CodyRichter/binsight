@@ -2,7 +2,7 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 
-from app.features.items.schemas import DetailText, Item, ItemName, TagName
+from app.features.items.schemas import DetailText, Item, ItemChanges, ItemName, TagName
 from app.models import ItemStatus
 
 
@@ -46,6 +46,25 @@ class ItemsStatus(BaseModel):
             raise ValueError("Everything in a location can only be taken or put back.")
         if self.out_with and self.status != ItemStatus.out:
             raise ValueError("Only an item that is out can be with someone.")
+        return self
+
+
+class ItemUpdate(BaseModel):
+    """What to change on one of the items in a bulk update."""
+
+    item_id: str
+    changes: ItemChanges
+
+
+class ItemsUpdate(BaseModel):
+    """Many items, each with changes of its own."""
+
+    items: list[ItemUpdate] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def _names_each_item_once(self) -> Self:
+        if len({update.item_id for update in self.items}) < len(self.items):
+            raise ValueError("Give each item once, with all its changes together.")
         return self
 
 

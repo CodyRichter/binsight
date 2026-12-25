@@ -573,6 +573,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/items/bulk/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update Items */
+        post: operations["update_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/items/bulk/status": {
         parameters: {
             query?: never;
@@ -1694,6 +1711,15 @@ export interface components {
          * @enum {string}
          */
         ItemStatus: "in_place" | "out" | "missing" | "sold" | "given_away" | "thrown_away";
+        /**
+         * ItemUpdate
+         * @description What to change on one of the items in a bulk update.
+         */
+        ItemUpdate: {
+            /** Item Id */
+            item_id: string;
+            changes: components["schemas"]["ItemChanges"];
+        };
         /** ItemUpdated */
         ItemUpdated: {
             /** Id */
@@ -1805,6 +1831,14 @@ export interface components {
             item_ids: string[];
             /** Tag */
             tag: string;
+        };
+        /**
+         * ItemsUpdate
+         * @description Many items, each with changes of its own.
+         */
+        ItemsUpdate: {
+            /** Items */
+            items: components["schemas"]["ItemUpdate"][];
         };
         /** Location */
         Location: {
@@ -4154,6 +4188,57 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ItemsCategory"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemsChanged"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemsUpdate"];
             };
         };
         responses: {

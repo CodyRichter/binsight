@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.database import open_write_session
 from app.features.items import service
-from app.features.items.schemas import Item, ItemDeleted, ItemRestored
 from app.mcp import confirmation
 from app.mcp.actions import run_action
+from app.mcp.answers import ItemChange, ItemRow, item_change, item_row
 from app.models import MCP_ACTOR
 
 DELETE_ITEM = """Delete an item, in two calls: first a preview, then the deletion.
@@ -35,12 +35,12 @@ RESTORE_ITEM = """Bring a deleted item back, in the location it was deleted from
 Use this when the owner wants back an item that was deleted, or straight after deleting
 the wrong one. No confirmation is needed.
 
-Returns the item with deleted_at null and the history_entry_id, or the error not_deleted
-when the item was never deleted."""
+Returns the item's short row, no longer with deleted_at, and the history_entry_id, or the
+error not_deleted when the item was never deleted."""
 
 
 class DeletePreview(BaseModel):
-    item: Item
+    item: ItemRow
     confirmation_token: str
     expires_at: datetime
 
@@ -49,7 +49,7 @@ class DeleteItemAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or the item the second deleted."""
 
     preview: DeletePreview | None
-    deleted: ItemDeleted | None
+    deleted: ItemChange | None
 
 
 def _delete(session: Session, item_id: str, token: str | None) -> DeleteItemAnswer:
@@ -59,12 +59,17 @@ def _delete(session: Session, item_id: str, token: str | None) -> DeleteItemAnsw
         item = service.preview_delete_item(session, item_id)
         issued = confirmation.issue(session, "delete_item", inputs, now)
         preview = DeletePreview(
-            item=item, confirmation_token=issued.token, expires_at=issued.expires_at
+            item=item_row(item), confirmation_token=issued.token, expires_at=issued.expires_at
         )
         return DeleteItemAnswer(preview=preview, deleted=None)
     confirmation.redeem(session, "delete_item", inputs, token, now)
     deleted = service.delete_item(session, item_id, MCP_ACTOR, now)
-    return DeleteItemAnswer(preview=None, deleted=deleted)
+    return DeleteItemAnswer(preview=None, deleted=item_change(deleted, deleted.history_entry_id))
+
+
+def _restored(session: Session, item_id: str) -> ItemChange:
+    restored = service.restore_item(session, item_id, MCP_ACTOR, clock.now())
+    return item_change(restored, restored.history_entry_id)
 
 
 def add_delete_tools(server: MCPServer, app: FastAPI) -> None:
@@ -79,9 +84,9 @@ def add_delete_tools(server: MCPServer, app: FastAPI) -> None:
         )
 
     @server.tool(description=RESTORE_ITEM)
-    async def restore_item(item_id: str) -> Annotated[CallToolResult, ItemRestored]:
+    async def restore_item(item_id: str) -> Annotated[CallToolResult, ItemChange]:
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.restore_item(session, item_id, MCP_ACTOR, clock.now()),
+            lambda session: _restored(session, item_id),
         )

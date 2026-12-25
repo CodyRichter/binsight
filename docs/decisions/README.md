@@ -34,7 +34,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
-| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 |
+| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 and 0042 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040 |
@@ -47,3 +47,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
 | 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted |
 | 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |
+| 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |

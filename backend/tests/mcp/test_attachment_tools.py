@@ -64,13 +64,12 @@ def test_claude_sets_a_bin_s_photo_by_its_code_and_removes_it_after_asking(
     changed = claude.call(
         "set_location_photo", location_id=home.cables, upload_id=claude.upload(photo())
     )
-    assert (changed["id"], changed["photo_url"] is not None) == (home.cables, True)
+    assert changed["id"] == home.cables
+    assert "photo_url" in claude.call("get_location", location_id=home.cables)
     asked = claude.call("remove_location_photo", location_id=home.cables)
     token = asked["preview"]["confirmation_token"]
-    removed = claude.call(
-        "remove_location_photo", location_id=home.cables, confirmation_token=token
-    )
-    assert removed["removed"]["photo_url"] is None
+    claude.call("remove_location_photo", location_id=home.cables, confirmation_token=token)
+    assert "photo_url" not in claude.call("get_location", location_id=home.cables)
 
 
 def test_an_upload_that_is_not_a_pdf_or_image_is_refused(

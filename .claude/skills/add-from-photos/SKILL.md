@@ -65,7 +65,8 @@ for HEIC photos.
   again unless the new preview shows something they haven't seen.
 - The token lasts ten minutes and the upload an hour. If either has expired,
   get a new one the same way.
-- Raise the quantity of existing items with `update_item`, if agreed.
+- Raise the quantity of existing items with one `update_items` call, if
+  agreed.
 - Say how many items were added and where, name any left without a price or
   model, and say that one undo takes the import back. Then delete the
   temporary folder, never the owner's photos.

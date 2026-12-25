@@ -8,8 +8,8 @@ from app.features.attachments.service import Attachment
 from app.features.items import service as items
 from app.features.items.schemas import AttachmentRemoved
 from app.features.locations import service as locations
-from app.features.locations.schemas import Location, LocationPhotoChanged
 from app.mcp import confirmation
+from app.mcp.answers import LocationChange, LocationRow, location_change, location_row
 from app.models import MCP_ACTOR
 
 
@@ -27,7 +27,7 @@ class RemoveItemAttachmentAnswer(BaseModel):
 
 
 class LocationPhotoPreview(BaseModel):
-    location: Location
+    location: LocationRow
     confirmation_token: str
     expires_at: datetime
 
@@ -36,7 +36,7 @@ class RemoveLocationPhotoAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or the location after removing."""
 
     preview: LocationPhotoPreview | None
-    removed: LocationPhotoChanged | None
+    removed: LocationChange | None
 
 
 def remove_item_attachment_in_two_calls(
@@ -69,9 +69,13 @@ def remove_location_photo_in_two_calls(
         location = locations.preview_remove_location_photo(session, location_id)
         issued = confirmation.issue(session, "remove_location_photo", inputs, now)
         preview = LocationPhotoPreview(
-            location=location, confirmation_token=issued.token, expires_at=issued.expires_at
+            location=location_row(location),
+            confirmation_token=issued.token,
+            expires_at=issued.expires_at,
         )
         return RemoveLocationPhotoAnswer(preview=preview, removed=None)
     confirmation.redeem(session, "remove_location_photo", inputs, token, now)
     removed = locations.remove_location_photo(session, location_id, MCP_ACTOR, now)
-    return RemoveLocationPhotoAnswer(preview=None, removed=removed)
+    return RemoveLocationPhotoAnswer(
+        preview=None, removed=location_change(removed, removed.history_entry_id)
+    )

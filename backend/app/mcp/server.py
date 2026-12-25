@@ -6,6 +6,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.routing import Route
 
 from app.mcp.access import RequireMcpCredential
+from app.mcp.adding_tools import add_adding_tools
 from app.mcp.attachment_tools import add_attachment_tools
 from app.mcp.backup_tools import add_backup_tools
 from app.mcp.bulk_tools import add_bulk_tools
@@ -27,7 +28,9 @@ INSTRUCTIONS = """Binsight is the owner's home inventory: locations nested in a 
 site, its rooms, the furniture, shelves, bins, drawers and boxes in them) and the items
 kept in them. Use it to answer whether the owner has something and where it is, starting
 with search_home, and to record what they add or change. Items can carry a category, tags
-and details such as brand, serial number and warranty date, all set with update_item. An
+and details such as brand, serial number and warranty date, all set with update_item, or
+update_items for several. Lists and searches give short rows, in which a field left out is
+empty; get_item gives everything about one item or many. An
 item has a status: in place, out (it has left its place and is coming back: in use, on a
 trip or lent), missing, or sold, given away or thrown away, which is the archive.
 When the owner says they are taking, packing or lending something, or that things are back,
@@ -47,8 +50,9 @@ A list of
 things, with their details and photos, can be brought in at once with import_items, which
 asks first. Locations are renamed
 with update_location, and deleting or merging one asks first: see delete_location and
-merge_location. Many items can be moved, tagged, recategorized or deleted at once, after
-asking: see move_items. Retiring items to the archive asks first too.
+merge_location. Many items can be changed, tagged or recategorized at once without asking,
+since one undo reverses it, and moved or deleted at once after asking: see move_items.
+Retiring items to the archive asks first too.
 An item is copied with duplicate_item, and one recorded twice is merged into the other,
 after asking, with merge_item.
 Binsight backs itself up daily: see list_backups."""
@@ -62,6 +66,7 @@ def add_mcp_server(app: FastAPI) -> MCPServer:
     add_location_tools(server, app)
     add_location_housekeeping_tools(server, app)
     add_item_tools(server, app)
+    add_adding_tools(server, app)
     add_label_tools(server, app)
     add_history_tools(server, app)
     add_attachment_tools(server, app)

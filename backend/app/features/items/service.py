@@ -29,6 +29,7 @@ from app.features.items.bulk import preview_delete_items as preview_delete_items
 from app.features.items.bulk import preview_move_items as preview_move_items
 from app.features.items.bulk import preview_tag_items as preview_tag_items
 from app.features.items.bulk import tag_items as tag_items
+from app.features.items.bulk import update_items as update_items
 from app.features.items.details import apply_changes
 from app.features.items.duplicates import duplicate_item as duplicate_item
 from app.features.items.duplicates import merge_item as merge_item

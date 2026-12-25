@@ -12,6 +12,7 @@ from app.features.items.bulk_schemas import (
     ItemsDelete,
     ItemsMove,
     ItemsTag,
+    ItemsUpdate,
 )
 from app.features.items.categories import category_name
 from app.features.items.details import apply_changes
@@ -123,6 +124,17 @@ def change_items_category(
         (item, apply_changes(session, item, category, now)[1])
         for item in _recategorizing(session, categorizing)
     ]
+    return recorded(session, "item.updated", changes, actor, now)
+
+
+def update_items(
+    session: Session, updating: ItemsUpdate, actor: Actor, now: datetime
+) -> ItemsChanged:
+    """Change many items, each in its own way, as one change to undo."""
+    changes = []
+    for update in updating.items:
+        item = live_item(session, update.item_id)
+        changes.append((item, apply_changes(session, item, update.changes, now)[1]))
     return recorded(session, "item.updated", changes, actor, now)
 
 

@@ -12,6 +12,7 @@ from app.features.items.bulk_schemas import (
     ItemsMove,
     ItemsStatus,
     ItemsTag,
+    ItemsUpdate,
 )
 
 # Changing many items at once: /items/bulk/move would also read as moving an item called "bulk",
@@ -34,6 +35,11 @@ def change_items_category(
     body: ItemsCategory, session: WriteSession, actor: AppActor
 ) -> ItemsChanged:
     return service.change_items_category(session, body, actor, clock.now())
+
+
+@router.post("/update", operation_id="update_items", responses=refusals(404, 409, 422))
+def update_items(body: ItemsUpdate, session: WriteSession, actor: AppActor) -> ItemsChanged:
+    return service.update_items(session, body, actor, clock.now())
 
 
 @router.post("/status", operation_id="change_items_status", responses=refusals(404, 409, 422))

@@ -13,7 +13,7 @@ def test_deleting_a_location_by_code_previews_then_deletes_with_the_token(
 ) -> None:
     asked = claude.call("delete_location", location_id=home.cables, move_contents_to=home.tools)
     preview = asked["preview"]
-    assert (preview["location"]["name"], preview["destination"]["name"]) == ("Cables", "Tools")
+    assert (preview["location"]["id"], preview["destination"]["id"]) == (home.cables, home.tools)
     assert (preview["items_moving"], preview["locations_moving"]) == (2, 0)
     assert _deleted_at(signed_in, home.cables) is None
     other = claude.refusal(
@@ -54,7 +54,7 @@ def test_merging_previews_then_merges_and_restoring_needs_no_token(
     )
     assert merged["merged"]["id"] == home.cables
     restored = claude.call("restore_location", location_id=home.tools)
-    assert (restored["id"], restored["deleted_at"]) == (home.tools, None)
+    assert (restored["id"], "deleted_at" in restored) == (home.tools, False)
 
 
 def test_renaming_clearing_a_summary_and_reordering(
@@ -66,7 +66,8 @@ def test_renaming_clearing_a_summary_and_reordering(
     renamed = claude.call(
         "update_location", location_id=home.cables, changes={"name": "Wires", "summary": None}
     )
-    assert (renamed["name"], renamed["summary"]) == ("Wires", None)
+    assert renamed["path"] == "Home > Garage > Shelf 2 > Wires"
+    assert "summary" not in renamed
     claude.call("reorder_location", location_id=home.tools, position=0)
     shelf = [
         row["name"]
@@ -80,6 +81,7 @@ def test_changing_a_bin_s_type_and_icon(claude: Claude, home: AcceptanceHome) ->
     changed = claude.call(
         "update_location", location_id=home.cables, changes={"type": "drawer", "icon": "plug"}
     )
-    assert (changed["id"], changed["type"], changed["icon"]) == (home.cables, "drawer", "plug")
+    assert (changed["id"], changed["type"]) == (home.cables, "drawer")
+    assert claude.call("get_location", location_id=home.cables)["icon"] == "plug"
     refused = claude.refusal("update_location", location_id=home.home, changes={"type": "box"})
     assert refused["code"] == "site_type"

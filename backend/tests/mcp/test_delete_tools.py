@@ -18,12 +18,7 @@ def test_asking_to_delete_previews_and_deletes_nothing(
 ) -> None:
     asked = claude.call("delete_item", item_id=home.hdmi_cable)
     assert asked["preview"]["item"]["name"] == "HDMI cable"
-    assert [step["name"] for step in asked["preview"]["item"]["path"]] == [
-        "Home",
-        "Garage",
-        "Shelf 2",
-        "Cables",
-    ]
+    assert asked["preview"]["item"]["path"] == "Home > Garage > Shelf 2 > Cables"
     assert asked["preview"]["confirmation_token"]
     assert asked["deleted"] is None
     assert _cables_names(signed_in, home) == ["HDMI cable", "USB-C charger"]
@@ -69,14 +64,15 @@ def test_a_token_expires_after_ten_minutes(
     assert expired["code"] == "confirmation_expired"
 
 
-def test_restoring_brings_the_item_back_as_the_api_shows_it(
+def test_restoring_brings_the_item_back(
     claude: Claude, signed_in: TestClient, home: AcceptanceHome
 ) -> None:
     token = claude.call("delete_item", item_id=home.usb_c_charger)["preview"]["confirmation_token"]
     claude.call("delete_item", item_id=home.usb_c_charger, confirmation_token=token)
     restored = claude.call("restore_item", item_id=home.usb_c_charger)
     through_api = signed_in.get(f"/api/items/{home.usb_c_charger}").json()
-    assert {**through_api, "history_entry_id": restored["history_entry_id"]} == restored
+    assert through_api["deleted_at"] is None
+    assert (restored["id"], "deleted_at" in restored) == (home.usb_c_charger, False)
     assert claude.refusal("restore_item", item_id=home.usb_c_charger)["code"] == "not_deleted"
 
 

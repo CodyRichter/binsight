@@ -45,6 +45,7 @@ EDITOR = {
     "tag_items",
     "undo_history_entry",
     "update_item",
+    "update_items",
     "update_location",
 }
 ADMIN = {

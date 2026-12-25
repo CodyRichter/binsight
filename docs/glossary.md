@@ -58,7 +58,7 @@ before naming it in code.
 | **Price**         | What one of an item costs new: what was paid, or what it sells for. Not what a used one is worth. |
 | **Own item**      | The item a location is itself, such as a desk, a cabinet or a toolbox, for its price, receipts and serial number. It lives in that location but is not among its contents. "Track as an item" makes one. |
 | **Selection**     | The items ticked in one list, for a bulk edit.             |
-| **Bulk edit**     | Moving, tagging, recategorizing or changing the status of a selection in one change. |
+| **Bulk edit**     | Moving, tagging, recategorizing or changing the status of a selection in one change. Claude can also update many items, each in its own way. |
 | **Attachment**    | A photo, file or web link stored against an item or location. |
 | **Photo**         | An attachment that is an image shown as the item's or location's picture. |
 | **File**          | An attachment that is a PDF or image kept as it was sent, such as a receipt or a manual. |
@@ -76,7 +76,7 @@ before naming it in code.
 | **Restore**       | Bringing a deleted item or location back into view, where it was. A restored location comes back empty. |
 | **Merge**         | Folding one location into another: its items, the locations inside it and, if the other has none, its label move across, then it is deleted. Folding one item into another, when it was recorded twice: its quantity is added, its tags joined, its details fill only what the other lacks, its attachments move across, then it is deleted. |
 | **Reorder**       | Changing where a location comes among the locations beside it. |
-| **Preview**       | What an MCP tool returns in place of acting, when the action deletes, merges, retires or changes many records. |
+| **Preview**       | What an MCP tool returns in place of acting, when the action deletes, merges, retires, imports or moves many. |
 | **Confirmation**  | The single-use token returned with a preview, sent back to make the action happen. |
 
 ## Finding

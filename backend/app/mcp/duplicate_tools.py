@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.database import open_write_session
 from app.features.items import service
-from app.features.items.schemas import ItemCreated, ItemMerge, ItemMerged, MergePreview
+from app.features.items.schemas import ItemMerge
 from app.mcp import confirmation
 from app.mcp.actions import run_action
+from app.mcp.answers import ItemChange, ItemRow, item_change, item_row
 from app.models import MCP_ACTOR
 
 DUPLICATE_ITEM = """Add a copy of an item beside it, to record a similar thing quickly.
@@ -43,7 +44,9 @@ Refusals: same_item, item_not_found, item_deleted, confirmation_invalid and
 confirmation_expired."""
 
 
-class MergePreviewWithToken(MergePreview):
+class MergePreview(BaseModel):
+    item: ItemRow
+    into: ItemRow
     confirmation_token: str
     expires_at: datetime
 
@@ -51,8 +54,13 @@ class MergePreviewWithToken(MergePreview):
 class MergeItemAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or the item merged into."""
 
-    preview: MergePreviewWithToken | None
-    merged: ItemMerged | None
+    preview: MergePreview | None
+    merged: ItemChange | None
+
+
+def _duplicated(session: Session, item_id: str) -> ItemChange:
+    copy = service.duplicate_item(session, item_id, MCP_ACTOR, clock.now())
+    return item_change(copy, copy.history_entry_id)
 
 
 def _merge(session: Session, item_id: str, into: str, token: str | None) -> MergeItemAnswer:
@@ -61,25 +69,28 @@ def _merge(session: Session, item_id: str, into: str, token: str | None) -> Merg
     if token is None:
         found = service.preview_merge_item(session, item_id, merge)
         issued = confirmation.issue(session, "merge_item", inputs, clock.now())
-        preview = MergePreviewWithToken(
-            **found.model_dump(), confirmation_token=issued.token, expires_at=issued.expires_at
+        preview = MergePreview(
+            item=item_row(found.item),
+            into=item_row(found.into),
+            confirmation_token=issued.token,
+            expires_at=issued.expires_at,
         )
         return MergeItemAnswer(preview=preview, merged=None)
     now = clock.now()
     confirmation.redeem(session, "merge_item", inputs, token, now)
     merged = service.merge_item(session, item_id, merge, MCP_ACTOR, now)
-    return MergeItemAnswer(preview=None, merged=merged)
+    return MergeItemAnswer(preview=None, merged=item_change(merged, merged.history_entry_id))
 
 
 def add_duplicate_tools(server: MCPServer, app: FastAPI) -> None:
     """Give Claude the tools for copying an item and for merging one recorded twice."""
 
     @server.tool(description=DUPLICATE_ITEM)
-    async def duplicate_item(item_id: str) -> Annotated[CallToolResult, ItemCreated]:
+    async def duplicate_item(item_id: str) -> Annotated[CallToolResult, ItemChange]:
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.duplicate_item(session, item_id, MCP_ACTOR, clock.now()),
+            lambda session: _duplicated(session, item_id),
         )
 
     @server.tool(description=MERGE_ITEM)
