@@ -4,7 +4,7 @@ import { openAtPhoneWidth } from "./owner";
 
 async function imported(request: APIRequestContext, site: string, csv: string): Promise<string> {
   const response = await request.post("/api/import", {
-    multipart: { csv: { name: "items.csv", mimeType: "text/csv", buffer: Buffer.from(csv) } },
+    multipart: { file: { name: "items.csv", mimeType: "text/csv", buffer: Buffer.from(csv) } },
   });
   expect(response.ok()).toBe(true);
   const tree = (await (await request.get("/api/locations")).json()) as {
