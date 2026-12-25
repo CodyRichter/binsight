@@ -148,3 +148,20 @@ test("Add in the bottom bar adds to the inbox, or to a location picked in Add to
   await expect(itemRows(page).filter({ hasText: inboxName })).toBeVisible();
   await expect(itemRows(page).filter({ hasText: binName })).toHaveCount(0);
 });
+
+test("choosing where to add starts at the page's location, marked with its branch open", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  await openAtPhoneWidth(page, `/locations/${ids.bin}`);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Add" }).click();
+  const sheet = page.getByRole("dialog", { name: "Add" });
+  await sheet.getByRole("button", { name: /change destination$/ }).click();
+  const current = sheet.getByRole("button", { name: names.bin });
+  await expect(current).toHaveAttribute("aria-current", "true");
+  await expect(current).toBeInViewport();
+  await sheet.getByRole("button", { name: names.room, exact: true }).click();
+  await expect(
+    sheet.getByRole("button", { name: `Add to ${ids.room}, change destination` }),
+  ).toBeVisible();
+});

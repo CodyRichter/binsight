@@ -47,7 +47,9 @@ owner's data and the controls to change it, and almost nothing else.
   when there is something to undo or a refusal to report. The one
   exception is a label printer: the label comes out of a printer that is
   usually somewhere else, so a toast confirms it.
-- No welcome text, tours, tips, or tooltips that carry information.
+- No welcome text, tours or tips. A hover label (`HoverLabel`) only names an
+  icon that stands alone, or says what a bare number counts. It never holds
+  anything that can't be found without it.
 - A fact is said once per screen. A row does not repeat what the page title
   or section header already says.
 - State numbers bare: "6 items", not "Total items: 6".

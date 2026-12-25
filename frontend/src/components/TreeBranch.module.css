@@ -1,0 +1,32 @@
+.branch {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.branch[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.branch[data-animated] {
+  transition:
+    grid-template-rows 150ms ease-out,
+    opacity 150ms ease-out,
+    visibility 150ms;
+}
+
+.inside {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* A row being dragged is drawn past the edges of the branch it is in. */
+.branch[data-open]:not([data-animated]) > .inside {
+  overflow: visible;
+}

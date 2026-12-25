@@ -11,6 +11,11 @@ async function heightWithoutHairline(row: Locator) {
   return (await box(row)).height - hairline;
 }
 
+async function widthOf(locator: Locator) {
+  const { left, right } = await box(locator);
+  return right - left;
+}
+
 const gutter = 16;
 
 test("an item row with a path is row-min", async ({ page }) => {
@@ -121,60 +126,59 @@ test("hovering an item row fills the row, and hovering its Take fills only Take"
   expect((await box(row)).right - (await box(take)).right).toBe(12);
 });
 
-test("a tree row's fold area and the rest of the row each fill on their own", async ({ page }) => {
-  const { names } = await siteRoomBin(page.request);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-  const tree = page.getByRole("complementary", { name: "Locations" });
-  const link = tree.getByRole("link", { name: names.room });
-  const row = tree
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("link", { name: names.room }) });
-  const toggle = row.getByRole("button", { name: `Expand ${names.room}` });
-  await row.scrollIntoViewIfNeeded();
-  const fill = (locator: Locator, pseudo: string | null = null) =>
-    locator.evaluate((element, part) => getComputedStyle(element, part).backgroundColor, pseudo);
-  const clear = await fill(toggle);
-  await toggle.hover();
-  await expect.poll(() => fill(toggle)).not.toBe(clear);
-  expect(await fill(link, "::after")).toBe(clear);
-  await link.hover();
-  await expect.poll(() => fill(link, "::after")).not.toBe(clear);
-  await expect.poll(() => fill(toggle)).toBe(clear);
-  expect((await box(toggle)).left).toBe((await box(row)).left);
-  expect((await box(toggle)).height).toBe(await heightWithoutHairline(row));
-});
-
-test("a tree item row fills from its left edge on hover, and the lit row stays one fill", async ({
+test("a tree row fills whole at every depth, wherever it is pointed at, and quieter than the lit one", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
-  const item = uniqueName("Drill");
-  const itemId = await addItem(page.request, item, ids.bin);
+  await addItem(page.request, uniqueName("Drill"), ids.bin);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/locations/${ids.bin}`);
+  const tree = page.getByRole("complementary", { name: "Locations" });
+  const rowOf = (name: string) =>
+    tree.locator("[data-tree]").filter({ has: page.getByRole("link", { name }) });
+  const fill = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(tree.getByRole("link", { name: names.bin })).toHaveAttribute("aria-current", "page");
+  const lit = await fill(rowOf(names.bin));
+  const clear = await fill(rowOf(names.room));
+  const widths = new Set<number>();
+  for (const name of [names.site, names.room]) {
+    const [row, toggle] = [rowOf(name), rowOf(name).getByRole("button")];
+    await toggle.hover();
+    await settled(page);
+    const pointedAt = await fill(row);
+    expect(pointedAt).not.toBe(clear);
+    expect(pointedAt).not.toBe(lit);
+    expect(await fill(toggle)).toBe(clear);
+    await tree.getByRole("link", { name }).hover();
+    await settled(page);
+    expect(await fill(row)).toBe(pointedAt);
+    widths.add(await widthOf(toggle));
+  }
+  await rowOf(names.bin).hover();
+  await settled(page);
+  expect(await fill(rowOf(names.bin))).toBe(lit);
+  widths.add(await widthOf(rowOf(names.bin).getByRole("button")));
+  expect([...widths]).toEqual([28]);
+});
+
+test("pointing at a count in the pane says what it counts, and leaves it where it is", async ({
+  page,
+}) => {
+  const { names, ids } = await siteRoomBin(page.request);
+  await addItem(page.request, "HDMI cable", ids.bin);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const tree = page.getByRole("complementary", { name: "Locations" });
-  for (const name of [names.room, names.bin]) {
-    await tree.getByRole("button", { name: `Expand ${name}` }).click();
-  }
-  const link = tree.getByRole("link", { name: item });
-  const row = tree.getByRole("listitem").filter({ has: page.getByRole("link", { name: item }) });
-  const fill = () =>
-    link.evaluate((element) => getComputedStyle(element, "::after").backgroundColor);
-  const clear = await fill();
-  await row.scrollIntoViewIfNeeded();
-  const rowBox = await box(row);
-  await page.mouse.move(rowBox.left + 4, rowBox.top + rowBox.height / 2);
-  await expect.poll(fill).not.toBe(clear);
-  expect(await link.evaluate((element) => getComputedStyle(element, "::after").left)).toBe("0px");
-  await page.mouse.click(rowBox.left + 4, rowBox.top + rowBox.height / 2);
-  await expect(page).toHaveURL(new RegExp(`/items/${itemId}$`));
-  const lit = tree.getByRole("link", { name: item });
-  await expect(lit).toHaveAttribute("aria-current", "page");
-  await lit.hover();
-  expect(
-    await lit.evaluate((element) => getComputedStyle(element, "::after").backgroundColor),
-  ).toBe(clear);
+  const row = tree
+    .locator("[data-tree]")
+    .filter({ has: page.getByRole("link", { name: names.room }) });
+  const count = row.getByText("1", { exact: true });
+  await count.scrollIntoViewIfNeeded();
+  const before = await box(count);
+  await count.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("1 item");
+  expect(await box(count)).toEqual(before);
 });
 
 test("a refusal's toast stays compact at phone width", async ({ page }) => {

@@ -84,14 +84,18 @@
 
 /* After the content in the page, so Tab reaches the page first; drawn at its left. */
 .pane {
-  --bs-row-fill: var(--bs-hover);
+  --bs-row-fill: var(--bs-ground-hover);
+  --bs-row-current: var(--bs-lit);
   position: fixed;
   top: 0;
   bottom: var(--app-shell-footer-offset, 0rem);
   left: var(--app-shell-navbar-offset, 0rem);
   width: var(--bs-pane-width);
-  padding: var(--bs-space-md) var(--bs-space-md) var(--bs-space-xl) var(--bs-space-xs);
+  padding: 0 var(--bs-space-sm) var(--bs-space-xl);
+  border: solid var(--bs-ground-line);
+  border-width: 0 1px;
   overflow-y: auto;
+  scroll-padding-top: var(--bs-bar-height);
   overscroll-behavior: contain;
   background: var(--bs-ground);
 }

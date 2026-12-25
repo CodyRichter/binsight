@@ -13,8 +13,10 @@ theme in the same change, before it is used.
 | `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the location pane and the bottom bar, and behind what is inside a location. |
 | `surface`        | `#ffffff` | `#1b1e21` | The page, and what floats over it: sheets, dialogs, menus, popovers. The chosen segment. |
 | `fill`           | `#eceff1` | `#2a2f34` | A button at rest, a tile or thumbnail with no photo, and the hover and pressed fill of a row, a quiet button or a value. |
-| `hover`          | `#dfe4e7` | `#363c42` | Hover and pressed fill of what is already filled, and of anything on `ground`. |
-| `lit`            | `#ffffff` | `#2a2f34` | The current row of the location pane. |
+| `hover`          | `#dfe4e7` | `#363c42` | Hover and pressed fill of what is already filled. |
+| `ground-hover`   | `#e3e7ea` | `#1f2327` | Hover and pressed fill of a row or an entry in the navigation and the location pane. Always quieter than `lit`. |
+| `ground-line`    | `#d3d8dc` | `#30353a` | The line at each side of the location pane. |
+| `lit`            | `#ffffff` | `#30363c` | The current row of the location pane. |
 | `ink`            | `#14171a` | `#eef0f1` | Primary text and icons. |
 | `muted`          | `#55606a` | `#a3acb4` | Secondary text: paths, counts, codes, placeholders. |
 | `hairline`       | `#dde1e4` | `#30353a` | Between rows in a sheet, above another site, and around what floats. Carries no meaning. |
@@ -123,7 +125,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 - **Mouse density.** From 62em, when the main pointer is a mouse (`hover:
   hover` and `pointer: fine`), `touch-min` is `touch-min-mouse`, and
   everything sized from it follows: buttons, fields, rows, thumbnails. A
-  location row's drag handle and add button show only while the row is
+  location row's add button shows only while the row is
   hovered or holds focus; an item row's Move always shows. Touch screens, and every
   width under 62em, keep `touch-min`. Print pages always use 48px.
   ([decision 0023](../decisions/0023-desktop-panes-and-mouse-density.md))
@@ -158,7 +160,7 @@ them: a page arranges components and sets no spacing of its own.
   rows, 18px in a slim button, 16px beside `text-small`.
 - An icon repeats a word that is also on screen. The exceptions, which may
   stand alone with an `aria-label`: Back, Search, Scan, Add, Close, More,
-  Camera, Take and Put back (on an item row or tile), a
+  Camera, Take and Put back (on an item row or tile), Reorder and its Done, a
   stepper's plus and minus, Collapse and Expand navigation, and the
   entries of the collapsed side navigation, each named by its title.
 - Icons are `ink`, `muted`, or the color of the status they sit in.
@@ -169,7 +171,9 @@ them: a page arranges components and sets no spacing of its own.
   show, at the same size and color. The chosen icon is any Tabler outline
   icon ([decision 0019](../decisions/0019-location-icons-from-tabler.md)).
 - Nothing moves for decoration. State changes fade in 120ms; sheets and
-  toasts slide 200ms in, 150ms out, and not at all with reduced motion set.
+  toasts slide 200ms in, 150ms out. A tree's branch opens and closes in 150ms
+  when its chevron is pressed, once what is in it has been read, and at once
+  when the page opens it. Nothing moves with reduced motion set.
 
 ## States
 
@@ -177,8 +181,8 @@ Hover is a fill, `fill` on the page and `hover` on what is already filled,
 shown only where the pointer can hover; on a touch screen the same fill
 shows while a finger is down, and nothing stays lit after a tap. A fill
 covers exactly what a tap there does: over a control inside a row only that
-control fills, never the row as well, and two parts of one row that do
-different things each fill on their own. A tile brightens its photo and
+control fills, never the row as well. A tree row is the exception: it fills
+whole wherever it is pointed at, and its chevron turns `ink`. A tile brightens its photo and
 underlines its name instead. Keyboard focus is the `focus` ring. Chosen or
 ticked is `inverse`. Disabled (rare) is `fill` with `muted` text. Error is a
 `danger` border and one sentence. Loading keeps showing what was there:

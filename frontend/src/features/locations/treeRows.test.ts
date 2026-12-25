@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Item } from "@/features/items";
 import { sampleLocation } from "@/lib/testing/sampleLocation";
-import { treeRows, type TreeRow } from "./treeRows";
+import { canBeReordered, treeRows, type TreeRow } from "./treeRows";
 import type { Location } from "./useLocations";
 
 function location(id: string, parentId: string | null): Location {
@@ -83,4 +83,17 @@ test("listing items, an open location shows its items after the locations inside
     ["location", "cabin", 0],
     ["item", "Kettle", 1],
   ]);
+});
+
+test("a location with items of its own says when they have not been read yet", () => {
+  const stocked = [{ ...location("home", null), direct_item_count: 1 }];
+  const read = (itemsIn: Map<string, Item[]>) =>
+    treeRows(stocked, new Set(["home"]), itemsIn)[0].itemsRead;
+  expect(read(new Map())).toBe(false);
+  expect(read(new Map([["home", []]]))).toBe(true);
+});
+
+test("locations can be put in order once two are side by side", () => {
+  expect(canBeReordered(home.slice(0, 3))).toBe(false);
+  expect(canBeReordered(home)).toBe(true);
 });

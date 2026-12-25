@@ -61,7 +61,7 @@ export function useLocationItems(locationId: string, everythingInside: boolean, 
   });
 }
 
-/** The items kept directly in each of these locations, once each has been read. */
+/** The items kept directly in each of these locations, once each has been read; none for one that was refused. */
 export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
   return useQueries({
     queries: locationIds.map((locationId) => ({
@@ -71,7 +71,7 @@ export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
     combine: (results) =>
       new Map(
         results.flatMap((result, index) =>
-          result.data ? [[locationIds[index], result.data] as const] : [],
+          result.isPending ? [] : [[locationIds[index], result.data ?? []] as const],
         ),
       ),
   });

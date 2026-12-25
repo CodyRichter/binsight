@@ -64,13 +64,13 @@
 }
 
 .sectionLink:active {
-  background: var(--bs-hover);
+  background: var(--bs-ground-hover);
   color: var(--bs-ink);
 }
 
 @media (hover: hover) {
   .sectionLink:hover {
-    background: var(--bs-hover);
+    background: var(--bs-ground-hover);
     color: var(--bs-ink);
   }
 }
@@ -115,13 +115,13 @@
 }
 
 .entry:active {
-  background: var(--bs-hover);
+  background: var(--bs-ground-hover);
   color: var(--bs-ink);
 }
 
 @media (hover: hover) {
   .entry:hover {
-    background: var(--bs-hover);
+    background: var(--bs-ground-hover);
     color: var(--bs-ink);
   }
 }

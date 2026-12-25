@@ -6,17 +6,12 @@
   gap: var(--bs-space-sm);
   min-height: var(--bs-touch-min);
   padding: 0 var(--bs-row-inset, var(--bs-space-lg));
-  border-bottom: 1px solid var(--bs-hairline);
-  list-style: none;
+  border-radius: var(--bs-radius-md);
+  transition: background-color 120ms ease-out;
 }
 
-/* The fold area runs from the row's edge to the type icon; its glyph lands where the indent puts it. */
 .row[data-tree] {
-  --fold: calc(
-    var(--bs-row-inset, var(--bs-space-lg)) + var(--depth) * var(--indent, var(--bs-space-xl)) +
-      (20px + var(--bs-touch-min)) / 2
-  );
-  padding-left: 0;
+  padding-left: calc(var(--depth) * var(--indent, var(--bs-space-xl)));
 }
 
 /* Taps on the icon, chip and count fall through to the link drawn under them. */
@@ -24,27 +19,32 @@
   pointer-events: none;
 }
 
+/* Drawn touch-min wide with its glyph where the indent puts it, so every depth has the same target. */
 .toggle,
 .toggleSpace {
   flex: none;
   align-self: stretch;
-  width: var(--fold);
+  width: var(--bs-touch-min);
+  margin-left: calc(var(--bs-row-inset, var(--bs-space-lg)) + (20px - var(--bs-touch-min)) / 2);
 }
 
 .toggle {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 calc((var(--bs-touch-min) - 20px) / 2) 0 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 0;
+  border-radius: var(--bs-radius-md);
   background: none;
   color: var(--bs-ink);
   cursor: pointer;
-  transition: background-color 120ms ease-out;
 }
 
-.toggle:active {
-  background: var(--bs-row-fill, var(--bs-fill));
+.toggle svg {
+  transition: transform 150ms ease-out;
+}
+
+.toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
 }
 
 .toggle:focus-visible {
@@ -59,18 +59,23 @@
   margin-right: calc((20px - var(--bs-touch-min)) / 2);
 }
 
-/* Touch-action lets a finger drag it. */
+/* Touch-action lets a finger drag it; anywhere else on the row a finger scrolls. */
 .row > .handle {
-  z-index: 1;
   display: grid;
   flex: none;
   place-items: center;
   align-self: stretch;
   width: var(--bs-space-xl);
+  margin-left: auto;
+  margin-right: -3px;
   color: var(--bs-muted);
-  cursor: grab;
   pointer-events: auto;
   touch-action: none;
+}
+
+.row[data-sortable] {
+  cursor: grab;
+  user-select: none;
 }
 
 /* Where a dragged row would land. */
@@ -82,12 +87,6 @@
   border-radius: 1px;
   background: var(--bs-ink);
   list-style: none;
-}
-
-/* Drawn above its neighbours while it moves between them. */
-.row[data-dragging] {
-  z-index: 2;
-  background: var(--bs-surface);
 }
 
 .type {
@@ -117,27 +116,17 @@
   overflow-wrap: anywhere;
 }
 
-/* Drawn under the row's contents, so its fill sits behind the icon, chip and count. */
+/* Drawn under the row's contents, so a tap anywhere but the chevron lands on the name. */
 .name::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 var(--fold, 0px);
-  transition: background-color 120ms ease-out;
+  inset: 0;
+  border-radius: var(--bs-radius-md);
 }
 
-/* With nothing to fold, the fold area opens the row too, so the fill covers what a tap there does. */
-.toggleSpace ~ .name::after {
-  left: 0;
-}
-
-.name:active::after {
-  background: var(--bs-row-fill, var(--bs-fill));
-}
-
-/* The lit row is the page already showing, so hovering it keeps one even fill. */
-.row[data-current] .name:is(:hover, :active)::after {
-  background: none;
+.row[data-reordering] .name {
+  cursor: inherit;
 }
 
 .name:focus-visible {
@@ -156,6 +145,7 @@
   line-height: var(--bs-text-small-line-height);
   font-weight: var(--bs-text-small-weight);
   font-variant-numeric: tabular-nums;
+  text-decoration: none;
   white-space: nowrap;
 }
 
@@ -165,47 +155,33 @@
   font-weight: var(--bs-text-title-weight);
 }
 
-.row[data-current] {
-  background: var(--bs-lit);
-}
-
 .row[data-current] .name {
   font-weight: var(--bs-text-body-strong-weight);
 }
 
 /* The pane's rows are smaller and step less, so deep branches keep room for their names. */
 .row[data-compact] {
-  --fold: calc(var(--depth) * var(--bs-space-lg) + 28px);
+  --indent: var(--bs-space-lg);
   min-height: calc(var(--bs-touch-min) - var(--bs-space-xs));
   padding-right: var(--bs-space-sm);
-  border-bottom: 0;
-  border-radius: var(--bs-radius-md);
+}
+
+.row[data-compact] :is(.toggle, .toggleSpace) {
+  width: calc(var(--bs-touch-min) - var(--bs-space-md));
+  margin-left: 0;
 }
 
 .row[data-compact] .toggle {
-  padding-right: var(--bs-space-xs);
-  border-radius: var(--bs-radius-md) 0 0 var(--bs-radius-md);
   color: var(--bs-muted);
 }
 
 .row[data-compact] .name {
+  flex: 1;
   padding-block: calc(
     (var(--bs-touch-min) - var(--bs-space-xs) - var(--bs-text-tree-line-height)) / 2
   );
   font-size: var(--bs-text-tree-size);
   line-height: var(--bs-text-tree-line-height);
-}
-
-.row[data-compact] .name::after {
-  border-radius: 0 var(--bs-radius-md) var(--bs-radius-md) 0;
-}
-
-.row[data-compact] .toggleSpace ~ .name::after {
-  border-radius: var(--bs-radius-md);
-}
-
-.row[data-compact] .name {
-  flex: 1;
 }
 
 .row > .addInside {
@@ -221,30 +197,33 @@
   object-fit: cover;
 }
 
+.row:active {
+  background: var(--bs-row-fill, var(--bs-fill));
+}
+
 @media (hover: hover) {
-  .toggle:hover,
-  .name:hover::after {
+  .row:hover {
     background: var(--bs-row-fill, var(--bs-fill));
   }
+
+  .row .toggle:hover {
+    color: var(--bs-ink);
+  }
+}
+
+.row[data-current] {
+  background: var(--bs-row-current, var(--bs-fill));
+}
+
+/* Drawn above its neighbours while it moves between them. */
+.row[data-dragging] {
+  z-index: 2;
+  background: var(--bs-surface);
+  cursor: grabbing;
 }
 
 @media (width >= 62em) and (hover: hover) and (pointer: fine) {
   .row:not(:hover, :focus-within) .addInside {
     opacity: 0;
-  }
-
-  /* The handle takes the count's place, so names keep one width. */
-  .row > .handle {
-    position: absolute;
-    inset: 0 0 0 auto;
-    opacity: 0;
-  }
-
-  .row:is(:hover, [data-dragging]) > .handle {
-    opacity: 1;
-  }
-
-  .row[data-sortable]:is(:hover, [data-dragging]) .count {
-    visibility: hidden;
   }
 }

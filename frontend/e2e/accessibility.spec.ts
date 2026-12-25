@@ -116,6 +116,9 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expect(page.getByRole("region", { name: "Inside" })).toBeVisible();
         expect(await violations(page)).toEqual([]);
       }
+      await page.getByRole("button", { name: "Reorder" }).click();
+      await expect(page.getByRole("tooltip", { name: "Done" })).toBeVisible();
+      expect(await violations(page), "Reordering").toEqual([]);
     });
 
     test("the sign-in page meets WCAG 2.1 AA", async ({ browser }) => {

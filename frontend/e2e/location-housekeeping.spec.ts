@@ -100,39 +100,77 @@ test("a deleted bin's label says so and restores it", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Move", exact: true })).toBeVisible();
 });
 
-test("dragging a bin above another in the tree, or Alt with the arrows, keeps the new order", async ({
+test("while reordering, dragging a bin above another, or Alt with the arrows, keeps the new order", async ({
   page,
 }) => {
   const { shelf, fullName, otherName } = await shelfOfTwoBins(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`/locations/${shelf}`);
   const tree = page.getByRole("complementary", { name: "Locations" });
-  const shelfRow = tree.getByRole("listitem").filter({
+  const shelfRow = tree.locator("[data-tree]").filter({
     has: page.locator('[aria-current="page"]'),
   });
   await shelfRow.getByRole("button", { name: /^Expand/ }).click();
-  const names = tree.getByRole("link", { name: new RegExp(`^(${fullName}|${otherName})$`) });
+  const both = new RegExp(`^(${fullName}|${otherName})$`);
+  const names = tree.getByRole("button", { name: both });
+  await expect(tree.getByRole("link", { name: both })).toHaveText([fullName, otherName]);
+  await tree.getByRole("button", { name: "Reorder" }).click();
   await expect(names).toHaveText([fullName, otherName]);
-  const row = tree.getByRole("listitem").filter({ hasText: otherName });
+  const row = tree.locator("[data-tree]").filter({ hasText: otherName });
   await row.hover();
   const from = await row.boundingBox();
-  const to = await tree.getByRole("listitem").filter({ hasText: fullName }).boundingBox();
+  const to = await tree.locator("[data-tree]").filter({ hasText: fullName }).boundingBox();
   if (!from || !to) throw new Error("The bins are not on screen");
-  await page.mouse.move(from.x + from.width - 12, from.y + from.height / 2);
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(from.x + from.width - 12, to.y + to.height / 4, { steps: 6 });
+  await page.mouse.move(from.x + from.width / 2, to.y + to.height / 4, { steps: 6 });
   await page.mouse.up();
   await expect(page.getByRole("status").filter({ hasText: `Moved ${otherName}` })).toBeVisible();
   await expect(names).toHaveText([otherName, fullName]);
-  await tree.getByRole("link", { name: otherName }).focus();
+  await tree.getByRole("button", { name: otherName }).focus();
   await page.keyboard.press("Alt+ArrowDown");
   await expect(names).toHaveText([fullName, otherName]);
-  await expect(tree.getByRole("link", { name: otherName })).toBeFocused();
+  await expect(tree.getByRole("button", { name: otherName })).toBeFocused();
   const moved = page.waitForResponse((answer) => answer.url().endsWith("/reorder"));
   await page.keyboard.press("Alt+ArrowUp");
   await expect(names).toHaveText([otherName, fullName]);
   await moved;
   await page.reload();
   await shelfRow.getByRole("button", { name: /^Expand/ }).click();
-  await expect(names).toHaveText([otherName, fullName]);
+  await expect(tree.getByRole("link", { name: both })).toHaveText([otherName, fullName]);
+});
+
+test("an open location closes while it is dragged, and opens again where it lands", async ({
+  page,
+}) => {
+  const site = await addLocation(page.request, uniqueName("Home"), "site");
+  const names = ["First", "Second", "Third"].map(uniqueName);
+  const rooms: string[] = [];
+  for (const name of names) rooms.push(await addLocation(page.request, name, "room", site));
+  const inside = uniqueName("Shelf");
+  const shelf = await addLocation(page.request, inside, "shelf", rooms[0]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/locations/${shelf}`);
+  const tree = page.getByRole("complementary", { name: "Locations" });
+  await tree.getByRole("button", { name: "Reorder" }).click();
+  const row = (name: string) => tree.locator("[data-tree]").filter({ hasText: name });
+  await row(names[2]).scrollIntoViewIfNeeded();
+  await expect(row(inside)).toBeVisible();
+  const [from, last] = [await row(names[0]).boundingBox(), await row(names[2]).boundingBox()];
+  if (!from || !last) throw new Error("The rooms are not on screen");
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height, { steps: 4 });
+  await expect(row(inside)).toBeHidden();
+  // The closed branch gave up its row, so the last room now stands one row higher.
+  await page.mouse.move(from.x + from.width / 2, last.y - last.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(tree.getByRole("button", { name: /^(First|Second|Third)/ })).toHaveText([
+    names[1],
+    names[2],
+    names[0],
+  ]);
+  await expect(row(inside)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tree.getByRole("link", { name: inside })).toBeVisible();
 });

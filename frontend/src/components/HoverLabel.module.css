@@ -1,0 +1,9 @@
+.label {
+  padding: var(--bs-space-xs) var(--bs-space-sm);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-weight: var(--bs-text-small-weight);
+}

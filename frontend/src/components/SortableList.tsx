@@ -1,5 +1,6 @@
 import {
   DndContext,
+  MeasuringStrategy,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -19,11 +20,12 @@ import {
 } from "react";
 import classes from "./LocationRow.module.css";
 
-/** What a row needs to be put in order: its element, where it is drawn mid-drag, and its handle. */
+/** What a row needs to be put in order: its element, where it is drawn mid-drag, and what starts one. */
 export interface SortableRowParts {
-  rowRef: Ref<HTMLLIElement>;
+  rowRef: Ref<HTMLDivElement>;
   rowStyle: CSSProperties;
   dragging: boolean;
+  listeners: ReturnType<typeof useSortable>["listeners"];
   handle: ReactNode;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
@@ -66,12 +68,9 @@ function SortableRow({ id, onStep, children }: SortableRowProps) {
         rowRef: sortable.setNodeRef,
         rowStyle: { transform: CSS.Translate.toString(sortable.transform) },
         dragging: sortable.isDragging,
+        listeners: sortable.listeners,
         handle: (
-          <span
-            ref={sortable.setActivatorNodeRef}
-            className={classes.handle}
-            {...sortable.listeners}
-          >
+          <span className={classes.handle}>
             <IconGripVertical aria-hidden size={18} />
           </span>
         ),
@@ -92,10 +91,16 @@ interface SortableListProps<Row extends { id: string }> {
 
 const nothingMakesRoom = () => null;
 
-/** Rows put in order by dragging their handle, or with Alt and the arrows on a focused row. */
+// A press that stays put is a click, such as on a chevron.
+const dragStart = { activationConstraint: { distance: 4 } };
+
+// An open row closes as it is picked up, so the rows under it are somewhere else than they were.
+const measuring = { droppable: { strategy: MeasuringStrategy.Always } };
+
+/** Rows put in order by dragging them, or with Alt and the arrows on a focused row. */
 export function SortableList<Row extends { id: string }>(props: SortableListProps<Row>) {
   const { rows, onMove, children } = props;
-  const sensors = useSensors(useSensor(PointerSensor));
+  const sensors = useSensors(useSensor(PointerSensor, dragStart));
   const dropped = ({ active, over }: DragEndEvent) => {
     const moving = rows.find((row) => row.id === active.id);
     if (moving && over && active.id !== over.id) {
@@ -109,6 +114,7 @@ export function SortableList<Row extends { id: string }>(props: SortableListProp
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
+      measuring={measuring}
       onDragEnd={dropped}
       // Its live region would otherwise sit inside the list, where only rows may.
       accessibility={{ container: document.body }}
