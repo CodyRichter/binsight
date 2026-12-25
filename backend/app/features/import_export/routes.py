@@ -36,12 +36,18 @@ def export_everything(session: ReadSession, settings: AppSettings) -> FileRespon
 
 @everything_router.post("/import", operation_id="import_items", responses=refusals(404, 422))
 def import_items(
-    request: Request, csv: Annotated[UploadFile, File()], actor: AppActor
+    request: Request,
+    file: Annotated[UploadFile, File()],
+    settings: AppSettings,
+    actor: AppActor,
 ) -> ImportDone:
-    raw = csv.file.read(service.MAX_CSV_BYTES + 1)
-    # The file is read before the write transaction starts, so the lock is held only briefly.
-    with open_write_session(request.app.state.engine) as session:
-        return service.import_items(session, raw, actor, clock.now())
+    read = service.read_import(file.file.read(service.MAX_IMPORT_BYTES + 1))
+    # The photos are stored before the write transaction starts, so the lock is held only briefly.
+    with (
+        service.stored_photos(settings, read) as photos,
+        open_write_session(request.app.state.engine) as session,
+    ):
+        return service.import_items(session, read.rows, photos, actor, clock.now())
 
 
 @insurance_router.get("/insurance-list", operation_id="get_insurance_list", responses=refusals(404))

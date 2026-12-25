@@ -31,7 +31,7 @@ names, with hyphens.
 - `auth`: accounts, roles, sign-in and MCP credentials
 - `backups`: the daily backup
 - `history`: what changed, undo, and restoring deleted things
-- `import_export`: CSV import, full export, insurance list, contents sheets
+- `import_export`: CSV and zip import, full export, insurance list, contents sheets
 - `items`: adding, editing, taking, putting back, bulk edits and the inbox
 - `labels`: label images and printing
 - `locations`: the tree of places and their codes

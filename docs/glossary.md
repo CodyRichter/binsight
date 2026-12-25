@@ -55,6 +55,7 @@ before naming it in code.
 | **Category**      | The one kind of thing an item is, e.g. cable, tool.        |
 | **Tag**           | A keyword on an item. An item can have many.               |
 | **Detail**        | One of an item's optional facts: notes, brand, model, serial number, purchase date, price, order link or warranty end. |
+| **Price**         | What one of an item costs new: what was paid, or what it sells for. Not what a used one is worth. |
 | **Own item**      | The item a location is itself, such as a desk, a cabinet or a toolbox, for its price, receipts and serial number. It lives in that location but is not among its contents. "Track as an item" makes one. |
 | **Selection**     | The items ticked in one list, for a bulk edit.             |
 | **Bulk edit**     | Moving, tagging, recategorizing or changing the status of a selection in one change. |
@@ -87,7 +88,7 @@ before naming it in code.
 | **Typo tolerance** | Search still matching a word typed with a letter wrong, missing, extra or swapped. |
 | **Filter**       | A condition a search keeps items to: location (and everything inside it), category, tag, status or warranty. |
 | **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
-| **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. |
+| **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. An import's preview also counts those sharing a brand and model. |
 | **Location pane** | The location tree shown beside the home page and a location's or item's page on a wide screen, with the current location lit. |
 | **Tile**         | A location or item shown by its photos, with its name under them. |
 
@@ -106,7 +107,7 @@ before naming it in code.
 | **Data directory** | The one folder holding the database, attachments and backups. |
 | **Backup**         | A copy of the database and every stored file, taken daily into the data directory; the newest 14 are kept. Restoring one is done on the server, not in the app. |
 | **Export**         | One zip of everything in the home: the data as JSON and CSV, with every photo and file. |
-| **Import**         | Adding items, and the locations they name, from a CSV file, as one change to undo. |
+| **Import**         | Adding items, and the locations they name, from a CSV file, or a zip of one with the items' photos, as one change to undo. |
 | **Insurance list** | A printable list of every item still owned, in the home or one location, with its photos, serial number, price and receipts, and their total. The requirements' "insurance export". |
 | **Contents sheet** | A printable page of what a location holds, grouped by the location inside it each thing is kept in. |
 

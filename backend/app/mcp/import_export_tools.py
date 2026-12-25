@@ -1,14 +1,13 @@
 import base64
 import hashlib
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Self
 
 import anyio
 from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from pydantic import BaseModel, model_validator
 
 from app.core import clock
 from app.core.database import open_read_session, open_write_session
@@ -16,7 +15,7 @@ from app.core.settings import Settings
 from app.features.import_export import service as import_export
 from app.features.import_export.schemas import ImportDone, ImportPreview
 from app.mcp import confirmation
-from app.mcp.actions import run_action
+from app.mcp.actions import answer_with, run_in_thread, uploaded
 from app.models import MCP_ACTOR
 
 EXPORT_EVERYTHING = """Export everything in the home as one zip file, for a backup or a move.
@@ -26,25 +25,34 @@ and history entry), items.csv and locations.csv, and every photo and file under
 attachments/. It can be large when there are many photos. Returns the zip as an embedded
 application/zip resource."""
 
-IMPORT_ITEMS = """Import items from CSV text, in two calls, making the locations it names.
+IMPORT_ITEMS = """Import items with their details and photos, in two calls.
 
-csv_text has a header row. Only the name column is required; the others are quantity,
+Use this to add many things at once, such as everything in a photo of a drawer. Give either
+csv_text, or upload_id for a file sent to an upload: see create_upload. That file is a CSV
+file, or a zip of at most 50 MB with items.csv at its top level and the photos beside it, so
+any number of items and photos takes one upload.
+
+The CSV has a header row. Only the name column is required; the others are quantity,
 location, category, tags (separated by ;), notes, brand, model, serial_number,
-purchase_date, price (such as 12.50), order_link, warranty_ends (dates as
-YYYY-MM-DD), status and out_with. location is a path such as "Garage > Shelf 3 > Bin 7":
-each step is matched by name under the one before, ignoring case, or by a location code such
-as K7Q-4MZ, and steps that don't exist are made (a new top level as a site, the rest as
-bins). An empty location puts the item in the inbox.
+purchase_date, price (what one costs new, such as 12.50), order_link, warranty_ends (dates
+as YYYY-MM-DD), status, out_with and photo. photo is the name of a JPEG, PNG or WebP in the
+zip, such as photos/07.jpg; rows may share one. location is a path such as
+"Garage > Shelf 3 > Bin 7": each step is matched by name under the one before, ignoring
+case, or by a location code such as K7Q-4MZ, and steps that don't exist are made (a new top
+level as a site, the rest as bins). An empty location puts the item in the inbox.
 
-Call it first with csv_text alone: nothing is added, and it returns {"preview":
-{"items_to_create", "locations_to_create", "first_item_names", "confirmation_token",
-"expires_at"}, "done": null}. Tell the owner what will be added and ask them. Only when
-they agree, call it again with the same csv_text and the confirmation_token.
+Call it first without a confirmation_token: nothing is added, and it returns {"preview":
+{"items_to_create", "photos_to_add", "locations_to_create", "first_item_names",
+"possible_duplicates", "confirmation_token", "expires_at"}, "done": null}.
+possible_duplicates gives, for the first 100 rows that have any, up to three items already in
+the home with the same name, or the same brand and model. Tell the owner what will be added
+and what they may already have, and ask them. Only when they agree, call it again with the
+same csv_text or upload_id and the confirmation_token, which works for ten minutes.
 
 The second call returns {"preview": null, "done": {"items_created", "locations_created",
-"history_entry_id"}}; undo_history_entry takes the whole import back. Either call refuses
-the whole file with import_rows_invalid, whose details.rows say which rows and columns are
-wrong; nothing is added until every row is right."""
+"history_entry_id"}}; undo_history_entry takes the whole import back, photos included.
+Either call refuses the whole file with import_rows_invalid, whose details.rows say which
+rows and columns are wrong; nothing is added until every row is right."""
 
 
 class ImportConfirmation(ImportPreview):
@@ -59,21 +67,50 @@ class ImportItemsAnswer(BaseModel):
     done: ImportDone | None
 
 
-def _import_in_two_calls(session: Session, raw: bytes, token: str | None) -> ImportItemsAnswer:
-    now = clock.now()
-    # The text can be long, so the token is tied to its hash rather than the text itself.
-    inputs = {"csv_sha256": hashlib.sha256(raw).hexdigest()}
-    if token is None:
-        preview = import_export.preview_import(session, raw)
-        issued = confirmation.issue(session, "import_items", inputs, now)
-        answer = ImportConfirmation(
-            **preview.model_dump(),
-            confirmation_token=issued.token,
-            expires_at=issued.expires_at,
-        )
-        return ImportItemsAnswer(preview=answer, done=None)
-    confirmation.redeem(session, "import_items", inputs, token, now)
-    done = import_export.import_items(session, raw, MCP_ACTOR, now)
+class ImportSource(BaseModel):
+    csv_text: str | None
+    upload_id: str | None
+
+    @model_validator(mode="after")
+    def _exactly_one(self) -> Self:
+        if (self.csv_text is None) == (self.upload_id is None):
+            raise ValueError("Give either csv_text or upload_id.")
+        return self
+
+
+def _sent(app: FastAPI, source: ImportSource) -> bytes:
+    if source.upload_id is not None:
+        return uploaded(app.state.engine, app.state.settings, source.upload_id)
+    return (source.csv_text or "").encode()
+
+
+def _inputs(raw: bytes) -> dict[str, str]:
+    # The file can be large, so the token is tied to its hash rather than the file itself.
+    return {"file_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def _preview(app: FastAPI, raw: bytes) -> ImportItemsAnswer:
+    file = import_export.read_import(raw)
+    with open_write_session(app.state.engine) as session:
+        preview = import_export.preview_import(session, file)
+        issued = confirmation.issue(session, "import_items", _inputs(raw), clock.now())
+    answer = ImportConfirmation(
+        **preview.model_dump(),
+        confirmation_token=issued.token,
+        expires_at=issued.expires_at,
+    )
+    return ImportItemsAnswer(preview=answer, done=None)
+
+
+def _import(app: FastAPI, raw: bytes, token: str) -> ImportItemsAnswer:
+    file = import_export.read_import(raw)
+    with (
+        import_export.stored_photos(app.state.settings, file) as photos,
+        open_write_session(app.state.engine) as session,
+    ):
+        now = clock.now()
+        confirmation.redeem(session, "import_items", _inputs(raw), token, now)
+        done = import_export.import_items(session, file.rows, photos, MCP_ACTOR, now)
     return ImportItemsAnswer(preview=None, done=done)
 
 
@@ -92,7 +129,7 @@ def _zip(app: FastAPI) -> CallToolResult:
 
 
 def add_import_export_tools(server: MCPServer, app: FastAPI) -> None:
-    """Give Claude the tools to export everything and import items from CSV."""
+    """Give Claude the tools to export everything and import items with their photos."""
 
     @server.tool(description=EXPORT_EVERYTHING)
     async def export_everything() -> CallToolResult:
@@ -100,11 +137,14 @@ def add_import_export_tools(server: MCPServer, app: FastAPI) -> None:
 
     @server.tool(description=IMPORT_ITEMS)
     async def import_items(
-        csv_text: str, confirmation_token: str | None = None
+        csv_text: str | None = None,
+        upload_id: str | None = None,
+        confirmation_token: str | None = None,
     ) -> Annotated[CallToolResult, ImportItemsAnswer]:
-        raw = csv_text.encode()
-        return await run_action(
-            app,
-            open_write_session,
-            lambda session: _import_in_two_calls(session, raw, confirmation_token),
-        )
+        def call() -> CallToolResult:
+            raw = _sent(app, ImportSource(csv_text=csv_text, upload_id=upload_id))
+            if confirmation_token is None:
+                return answer_with(_preview(app, raw))
+            return answer_with(_import(app, raw, confirmation_token))
+
+        return await run_in_thread(call)

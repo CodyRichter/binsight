@@ -25,7 +25,8 @@ from app.features.attachments.service import FileOnDisk, StoredFile
 type OpenSession = Callable[[Engine], AbstractContextManager[Session]]
 
 
-def _answer(result: BaseModel) -> CallToolResult:
+def answer_with(result: BaseModel) -> CallToolResult:
+    """A tool's answer: the result as text, and as structured content."""
     return CallToolResult(
         content=[TextContent(type="text", text=result.model_dump_json())],
         structured_content=result.model_dump(mode="json"),
@@ -47,30 +48,39 @@ def _image(mime_type: str) -> Callable[[bytes], CallToolResult]:
     return answer
 
 
+async def run_in_thread(call: Callable[[], CallToolResult]) -> CallToolResult:
+    """Run a tool's work in a worker thread, refusing as the API does."""
+
+    def run() -> CallToolResult:
+        try:
+            return call()
+        except ValidationError as error:
+            return _refusal(validation_failed(error))
+        except AppError as error:
+            return _refusal(error)
+
+    return await anyio.to_thread.run_sync(run)
+
+
 async def _run[T](
     app: FastAPI,
     open_session: OpenSession,
     action: Callable[[Session], T],
     answer: Callable[[T], CallToolResult],
 ) -> CallToolResult:
-    def run() -> CallToolResult:
-        try:
-            with open_session(app.state.engine) as session:
-                result = action(session)
-        except ValidationError as error:
-            return _refusal(validation_failed(error))
-        except AppError as error:
-            return _refusal(error)
+    def call() -> CallToolResult:
+        with open_session(app.state.engine) as session:
+            result = action(session)
         return answer(result)
 
-    return await anyio.to_thread.run_sync(run)
+    return await run_in_thread(call)
 
 
 async def run_action(
     app: FastAPI, open_session: OpenSession, action: Callable[[Session], BaseModel]
 ) -> CallToolResult:
     """Run one tool's service call in a worker thread, answering or refusing as the API does."""
-    return await _run(app, open_session, action, _answer)
+    return await _run(app, open_session, action, answer_with)
 
 
 async def run_data_directory_action(
@@ -78,7 +88,7 @@ async def run_data_directory_action(
 ) -> CallToolResult:
     """Run a service call on the data directory itself, with no session, in a worker thread."""
     settings: Settings = app.state.settings
-    return await anyio.to_thread.run_sync(lambda: _answer(action(settings)))
+    return await anyio.to_thread.run_sync(lambda: answer_with(action(settings)))
 
 
 async def run_image_action(
@@ -91,7 +101,8 @@ async def run_image_action(
 type Store = Callable[[Settings, bytes], AbstractContextManager[StoredFile]]
 
 
-def _uploaded(engine: Engine, settings: Settings, upload_id: str) -> bytes:
+def uploaded(engine: Engine, settings: Settings, upload_id: str) -> bytes:
+    """The bytes sent to an upload, read in a session of its own."""
     with open_read_session(engine) as session:
         return attachments.uploaded_content(session, settings, upload_id, clock.now())
 
@@ -104,12 +115,12 @@ async def _run_upload(
 
     @contextmanager
     def open_session(engine: Engine) -> Iterator[Session]:
-        content = _uploaded(engine, settings, upload_id)
+        content = uploaded(engine, settings, upload_id)
         with store(settings, content) as upload, open_write_session(engine) as session:
             stored.append(upload)
             yield session
 
-    return await _run(app, open_session, lambda session: action(session, stored[0]), _answer)
+    return await _run(app, open_session, lambda session: action(session, stored[0]), answer_with)
 
 
 async def run_photo_action(

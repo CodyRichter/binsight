@@ -10,7 +10,7 @@ import type { ImportProblem } from "./importProblems";
 import { ImportProblemsSheet } from "./ImportProblemsSheet";
 import { useImport } from "./useImport";
 
-/** The Settings section for the insurance list, and for an admin downloading everything and importing a CSV file. */
+/** The Settings section for the insurance list, and for an admin downloading everything and importing items from a CSV file or a zip. */
 export function DataSection() {
   const [problems, setProblems] = useState<ImportProblem[]>([]);
   const importFile = useImport(setProblems);
@@ -39,14 +39,14 @@ export function DataSection() {
             leftSection={<IconTableImport aria-hidden />}
             onClick={() => input.current?.click()}
           >
-            Import from CSV
+            Import items
           </Button>
           <input
             ref={input}
             hidden
             type="file"
-            accept=".csv,text/csv"
-            aria-label="CSV file"
+            accept=".csv,text/csv,.zip,application/zip"
+            aria-label="CSV file or zip"
             onChange={picked}
           />
         </AdminOnly>

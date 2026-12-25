@@ -30,7 +30,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035 |
 | 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028 and 0032 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
-| 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted |
+| 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted, amended by 0041 |
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
@@ -46,3 +46,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
 | 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
 | 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted |
+| 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |

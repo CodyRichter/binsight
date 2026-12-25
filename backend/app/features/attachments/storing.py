@@ -77,11 +77,21 @@ def _written(
         raise
 
 
+def _refuse_large_photo(raw: bytes) -> None:
+    if len(raw) > MAX_PHOTO_BYTES:
+        raise AppError(422, "photo_too_large", "That photo is larger than 20 MB.")
+
+
+def refuse_unusable_photo(raw: bytes) -> None:
+    """Refuse a photo that storing would refuse, without storing it."""
+    _refuse_large_photo(raw)
+    _opened_image(raw, _unsupported_photo())
+
+
 @contextmanager
 def saved_photo(settings: Settings, raw: bytes, filename: str | None) -> Iterator[StoredFile]:
     """Store a photo upright as JPEG; if the action using it then fails, delete it again."""
-    if len(raw) > MAX_PHOTO_BYTES:
-        raise AppError(422, "photo_too_large", "That photo is larger than 20 MB.")
+    _refuse_large_photo(raw)
     with _written(settings, _upright_jpeg(raw), IMAGE_TYPES["JPEG"], filename) as stored:
         yield stored
 

@@ -1143,10 +1143,10 @@ export interface components {
         /** Body_import_items */
         Body_import_items: {
             /**
-             * Csv
+             * File
              * Format: binary
              */
-            csv: string;
+            file: string;
         };
         /** Body_send_upload */
         Body_send_upload: {

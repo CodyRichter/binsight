@@ -23,6 +23,7 @@ from app.features.attachments.sizing import sized_paths, sized_photo
 from app.features.attachments.storing import MAX_FILE_BYTES as MAX_FILE_BYTES
 from app.features.attachments.storing import MAX_PHOTO_BYTES as MAX_PHOTO_BYTES
 from app.features.attachments.storing import copied_photo as copied_photo
+from app.features.attachments.storing import refuse_unusable_photo as refuse_unusable_photo
 from app.features.attachments.storing import saved_file as saved_file
 from app.features.attachments.storing import saved_photo as saved_photo
 from app.features.attachments.uploads import create_upload as create_upload

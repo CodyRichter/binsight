@@ -75,7 +75,7 @@ changes holds only what to change; anything left out stays as it is:
   list_tags for the ones in use. [] removes them all.
 - notes, brand, model, serial_number: text. order_link: an http(s) address.
 - purchase_date, warranty_ends: dates as YYYY-MM-DD.
-- price_cents: the price as a whole number of cents, so 24.99 is 2499.
+- price_cents: what one costs new, as a whole number of cents, so 24.99 is 2499.
 - own_item_of: a location's code, to say this item is that location itself (a desk, a
   toolbox); the item moves into it. null says it is no longer. See make_own_item.
 Every detail but name, quantity and tags is cleared by giving it as null. Search finds

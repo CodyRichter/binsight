@@ -24,7 +24,7 @@ test("a CSV file is imported into new locations and taken back with Undo", async
   const site = uniqueName("Storage unit");
   const csv = `name,quantity,location\nTent,1,${site} > Bin 1\nTarp,2,${site} > Bin 1\n`;
   await openAtPhoneWidth(page, "/settings");
-  await page.getByLabel("CSV file").setInputFiles({
+  await page.getByLabel("CSV file or zip").setInputFiles({
     name: "items.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(csv),
@@ -36,9 +36,24 @@ test("a CSV file is imported into new locations and taken back with Undo", async
   await expect.poll(() => locationNames(page.request)).not.toContain(site);
 });
 
+test("a zip brings each item's photo with it, and Undo takes both back", async ({ page }) => {
+  await openAtPhoneWidth(page, "/settings");
+  await page
+    .getByLabel("CSV file or zip")
+    .setInputFiles(new URL("./fixtures/items-with-photo.zip", import.meta.url).pathname);
+  const imported = page.getByRole("status").filter({ hasText: "Imported 1 item" });
+  await expect(imported).toBeVisible();
+  const found = await page.request.get("/api/search", { params: { query: "Headlamp" } });
+  const { results } = (await found.json()) as { results: { item: { photo_url: string } }[] };
+  const photo = await page.request.get(results[0].item.photo_url);
+  expect(photo.headers()["content-type"]).toBe("image/jpeg");
+  await imported.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => locationNames(page.request)).not.toContain("Camping box");
+});
+
 test("a file with a bad row says which row and imports nothing", async ({ page }) => {
   await openAtPhoneWidth(page, "/settings");
-  await page.getByLabel("CSV file").setInputFiles({
+  await page.getByLabel("CSV file or zip").setInputFiles({
     name: "items.csv",
     mimeType: "text/csv",
     buffer: Buffer.from("name,quantity\nTent,lots\n"),
