@@ -22,8 +22,13 @@ const importPatterns = [
 const importPaths = [
   {
     name: "@mantine/core",
-    importNames: ["Card", "Skeleton", "Stepper", "Accordion", "Tooltip", "Alert", "Blockquote"],
+    importNames: ["Card", "Skeleton", "Stepper", "Accordion", "Alert", "Blockquote"],
     message: `The design has no place for this component: ${design("mantine", "Building it with Mantine")}`,
+  },
+  {
+    name: "@mantine/core",
+    importNames: ["Tooltip"],
+    message: `Use HoverLabel: ${design("components", "Hover label")}`,
   },
   { name: "@mantine/carousel", message: design("mantine", "Building it with Mantine") },
   { name: "@mantine/spotlight", message: design("mantine", "Building it with Mantine") },

@@ -69,10 +69,12 @@ Someone who may not change the home has no Add; a visitor sees three: Home,
 Views and "Sign in". Pages below a destination keep it lit.
 
 **Location pane** (`LocationPane`). Every location as a tree, scrolling apart
-from the page. The page's location or item is lit and marked as the current
+from the page under its own header. A line at each side sets it apart from the
+navigation and the page. The page's location or item is lit and marked as the current
 page; its branch opens and its row scrolls into view, so what is beside it
-is one tap away. Branches opened stay open from page to page. No add button
-and no codes. Its edge can be dragged, or moved with the left and right
+is one tap away. Branches opened stay open from page to page. Up and Down move
+between rows; Right opens a branch, then steps into it, and Left closes it,
+then steps out to what holds it. No add button and no codes. Its edge can be dragged, or moved with the left and right
 arrows while it has focus; a double-click or Home puts it back, and each
 device remembers the width. It follows the content in tab order, since the
 page comes first.

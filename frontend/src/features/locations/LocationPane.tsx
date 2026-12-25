@@ -1,8 +1,11 @@
-import { useContext, useEffect, useRef } from "react";
+import { useWindowEvent } from "@mantine/hooks";
+import { useContext, useEffect, useState } from "react";
+import { PaneHeader } from "@/components/PaneHeader";
 import { useAccess } from "@/lib/api/useAccess";
 import { TreeBranchesContext } from "./treeBranchesContext";
 import { Tree } from "./Tree";
-import { ancestorIds, childrenOf } from "./treeRows";
+import { ancestorIds, canBeReordered, childrenOf } from "./treeRows";
+import { useCurrentRowInView } from "./useCurrentRowInView";
 import { useReorderLocation } from "./useLocationChanges";
 import { useLocationTree, type Location } from "./useLocations";
 import { useOpenBranches } from "./useOpenBranches";
@@ -12,20 +15,6 @@ function branchesFor(locations: Location[], current: string | null, onItem: bool
   if (current === null) return childrenOf(locations, null).map((site) => site.id);
   const above = ancestorIds(locations, current);
   return onItem ? [current, ...above] : above;
-}
-
-/** Brings the current location's row into view once per location, after its branch opens. */
-function useCurrentRowInView(current: string | null) {
-  const pane = useRef<HTMLDivElement>(null);
-  const shownFor = useRef<string | null>(null);
-  useEffect(() => {
-    if (shownFor.current === current) return;
-    const row = pane.current?.querySelector('[aria-current="page"]');
-    if (!row) return;
-    row.scrollIntoView({ block: "nearest" });
-    shownFor.current = current;
-  });
-  return pane;
 }
 
 interface LocationPaneProps {
@@ -40,6 +29,7 @@ export function LocationPane({ current, currentItem }: LocationPaneProps) {
   const tree = useLocationTree();
   const { canEdit } = useAccess();
   const reorder = useReorderLocation();
+  const [reordering, setReordering] = useState(false);
   const ownBranches = useOpenBranches();
   const branches = useContext(TreeBranchesContext) ?? ownBranches;
   const { openAll } = branches;
@@ -50,19 +40,34 @@ export function LocationPane({ current, currentItem }: LocationPaneProps) {
   }, [locations, current, currentItem, openAll]);
   const pane = useCurrentRowInView(currentItem ?? current);
   const onKeyDown = usePaneKeyboard(pane);
+  // During a drag, Escape puts the row back and does no more than that.
+  const leave = () => {
+    if (!pane.current?.querySelector("[data-dragging]")) setReordering(false);
+  };
+  // Heard before the hover label, which keeps the Escape that closes it to itself.
+  useWindowEvent("keydown", ({ key }) => key === "Escape" && leave(), { capture: true });
   return (
-    <div ref={pane} onKeyDown={onKeyDown}>
-      {locations && (
-        <Tree
-          locations={locations}
-          current={current ?? undefined}
-          currentItem={currentItem}
-          branches={branches}
-          onReorder={canEdit ? reorder : undefined}
-          listItems
-          compact
-        />
-      )}
-    </div>
+    <>
+      <PaneHeader
+        title="Locations"
+        reordering={reordering}
+        onReorderingChange={
+          canEdit && locations && canBeReordered(locations) ? setReordering : undefined
+        }
+      />
+      <div ref={pane} onKeyDown={onKeyDown}>
+        {locations && (
+          <Tree
+            locations={locations}
+            current={reordering ? undefined : (current ?? undefined)}
+            currentItem={currentItem}
+            branches={branches}
+            onReorder={reordering ? reorder : undefined}
+            listItems={!reordering}
+            compact
+          />
+        )}
+      </div>
+    </>
   );
 }

@@ -15,7 +15,7 @@ function pane(page: Page) {
 
 function treeRow(page: Page, name: string) {
   return pane(page)
-    .getByRole("listitem")
+    .locator("[data-tree]")
     .filter({ has: page.getByRole("link", { name }) });
 }
 
@@ -80,15 +80,21 @@ test("a room shows what stands in it by photo, and what lies loose behind one ti
   await expect(page.getByRole("link", { name: "Ladder" })).toBeVisible();
 });
 
-test("left of a tree row's icon folds it, and with nothing to fold the whole row opens it", async ({
+test("a tree row's chevron folds it, and the rest of the row, its indent included, opens it", async ({
   page,
 }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await openOnAComputer(page, "/");
-  await treeRow(page, names.room).click({ position: { x: 4, y: 20 } });
-  await expect(page.getByRole("button", { name: `Collapse ${names.room}` })).toBeVisible();
+  await page.getByRole("button", { name: `Expand ${names.room}` }).click();
+  await expect(page).toHaveURL("/");
   await treeRow(page, names.bin).click({ position: { x: 4, y: 20 } });
   await expect(page).toHaveURL(new RegExp(`/locations/${ids.bin}$`));
+  await treeRow(page, names.room).click({ position: { x: 4, y: 20 } });
+  await expect(page).toHaveURL(new RegExp(`/locations/${ids.room}$`));
+  const count = await treeRow(page, names.site).getByText("0", { exact: true }).boundingBox();
+  if (!count) throw new Error("The site's count is not on screen");
+  await page.mouse.click(count.x + count.width / 2, count.y + count.height / 2);
+  await expect(page).toHaveURL(new RegExp(`/locations/${ids.site}$`));
 });
 
 test("an open location lists the items kept in it, and an item row opens the item", async ({

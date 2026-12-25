@@ -187,19 +187,29 @@ selected, or while anything in the list is. An item added by photo and not
 named yet reads "Unnamed" in `muted`; it is a fact, not a prompt. Its own page
 invites "Add a name".
 
-**Location row.** Shows a count of every item inside. In a tree, everything
-left of the type icon, the indent included, folds the branch in place; the
-icon and everything right of it opens the location. On a row with nothing to
-fold, the whole row opens it. Each part fills on its own. No summary in the
-tree.
+**Location row.** Shows a count of every item inside. In a tree, the
+chevron folds the branch in place, with a target of one size at every depth,
+and the rest of the row, the indent included, opens the location. The whole
+row fills as one. No summary in the tree.
 
 **Tree item row** (`TreeItemRow`). In the location pane, an open location
 lists the items kept directly in it, after the locations inside it. A
 location with items but no locations inside can be expanded, to show them.
 
-In the pane a location moves among its siblings, and never out of them: by
-dragging its handle, or with Alt and Up or Down on the focused row, which
-keeps its focus. A refusal puts the order back.
+**Pane header** (`PaneHeader`). The location pane's name, and Reorder for
+whoever may change the home while there is anything to put in order. Reorder is
+one icon in line with the counts, and turns into Done in the same place.
+
+While reordering, the pane lists locations alone, with a handle in place of
+the count on each that can move. A row is dragged from anywhere on it, or
+moved with Alt and Up or Down while it has focus, which it keeps; it opens
+nothing. A location moves among its siblings, and never out of them, and an
+open one closes while it is dragged. Each move is saved at once, with Undo,
+and a refusal puts the order back. Done or Escape ends it. At any other time
+no row can be dragged.
+
+**Hover label** (`HoverLabel`). The name of an icon that stands alone, or what
+a bare number counts, beside it while it is pointed at or holds keyboard focus.
 
 **View row** (`ViewRow`). A view on `/views`. One with nothing in it has its
 name in `muted`.
@@ -275,7 +285,8 @@ address counts as a code.
 
 **Add bar** (`AddBar`). The quick-add field in the add sheet. It always
 states its destination, which starts as the location whose page is showing,
-or the inbox; tapping that swaps the bar for the tree to pick another. Enter
+or the inbox; tapping that swaps the bar for the tree to pick another, open
+at that location and with it marked. Enter
 adds, clears and keeps focus. Pasting more than one line switches to "Add
 several".
 

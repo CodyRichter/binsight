@@ -90,6 +90,7 @@ before naming it in code.
 | **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
 | **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. An import's preview also counts those sharing a brand and model. |
 | **Location pane** | The location tree shown beside the home page and a location's or item's page on a wide screen, with the current location lit. |
+| **Reordering**   | Changing the order of the locations inside one location, in the location pane. Moving is putting one inside another. |
 | **Tile**         | A location or item shown by its photos, with its name under them. |
 
 ## Access and running

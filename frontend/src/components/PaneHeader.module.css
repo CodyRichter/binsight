@@ -1,0 +1,47 @@
+/* As tall as the bars beside it, so the three line up; the rows scroll under it. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bs-bar-height);
+  padding: 0 var(--bs-space-sm);
+  background: var(--bs-ground);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--bs-text-heading-size);
+  line-height: var(--bs-text-heading-line-height);
+  font-weight: var(--bs-text-heading-weight);
+}
+
+/* Drawn at slim, its glyph's edge in line with the counts; ::after keeps touch-min. */
+.reorder {
+  position: relative;
+  overflow: visible;
+  width: var(--bs-slim);
+  min-width: 0;
+  height: var(--bs-slim);
+  min-height: 0;
+  margin-right: calc((18px - var(--bs-slim)) / 2);
+}
+
+.reorder::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--bs-slim) - var(--bs-touch-min)) / 2);
+}
+
+.reorder:not([data-reordering]) {
+  color: var(--bs-muted);
+}
+
+@media (hover: hover) {
+  .reorder:not([data-reordering]):hover {
+    background: var(--bs-ground-hover);
+    color: var(--bs-ink);
+  }
+}

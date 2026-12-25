@@ -27,25 +27,32 @@ export function TreeItemRow({
   compact,
 }: TreeItemRowProps) {
   return (
-    <li
-      className={classes.row}
-      data-tree
-      data-item
-      data-current={current || undefined}
-      data-compact={compact || undefined}
-      style={{ "--depth": depth } as CSSProperties}
-    >
-      <span className={classes.toggleSpace} />
-      {photoUrl ? (
-        <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
-      ) : (
-        // A dot, not the package glyph, which a bin's icon resembles: items must not pass for locations.
-        <IconPointFilled aria-hidden size={20} className={classes.type} />
-      )}
-      <Link className={classes.name} to={to} aria-current={current ? "page" : undefined}>
-        {name}
-      </Link>
-      {quantity > 1 && <span className={classes.count}>×{quantity}</span>}
+    <li>
+      <div
+        className={classes.row}
+        data-tree
+        data-item
+        data-current={current || undefined}
+        data-compact={compact || undefined}
+        style={{ "--depth": depth } as CSSProperties}
+      >
+        <span className={classes.toggleSpace} />
+        {photoUrl ? (
+          <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
+        ) : (
+          // A dot, not the package glyph, which a bin's icon resembles: items must not pass for locations.
+          <IconPointFilled aria-hidden size={20} className={classes.type} />
+        )}
+        <Link
+          className={classes.name}
+          to={to}
+          data-row-name
+          aria-current={current ? "page" : undefined}
+        >
+          {name}
+        </Link>
+        {quantity > 1 && <span className={classes.count}>×{quantity}</span>}
+      </div>
     </li>
   );
 }

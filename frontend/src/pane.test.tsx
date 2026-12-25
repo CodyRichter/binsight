@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { memoryStorage } from "@/lib/testing/memoryStorage";
-import { bin, cable, renderRoutes, site, stubPaths } from "@/lib/testing/routeTesting";
+import { bin, cable, renderRoutes, signedInAs, site, stubPaths } from "@/lib/testing/routeTesting";
 import { routes } from "./routes";
 
 const garage = { ...site, id: "garage", name: "Garage", path: [{ id: "garage", name: "Garage" }] };
@@ -38,12 +38,13 @@ function matchingWidths(em: number) {
   };
 }
 
-function openWindow(em: number, address: string) {
+function openWindow(em: number, address: string, bodies: Record<string, unknown> = {}) {
   vi.mocked(window.matchMedia).mockImplementation(matchingWidths(em));
   stubPaths({
     "/api/locations": { locations: [site, bin, garage, shelf] },
     "/api/items": { items: [cable], next_cursor: null },
     "/api/items/hdmi": cable,
+    ...bodies,
   });
   return renderRoutes(routes, address);
 }
@@ -87,7 +88,7 @@ test("below the widest arrangement the pane is not rendered", async () => {
   expect(screen.queryByRole("complementary", { name: "Locations" })).not.toBeInTheDocument();
 });
 
-test("the pane is one tab stop, its lit row, and the arrow keys move and open rows", async () => {
+test("the pane's rows are one tab stop, the lit one, and the arrow keys move, open and leave them", async () => {
   openWindow(90, "/locations/cables");
   const pane = await screen.findByRole("complementary", { name: "Locations" });
   const current = await within(pane).findByRole("link", { name: "Cables" });
@@ -95,12 +96,40 @@ test("the pane is one tab stop, its lit row, and the arrow keys move and open ro
     .getAllByRole("link")
     .concat(within(pane).getAllByRole("button"))
     .filter((control) => control.tabIndex === 0);
-  expect(stops).toEqual([current]);
+  expect(stops).toEqual([current, within(pane).getByRole("button", { name: "Reorder" })]);
   current.focus();
   await userEvent.keyboard("{ArrowDown}");
   expect(within(pane).getByRole("link", { name: "Garage" })).toHaveFocus();
   await userEvent.keyboard("{ArrowRight}");
-  expect(within(pane).getByRole("link", { name: "Shelf" })).toBeVisible();
+  const shelfRow = within(pane).getByRole("link", { name: "Shelf" });
+  expect(shelfRow).toBeVisible();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(shelfRow).toHaveFocus();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(within(pane).getByRole("link", { name: "Garage" })).toHaveFocus();
+});
+
+test("reordering lists locations that open nothing, until Done or Escape", async () => {
+  const { router } = openWindow(90, "/items/hdmi");
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  await within(pane).findByRole("link", { name: "HDMI cable" });
+  await userEvent.click(within(pane).getByRole("button", { name: "Reorder" }));
+  expect(within(pane).queryAllByRole("link")).toEqual([]);
+  expect(within(pane).queryByText("HDMI cable")).not.toBeInTheDocument();
+  await userEvent.click(within(pane).getByRole("button", { name: "Garage" }));
+  expect(router.state.location.pathname).toBe("/items/hdmi");
+  await userEvent.click(within(pane).getByRole("button", { name: "Done" }));
+  expect(within(pane).getByRole("link", { name: "HDMI cable" })).toBeVisible();
+  await userEvent.click(within(pane).getByRole("button", { name: "Reorder" }));
+  await userEvent.keyboard("{Escape}");
+  expect(within(pane).getByRole("link", { name: "Garage" })).toBeVisible();
+});
+
+test("Reorder is there only for someone who may, with something to put in order", async () => {
+  openWindow(90, "/", { "/api/auth/status": signedInAs("viewer") });
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  await within(pane).findByRole("link", { name: "Garage" });
+  expect(within(pane).queryByRole("button", { name: "Reorder" })).not.toBeInTheDocument();
 });
 
 test("the pane names its rows without their codes", async () => {

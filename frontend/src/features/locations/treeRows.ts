@@ -7,6 +7,8 @@ export interface LocationTreeRow {
   depth: number;
   hasChildren: boolean;
   expanded: boolean;
+  /** Whether the items it lists have been read. */
+  itemsRead: boolean;
   /** What is listed under it while it is open. */
   inside: TreeRow[];
 }
@@ -53,7 +55,9 @@ export function treeRows(
         depth: depth + 1,
       }));
       const inside = expanded ? [...rowsUnder(location.id, depth + 1), ...items] : [];
-      return { kind: "location", location, depth, hasChildren, expanded, inside };
+      const itemsRead =
+        itemsIn === undefined || location.direct_item_count === 0 || itemsIn.has(location.id);
+      return { kind: "location", location, depth, hasChildren, expanded, itemsRead, inside };
     });
   return rowsUnder(null, 0);
 }
@@ -63,6 +67,11 @@ export function openWithItems(locations: Location[], open: Set<string>): string[
   return locations
     .filter((location) => open.has(location.id) && location.direct_item_count > 0)
     .map((location) => location.id);
+}
+
+/** Whether any location has another beside it, so their order can be changed. */
+export function canBeReordered(locations: Location[]): boolean {
+  return new Set(locations.map((location) => location.parent_id)).size < locations.length;
 }
 
 /** The locations above one, from its parent up to its site. */
