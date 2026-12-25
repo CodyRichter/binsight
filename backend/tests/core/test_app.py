@@ -30,6 +30,15 @@ def test_a_missing_built_file_is_not_answered_with_the_frontend(client: TestClie
     assert response.json()["error"]["code"] == "file_not_found"
 
 
+def test_an_mcp_client_looking_for_oauth_is_not_answered_with_the_frontend(
+    client: TestClient,
+) -> None:
+    for address in ("oauth-protected-resource/mcp", "oauth-authorization-server"):
+        response = client.get(f"/.well-known/{address}")
+        assert response.status_code == 404
+        assert response.json()["error"]["code"] == "file_not_found"
+
+
 def test_the_frontend_page_is_checked_for_a_newer_one_on_each_visit(client: TestClient) -> None:
     response = client.get("/settings")
     assert response.headers["cache-control"] == "no-cache"
