@@ -235,8 +235,9 @@ MCP
 Claude should be able to do everything you can do, through tools:
 - Find: search, "where is X," list a location's contents, run a view.
 - Add: add an item, add several items, create a location or bin.
-- Change: edit an item, move an item, move a bin, change quantity, take
-  things or a whole bin, put them back, change status.
+- Change: edit an item, edit several at once each in its own way, move an
+  item, move a bin, change quantity, take things or a whole bin, put them
+  back, change status.
 - Organize: tag, recategorize, merge duplicates.
 - Attach: attach a file or link to an item. Claude sends a photo or file to
   a short-lived upload address, not inside the tool call, so one upload can
@@ -247,10 +248,12 @@ Claude should be able to do everything you can do, through tools:
 
 Also:
 - Answers include the full location path and the label code or link.
-- Destructive or bulk actions (delete, merge, retire, or moving, tagging or
-  recategorizing many items at once) need confirmation. Taking things,
-  putting them back and marking them missing happen at once, and can be
+- Deleting, merging, retiring, importing and moving many items at once need
+  confirmation. Taking things, putting them back, marking them missing, and
+  updating, tagging or recategorizing many items happen at once, and can be
   undone.
+- Answers are short: a list says what each thing is and where, and the rest
+  is there when asked for.
 - MCP access has its own credential that can be revoked without affecting
   the app login.
 - Claude connects from Claude Code or Claude Desktop on a device that can

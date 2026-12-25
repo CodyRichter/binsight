@@ -41,6 +41,15 @@ class Claude:
         structured: dict[str, Any] = result["structuredContent"]
         return structured
 
+    def items(self, item_ids: list[str]) -> list[dict[str, Any]]:
+        """These items' details, as get_item gives them."""
+        found: list[dict[str, Any]] = self.call("get_item", item_ids=item_ids)["items"]
+        return found
+
+    def item(self, item_id: str) -> dict[str, Any]:
+        """One item's details, as get_item gives them."""
+        return self.items([item_id])[0]
+
     def refusal(self, tool: str, /, **arguments: object) -> dict[str, Any]:
         """The API-shaped error a tool refused with; fails the test if it did not refuse."""
         result = self._call(tool, arguments)

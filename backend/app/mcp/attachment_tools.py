@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult
+from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.database import open_read_session, open_write_session
@@ -10,12 +11,12 @@ from app.core.pagination import DEFAULT_LIMIT, Page, PageLimit
 from app.core.settings import Settings
 from app.features.attachments import service as attachments
 from app.features.attachments.schemas import NewUpload
-from app.features.attachments.service import Attachment
+from app.features.attachments.service import Attachment, StoredFile
 from app.features.items import service as items
 from app.features.items.schemas import AttachmentAdded, NewWebLink
 from app.features.locations import service as locations
-from app.features.locations.schemas import LocationPhotoChanged
 from app.mcp.actions import run_action, run_file_action, run_file_reading_action, run_photo_action
+from app.mcp.answers import LocationChange, location_change
 from app.mcp.removal_answers import (
     RemoveItemAttachmentAnswer,
     RemoveLocationPhotoAnswer,
@@ -102,7 +103,7 @@ SET_LOCATION_PHOTO = """Give a location its photo, so it is easy to recognize, r
 location_id is the location's code, such as K7Q-4MZ. upload_id is an upload the photo was
 sent to, a JPEG, PNG or WebP of at most 20 MB: see create_upload.
 
-Returns the location with its photo_url and the history_entry_id; undoing it puts the old
+Returns the location and the history_entry_id; undoing it puts the old
 photo back. Refuses with unsupported_photo, photo_too_large, location_not_found,
 upload_not_found, upload_not_sent or upload_expired."""
 
@@ -191,17 +192,20 @@ def _add_item_tools(server: MCPServer, app: FastAPI) -> None:
         )
 
 
+def _photo_set(session: Session, location_id: str, photo: StoredFile) -> LocationChange:
+    changed = locations.set_location_photo(session, location_id, photo, MCP_ACTOR, clock.now())
+    return location_change(changed, changed.history_entry_id)
+
+
 def _add_location_tools(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=SET_LOCATION_PHOTO)
     async def set_location_photo(
         location_id: str, upload_id: str
-    ) -> Annotated[CallToolResult, LocationPhotoChanged]:
+    ) -> Annotated[CallToolResult, LocationChange]:
         return await run_photo_action(
             app,
             upload_id,
-            lambda session, photo: locations.set_location_photo(
-                session, locations.location_code(location_id), photo, MCP_ACTOR, clock.now()
-            ),
+            lambda session, photo: _photo_set(session, locations.location_code(location_id), photo),
         )
 
 

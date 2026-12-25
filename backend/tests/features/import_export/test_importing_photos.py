@@ -68,6 +68,16 @@ def test_one_undo_takes_back_the_items_and_their_photos(
     assert _stored_files(settings) == []
 
 
+def test_an_imported_item_s_history_holds_only_itself_and_its_photo(signed_in: TestClient) -> None:
+    photos = {"photos/1.jpg": photo(), "photos/2.png": photo("PNG")}
+    _import(signed_in, import_zip(TWO_ROWS, photos))
+    drill = _shed_items(signed_in)[0]
+    [entry] = signed_in.get("/api/history", params={"item_id": drill["id"]}).json()["items"]
+    assert [each["record_type"] for each in entry["changes"]] == ["item", "attachment"]
+    assert entry["changes"][0]["record_id"] == drill["id"]
+    assert entry["changes"][1]["after"]["item_id"] == drill["id"]
+
+
 def test_missing_and_unreadable_photos_are_refused_by_row(
     signed_in: TestClient, settings: Settings
 ) -> None:

@@ -15,7 +15,7 @@ def test_claude_filters_a_search_by_a_typed_location_code(
 ) -> None:
     typed = home.cables.lower().replace("-", "")
     found = claude.call("search_home", filters={"location_id": typed})["results"]
-    assert [each["item"]["name"] for each in found if each["kind"] == "item"] == [
+    assert [each["name"] for each in found if each["kind"] == "item"] == [
         "HDMI cable",
         "USB-C charger",
     ]

@@ -10,14 +10,14 @@ from app.core.table_rows import ExportTables, table_rows
 from app.features.history import undo as undoing
 from app.features.history.recording import RecordChange as RecordChange
 from app.features.history.recording import record as record
-from app.features.history.schemas import HistoryEntry, Undone
+from app.features.history.schemas import HistoryChange, HistoryEntry, Undone
 from app.models import Actor
 
 
 def list_item_history(
     session: Session, item_id: str, limit: int, cursor: str | None
 ) -> Page[HistoryEntry]:
-    """List the changes made to one item and its attachments, newest first."""
+    """List the changes made to one item and its attachments, newest first, and to nothing else."""
     change = models.HistoryChange
     touching_item = select(change.entry_id).where(
         or_(
@@ -40,8 +40,31 @@ def list_item_history(
     entries = list(session.scalars(newest_first))
     last = entries[limit - 1] if len(entries) > limit else None
     return Page(
-        items=[HistoryEntry.model_validate(row, from_attributes=True) for row in entries[:limit]],
+        items=[_entry_for(row, item_id) for row in entries[:limit]],
         next_cursor=encode_cursor(last.at, last.id) if last else None,
+    )
+
+
+def _touches(change: models.HistoryChange, item_id: str) -> bool:
+    if change.record_type == "attachment":
+        return item_id in ((change.before or {}).get("item_id"), change.after.get("item_id"))
+    return change.record_type == "item" and change.record_id == item_id
+
+
+def _entry_for(entry: models.HistoryEntry, item_id: str) -> HistoryEntry:
+    # A bulk edit or an import is one entry holding every item's change, and only one is asked for.
+    return HistoryEntry(
+        id=entry.id,
+        at=entry.at,
+        actor=entry.actor,
+        username=entry.username,
+        action=entry.action,
+        changes=[
+            HistoryChange.model_validate(change, from_attributes=True)
+            for change in entry.changes
+            if _touches(change, item_id)
+        ],
+        undone_by=entry.undone_by,
     )
 
 

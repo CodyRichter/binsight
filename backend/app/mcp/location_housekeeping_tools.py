@@ -14,17 +14,15 @@ from app.features.locations import service as locations
 from app.features.locations.schemas import (
     LocationChanges,
     LocationDelete,
-    LocationDeleted,
     LocationMerge,
-    LocationMerged,
     LocationReorder,
     LocationReordered,
     LocationRestored,
     LocationUpdated,
-    RemovalPreview,
 )
 from app.mcp import confirmation
 from app.mcp.actions import run_action
+from app.mcp.answers import LocationChange, LocationRow, location_change, location_row
 from app.models import MCP_ACTOR
 
 UPDATE_LOCATION = """Rename a location, or change its one-line summary, its type or its icon.
@@ -77,7 +75,7 @@ Use this when the owner wants back a location that was deleted, often after scan
 label. What was in it stays where it was moved; move it back with move_item and
 move_location if asked. No confirmation is needed.
 
-Returns the location with deleted_at null and the history_entry_id, or not_deleted, or
+Returns the location, no longer with deleted_at, and the history_entry_id, or not_deleted, or
 parent_deleted when the location it sat in is deleted too and must be restored first."""
 
 REORDER_LOCATION = """Change where a location comes among the locations beside it.
@@ -89,7 +87,13 @@ the end puts it last. list_locations lists siblings in their order.
 Returns the location and the history_entry_id, or already_there when nothing moves."""
 
 
-class RemovalPreviewWithToken(RemovalPreview):
+class RemovalPreview(BaseModel):
+    """What deleting or merging a location would move, before it is done."""
+
+    location: LocationRow
+    destination: LocationRow | None
+    items_moving: int
+    locations_moving: int
     confirmation_token: str
     expires_at: datetime
 
@@ -97,24 +101,29 @@ class RemovalPreviewWithToken(RemovalPreview):
 class DeleteLocationAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or the location the second deleted."""
 
-    preview: RemovalPreviewWithToken | None
-    deleted: LocationDeleted | None
+    preview: RemovalPreview | None
+    deleted: LocationChange | None
 
 
 class MergeLocationAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or the location merged into."""
 
-    preview: RemovalPreviewWithToken | None
-    merged: LocationMerged | None
+    preview: RemovalPreview | None
+    merged: LocationChange | None
 
 
 def _preview(
     session: Session, tool: str, inputs: dict[str, str | None], destination_id: str | None
-) -> RemovalPreviewWithToken:
+) -> RemovalPreview:
     found = housekeeping.preview_removal(session, str(inputs["location_id"]), destination_id)
     issued = confirmation.issue(session, tool, inputs, clock.now())
-    return RemovalPreviewWithToken(
-        **found.model_dump(), confirmation_token=issued.token, expires_at=issued.expires_at
+    return RemovalPreview(
+        location=location_row(found.location),
+        destination=location_row(found.destination) if found.destination else None,
+        items_moving=found.items_moving,
+        locations_moving=found.locations_moving,
+        confirmation_token=issued.token,
+        expires_at=issued.expires_at,
     )
 
 
@@ -131,7 +140,9 @@ def _delete(
     confirmation.redeem(session, "delete_location", inputs, token, now)
     delete = LocationDelete(move_contents_to=destination_id)
     deleted = housekeeping.delete_location(session, location_id, delete, MCP_ACTOR, now)
-    return DeleteLocationAnswer(preview=None, deleted=deleted)
+    return DeleteLocationAnswer(
+        preview=None, deleted=location_change(deleted, deleted.history_entry_id)
+    )
 
 
 def _merge(session: Session, location: str, into: str, token: str | None) -> MergeLocationAnswer:
@@ -145,7 +156,13 @@ def _merge(session: Session, location: str, into: str, token: str | None) -> Mer
     confirmation.redeem(session, "merge_location", inputs, token, now)
     merge = LocationMerge(into=into_id)
     merged = housekeeping.merge_location(session, location_id, merge, MCP_ACTOR, now)
-    return MergeLocationAnswer(preview=None, merged=merged)
+    return MergeLocationAnswer(
+        preview=None, merged=location_change(merged, merged.history_entry_id)
+    )
+
+
+def _changed(location: LocationUpdated | LocationRestored | LocationReordered) -> LocationChange:
+    return location_change(location, location.history_entry_id)
 
 
 def _add_removal_tools(server: MCPServer, app: FastAPI) -> None:
@@ -176,17 +193,19 @@ def _add_update_tool(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=UPDATE_LOCATION)
     async def update_location(
         location_id: str, changes: dict[str, object]
-    ) -> Annotated[CallToolResult, LocationUpdated]:
+    ) -> Annotated[CallToolResult, LocationChange]:
         # Validated in the action, so a bad value is refused with the API's validation_failed.
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.update_location(
-                session,
-                locations.location_code(location_id),
-                LocationChanges.model_validate(changes),
-                MCP_ACTOR,
-                clock.now(),
+            lambda session: _changed(
+                service.update_location(
+                    session,
+                    locations.location_code(location_id),
+                    LocationChanges.model_validate(changes),
+                    MCP_ACTOR,
+                    clock.now(),
+                )
             ),
         )
 
@@ -197,27 +216,31 @@ def add_location_housekeeping_tools(server: MCPServer, app: FastAPI) -> None:
     _add_update_tool(server, app)
 
     @server.tool(description=RESTORE_LOCATION)
-    async def restore_location(location_id: str) -> Annotated[CallToolResult, LocationRestored]:
+    async def restore_location(location_id: str) -> Annotated[CallToolResult, LocationChange]:
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.restore_location(
-                session, locations.location_code(location_id), MCP_ACTOR, clock.now()
+            lambda session: _changed(
+                service.restore_location(
+                    session, locations.location_code(location_id), MCP_ACTOR, clock.now()
+                )
             ),
         )
 
     @server.tool(description=REORDER_LOCATION)
     async def reorder_location(
         location_id: str, position: int
-    ) -> Annotated[CallToolResult, LocationReordered]:
+    ) -> Annotated[CallToolResult, LocationChange]:
         return await run_action(
             app,
             open_write_session,
-            lambda session: service.reorder_location(
-                session,
-                locations.location_code(location_id),
-                LocationReorder(position=position),
-                MCP_ACTOR,
-                clock.now(),
+            lambda session: _changed(
+                service.reorder_location(
+                    session,
+                    locations.location_code(location_id),
+                    LocationReorder(position=position),
+                    MCP_ACTOR,
+                    clock.now(),
+                )
             ),
         )

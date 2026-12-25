@@ -5,7 +5,7 @@ from app.features.labels.label_image import draw_label
 from tests.builders import AcceptanceHome
 from tests.mcp.conftest import Claude, mcp_request
 
-PATH_TO_CABLES = ["Home", "Garage", "Shelf 2", "Cables"]
+PATH_TO_CABLES = "Home > Garage > Shelf 2 > Cables"
 
 
 def _typed(code: str) -> str:
@@ -17,7 +17,7 @@ def test_what_is_in_cables_gives_both_items_and_the_bin_s_path(
 ) -> None:
     page = claude.call("list_items", location_id=home.cables)
     assert [item["name"] for item in page["items"]] == ["HDMI cable", "USB-C charger"]
-    assert [step["name"] for step in page["items"][0]["path"]] == PATH_TO_CABLES
+    assert page["items"][0]["path"] == PATH_TO_CABLES
     assert claude.call("get_location", location_id=_typed(home.cables))["id"] == home.cables
 
 
@@ -34,7 +34,7 @@ def test_a_location_inside_tools_can_be_named_by_its_code(
     claude: Claude, home: AcceptanceHome
 ) -> None:
     drawer = claude.call("create_location", name="Bits", type="box", parent_id=_typed(home.tools))
-    assert drawer["parent_id"] == home.tools
+    assert drawer["path"] == "Home > Garage > Shelf 2 > Tools > Bits"
 
 
 def test_the_label_image_is_given_as_a_png(claude: Claude, home: AcceptanceHome) -> None:

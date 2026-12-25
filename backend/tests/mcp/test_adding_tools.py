@@ -11,7 +11,10 @@ def test_several_items_go_into_a_bin_by_its_code_as_one_change(
     added = claude.call(
         "add_items", names=["Ethernet cable", "Patch cable"], home_location_id=home.cables
     )
-    assert [item["home_location_id"] for item in added["items"]] == [home.cables, home.cables]
+    assert (added["home_location_id"], added["path"]) == (
+        home.cables,
+        "Home > Garage > Shelf 2 > Cables",
+    )
     history = signed_in.get("/api/history", params={"item_id": added["items"][0]["id"]}).json()
     assert [(entry["actor"], entry["action"]) for entry in history["items"]] == [
         ("mcp", "items.created")
@@ -24,7 +27,7 @@ def test_an_uploaded_photo_adds_a_nameless_item_to_the_inbox(
     added = claude.call(
         "add_item_by_photo", upload_id=claude.upload(photo("PNG")), home_location_id=home.cables
     )
-    assert (added["name"], added["home_location_id"]) == (None, home.cables)
+    assert ("name" in added, added["home_location_id"]) == (False, home.cables)
     inbox = claude.call("list_inbox")
     assert [item["id"] for item in inbox["items"]] == [added["id"]]
     assert claude.call("count_inbox") == {"count": 1}

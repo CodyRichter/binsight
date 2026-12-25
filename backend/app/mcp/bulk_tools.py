@@ -23,18 +23,20 @@ from app.features.items.schemas import Item
 from app.features.locations import service as locations
 from app.mcp import confirmation
 from app.mcp.actions import run_action
+from app.mcp.answers import ItemsChange, ItemsPreview, items_change, items_preview
 from app.models import ARCHIVED, MCP_ACTOR, Actor, ItemStatus
 
 TWO_CALLS = """Call it first without a confirmation_token: nothing changes, and it returns
-{"preview": {"items": [...], "confirmation_token", "expires_at"}, "changed": null}, listing
-with their paths only the items that would change; those already so are left out. Tell the
+{"preview": {"count", "names", "confirmation_token", "expires_at"}, "changed": null}: how many
+items would change, leaving out those already so, and the first 50 of their names. Tell the
 owner which items will change and ask them. Only when they agree, call it again with the
 same inputs and the token, which works once and expires after ten minutes. item_ids holds
 1 to 500 item identifiers; one unknown or deleted item refuses the whole batch.
 
-The second call returns {"preview": null, "changed": {"items": [...], "history_entry_id"}},
-and undo_history_entry with that id reverses the whole batch in one step. Refusals also
-include confirmation_invalid and confirmation_expired, after which you ask again."""
+The second call returns {"preview": null, "changed": {"count", "names",
+"history_entry_id"}}, and undo_history_entry with that id reverses the whole batch in one
+step. Refusals also include confirmation_invalid and confirmation_expired, after which you
+ask again."""
 
 MOVE_ITEMS = f"""Move many items into one location at once, in two calls: a preview, then the move.
 
@@ -45,21 +47,28 @@ location_deleted when the destination is deleted.
 
 {TWO_CALLS}"""
 
-TAG_ITEMS = f"""Add one tag to many items at once, in two calls: a preview, then the tagging.
+ONE_CALL = """It happens at once, with no confirmation, since undo_history_entry reverses the whole
+batch in one step. item_ids holds 1 to 500 item identifiers; one unknown or deleted item
+refuses the whole batch.
+
+Returns {"count", "names", "history_entry_id"}: how many items changed, leaving out those
+already so, and the first 50 of their names. Say what changed."""
+
+TAG_ITEMS = f"""Add one tag to many items at once.
 
 Use this when the owner wants several items tagged alike, such as "camping"; their other
 tags stay. For one item use update_item. Refused with already_tagged when every item
 already has the tag.
 
-{TWO_CALLS}"""
+{ONE_CALL}"""
 
-CHANGE_ITEMS_CATEGORY = f"""Give many items one category, or clear theirs, in two calls.
+CHANGE_ITEMS_CATEGORY = f"""Give many items one category, or clear theirs.
 
 Use this when the owner recategorizes several items together. category is a category's
 name, made if new and matched ignoring case, or null to take their category away. For one
 item use update_item. Refused with category_unchanged when every item already has it.
 
-{TWO_CALLS}"""
+{ONE_CALL}"""
 
 CHANGE_ITEMS_STATUS = f"""Take items, put them back, mark them missing, or retire them.
 
@@ -78,7 +87,7 @@ leaves out what a person has; put those back by item_ids when they return them. 
 everything back, list the view "out" with list_view_rows and leave out what a person has.
 
 out, in_place and missing happen in one call, with no confirmation_token: it returns
-{{"preview": null, "changed": {{"items": [...], "history_entry_id"}}}}. Say what changed;
+{{"preview": null, "changed": {{"count", "names", "history_entry_id"}}}}. Say what changed;
 undo_history_entry reverses it in one step. Only sold, given_away and thrown_away are
 confirmed first.
 
@@ -96,17 +105,11 @@ search, and undo_history_entry brings them all back.
 {TWO_CALLS}"""
 
 
-class BulkPreview(BaseModel):
-    items: list[Item]
-    confirmation_token: str
-    expires_at: datetime
-
-
 class BulkAnswer(BaseModel):
     """Exactly one is set: the preview from the first call, or what the second changed."""
 
-    preview: BulkPreview | None
-    changed: ItemsChanged | None
+    preview: ItemsPreview | None
+    changed: ItemsChange | None
 
 
 def _in_two_calls[Body: BaseModel](
@@ -125,12 +128,9 @@ def _in_two_calls[Body: BaseModel](
     if token is None:
         items = preview(session, body)
         issued = confirmation.issue(session, tool, inputs, now)
-        found = BulkPreview(
-            items=items, confirmation_token=issued.token, expires_at=issued.expires_at
-        )
-        return BulkAnswer(preview=found, changed=None)
+        return BulkAnswer(preview=items_preview(items, issued), changed=None)
     confirmation.redeem(session, tool, inputs, token, now)
-    return BulkAnswer(preview=None, changed=act(session, body, MCP_ACTOR, now))
+    return BulkAnswer(preview=None, changed=items_change(act(session, body, MCP_ACTOR, now)))
 
 
 def _move(session: Session, item_ids: list[str], location: str, token: str | None) -> BulkAnswer:
@@ -139,11 +139,22 @@ def _move(session: Session, item_ids: list[str], location: str, token: str | Non
     return _in_two_calls(session, "move_items", move, steps, token)
 
 
+def _tag(session: Session, item_ids: list[str], tag: str) -> ItemsChange:
+    tagging = ItemsTag(item_ids=item_ids, tag=tag)
+    return items_change(service.tag_items(session, tagging, MCP_ACTOR, clock.now()))
+
+
+def _categorize(session: Session, item_ids: list[str], category: str | None) -> ItemsChange:
+    categorizing = ItemsCategory(item_ids=item_ids, category=category)
+    changed = service.change_items_category(session, categorizing, MCP_ACTOR, clock.now())
+    return items_change(changed)
+
+
 def _change_status(session: Session, change: ItemsStatus, token: str | None) -> BulkAnswer:
     # Taking and putting back must cost one call, or nobody keeps it up (decision 0029).
     if change.status not in ARCHIVED:
         done = service.change_items_status(session, change, MCP_ACTOR, clock.now())
-        return BulkAnswer(preview=None, changed=done)
+        return BulkAnswer(preview=None, changed=items_change(done))
     steps = (service.preview_change_items_status, service.change_items_status)
     return _in_two_calls(session, "change_items_status", change, steps, token)
 
@@ -160,39 +171,19 @@ def _add_move_and_tag_tools(server: MCPServer, app: FastAPI) -> None:
         )
 
     @server.tool(description=TAG_ITEMS)
-    async def tag_items(
-        item_ids: list[str], tag: str, confirmation_token: str | None = None
-    ) -> Annotated[CallToolResult, BulkAnswer]:
-        steps = (service.preview_tag_items, service.tag_items)
+    async def tag_items(item_ids: list[str], tag: str) -> Annotated[CallToolResult, ItemsChange]:
         return await run_action(
-            app,
-            open_write_session,
-            lambda session: _in_two_calls(
-                session,
-                "tag_items",
-                ItemsTag(item_ids=item_ids, tag=tag),
-                steps,
-                confirmation_token,
-            ),
+            app, open_write_session, lambda session: _tag(session, item_ids, tag)
         )
 
 
 def _add_category_and_status_tools(server: MCPServer, app: FastAPI) -> None:
     @server.tool(description=CHANGE_ITEMS_CATEGORY)
     async def change_items_category(
-        item_ids: list[str], category: str | None, confirmation_token: str | None = None
-    ) -> Annotated[CallToolResult, BulkAnswer]:
-        steps = (service.preview_change_items_category, service.change_items_category)
+        item_ids: list[str], category: str | None
+    ) -> Annotated[CallToolResult, ItemsChange]:
         return await run_action(
-            app,
-            open_write_session,
-            lambda session: _in_two_calls(
-                session,
-                "change_items_category",
-                ItemsCategory(item_ids=item_ids, category=category),
-                steps,
-                confirmation_token,
-            ),
+            app, open_write_session, lambda session: _categorize(session, item_ids, category)
         )
 
     @server.tool(description=CHANGE_ITEMS_STATUS)

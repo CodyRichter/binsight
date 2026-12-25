@@ -103,8 +103,11 @@ to the code, such as which fields failed.
   own address still answers, with `deleted_at` set. Changing it is refused with
   `item_deleted` or `location_deleted`.
 - The bulk routes take 1 to 500 `item_ids` and make one history entry. An
-  unknown or deleted item refuses the whole batch. Items that are already as
-  asked are skipped.
+  unknown or deleted item refuses the whole batch, and `details.item_id` says
+  which. Items that are already as asked are skipped. `update_items` instead
+  takes 1 to 100 `items`, each an `item_id` with `changes` of its own.
+- An item's history gives each entry with only the changes to that item and
+  its attachments, though the entry may have changed other things too.
 
 `POST /api/history/{entry_id}/undo` reverses a change. It covers everything
 except another undo. It is refused with `already_undone`, or with
@@ -154,13 +157,18 @@ refuse them.
   ([decision 0035](decisions/0035-what-claude-may-do.md)).
 - Tools use the API's field names and error codes. A location can be given by
   its code, in any case and with or without the hyphen.
+- Items and locations are answered in short, in the shapes in
+  `app/mcp/answers.py`: `path` is one line, such as `Garage > Shelf 3`, and a
+  field left out is empty
+  ([decision 0042](decisions/0042-short-answers-for-claude.md)).
 - To send a photo or file, Claude calls `create_upload`, sends the file to the
   address it gets, and passes the `upload_id` to the next tool
   ([decision 0025](decisions/0025-mcp-uploads-by-link.md)).
-- Tools that delete, merge, import, retire items or change many at once ask
+- Tools that delete, merge, import, retire items or move many at once ask
   first. The first call changes nothing and returns a preview with a
   `confirmation_token`. The second call sends the same inputs with the token,
   which works once, for ten minutes.
-- Taking things, putting them back, marking them missing and adding several
-  happen at once, since undo reverses them
-  ([decision 0029](decisions/0029-out-take-and-put-back.md)).
+- Taking things, putting them back, marking them missing, and adding,
+  updating, tagging or recategorizing several happen at once, since undo
+  reverses them ([decision 0029](decisions/0029-out-take-and-put-back.md),
+  [decision 0042](decisions/0042-short-answers-for-claude.md)).

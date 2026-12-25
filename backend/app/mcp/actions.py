@@ -26,10 +26,10 @@ type OpenSession = Callable[[Engine], AbstractContextManager[Session]]
 
 
 def answer_with(result: BaseModel) -> CallToolResult:
-    """A tool's answer: the result as text, and as structured content."""
+    """A tool's answer, as text and as structured content, leaving out what has its default."""
     return CallToolResult(
-        content=[TextContent(type="text", text=result.model_dump_json())],
-        structured_content=result.model_dump(mode="json"),
+        content=[TextContent(type="text", text=result.model_dump_json(exclude_defaults=True))],
+        structured_content=result.model_dump(mode="json", exclude_defaults=True),
     )
 
 
