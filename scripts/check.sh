@@ -33,7 +33,7 @@ run_step() {
 repository_layout() { python python scripts/check_repo.py; }
 python_lint() { python ruff check .; }
 python_formatting() { python ruff format --check .; }
-python_types() { (cd backend && python mypy app migrations tests ../scripts); }
+python_types() { (cd backend && python mypy app migrations tests ../scripts ../.claude/skills/add-from-photos/scripts); }
 backend_tests() { (cd backend && python pytest -q -n auto); }
 frontend_lint() { npm run --silent --prefix frontend lint; }
 frontend_formatting() { npm run --silent --prefix frontend format:check; }
@@ -81,7 +81,7 @@ if [ "${1:-}" = "--changed" ]; then
   fi
   changed=$(changed_files)
   if ! grep -qE '^(scripts/check\.sh|\.github/|\.nvmrc|backend/\.python-version)' <<<"$changed"; then
-    grep -qE '^(backend/|ruff\.toml$|scripts/.*\.py$)' <<<"$changed" || python_changed=false
+    grep -qE '^(backend/|ruff\.toml$|scripts/.*\.py$|\.claude/skills/add-from-photos/)' <<<"$changed" || python_changed=false
     grep -qE '^frontend/' <<<"$changed" || frontend_changed=false
     grep -qE '^(backend/|frontend/src/types/api\.generated\.ts$)' <<<"$changed" || api_changed=false
   fi

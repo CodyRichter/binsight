@@ -242,7 +242,8 @@ Claude should be able to do everything you can do, through tools:
   a short-lived upload address, not inside the tool call, so one upload can
   go on several items.
 - Import: add many items with their details and photos from one upload,
-  after a preview that says which may be in the home already.
+  after a preview that says which may be in the home already. The
+  `add-from-photos` skill does this from photos of a drawer or shelf.
 
 Also:
 - Answers include the full location path and the label code or link.
@@ -351,7 +352,8 @@ Things Binsight deliberately does not do.
 LATER
 -----
 Not ruled out, but not part of the first version.
-- Vision: photo -> named item, and bin/shelf photos that show what changed.
+- Vision in the app itself: photo -> named item, and bin/shelf photos that
+  show what changed.
 - Searching the text inside attachments.
 - Order-email import.
 - Fetching manuals and warranty terms automatically.

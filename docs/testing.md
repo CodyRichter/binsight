@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Backend | `backend/tests/features/` | Each feature's rules, through its service, and its routes |
 | MCP | `backend/tests/mcp/` | Each tool, and that destructive ones ask first |
+| Skill | `backend/tests/skills/` | The `add-from-photos` script, up to importing what it packs |
 | Migrations | `backend/tests/test_migrations.py` | The migrations match the models and keep existing rows |
 | Frontend | `frontend/src/` | Components, hooks and pages with logic of their own |
 | Browser | `frontend/e2e/` | The [five main flows](acceptance.md), each page, and using the app by keyboard. `accessibility.spec.ts` checks WCAG 2.1 AA in light and dark. |
