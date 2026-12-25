@@ -63,6 +63,8 @@ export function ActionPopover(props: ActionPopoverProps) {
           ref={refs.panel}
           className={classes.form}
           onSubmit={onSubmit}
+          // The panel takes taps while it fades out; a double tap must not answer twice.
+          inert={!opened}
           tabIndex={-1}
           data-autofocus={resting || undefined}
         >

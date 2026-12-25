@@ -2,11 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
-/** Answers the question "Add location" or "Add site" asks, already open. */
-async function answerWith(page: Page, name: string) {
-  const question = page.getByRole("dialog", { name: /^Add (location|site)$/ });
+/** Answers the question asked, already open; the one before it may still be fading out. */
+async function answerWith(page: Page, asked: "Add location" | "Add site", name: string) {
+  const question = page.getByRole("dialog", { name: asked });
   await question.getByRole("textbox", { name: /^New / }).fill(name);
-  await question.getByRole("button", { name: /^Add/ }).click();
+  await question.getByRole("button", { name: asked }).click();
 }
 
 function pane(page: Page) {
@@ -30,21 +30,41 @@ test("a site is added on the home page, a room beside its name, and a bin from t
   const [site, room, bin] = [uniqueName("Home"), uniqueName("Garage"), uniqueName("Cables")];
   await openAtPhoneWidth(page, "/");
   await page.getByRole("button", { name: "Add site" }).click();
-  await answerWith(page, site);
+  await answerWith(page, "Add site", site);
   const place = page.locator("#content section").filter({
     has: page.getByRole("heading", { name: site }),
   });
   await place.getByRole("button", { name: "Add location" }).click();
-  await answerWith(page, room);
+  await answerWith(page, "Add location", room);
   await place.getByRole("link", { name: room }).click();
   await expect(page.getByRole("heading", { level: 1, name: room })).toBeVisible();
   await page.locator("#content").getByRole("button", { name: "Add location" }).click();
-  await answerWith(page, bin);
+  await answerWith(page, "Add location", bin);
   await expect(page.getByRole("link", { name: bin })).toBeVisible();
 
   await page.goto("/");
   await place.getByRole("region", { name: room }).getByRole("link", { name: bin }).click();
   await expect(page.getByRole("heading", { level: 1, name: bin })).toBeVisible();
+});
+
+test("a double tap on a suggested room adds that room alone", async ({ page }) => {
+  const added: unknown[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/locations"))
+      added.push(request.postDataJSON());
+  });
+  const tree = await page.request.get("/api/locations");
+  const { locations } = (await tree.json()) as { locations: { id: string; name: string }[] };
+  const home = locations.find((location) => location.name === "Home");
+  await openAtPhoneWidth(page, `/locations/${home?.id}`);
+  await page.locator("#content").getByRole("button", { name: "Add location" }).click();
+  const question = page.getByRole("dialog", { name: "Add location" });
+  await question.getByRole("listitem").first().getByRole("button").dblclick();
+  await expect(question).toBeHidden();
+  const undone = page.waitForResponse((answer) => answer.url().endsWith("/undo"));
+  await page.getByRole("button", { name: "Undo" }).first().click();
+  await undone;
+  expect(added).toHaveLength(1);
 });
 
 test("a shelf added to a room is a shelf, and Undo takes it away", async ({ page }) => {
