@@ -151,7 +151,8 @@ refuse them.
   and lists the routes that have no tool, such as signing in and accounts.
 - A client sends an MCP credential as a bearer token
   ([decision 0010](decisions/0010-mcp-access.md)). Without a current one, it
-  gets 401 `invalid_mcp_credential`.
+  gets 401 `invalid_mcp_credential`. There is no OAuth, so a client that looks
+  for it under `/.well-known/` gets 404.
 - Tools don't check a role. A credential can use all of them, including import,
   export and backups, which need an admin in the app
   ([decision 0035](decisions/0035-what-claude-may-do.md)).

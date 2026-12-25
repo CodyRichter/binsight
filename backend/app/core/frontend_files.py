@@ -19,9 +19,10 @@ def _frontend_file(frontend_directory: Path, path: str) -> FileResponse:
     requested = (frontend_directory / path).resolve()
     if requested.is_file() and requested.is_relative_to(frontend_directory.resolve()):
         return FileResponse(requested)
-    # A page from before an upgrade asks for chunks that are gone; HTML in their place breaks it.
-    if path.startswith("assets/"):
-        raise AppError(404, "file_not_found", f"There is no built file at /{path}.")
+    # HTML breaks a page from before an upgrade asking for its chunks, and an MCP client
+    # looking for OAuth, which expects JSON or a 404.
+    if path.startswith(("assets/", ".well-known/")):
+        raise AppError(404, "file_not_found", f"There is no file at /{path}.")
     # Built files have hashed names, so only the page itself must be checked for a new version.
     return FileResponse(frontend_directory / "index.html", headers={"Cache-Control": "no-cache"})
 
