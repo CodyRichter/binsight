@@ -2,6 +2,7 @@ import { Button } from "@mantine/core";
 import { act, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
+import { LoadingShapes } from "./LoadingShapes";
 import { PageState } from "./PageState";
 
 afterEach(() => {
@@ -18,6 +19,19 @@ test("loading stays blank for the first second then shows Still loading", () => 
     vi.advanceTimersByTime(1000);
   });
   expect(screen.getByRole("heading", { name: "Still loading" })).toBeInTheDocument();
+});
+
+test("loading shows a page's shapes, which make way for its content", () => {
+  const shapes = <LoadingShapes of="rows" />;
+  const { rerender } = renderWithTheme(<PageState status="loading" shapes={shapes} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
+  rerender(
+    <PageState status="ready" shapes={shapes}>
+      <p>Loaded contents</p>
+    </PageState>,
+  );
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.getByText("Loaded contents")).toBeVisible();
 });
 
 test("unreachable renders Try again action", async () => {

@@ -1,0 +1,9 @@
+.arrived {
+  animation: arrive 120ms ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

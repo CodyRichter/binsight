@@ -34,7 +34,7 @@ test("clearing empties the field and the query", async () => {
   expect(onChange).toHaveBeenCalledWith("");
 });
 
-test("navigating to a query does not steal focus without autoFocusSearch", () => {
+test("a query that comes with the page leaves focus where it was", () => {
   renderBar("hdmi");
   expect(screen.getByRole("searchbox", { name: "Search" })).not.toHaveFocus();
 });

@@ -1,32 +1,12 @@
 import { useContext, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAccess } from "@/lib/api/useAccess";
+import { useFreshFrame } from "@/lib/api/useFreshFrame";
 import { gateAddress } from "@/lib/returnAddress";
-import { SessionCheck, type PageAudience } from "./SessionCheck";
 import { Frame } from "./Frame";
 import { FrameAdditionsContext } from "./frameAdditions";
-import type { Destination } from "./navigation";
-
-const searchPage = "/search";
-
-interface AppFrameProps {
-  current?: Destination | null;
-  destination?: boolean;
-  parent?: string;
-  /** The address of the view showing, lit alone in the navigation. */
-  currentView?: string;
-  /** The location whose page this is, so Add starts there. */
-  addTo?: string;
-  /** The location lit in the location pane, or null for none; without it there is no pane. */
-  paneLocation?: string | null;
-  /** The item whose page this is, lit in the location pane among its location's items. */
-  paneItem?: string;
-  /** Shown in the bottom bar's place while rows are selected. */
-  selectionBar?: ReactNode;
-  /** Who may open the page; anyone, by default, sees it read-only when signed out. */
-  audience?: PageAudience;
-  children: ReactNode;
-}
+import { FramePageContext, type FramePage } from "./framePage";
+import { searchPage } from "./navigation";
 
 function useSearch() {
   const { pathname } = useLocation();
@@ -41,63 +21,76 @@ function useSearch() {
       // Filters already set on the results page stay set while the words change.
       const next = new URLSearchParams(searching ? params : undefined);
       next.set("q", query);
-      navigate(`${searchPage}?${next}`, { replace: searching, state: { focusSearch: true } });
+      navigate(`${searchPage}?${next}`, { replace: searching });
     },
   };
 }
 
-/** Whether Add is open: by its button, or by `?add`, the home screen shortcut's address. */
+/** Whether Add is open: by its button, until the page changes, or by `?add`, the home screen shortcut's address. */
 function useAdding(): [boolean, (open: boolean) => void] {
+  const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [adding, setAdding] = useState(false);
+  const [openOn, setOpenOn] = useState<string>();
   const asked = params.has("add");
   const change = (open: boolean) => {
-    setAdding(open);
+    setOpenOn(open ? pathname : undefined);
     if (open || !asked) return;
     const rest = new URLSearchParams(params);
     rest.delete("add");
     setParams(rest, { replace: true });
   };
-  return [adding || asked, change];
+  return [openOn === pathname || asked, change];
 }
 
-export function AppFrame(props: AppFrameProps) {
-  const { current = null, destination, parent, currentView, addTo, selectionBar, children } = props;
-  const { canEdit, canView } = useAccess();
+function useNavigation({ current = null, currentView }: FramePage) {
+  const { useInboxCount, useViewsSection } = useContext(FrameAdditionsContext);
+  const { canView } = useAccess();
   const { pathname, search } = useLocation();
-  const frameAdditions = useContext(FrameAdditionsContext);
-  const { useInboxCount, useViewsSection, LocationPane } = frameAdditions;
-  const AddSheet = canEdit ? frameAdditions.AddSheet : undefined;
   const inboxCount = useInboxCount();
   const viewsSection = useViewsSection(currentView, current === "views");
-  const [adding, setAdding] = useAdding();
+  const signInAt = canView ? undefined : gateAddress(pathname + search);
+  return {
+    navigation: { current, inboxCount, signInAt },
+    sections: viewsSection && [viewsSection],
+  };
+}
+
+function usePane({ paneLocation, paneItem }: FramePage): ReactNode {
+  const { LocationPane } = useContext(FrameAdditionsContext);
+  if (!LocationPane || paneLocation === undefined) return undefined;
+  return <LocationPane current={paneLocation} currentItem={paneItem} />;
+}
+
+/** The app's one frame, which stays while the pages inside it change. */
+export function AppFrame({ children }: { children: ReactNode }) {
+  const [page, setPage] = useState<FramePage>({});
+  const { pathname } = useLocation();
   const navigate = useNavigate();
+  const additions = useContext(FrameAdditionsContext);
+  const AddSheet = useAccess().canEdit ? additions.AddSheet : undefined;
+  const [adding, setAdding] = useAdding();
+  useFreshFrame(pathname);
   return (
-    <Frame
-      navigation={{
-        current,
-        inboxCount,
-        signInAt: canView ? undefined : gateAddress(pathname + search),
-      }}
-      sections={viewsSection && [viewsSection]}
-      search={useSearch()}
-      actions={{ onAdd: AddSheet && (() => setAdding(true)), onScan: () => navigate("/scan") }}
-      destination={destination}
-      parent={parent}
-      selectionBar={selectionBar}
-      pane={
-        LocationPane &&
-        props.paneLocation !== undefined && (
-          <LocationPane current={props.paneLocation} currentItem={props.paneItem} />
-        )
-      }
-    >
-      <SessionCheck audience={props.audience ?? "anyone"}>
+    <FramePageContext value={setPage}>
+      <Frame
+        {...useNavigation(page)}
+        search={useSearch()}
+        actions={{ onAdd: AddSheet && (() => setAdding(true)), onScan: () => navigate("/scan") }}
+        destination={page.destination}
+        parent={page.parent}
+        selectionBar={page.selectionBar}
+        pane={usePane(page)}
+      >
         {children}
         {AddSheet && (
-          <AddSheet opened={adding} onClose={() => setAdding(false)} locationId={addTo} />
+          <AddSheet
+            key={pathname}
+            opened={adding}
+            onClose={() => setAdding(false)}
+            locationId={page.addTo}
+          />
         )}
-      </SessionCheck>
-    </Frame>
+      </Frame>
+    </FramePageContext>
   );
 }

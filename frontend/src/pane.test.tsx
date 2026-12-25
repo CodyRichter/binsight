@@ -3,7 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { memoryStorage } from "@/lib/testing/memoryStorage";
-import { bin, cable, renderRoutes, signedInAs, site, stubPaths } from "@/lib/testing/routeTesting";
+import {
+  answer,
+  bin,
+  cable,
+  renderRoutes,
+  signedInAs,
+  site,
+  stubPaths,
+} from "@/lib/testing/routeTesting";
 import { routes } from "./routes";
 
 const garage = { ...site, id: "garage", name: "Garage", path: [{ id: "garage", name: "Garage" }] };
@@ -40,13 +48,15 @@ function matchingWidths(em: number) {
 
 function openWindow(em: number, address: string, bodies: Record<string, unknown> = {}) {
   vi.mocked(window.matchMedia).mockImplementation(matchingWidths(em));
-  stubPaths({
+  const fetched = stubPaths({
     "/api/locations": { locations: [site, bin, garage, shelf] },
     "/api/items": { items: [cable], next_cursor: null },
     "/api/items/hdmi": cable,
+    "/api/items/hdmi/attachments": { items: [], next_cursor: null },
+    "/api/history": { items: [], next_cursor: null },
     ...bodies,
   });
-  return renderRoutes(routes, address);
+  return { ...renderRoutes(routes, address), fetched };
 }
 
 test("at the widest, a location's page lights it in the pane with its branch open", async () => {
@@ -175,4 +185,82 @@ test("the pane's edge widens it from the keyboard, and the width is kept", async
   const after = await screen.findByRole("separator", { name: "Resize locations" });
   expect(after).toHaveAttribute("aria-valuenow", "320");
   expect(document.documentElement.style.getPropertyValue("--bs-pane-width")).toBe("320px");
+});
+
+/** Holds back what the backend answers at one path until it is let go. */
+function holdBack(fetched: ReturnType<typeof stubPaths>, path: string) {
+  const answers = fetched.getMockImplementation() as typeof fetched;
+  let letGo = () => {};
+  const held = new Promise<void>((resolve) => (letGo = resolve));
+  fetched.mockImplementation(async (asked, init) => {
+    if (asked === path) await held;
+    return answers(asked, init);
+  });
+  return () => act(async () => letGo());
+}
+
+test("the frame and the pane stay as they are while an item no list holds is read", async () => {
+  const tape = { ...cable, id: "tape", name: "Tape" };
+  const { router, fetched } = openWindow(90, "/locations/cables", { "/api/items/tape": tape });
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  const navigation = screen.getByRole("navigation", { name: "Main" });
+  await within(pane).findByRole("link", { name: "Cables" });
+  const letGo = holdBack(fetched, "/api/items/tape");
+  await act(() => router.navigate("/items/tape"));
+  expect(await screen.findByText("Loading")).toBeInTheDocument();
+  expect(screen.getByRole("complementary", { name: "Locations" })).toBe(pane);
+  expect(within(pane).getByRole("link", { name: "Cables" })).toBeVisible();
+  await letGo();
+  const title = await screen.findByRole("heading", { level: 1, name: "Tape" });
+  await vi.waitFor(() => expect(title).toHaveFocus());
+  expect(screen.getByRole("complementary", { name: "Locations" })).toBe(pane);
+  expect(screen.getByRole("navigation", { name: "Main" })).toBe(navigation);
+});
+
+test("an item a list holds opens at once, before its own answer comes", async () => {
+  const { fetched } = openWindow(90, "/locations/cables");
+  const tile = await within(await screen.findByRole("main")).findByRole("link", {
+    name: "HDMI cable",
+  });
+  const letGo = holdBack(fetched, "/api/items/hdmi");
+  await userEvent.click(tile);
+  expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
+  expect(screen.queryByText("Loading")).not.toBeInTheDocument();
+  await letGo();
+});
+
+test("the pane stays when part of the page fails", async () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const failed = answer(500, { error: { code: "internal", message: "Failed.", details: {} } });
+  openWindow(90, "/items/hdmi", { "/api/history": failed });
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "Something went wrong" }),
+  ).toBeVisible();
+  expect(screen.getByRole("complementary", { name: "Locations" })).toBeVisible();
+  consoleError.mockRestore();
+});
+
+test("an item in the inbox has no pane beside it", async () => {
+  openWindow(90, "/items/hdmi", { "/api/items/hdmi": { ...cable, home_location_id: null } });
+  expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
+  expect(screen.queryByRole("complementary", { name: "Locations" })).not.toBeInTheDocument();
+});
+
+test("the pane's row comes into view once its branch has been read", async () => {
+  const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+  openWindow(90, "/items/hdmi");
+  const pane = await screen.findByRole("complementary", { name: "Locations" });
+  const row = await within(pane).findByRole("link", { name: "HDMI cable" });
+  await vi.waitFor(() => expect(scrolled.mock.contexts).toContain(row));
+  scrolled.mockRestore();
+});
+
+test("moving to another page reads the tree and the inbox count again", async () => {
+  const { fetched } = openWindow(90, "/locations/cables");
+  await userEvent.click(await screen.findByRole("link", { name: "HDMI cable", current: false }));
+  await screen.findByRole("heading", { level: 1, name: "HDMI cable" });
+  const asked = fetched.mock.calls.map(([path]) => path);
+  for (const path of ["/api/locations", "/api/items/inbox/count"]) {
+    expect(asked.filter((each) => each === path).length).toBeGreaterThan(1);
+  }
 });

@@ -2,7 +2,7 @@ import { Button } from "@mantine/core";
 import { IconArrowBackUp } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { AppFrame } from "@/components/AppFrame";
+import { AppPage } from "@/components/AppPage";
 import { PageHeader } from "@/components/PageHeader";
 import { PageState, type PageStatus } from "@/components/PageState";
 import { pageStatusOf } from "@/lib/api/pageStatus";
@@ -48,7 +48,7 @@ export function DeletedLocation({ id }: { id: string }) {
   const restore = useRestoreLocation();
   const location = found.data;
   return (
-    <AppFrame current="home" parent={parentPage(location)}>
+    <AppPage current="home" parent={parentPage(location)}>
       <PageState
         status={pageStatus(found)}
         standalone
@@ -58,6 +58,6 @@ export function DeletedLocation({ id }: { id: string }) {
         {location?.deleted_at &&
           deletedHeader(location, location.deleted_at, () => restore(location))}
       </PageState>
-    </AppFrame>
+    </AppPage>
   );
 }

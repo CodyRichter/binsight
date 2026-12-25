@@ -2,7 +2,6 @@ import { AppShell } from "@mantine/core";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { BottomBar } from "./BottomBar";
-import { ErrorBoundary } from "./ErrorBoundary";
 import { shellConfig, useNavCollapsed, useWiderThan } from "./frameWidths";
 import type { Destination, NavSection } from "./navigation";
 import { PaneAside } from "./PaneAside";
@@ -33,11 +32,6 @@ function useBack(parent: string, destination?: boolean): (() => void) | undefine
   return () => navigate(-1);
 }
 
-function useFocusSearch(): boolean {
-  const { state } = useLocation();
-  return Boolean((state as { focusSearch?: boolean } | null)?.focusSearch);
-}
-
 /** The location pane, only in the widest arrangement. */
 function useShownPane(pane: ReactNode): ReactNode {
   return useWiderThan("lg") ? pane : undefined;
@@ -53,12 +47,9 @@ export function Frame(props: FrameProps) {
     selectionBar,
     children,
   } = props;
-  const location = useLocation();
-  const navigate = useNavigate();
   const wide = useWiderThan("md");
   const pane = useShownPane(props.pane);
   const [navCollapsed, setNavCollapsed] = useNavCollapsed();
-  const focusSearch = useFocusSearch();
   const back = useBack(parent, props.destination);
   useTitleFocusAfterNavigating();
   const footer = !wide && <BottomBar {...navigation} onAdd={actions.onAdd} />;
@@ -77,13 +68,7 @@ export function Frame(props: FrameProps) {
       </a>
       <AppShell.Header className={classes.header}>
         <div className={classes.column}>
-          <TopBar
-            wide={wide}
-            onBack={wide ? undefined : back}
-            search={search}
-            autoFocusSearch={focusSearch}
-            {...actions}
-          />
+          <TopBar wide={wide} onBack={wide ? undefined : back} search={search} {...actions} />
         </div>
       </AppShell.Header>
       {wide && (
@@ -97,15 +82,7 @@ export function Frame(props: FrameProps) {
         </AppShell.Navbar>
       )}
       <AppShell.Main id="content" tabIndex={-1} className={classes.main}>
-        <div className={classes.column}>
-          <ErrorBoundary
-            resetKey={`${location.pathname}${location.search}`}
-            onGoHome={() => navigate(parent)}
-            onScan={actions.onScan}
-          >
-            {children}
-          </ErrorBoundary>
-        </div>
+        <div className={classes.column}>{children}</div>
       </AppShell.Main>
       {footer && (
         <AppShell.Footer className={classes.footer}>

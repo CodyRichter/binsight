@@ -1,0 +1,14 @@
+/* Hidden, not transparent, so it is still read as it nears the screen. */
+.photo:not([data-read]) {
+  visibility: hidden;
+}
+
+.photo[data-read] {
+  animation: arrive 120ms ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

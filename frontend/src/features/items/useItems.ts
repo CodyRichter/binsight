@@ -1,6 +1,13 @@
-import { keepPreviousData, useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
+import { listedItem } from "./listedItem";
 
 export type Item = components["schemas"]["Item"];
 type ItemPage = components["schemas"]["Page_Item_"];
@@ -77,11 +84,14 @@ export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
   });
 }
 
-/** One item, with the path of its home location. */
+/** One item, with the path of its home location: as a list has it already, until it is read again. */
 export function useItem(itemId: string, enabled = true) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: itemKey(itemId),
     queryFn: ({ signal }) => api.get<Item>(`/api/items/${itemId}`, signal),
+    initialData: () => listedItem(queryClient, itemId),
+    initialDataUpdatedAt: 0,
     enabled,
   });
 }

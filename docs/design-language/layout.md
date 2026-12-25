@@ -72,7 +72,8 @@ Views and "Sign in". Pages below a destination keep it lit.
 from the page under its own header. A line at each side sets it apart from the
 navigation and the page. The page's location or item is lit and marked as the current
 page; its branch opens and its row scrolls into view, so what is beside it
-is one tap away. Branches opened stay open from page to page. Up and Down move
+is one tap away. The pane stays put while a page is read, so branches opened
+and how far it is scrolled are kept from page to page. Up and Down move
 between rows; Right opens a branch, then steps into it, and Left closes it,
 then steps out to what holds it. No add button and no codes. Its edge can be dragged, or moved with the left and right
 arrows while it has focus; a double-click or Home puts it back, and each
@@ -284,7 +285,7 @@ the home.
 
 | State | What shows |
 | ----- | ---------- |
-| First load | The frame at once. The content area stays empty `surface` until the data arrives, then fills with no layout shift. After a second, the empty state "Still loading", with no button. No spinner, no skeleton. |
+| First load | The frame at once, and it stays while the page inside it changes. What a list has already read of the page's thing shows at once. With nothing to show, the content area stays empty `surface` for 150ms, then holds loading shapes until the data arrives and fades in with no layout shift. A part of a page with no shapes of its own says "Still loading" after a second, with no button. No spinner. |
 | Reload or return | What was there, updated in place. |
 | Empty | The empty state, under the header. |
 | Unknown address or code | An empty state stating the fact, with no header ("Nothing at this address"), and one button, inside the frame whenever possible. |
