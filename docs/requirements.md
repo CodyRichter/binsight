@@ -131,6 +131,8 @@ ITEMS
 - Core fields: name, photos, location, quantity, category, tags, notes.
 - Optional details: brand, model, serial number, purchase date, price,
   store/order link.
+- Price is what one costs new: what was paid, or what it sells for. It is
+  written once and never refreshed.
 - Warranty: its end date and status.
 - Attachments: receipts, manuals, warranty documents, links.
 - Photos are taken straight from the phone camera in the add flow. A photo
@@ -239,6 +241,9 @@ Claude should be able to do everything you can do, through tools:
 - Attach: attach a file or link to an item. Claude sends a photo or file to
   a short-lived upload address, not inside the tool call, so one upload can
   go on several items.
+- Import: add many items with their details and photos from one upload,
+  after a preview that says which may be in the home already. The
+  `add-from-photos` skill does this from photos of a drawer or shelf.
 
 Also:
 - Answers include the full location path and the label code or link.
@@ -264,7 +269,7 @@ Also:
 IMPORT, EXPORT, REPORTS
 -----------------------
 - Export everything as CSV/JSON, with photos and attachments as a zip.
-- Import from CSV.
+- Import from CSV, or from a zip of a CSV and a photo for each item.
 - Scheduled backups, and a documented restore.
 - Insurance export: a list of items with photos, serial numbers, prices and
   receipts, for the whole home or one location. Uses whatever has been
@@ -317,7 +322,8 @@ Things Binsight deliberately does not do.
 - Maintenance scheduling and recurring reminders (replace the filter, test
   the smoke detector). That's Grocy chores or Home Assistant.
 - Financial tracking: current value, depreciation, value totals by location
-  or category, value over time, "most valuable" views.
+  or category, value over time, "most valuable" views. An item's price is
+  what one costs new, not what a used one is worth.
 - Multi-household, multi-tenant, public sign-up. Custom roles, or
   permissions per location or per item.
 - Public or read-only share links. Access goes through the home lab's access
@@ -339,13 +345,15 @@ Things Binsight deliberately does not do.
 - Gamification, streaks, audit schedules or completeness scores.
 - Confirming a location's contents: "contents checked", check mode and
   last-checked dates. Nobody does it unprompted (decision 0020).
-- Importers for other inventory apps. CSV is the one import path.
+- Importers for other inventory apps. CSV, alone or zipped with photos, is
+  the one import path.
 
 
 LATER
 -----
 Not ruled out, but not part of the first version.
-- Vision: photo -> named item, and bin/shelf photos that show what changed.
+- Vision in the app itself: photo -> named item, and bin/shelf photos that
+  show what changed.
 - Searching the text inside attachments.
 - Order-email import.
 - Fetching manuals and warranty terms automatically.

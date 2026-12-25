@@ -9,7 +9,7 @@ from tests.builders import AcceptanceHome
 
 def _import(signed_in: TestClient, text: str | bytes) -> httpx2.Response:
     raw = text.encode() if isinstance(text, str) else text
-    return signed_in.post("/api/import", files={"csv": ("items.csv", raw, "text/csv")})
+    return signed_in.post("/api/import", files={"file": ("items.csv", raw, "text/csv")})
 
 
 def _paths(signed_in: TestClient) -> list[str]:

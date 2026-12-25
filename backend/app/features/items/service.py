@@ -45,6 +45,7 @@ from app.features.items.listing import searchable_items as searchable_items
 from app.features.items.own_items import follow_contents, leaving
 from app.features.items.own_items import make_own_item as make_own_item
 from app.features.items.placement import can_move, rehome
+from app.features.items.possible_duplicates import possible_duplicates as possible_duplicates
 from app.features.items.records import item_record, live_item
 from app.features.items.schemas import (
     ImportedItem as ImportedItem,

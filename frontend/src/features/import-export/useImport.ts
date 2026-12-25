@@ -15,14 +15,14 @@ function told(done: ImportDone): string {
   return `Imported ${items} into ${places}`;
 }
 
-/** Imports items from a CSV file with Undo; rows that can't be imported go to onProblems. */
+/** Imports items from a CSV file, or a zip with their photos, with Undo; rows that can't be imported go to onProblems. */
 export function useImport(onProblems: (problems: ImportProblem[]) => void): (file: File) => void {
   const queryClient = useQueryClient();
   const undo = useUndo();
   const { mutate } = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
-      form.append("csv", file);
+      form.append("file", file);
       return api.post<ImportDone>("/api/import", form);
     },
     onSuccess: (done) =>

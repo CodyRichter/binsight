@@ -27,7 +27,7 @@ test.each([
     for (const admins of ["Labels", "Backups"]) {
       expect(screen.queryByRole("heading", { name: admins })).not.toBeInTheDocument();
     }
-    for (const admins of ["Add account", "Add MCP credential", "Import from CSV"]) {
+    for (const admins of ["Add account", "Add MCP credential", "Import items"]) {
       expect(screen.queryByRole("button", { name: admins })).not.toBeInTheDocument();
     }
     expect(screen.queryByRole("link", { name: "Export everything" })).not.toBeInTheDocument();

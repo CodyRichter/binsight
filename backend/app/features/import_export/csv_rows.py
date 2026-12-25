@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.core.errors import AppError, validation_failed
-from app.features.import_export.schemas import COLUMNS, ImportProblem, ImportRow
+from app.features.import_export.schemas import IMPORT_COLUMNS, ImportProblem, ImportRow
 from app.features.items.service import ImportedItem
 
 MAX_CSV_BYTES = 5 * 1024 * 1024
@@ -17,8 +17,10 @@ FIELD_COLUMNS = {"price_cents": "price"}
 
 
 def unsupported_csv() -> AppError:
-    """The refusal for an upload that is not a CSV file of text."""
-    return AppError(422, "unsupported_file", "That file can't be imported; send a CSV file.")
+    """The refusal for an upload that is neither a CSV file of text nor a zip."""
+    return AppError(
+        422, "unsupported_file", "That file can't be imported; send a CSV file or a zip."
+    )
 
 
 def rows_invalid(problems: list[ImportProblem]) -> AppError:
@@ -56,7 +58,9 @@ def _fields(cells: dict[str, str]) -> dict[str, Any]:
         for column, value in cells.items()
         if isinstance(value, str) and value.strip()
     }
+    # These two say where the item goes and what it looks like, not what it is.
     given.pop("location", None)
+    given.pop("photo", None)
     if "tags" in given:
         given["tags"] = [tag for tag in given["tags"].split(";") if tag.strip()]
     if "price" in given:
@@ -69,10 +73,14 @@ def _path(cells: dict[str, str]) -> tuple[str, ...]:
     return tuple(step.strip() for step in steps if step.strip())
 
 
+def _photo_name(cells: dict[str, str]) -> str | None:
+    return (cells.get("photo") or "").strip() or None
+
+
 def _column(field: str) -> str | None:
     # A rule about the row as a whole, such as who has an item that isn't out, names no column.
     column = FIELD_COLUMNS.get(field.split(".")[0], field.split(".")[0])
-    return column if column in COLUMNS else None
+    return column if column in IMPORT_COLUMNS else None
 
 
 def _row(number: int, cells: dict[str, str]) -> ImportRow | list[ImportProblem]:
@@ -84,12 +92,12 @@ def _row(number: int, cells: dict[str, str]) -> ImportRow | list[ImportProblem]:
             ImportProblem(row=number, column=_column(field), message=message)
             for field, message in fields.items()
         ]
-    return ImportRow(row=number, item=item, path=_path(cells))
+    return ImportRow(row=number, item=item, path=_path(cells), photo=_photo_name(cells))
 
 
 def _header(reader: csv.DictReader[str]) -> list[str]:
     header = [column.strip() for column in reader.fieldnames or []]
-    unknown = [column for column in header if column not in COLUMNS]
+    unknown = [column for column in header if column not in IMPORT_COLUMNS]
     if "name" not in header or unknown:
         named = ", ".join(unknown) or "no name column"
         raise rows_invalid(

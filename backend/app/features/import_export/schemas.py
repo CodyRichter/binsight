@@ -7,7 +7,7 @@ from app.features.items.service import ImportedItem
 from app.features.locations.service import Location, PathStep
 from app.models import ItemStatus
 
-# The import's columns, in the order the export writes them.
+# The columns an export writes, in order, and an import takes.
 COLUMNS = (
     "name",
     "quantity",
@@ -25,6 +25,9 @@ COLUMNS = (
     "status",
     "out_with",
 )
+# The import also takes the name of a photo in the same zip, which the export leaves out:
+# its items.csv has to import on its own.
+IMPORT_COLUMNS = (*COLUMNS, "photo")
 
 
 class ImportProblem(BaseModel):
@@ -37,17 +40,37 @@ class ImportProblem(BaseModel):
 
 @dataclass(frozen=True)
 class ImportRow:
-    """One valid row: the item, and the steps of the path to the location it goes in."""
+    """One valid row: the item, the steps of the path to its location, and its photo's name."""
 
     row: int
     item: ImportedItem
     path: tuple[str, ...]
+    photo: str | None
+
+
+class ExistingItem(BaseModel):
+    """An item already in the home, with its location written as the import writes one."""
+
+    id: str
+    name: str | None
+    quantity: int
+    location: str
+
+
+class PossibleDuplicate(BaseModel):
+    """A row whose item may be in the home already, counting the header as row 1."""
+
+    row: int
+    name: str
+    existing: list[ExistingItem]
 
 
 class ImportPreview(BaseModel):
     items_to_create: int
+    photos_to_add: int
     locations_to_create: list[str]
     first_item_names: list[str]
+    possible_duplicates: list[PossibleDuplicate]
 
 
 class ImportDone(BaseModel):

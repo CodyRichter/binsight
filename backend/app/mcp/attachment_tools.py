@@ -50,8 +50,9 @@ Use this first whenever a photo or file is to go on an item or location. It retu
 it is on as a multipart form with a file field, for example
 curl -F file=@/path/to/photo.jpg <upload_url>; the address needs no other credential and
 takes one file of at most 50 MB, once. Then pass upload_id to add_item_photo,
-add_item_by_photo, attach_file or set_location_photo. One upload can be used by any number
-of those calls for an hour, so one photo of a drawer can go on every item in it."""
+add_item_by_photo, attach_file, set_location_photo or import_items. One upload can be used by
+any number of those calls for an hour, so one photo of a drawer can go on every item in it.
+To add many items that each have their own photo, send one zip and use import_items."""
 
 UPLOAD_REFUSALS = "upload_not_found, upload_not_sent or upload_expired"
 

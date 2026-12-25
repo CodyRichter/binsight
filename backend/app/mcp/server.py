@@ -44,7 +44,8 @@ owner's confirmation first: see delete_item. Items carry photos, files such as r
 manuals, and web links: see list_item_attachments and get_attachment_file. A photo or file
 is sent to an upload address before it is attached, never inside a call: see create_upload.
 A list of
-things can be brought in at once with import_items, which asks first. Locations are renamed
+things, with their details and photos, can be brought in at once with import_items, which
+asks first. Locations are renamed
 with update_location, and deleting or merging one asks first: see delete_location and
 merge_location. Many items can be moved, tagged, recategorized or deleted at once, after
 asking: see move_items. Retiring items to the archive asks first too.

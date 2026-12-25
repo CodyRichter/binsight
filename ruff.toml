@@ -47,3 +47,4 @@ ban-relative-imports = "parents"
 [lint.per-file-ignores]
 "backend/tests/**" = ["S101"]
 "scripts/**" = ["T20"]
+".claude/skills/add-from-photos/scripts/**" = ["T20"]

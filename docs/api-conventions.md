@@ -118,21 +118,28 @@ location it would remove has something in it.
 | Photo | JPEG, PNG, WebP | 20 MB |
 | File | PDF, JPEG, PNG, WebP | 50 MB |
 | Import | CSV in UTF-8 | 5 MB |
+| Import with photos | Zip | 50 MB |
 
-A photo's or file's type is judged from its bytes, not its name. All three are
-sent as `multipart/form-data`.
+A photo's or file's type is judged from its bytes, not its name. All of them
+are sent as `multipart/form-data`.
 
 An import needs a header row and a `name` column. The other columns are
 `quantity`, `location`, `category`, `tags` (separated by `;`), `notes`,
 `brand`, `model`, `serial_number`, `purchase_date`, `price` (such as `12.50`),
-`order_link`, `warranty_ends`, `status` and `out_with`. A `location` is a path
-such as `Garage > Shelf 3 > Bin 7`, and any part that doesn't exist is made.
+`order_link`, `warranty_ends`, `status`, `out_with` and `photo`. A `location`
+is a path such as `Garage > Shelf 3 > Bin 7`, and any part that doesn't exist
+is made.
 Any other column, or one bad row, refuses the whole file, and `details.rows`
 lists the rows to fix.
 
+To import photos, send a zip with the CSV as `items.csv` at its top level.
+`photo` is a photo's name in that zip, such as `photos/07.jpg`, and rows may
+share one ([decision 0041](decisions/0041-import-a-zip-with-photos.md)).
+
 An export is a zip with `binsight.json`, which holds everything, `items.csv`
-in the import's columns, `locations.csv`, and every photo and file. Items with
-no name are only in `binsight.json`, since an import would refuse them.
+in the import's columns but `photo`, `locations.csv`, and every photo and
+file. Items with no name are only in `binsight.json`, since an import would
+refuse them.
 
 ## MCP tools
 
