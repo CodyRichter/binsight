@@ -69,12 +69,17 @@ export function useChangeLocation(location: Location): (changes: Change) => void
   return change;
 }
 
+const reorderingKey = ["reorder-location"] as const;
+
 /** Puts a location at another place among its siblings, at once, with Undo. */
 export function useReorderLocation(): (location: Location, index: number) => void {
   const queryClient = useQueryClient();
   const undo = useUndo();
   const show = useShowInTree();
   const { mutate } = useMutation({
+    mutationKey: reorderingKey,
+    // One at a time: a place is counted from the order the move before it left.
+    scope: { id: "reorder-location" },
     mutationFn: ({ location, index }: { location: Location; index: number }) =>
       api.post<LocationReordered>(`/api/locations/${location.id}/reorder`, { position: index }),
     onMutate: async ({ location, index }) => {
@@ -89,7 +94,11 @@ export function useReorderLocation(): (location: Location, index: number) => voi
       queryClient.setQueryData(locationTreeKey, context?.before);
       showToast({ message: error.message, onRetry: () => mutate(moving) });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: locationTreeKey }),
+    onSettled: () => {
+      // The tree already shows the moves still waiting, which the backend does not have yet.
+      if (queryClient.isMutating({ mutationKey: reorderingKey }) > 1) return undefined;
+      return queryClient.invalidateQueries({ queryKey: locationTreeKey });
+    },
   });
   return (location, index) => mutate({ location, index });
 }

@@ -26,6 +26,14 @@ async function more(page: Page, choice: string) {
   await page.getByRole("menuitem", { name: choice }).click();
 }
 
+/** The answer to putting a location first, not to a move before it still on its way. */
+function answerToFirstPlace(page: Page, id: string) {
+  return page.waitForResponse(
+    (answer) =>
+      answer.url().endsWith(`/${id}/reorder`) && answer.request().postData() === '{"position":0}',
+  );
+}
+
 test("renaming a location and giving it a summary, in place", async ({ page }) => {
   const { full, fullName } = await shelfOfTwoBins(page);
   await openAtPhoneWidth(page, `/locations/${full}`);
@@ -103,7 +111,7 @@ test("a deleted bin's label says so and restores it", async ({ page }) => {
 test("while reordering, dragging a bin above another, or Alt with the arrows, keeps the new order", async ({
   page,
 }) => {
-  const { shelf, fullName, otherName } = await shelfOfTwoBins(page);
+  const { shelf, fullName, other, otherName } = await shelfOfTwoBins(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`/locations/${shelf}`);
   const tree = page.getByRole("complementary", { name: "Locations" });
@@ -131,7 +139,7 @@ test("while reordering, dragging a bin above another, or Alt with the arrows, ke
   await page.keyboard.press("Alt+ArrowDown");
   await expect(names).toHaveText([fullName, otherName]);
   await expect(tree.getByRole("button", { name: otherName })).toBeFocused();
-  const moved = page.waitForResponse((answer) => answer.url().endsWith("/reorder"));
+  const moved = answerToFirstPlace(page, other);
   await page.keyboard.press("Alt+ArrowUp");
   await expect(names).toHaveText([otherName, fullName]);
   await moved;
