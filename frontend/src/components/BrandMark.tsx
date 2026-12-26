@@ -1,8 +1,21 @@
 import classes from "./BrandMark.module.css";
 
-export function BrandMark({ size = 28 }: { size?: number }) {
+interface BrandMarkProps {
+  size?: number;
+  /** Lifts the lid, for a look inside. */
+  open?: boolean;
+}
+
+export function BrandMark({ size = 28, open }: BrandMarkProps) {
   return (
-    <svg aria-hidden className={classes.mark} viewBox="0 0 32 32" width={size} height={size}>
+    <svg
+      aria-hidden
+      data-open={open || undefined}
+      className={classes.mark}
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+    >
       <path className={classes.body} d="M4 10H28L26.2 25.4Q25.9 28 23.3 28H8.7Q6.1 28 5.8 25.4Z" />
       <rect className={classes.label} x="10" y="14.5" width="12" height="8.5" rx="1.4" />
       <path

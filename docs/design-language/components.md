@@ -382,7 +382,11 @@ It shows while anything on screen got no answer, and leaves by itself.
 **Unreachable screen** (`Unreachable`). Covers everything when a page has
 nothing to show because Binsight does not answer, since nothing under it
 would work. One column, centered in the window: the bin mark, the statement
-in `text-title`, one sentence, "Try again". It can't be closed.
+in `text-title`, one sentence, then "Try again" with five dots beside it. A
+dot fills each second. At the fifth the bin's lid lifts while Binsight is
+asked; with no answer it drops, and the dots empty and start over. "Try
+again", and coming back to the screen, go straight to the asking. It can't be
+closed. The page the browser keeps looks and behaves the same.
 
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
 `PageState` wraps a page's main body and shows the states in

@@ -15,6 +15,7 @@
         --hover: light-dark(#dfe4e7, #363c42);
         --ink: light-dark(#14171a, #eef0f1);
         --muted: light-dark(#55606a, #a3acb4);
+        --ring: light-dark(#7c8791, #6b757e);
         --focus: light-dark(#14171a, #ffd21f);
         --body: light-dark(#14171a, #6b757e);
         --label: light-dark(#ffffff, #e9ebe6);
@@ -52,9 +53,7 @@
         color: var(--muted);
       }
       button {
-        align-self: flex-start;
         min-height: 3rem;
-        margin-top: 1.5rem;
         padding: 0 1rem;
         border: 0;
         border-radius: 0.375rem;
@@ -71,23 +70,80 @@
         outline: 2px solid var(--focus);
         outline-offset: 2px;
       }
+      svg {
+        display: block;
+        overflow: visible;
+      }
+      .lid {
+        transform-box: fill-box;
+        transform-origin: left bottom;
+        transition: transform 200ms ease-in;
+      }
+      [data-open] .lid {
+        transform: rotate(-24deg);
+        transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .again {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+      .wait {
+        display: flex;
+        gap: 0.5rem;
+      }
+      i {
+        box-sizing: border-box;
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid var(--ring);
+        border-radius: 50%;
+      }
+      i::before {
+        content: "";
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1.5px var(--ink);
+        background: var(--ink);
+        transform: scale(0);
+        transition: transform 150ms ease-out;
+      }
+      [data-passed]::before {
+        transform: none;
+        transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-open] .lid {
+          transform: none;
+        }
+        i::before {
+          transition: none !important;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
-      <svg aria-hidden="true" viewBox="0 0 32 32" width="56" height="56">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="72" height="72">
         <path fill="var(--body)" d="M4 10H28L26.2 25.4Q25.9 28 23.3 28H8.7Q6.1 28 5.8 25.4Z" />
         <rect fill="var(--label)" x="10" y="14.5" width="12" height="8.5" rx="1.4" />
         <path
+          class="lid"
           fill="#ffd21f"
           d="M4.2 4H27.8Q30 4 30 6.2V9.3Q30 10 29.3 10H2.7Q2 10 2 9.3V6.2Q2 4 4.2 4Z"
         />
       </svg>
       <h1>Can't reach Binsight</h1>
-      <p>
-        Binsight only answers on the home network or over a VPN. This keeps trying until it does.
-      </p>
-      <button type="button">Try again</button>
+      <p>It only works at home or over a VPN.</p>
+      <div class="again">
+        <button type="button">Try again</button>
+        <span class="wait" role="img" aria-label="Tries again every 5 seconds">
+          <i></i><i></i><i></i><i></i><i></i>
+        </span>
+      </div>
     </main>
     <script src="/unreachable.js"></script>
   </body>

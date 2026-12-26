@@ -2,7 +2,8 @@ import { notifyManager, useQueryClient, type Query } from "@tanstack/react-query
 import { useCallback, useSyncExternalStore } from "react";
 import { isNetworkFailure } from "./client";
 
-function isUnanswered({ state }: Query): boolean {
+/** Whether Binsight has not answered for this, however often it was asked. */
+export function isUnanswered({ state }: Query): boolean {
   // Asking again clears the error of a query that has nothing yet, though it is still unanswered.
   const askedAgain = state.status === "pending" && state.errorUpdateCount > 0;
   return askedAgain || isNetworkFailure(state.error);

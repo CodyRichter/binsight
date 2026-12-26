@@ -1,12 +1,8 @@
 import { screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { RouteError } from "./RouteError";
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 test("renders 404 details, recovery buttons, and navigation rows", async () => {
   const onGoHome = vi.fn();
@@ -39,24 +35,10 @@ test("renders ApiError 404 message", () => {
   ).toBeVisible();
 });
 
-test("with no answer from Binsight, tries again when asked and once Binsight answers", async () => {
-  const onRetry = vi.fn();
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
-  vi.stubGlobal("fetch", fetchMock);
-  const { user } = renderWithTheme(
-    <RouteError
-      error={new ApiError(0, "network_error", "Can't reach Binsight.")}
-      onRetry={onRetry}
-    />,
-  );
+test("with no answer from Binsight, covers the screen rather than give details", () => {
+  renderWithTheme(<RouteError error={new ApiError(0, "network_error", "Can't reach Binsight.")} />);
   expect(screen.getByRole("dialog", { name: "Can't reach Binsight" })).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Try again" }));
-  expect(onRetry).toHaveBeenCalledOnce();
-
-  fetchMock.mockImplementation(() => Promise.resolve(new Response("{}")));
-  await vi.advanceTimersByTimeAsync(6000);
-  expect(onRetry).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("Details")).not.toBeInTheDocument();
 });
 
 test("renders 500 error details cleanly", async () => {

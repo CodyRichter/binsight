@@ -138,7 +138,8 @@ export default tseslint.config(
     languageOptions: {
       globals: Object.fromEntries(
         [
-          ...["self", "caches", "fetch", "location", "document", "setInterval", "setTimeout"],
+          ...["self", "caches", "fetch", "location", "document", "setTimeout"],
+          ...["setInterval", "clearInterval"],
           ...["Request", "URL", "AbortSignal"],
         ].map((name) => [name, "readonly"]),
       ),
