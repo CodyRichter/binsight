@@ -140,3 +140,65 @@ test("a password link's secret is sent in the body, never in an address", async 
   const opened = fetched.mock.calls.find(([path]) => path.endsWith("/open"));
   expect(opened?.[1]?.body).toBe(JSON.stringify({ secret: "made-up" }));
 });
+
+test("a credential says whose it is and when it was last used, or that it stopped", async () => {
+  const laptop = {
+    id: "laptop",
+    name: "Laptop",
+    account_id: "alex",
+    works: true,
+    created_at: "2026-12-20T12:00:00Z",
+    last_used_at: null,
+  };
+  openSettingsWith({
+    "/api/auth/mcp-credentials": listed(
+      laptop,
+      { ...laptop, id: "desk", name: "Desk", last_used_at: new Date().toISOString() },
+      { ...laptop, id: "old", name: "Old", works: false },
+    ),
+  });
+  const claude = await screen.findByRole("region", { name: "Claude" });
+  expect(await within(claude).findByText("alex · Never used")).toBeVisible();
+  expect(within(claude).getByText("alex · Used today")).toBeVisible();
+  expect(within(claude).getByText("alex · Stopped")).toBeVisible();
+});
+
+test("a credential is offered only for people who can change things", async () => {
+  const sam = { ...alex, id: "sam", username: "sam", role: "admin" };
+  openSettingsWith({
+    "/api/auth/accounts": listed(
+      sam,
+      alex,
+      { ...alex, id: "dana", username: "dana", role: "viewer" },
+      { ...alex, id: "lee", username: "lee", state: "disabled" },
+    ),
+  });
+  await screen.findByRole("button", { name: /alex/ });
+  await userEvent.click(screen.getByRole("button", { name: "Add MCP credential" }));
+  const choice = await screen.findByRole("radiogroup", { name: "For" });
+  const names = within(choice).getAllByRole("radio");
+  expect(names).toHaveLength(2);
+  expect(within(choice).getByRole("radio", { name: "sam" })).toBeChecked();
+});
+
+test("devices can be signed out, but not the one in hand", async () => {
+  const at = new Date().toISOString();
+  const phone = { id: "phone", this_device: false, signed_in_at: at, last_used_at: at };
+  openSettingsWith({
+    "/api/auth/devices": {
+      devices: [
+        { ...phone, id: "this", name: "Safari on Mac", this_device: true },
+        { ...phone, name: "Safari on iPhone" },
+        { ...phone, id: "old", name: null },
+      ],
+    },
+  });
+  await userEvent.click(await screen.findByRole("button", { name: "Devices" }));
+  const sheet = await screen.findByRole("dialog", { name: "Devices" });
+  const rows = await within(sheet).findAllByRole("listitem");
+  expect(rows.map((row) => row.textContent)).toEqual([
+    "Safari on MacThis device",
+    "Safari on iPhoneUsed todaySign out",
+    "Unknown deviceUsed todaySign out",
+  ]);
+});

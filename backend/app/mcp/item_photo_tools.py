@@ -8,9 +8,9 @@ from app.core import clock
 from app.core.database import open_write_session
 from app.features.items import service as items
 from app.features.items.schemas import AttachmentAdded, ItemPhoto, MainPhotoSet
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action, run_photo_action
 from app.mcp.answers import photo_replaced
-from app.models import MCP_ACTOR
 
 REPLACE_ITEM_PHOTO = """Put a new photo in the place of one an item already has.
 
@@ -44,7 +44,7 @@ def add_item_photo_tools(server: MCPServer, app: FastAPI) -> None:
             upload_id,
             lambda session, photo: photo_replaced(
                 items.replace_item_photo(
-                    session, ItemPhoto(item_id, attachment_id), photo, MCP_ACTOR, clock.now()
+                    session, ItemPhoto(item_id, attachment_id), photo, mcp_actor(), clock.now()
                 )
             ),
         )
@@ -57,6 +57,6 @@ def add_item_photo_tools(server: MCPServer, app: FastAPI) -> None:
             app,
             open_write_session,
             lambda session: items.set_item_main_photo(
-                session, ItemPhoto(item_id, attachment_id), MCP_ACTOR, clock.now()
+                session, ItemPhoto(item_id, attachment_id), mcp_actor(), clock.now()
             ),
         )

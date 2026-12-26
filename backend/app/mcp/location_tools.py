@@ -11,6 +11,7 @@ from app.core.database import open_read_session, open_write_session
 from app.features.locations import service
 from app.features.locations import service as locations
 from app.features.locations.schemas import NewLocation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import (
     LocationChange,
@@ -20,7 +21,7 @@ from app.mcp.answers import (
     location_details,
     location_row,
 )
-from app.models import MCP_ACTOR, LocationType
+from app.models import LocationType
 
 CREATE_LOCATION = """Add a location to the home: a site, or a place inside another location.
 
@@ -61,7 +62,7 @@ def _rows(session: Session) -> LocationRows:
 
 
 def _created(session: Session, new: NewLocation) -> LocationChange:
-    created = service.create_location(session, new, MCP_ACTOR, clock.now())
+    created = service.create_location(session, new, mcp_actor(), clock.now())
     return location_change(created, created.history_entry_id)
 
 

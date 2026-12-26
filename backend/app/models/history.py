@@ -17,13 +17,10 @@ class ActorKind(StrEnum):
 
 @dataclass(frozen=True)
 class Actor:
-    """Who is making a change: an account in the app, by its username, or Claude."""
+    """Who is making a change: an account in the app, or Claude with that account's credential."""
 
     kind: ActorKind
-    username: str | None = None
-
-
-MCP_ACTOR = Actor(ActorKind.mcp)
+    username: str | None
 
 
 class HistoryEntry(Model):

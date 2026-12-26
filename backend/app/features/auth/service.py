@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.errors import AppError
 from app.features.auth.account_photos import account_photo
@@ -14,9 +14,14 @@ from app.features.auth.accounts import delete_account as delete_account
 from app.features.auth.accounts import list_accounts as list_accounts
 from app.features.auth.accounts import make_account
 from app.features.auth.accounts import update_account as update_account
+from app.features.auth.devices import device_name as device_name
+from app.features.auth.devices import list_own_devices as list_own_devices
+from app.features.auth.devices import note_device_use as note_device_use
+from app.features.auth.devices import sign_out_device as sign_out_device
 from app.features.auth.mcp_credentials import create_mcp_credential as create_mcp_credential
-from app.features.auth.mcp_credentials import is_mcp_credential as is_mcp_credential
+from app.features.auth.mcp_credentials import current_mcp_credential as current_mcp_credential
 from app.features.auth.mcp_credentials import list_mcp_credentials as list_mcp_credentials
+from app.features.auth.mcp_credentials import note_mcp_credential_use as note_mcp_credential_use
 from app.features.auth.mcp_credentials import revoke_mcp_credential as revoke_mcp_credential
 from app.features.auth.password_links import end_password_link
 from app.features.auth.password_links import open_password_link as open_password_link
@@ -30,6 +35,7 @@ from app.features.auth.schemas import (
     SignedInAccount,
 )
 from app.features.auth.sessions import end_login_sessions, hash_secret, start_login_session
+from app.features.auth.sessions import is_use_due as is_use_due
 from app.features.locations import service as locations
 from app.models import Account, Actor, ActorKind, LocationType, LoginSession, Role
 
@@ -41,17 +47,25 @@ def allows(role: Role, needed: Role) -> bool:
     return ROLE_ORDER.index(role) >= ROLE_ORDER.index(needed)
 
 
-def current_account(session: Session, secret: str | None, now: datetime) -> Account | None:
-    """The account a session secret signs in, unless the session has ended or expired."""
+def current_login_session(
+    session: Session, secret: str | None, now: datetime
+) -> LoginSession | None:
+    """The login session a secret belongs to, unless it has ended or expired."""
     if secret is None:
         return None
-    signed_in = (
-        select(Account)
-        .join(LoginSession, LoginSession.account_id == Account.id)
+    current = (
+        select(LoginSession)
+        .options(joinedload(LoginSession.account))
         .where(LoginSession.secret_hash == hash_secret(secret))
         .where(LoginSession.expires_at > now)
     )
-    return session.scalars(signed_in).first()
+    return session.scalars(current).first()
+
+
+def current_account(session: Session, secret: str | None, now: datetime) -> Account | None:
+    """The account a session secret signs in, unless the session has ended or expired."""
+    login_session = current_login_session(session, secret, now)
+    return login_session.account if login_session else None
 
 
 def _signed_in(account: Account) -> SignedInAccount:

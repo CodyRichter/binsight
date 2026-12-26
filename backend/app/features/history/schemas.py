@@ -19,7 +19,7 @@ class HistoryEntry(BaseModel):
     id: str
     at: datetime
     actor: ActorKind
-    # For an app change, who made it; it outlives the account.
+    # Who made it, or whose Claude did; it outlives the account.
     username: str | None
     # What that account is called now, if it has a name and still exists.
     name: str | None

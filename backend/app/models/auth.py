@@ -55,6 +55,9 @@ class LoginSession(Model):
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     expires_at: Mapped[datetime]
+    # Both are noted as the device is used, so they are null until its first request.
+    device: Mapped[str | None]
+    last_used_at: Mapped[datetime | None]
 
     account: Mapped[Account] = relationship()
 
@@ -63,8 +66,12 @@ class McpCredential(Model):
     __tablename__ = "mcp_credential"
 
     id: Mapped[str] = mapped_column(primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("account.id"), index=True)
     name: Mapped[str]
     secret_hash: Mapped[str] = mapped_column(unique=True)
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]
+    last_used_at: Mapped[datetime | None]
+
+    account: Mapped[Account] = relationship()

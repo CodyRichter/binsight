@@ -7,10 +7,23 @@ import { Mark } from "@/components/Mark";
 import { MarkRow } from "@/components/MarkRow";
 import { timeAgo } from "@/components/timeAgo";
 import { showToast } from "@/lib/toast";
+import { personName } from "./accountWords";
+import type { Account } from "./useAccounts";
 import { useRevokeMcpCredential, type McpCredential } from "./useMcpCredentials";
 
-/** A credential Claude reaches Binsight with, and revoking it. */
-export function McpCredentialRow({ credential }: { credential: McpCredential }) {
+interface McpCredentialRowProps {
+  credential: McpCredential;
+  /** Whose Claude uses it. */
+  person?: Account;
+}
+
+function lastUse({ works, last_used_at: at }: McpCredential): string {
+  if (!works) return "Stopped";
+  return at ? `Used ${timeAgo(new Date(at))}` : "Never used";
+}
+
+/** A credential someone's Claude reaches Binsight with, and revoking it. */
+export function McpCredentialRow({ credential, person }: McpCredentialRowProps) {
   const revoke = useRevokeMcpCredential();
   const [revoking, setRevoking] = useState(false);
   const revokeNow = () => {
@@ -28,7 +41,7 @@ export function McpCredentialRow({ credential }: { credential: McpCredential }) 
           </Mark>
         }
         name={credential.name}
-        detail={`Added ${timeAgo(new Date(credential.created_at))}`}
+        detail={[person && personName(person), lastUse(credential)].filter(Boolean).join(" · ")}
       >
         <ButtonRow slim>
           <Button

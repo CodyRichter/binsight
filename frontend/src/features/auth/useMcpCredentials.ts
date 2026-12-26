@@ -3,10 +3,11 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
 
 export type McpCredential = components["schemas"]["McpCredential"];
+type NewMcpCredential = components["schemas"]["NewMcpCredential"];
 type McpCredentialCreated = components["schemas"]["McpCredentialCreated"];
 type McpCredentialPage = components["schemas"]["Page_McpCredential_"];
 
-const mcpCredentialsKey = ["mcp-credentials"] as const;
+export const mcpCredentialsKey = ["mcp-credentials"] as const;
 
 // The design has no "more" control, so every page is read before the list shows.
 async function everyCredential(signal: AbortSignal) {
@@ -38,12 +39,12 @@ function useRefreshMcpCredentials(): () => void {
   return () => void queryClient.invalidateQueries({ queryKey: mcpCredentialsKey });
 }
 
-/** Makes an MCP credential; its secret is in the answer and nowhere else. */
+/** Makes an MCP credential for someone; its secret is in the answer and nowhere else. */
 export function useCreateMcpCredential() {
   const refresh = useRefreshMcpCredentials();
   return useMutation({
-    mutationFn: (name: string) =>
-      api.post<McpCredentialCreated>("/api/auth/mcp-credentials", { name }),
+    mutationFn: (credential: NewMcpCredential) =>
+      api.post<McpCredentialCreated>("/api/auth/mcp-credentials", credential),
     onSuccess: refresh,
   });
 }

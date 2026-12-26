@@ -1,7 +1,8 @@
 # 0022: Accounts with three fixed roles, and reading without signing in
 
-Status: Accepted. Amended by [0035](0035-what-claude-may-do.md) and
-[0048](0048-accounts-start-with-a-password-link.md).
+Status: Accepted. Amended by [0035](0035-what-claude-may-do.md),
+[0048](0048-accounts-start-with-a-password-link.md) and
+[0049](0049-a-credential-acts-for-a-person.md).
 
 ## Context
 

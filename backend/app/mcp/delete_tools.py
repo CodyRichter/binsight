@@ -11,9 +11,9 @@ from app.core import clock
 from app.core.database import open_write_session
 from app.features.items import service
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import ItemChange, ItemRow, item_change, item_row
-from app.models import MCP_ACTOR
 
 DELETE_ITEM = """Delete an item, in two calls: first a preview, then the deletion.
 
@@ -63,12 +63,12 @@ def _delete(session: Session, item_id: str, token: str | None) -> DeleteItemAnsw
         )
         return DeleteItemAnswer(preview=preview, deleted=None)
     confirmation.redeem(session, "delete_item", inputs, token, now)
-    deleted = service.delete_item(session, item_id, MCP_ACTOR, now)
+    deleted = service.delete_item(session, item_id, mcp_actor(), now)
     return DeleteItemAnswer(preview=None, deleted=item_change(deleted, deleted.history_entry_id))
 
 
 def _restored(session: Session, item_id: str) -> ItemChange:
-    restored = service.restore_item(session, item_id, MCP_ACTOR, clock.now())
+    restored = service.restore_item(session, item_id, mcp_actor(), clock.now())
     return item_change(restored, restored.history_entry_id)
 
 

@@ -11,9 +11,9 @@ from app.features.items import service as items
 from app.features.items.schemas import ItemMove
 from app.features.locations import service as locations
 from app.features.locations.schemas import LocationMove
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import ItemChange, LocationChange, item_change, location_change
-from app.models import MCP_ACTOR
 
 MOVE_ITEM = """Move an item into another location.
 
@@ -42,13 +42,13 @@ is already in that parent."""
 
 def _moved_item(session: Session, item_id: str, location_id: str) -> ItemChange:
     move = ItemMove(location_id=location_id)
-    moved = items.move_item(session, item_id, move, MCP_ACTOR, clock.now())
+    moved = items.move_item(session, item_id, move, mcp_actor(), clock.now())
     return item_change(moved, moved.history_entry_id)
 
 
 def _moved_location(session: Session, location_id: str, parent_id: str) -> LocationChange:
     move = LocationMove(parent_id=parent_id)
-    moved = locations.move_location(session, location_id, move, MCP_ACTOR, clock.now())
+    moved = locations.move_location(session, location_id, move, mcp_actor(), clock.now())
     return location_change(moved, moved.history_entry_id)
 
 

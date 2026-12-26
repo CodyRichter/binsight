@@ -10,7 +10,8 @@ from app.core.settings import AppSettings, Settings
 from app.features.attachments import service as attachments
 from app.features.attachments.service import Photo, PhotoWidth
 from app.features.auth import service
-from app.features.auth.schemas import AccountChanges, OwnAccountChanges
+from app.features.auth.schemas import AccountChanges, Devices, OwnAccountChanges
+from app.features.auth.session_cookie import read_session_cookie
 
 # Each router below is included in main.py behind the role it needs.
 own_profile_router = APIRouter(prefix="/auth")
@@ -70,6 +71,24 @@ def set_own_photo(request: Request, settings: AppSettings, photo: PhotoFile) -> 
 )
 def remove_own_photo(request: Request, session: WriteSession, settings: AppSettings) -> Response:
     service.remove_account_photo(session, settings, request.state.account_id, clock.now())
+    return Response(status_code=204)
+
+
+@own_profile_router.get("/devices", operation_id="list_own_devices")
+def list_own_devices(request: Request, session: ReadSession) -> Devices:
+    secret = read_session_cookie(request)
+    return service.list_own_devices(session, request.state.account_id, secret, clock.now())
+
+
+@own_profile_router.post(
+    "/devices/{device_id}/sign-out",
+    operation_id="sign_out_device",
+    status_code=204,
+    response_class=Response,
+    responses=refusals(404),
+)
+def sign_out_device(device_id: str, request: Request, session: WriteSession) -> Response:
+    service.sign_out_device(session, request.state.account_id, device_id)
     return Response(status_code=204)
 
 

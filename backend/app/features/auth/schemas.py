@@ -112,13 +112,32 @@ class ChosenPassword(PasswordLinkSecret):
 
 class NewMcpCredential(BaseModel):
     name: CredentialName
+    # Whose Claude it is for; the admin's own when left out.
+    account_id: str | None = None
 
 
 class McpCredential(BaseModel):
     id: str
     name: str
+    account_id: str
+    # Not while its account is disabled or can only view.
+    works: bool
     created_at: datetime
+    last_used_at: datetime | None
 
 
 class McpCredentialCreated(McpCredential):
     secret: str
+
+
+class Device(BaseModel):
+    id: str
+    # Such as "Safari on iPhone"; null when its browser doesn't say.
+    name: str | None
+    this_device: bool
+    signed_in_at: datetime
+    last_used_at: datetime | None
+
+
+class Devices(BaseModel):
+    devices: list[Device]

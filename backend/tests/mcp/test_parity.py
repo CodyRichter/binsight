@@ -21,6 +21,8 @@ NO_TOOL = {
     "create_account",
     "update_account",
     "get_account_photo",
+    "list_own_devices",
+    "sign_out_device",
     "set_own_photo",
     "remove_own_photo",
     "update_own_account",

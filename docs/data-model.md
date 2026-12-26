@@ -192,7 +192,7 @@ Rules:
 | ----------- | ------------------------------------------------------------ |
 | `at`        | When.                                                        |
 | `actor`     | `app` or `mcp`.                                              |
-| `username`  | For `app`, the username of the account that made the change, kept as text so it outlives the account. Null for `mcp`. |
+| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts. |
 | `action`    | What happened, e.g. `item.moved`, `location.merged`.         |
 | `changes`   | One per record changed: the record, and its changed fields' values before and after. |
 | `undone_by` | The history entry that reversed this one, if any.            |
@@ -242,8 +242,14 @@ Rules:
 - A login session belongs to one account. It is a random secret held in a
   cookie and stored as a hash.
   Nothing is signed, so an install has no session secret to configure.
-- An MCP credential has a required name, such as "Claude Desktop", so it
-  can be told apart when revoking it. Its secret is stored as a hash with a
+- A login session keeps the name of its device, such as "Safari on iPhone",
+  and when it was last used, noted at most once an hour.
+- An MCP credential belongs to one account, and works only while that account
+  is enabled and is an editor or admin
+  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)).
+  Deleting the account deletes it.
+- It has a required name, such as "Claude Desktop", so it
+  can be told apart when revoking it, and when it was last used. Its secret is stored as a hash with a
   created time and a revoked time, and is shown once, when created.
 
 ## Install settings

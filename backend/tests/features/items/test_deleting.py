@@ -13,9 +13,11 @@ from app.features.items.schemas import ItemChanges, ItemMove
 from app.features.locations import service as locations
 from app.features.search import service as search
 from app.features.search.schemas import Search
-from app.models import MCP_ACTOR, HistoryEntry
+from app.models import Actor, ActorKind, HistoryEntry
 from tests import builders
 from tests.builders import APP_ACTOR, AcceptanceHome
+
+CLAUDE = Actor(ActorKind.mcp, "sam")
 
 
 @pytest.fixture
@@ -84,13 +86,13 @@ def test_restoring_puts_it_back_in_its_location(
 ) -> None:
     _delete(migrated_engine, home.usb_c_charger)
     with open_write_session(migrated_engine) as session:
-        restored = service.restore_item(session, home.usb_c_charger, MCP_ACTOR, builders.NOW)
+        restored = service.restore_item(session, home.usb_c_charger, CLAUDE, builders.NOW)
     assert restored.deleted_at is None
     with open_read_session(migrated_engine) as session:
         listed = service.list_items(session, home.cables, False, 50, None).items
         entry = session.get(HistoryEntry, restored.history_entry_id)
         assert entry is not None
-        assert (entry.action, entry.actor) == ("item.restored", MCP_ACTOR.kind)
+        assert (entry.action, entry.actor) == ("item.restored", CLAUDE.kind)
     assert [item.name for item in listed] == ["HDMI cable", "USB-C charger"]
 
 

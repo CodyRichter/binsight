@@ -4,9 +4,11 @@ from sqlalchemy import Engine
 
 from app.core.database import open_read_session, open_write_session
 from app.features.history import service
-from app.models import MCP_ACTOR
+from app.models import Actor, ActorKind
 from tests import builders
 from tests.builders import APP_ACTOR
+
+CLAUDE = Actor(ActorKind.mcp, "sam")
 
 
 def test_an_items_history_lists_its_entries_newest_first(migrated_engine: Engine) -> None:
@@ -14,12 +16,12 @@ def test_an_items_history_lists_its_entries_newest_first(migrated_engine: Engine
     with open_write_session(migrated_engine) as session:
         item = builders.item(session, "HDMI cable")
         change = service.RecordChange("item", item.id, {"quantity": 1}, {"quantity": 3})
-        counted = service.record(session, MCP_ACTOR, "item.quantity_changed", [change], later)
+        counted = service.record(session, CLAUDE, "item.quantity_changed", [change], later)
     with open_read_session(migrated_engine) as session:
         page = service.list_item_history(session, item.id, 50, None)
     assert [entry.id for entry in page.items] == [counted, item.history_entry_id]
     newest = page.items[0]
-    assert (newest.actor, newest.at) == (MCP_ACTOR.kind, later)
+    assert (newest.actor, newest.at) == (CLAUDE.kind, later)
     assert [(c.before, c.after) for c in newest.changes] == [({"quantity": 1}, {"quantity": 3})]
     assert page.next_cursor is None
 

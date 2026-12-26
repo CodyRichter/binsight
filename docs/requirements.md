@@ -262,6 +262,9 @@ Also:
   the app login.
 - Claude connects from Claude Code or Claude Desktop on a device that can
   already reach the app.
+- An MCP credential belongs to an account, so history says whose Claude made a
+  change. It stops working while the account is disabled or can only view, and
+  shows when it was last used.
 - The history records who made each change: the account that made it in the
   app, or Claude through MCP.
 - Claude can do what the Edit role can, and also import, export and take
@@ -298,6 +301,7 @@ ACCESS
 - Admins can disable an account, which signs it out and keeps it out until it
   is enabled, and delete one for good. There is always an admin who can sign
   in.
+- Everyone can see the devices they are signed in on, and sign one out.
 - An admin who is locked out can get a password link from the server.
 - Every account has one of three fixed roles:
     - View: sees everything in the home, but changes nothing.

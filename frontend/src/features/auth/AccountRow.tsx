@@ -32,7 +32,7 @@ export function AccountRow({ account }: { account: Account }) {
       </Sheet>
       <ConfirmDialog
         opened={open === "deleting"}
-        title={`Delete ${personName(account)}?`}
+        title={`Delete ${personName(account)}'s account?`}
         detail="They are signed out everywhere. Their changes stay in history under their username."
         cancelLabel="Keep it"
         confirmLabel="Delete"

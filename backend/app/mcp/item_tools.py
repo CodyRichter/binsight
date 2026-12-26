@@ -13,6 +13,7 @@ from app.features.items import service
 from app.features.items.bulk_schemas import ItemsUpdate
 from app.features.items.schemas import InboxCount, ItemChanges
 from app.features.locations import service as locations
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import (
     ItemChange,
@@ -24,7 +25,6 @@ from app.mcp.answers import (
     item_rows,
     items_change,
 )
-from app.models import MCP_ACTOR
 
 LIST_ITEMS = """List the items in one location, oldest first, a page at a time.
 
@@ -122,13 +122,13 @@ def _item_with_code(item: dict[str, object]) -> dict[str, object]:
 
 def _updated(session: Session, item_id: str, changes: dict[str, object]) -> ItemChange:
     wanted = ItemChanges.model_validate(_with_location_code(changes))
-    updated = service.update_item(session, item_id, wanted, MCP_ACTOR, clock.now())
+    updated = service.update_item(session, item_id, wanted, mcp_actor(), clock.now())
     return item_change(updated, updated.history_entry_id)
 
 
 def _all_updated(session: Session, items: list[dict[str, object]]) -> ItemsChange:
     wanted = ItemsUpdate.model_validate({"items": [_item_with_code(each) for each in items]})
-    return items_change(service.update_items(session, wanted, MCP_ACTOR, clock.now()))
+    return items_change(service.update_items(session, wanted, mcp_actor(), clock.now()))
 
 
 def _details(session: Session, item_ids: list[str]) -> ItemsDetails:

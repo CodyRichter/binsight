@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
 from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
@@ -221,9 +222,15 @@ def test_changing_one_s_own_password_needs_the_current_one(migrated_engine: Engi
     assert _sign_in(migrated_engine, "sam", NEW_PASSWORD)
 
 
+def _first_admin_id(session: Session) -> str:
+    service.create_first_admin(session, FirstAdmin(username="sam", password=PASSWORD), NOW)
+    return session.scalars(select(Account.id)).one()
+
+
 def _create_credential(engine: Engine, name: str = "Claude Code", now: datetime = NOW) -> str:
     with open_write_session(engine) as session:
-        return service.create_mcp_credential(session, name, now).secret
+        account_id = session.scalars(select(Account.id)).first() or _first_admin_id(session)
+        return service.create_mcp_credential(session, name, account_id, now).secret
 
 
 def _credential_names(engine: Engine, limit: int = 50, cursor: str | None = None) -> list[str]:
@@ -233,7 +240,7 @@ def _credential_names(engine: Engine, limit: int = 50, cursor: str | None = None
 
 def _is_mcp_credential(engine: Engine, secret: str) -> bool:
     with open_read_session(engine) as session:
-        return service.is_mcp_credential(session, secret)
+        return service.current_mcp_credential(session, secret) is not None
 
 
 def _revoke(engine: Engine, credential_id: str) -> None:

@@ -9,6 +9,7 @@ from app.core.identifiers import new_identifier
 from app.core.pagination import Page, decode_cursor, encode_cursor
 from app.core.settings import Settings
 from app.features.auth.account_photos import account_photo, forget_photo, get_account
+from app.features.auth.mcp_credentials import delete_mcp_credentials
 from app.features.auth.password_links import end_password_link, make_password_link
 from app.features.auth.schemas import (
     Account,
@@ -154,5 +155,6 @@ def delete_account(session: Session, settings: Settings, account_id: str) -> Non
     _refuse_last_admin(session, row)
     end_login_sessions(session, row.id)
     end_password_link(session, row)
+    delete_mcp_credentials(session, row.id)
     forget_photo(session, settings, row)
     session.delete(row)

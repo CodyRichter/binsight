@@ -596,3 +596,36 @@ def test_accounts_from_before_password_links_stay_signed_in_and_can_be_used(
     engine.dispose()
     assert [tuple(row) for row in accounts] == [("sam", "scrypt$hash", "admin", None)]
     assert devices == ["sam"]
+
+
+def test_credentials_from_before_they_had_accounts_go_to_the_first_admin(
+    settings: Settings,
+) -> None:
+    def account(name: str, role: str, created_at: str) -> dict[str, Any]:
+        times = {"created_at": created_at, "updated_at": AT}
+        return {"id": name, "username": name, "password_hash": "x", "role": role, **times}
+
+    rows: Rows = {
+        "account": [
+            account("kim", "admin", "2026-11-18 12:00:00"),
+            account("alex", "editor", "2026-11-16 12:00:00"),
+            account("sam", "admin", "2026-11-17 12:00:00"),
+        ],
+        "mcp_credential": [{"id": "laptop", "name": "Laptop", "secret_hash": "secret", **MADE}],
+    }
+    engine = _a_home_at_0020(settings, rows)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        kept = connection.execute(text("SELECT id, account_id FROM mcp_credential")).all()
+    engine.dispose()
+    assert [tuple(row) for row in kept] == [("laptop", "sam")]
+
+
+def test_credentials_of_an_install_with_no_accounts_go(settings: Settings) -> None:
+    credential = {"id": "laptop", "name": "Laptop", "secret_hash": "secret", **MADE}
+    engine = _a_home_at_0020(settings, {"mcp_credential": [credential]})
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        kept = connection.execute(text("SELECT count(*) FROM mcp_credential")).scalar()
+    engine.dispose()
+    assert kept == 0

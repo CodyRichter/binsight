@@ -125,7 +125,8 @@ an import's problems.
 change on one line, with when in words and who. With older ones the line is
 a button that shows them under it, newest first. Who is "You" for this
 account, another account's username, "Claude" for MCP, or "Someone" for a
-change from before accounts.
+change from before accounts. A change by MCP says whose Claude it was: "Claude
+for you", "Claude for Alex".
 
 ### Photos
 
@@ -178,7 +179,7 @@ name. Enter adds, clears and keeps focus. Pasting more than one line swaps
 in a field with one name to a line.
 
 **Mark** (`Mark`). Stands for a person, by their photo or their first letter,
-or for a credential, by an icon.
+or for a credential or a device, by an icon.
 
 **Photo picker** (`PhotoPicker`). A person's mark, with adding, replacing and
 removing their photo beside it.
@@ -358,7 +359,11 @@ it is now, and what can be done to it.
 
 **Mark row** (`MarkRow`). Someone or something with access: its mark, its
 name and how it is now. An account's opens a sheet of what can be done to it.
-A credential's is not a button, and has its one control after its words.
+A credential's or a device's is not a button, and has its one control after
+its words.
+
+**Person choice** (`PersonChoice`, built on `Chip`). Whose something is, one
+chip pressed. Left out when there is only one person to pick.
 
 **Day grid** (`DayGrid`). The last two weeks. A day that holds something is a
 button; a day that holds nothing is plain and can't be picked.

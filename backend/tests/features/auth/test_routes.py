@@ -205,7 +205,7 @@ def test_creating_an_mcp_credential_answers_with_its_secret_once(signed_in: Test
     assert created["created_at"].endswith("Z")
     listed = signed_in.get(CREDENTIALS).json()
     assert listed == {
-        "items": [{key: created[key] for key in ("id", "name", "created_at")}],
+        "items": [{key: value for key, value in created.items() if key != "secret"}],
         "next_cursor": None,
     }
 

@@ -107,7 +107,8 @@ before naming it in code.
 | **Visitor**        | Someone using the app without signing in. Read-only, with private details hidden. |
 | **Private details** | What a visitor does not see: price, serial number, order link, files, history and the insurance list. |
 | **Login session**  | What keeps one device signed in: a secret in a cookie, ended by signing out. |
-| **MCP credential** | The revocable secret Claude uses to reach the MCP server. |
+| **Device**         | One browser an account is signed in on, which has a login session. |
+| **MCP credential** | The revocable secret one account's Claude uses to reach the MCP server. |
 | **App address**    | The permanent web address of an install.                  |
 | **Unreachable page** | The one page a browser keeps, shown when Binsight does not answer. It holds nothing from the home. |
 | **Data directory** | The one folder holding the database, attachments and backups. |

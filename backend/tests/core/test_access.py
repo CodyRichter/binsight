@@ -10,6 +10,8 @@ from app.models import Role
 # The role each route needs (decision 0022); every route must be named in exactly one.
 VIEWER = {
     "get_account_photo",
+    "list_own_devices",
+    "sign_out_device",
     "remove_own_photo",
     "set_own_photo",
     "update_own_account",

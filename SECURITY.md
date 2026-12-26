@@ -21,7 +21,8 @@ a public site needs. Its own sign-in is a second layer.
 - Changing data without an MCP credential or an account whose role allows it
 - Seeing prices, serial numbers, order links, files, history or the insurance
   list without signing in
-- Using an MCP credential after it was revoked
+- Using an MCP credential after it was revoked, or while its account is
+  disabled or can only view
 - Using a password link twice or after it expired, or signing in to a disabled
   account
 - Reading or writing files outside the data directory

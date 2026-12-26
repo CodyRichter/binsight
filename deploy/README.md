@@ -61,7 +61,7 @@ Binsight's container calls that address itself, so `localhost` won't work.
 
 ## Connect Claude
 
-In Settings, add an MCP credential. It shows a command to paste into a
+In Settings, add an MCP credential for the person whose Claude it is. It shows a command to paste into a
 terminal that connects Claude Code. The secret is shown once.
 
 Claude has to run on a device that can reach the app, so claude.ai and the

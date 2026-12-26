@@ -1,4 +1,11 @@
-import { expect, test, type APIRequest, type APIRequestContext, type Page } from "@playwright/test";
+import {
+  devices,
+  expect,
+  test,
+  type APIRequest,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
 import { addItem, photoFile, siteRoomBin } from "./homeData";
 import { openAtPhoneWidth, ownerPassword, ownerUsername, signedInState, signIn } from "./owner";
 
@@ -220,6 +227,33 @@ test("an invited person picks a name and a photo, which Settings and history the
   await expect(you.getByText("Robin", { exact: true })).toBeVisible();
 });
 
+test("a lost phone is signed out from another device", async ({
+  page,
+  browser,
+  playwright,
+  baseURL,
+}) => {
+  const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
+  const username = await addAccount({ request: playwright.request, baseURL }, admin, "viewer");
+  await admin.dispose();
+  const theirs = await browser.newContext(devices["iPhone 15"]);
+  const phone = await theirs.newPage();
+  for (const signingIn of [phone, page]) {
+    await openAtPhoneWidth(signingIn, "/login");
+    await signIn(signingIn, username, accountPassword);
+    await expect(signingIn).toHaveURL("/");
+  }
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Devices" }).click();
+  const sheet = page.getByRole("dialog", { name: "Devices" });
+  await expect(sheet.getByText("This device")).toHaveCount(1);
+  await sheet.getByRole("button", { name: "Sign out Safari on iPhone" }).click();
+  await expect(sheet.getByText("Safari on iPhone")).toHaveCount(0);
+  await phone.goto("/settings");
+  await expect(phone).toHaveURL("/login?next=%2Fsettings");
+  await theirs.close();
+});
+
 test("an admin changes someone's role at once, and resets their password with a link", async ({
   page,
   browser,
@@ -264,7 +298,7 @@ test("a disabled account can't sign in until it is enabled, and deleting one ask
   await theirs.close();
 
   await sheet.getByRole("button", { name: "Delete account" }).click();
-  const question = page.getByRole("dialog", { name: `Delete ${username}?` });
+  const question = page.getByRole("dialog", { name: `Delete ${username}'s account?` });
   await expect(sheet).toHaveCount(0);
   await expect(question.getByRole("button", { name: "Keep it" })).toBeFocused();
   await question.getByRole("button", { name: "Delete" }).click();

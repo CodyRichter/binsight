@@ -223,13 +223,15 @@ problems open one. The label printer's form opens in place under its button,
 and the same button or Cancel closes it.
 
 - **You**: this account, with changing its profile, its password and signing
-  out. A photo changes as soon as one is picked.
+  out. A photo changes as soon as one is picked. Devices lists where else it is
+  signed in, and signs one out at once.
 - **People**: everyone else's account, with its role and, when it can't sign
   in, why: invited, its invite expired, or disabled. Opening one changes its
   role or disables it at once, edits its profile, or makes a password link. Deleting it asks in
   a dialog first. Adding one ends on its invite link.
-- **Claude**: the MCP credentials. Adding one ends on the command that uses
-  it. Revoking one asks in a dialog first.
+- **Claude**: the MCP credentials, each with whose it is and when it was last
+  used, or "Stopped" while its account can't edit. Adding one ends on the
+  command that uses it. Revoking one asks in a dialog first.
 - **Data**: the insurance list, for every role; export and import, for an
   admin. An import runs at once, with Undo. A file with rows that can't be
   imported imports nothing and lists each problem by its row.

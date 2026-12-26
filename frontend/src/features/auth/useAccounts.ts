@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
+import { mcpCredentialsKey } from "./useMcpCredentials";
 
 export type Account = components["schemas"]["Account"];
 export type AccountChanges = components["schemas"]["AccountChanges"];
@@ -31,9 +32,15 @@ export function useAccounts() {
   return useQuery({ queryKey: accountsKey, queryFn: ({ signal }) => everyAccount(signal) });
 }
 
-function useRefreshAccounts(): () => void {
+function useRefreshAccounts() {
   const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({ queryKey: accountsKey });
+  // Whether someone's credentials work follows from their account.
+  return () =>
+    Promise.all(
+      [accountsKey, mcpCredentialsKey].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
 }
 
 /** Makes an account for someone, with the link they choose its password with. */
@@ -41,7 +48,7 @@ export function useCreateAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: (account: NewAccount) => api.post<InvitedAccount>(accounts, account),
-    onSuccess: refresh,
+    onSuccess: () => void refresh(),
   });
 }
 
@@ -50,18 +57,18 @@ export function useCreatePasswordLink() {
   const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: (id: string) => api.post<PasswordLink>(`${accounts}/${id}/password-link`),
-    onSuccess: refresh,
+    onSuccess: () => void refresh(),
   });
 }
 
 /** Changes an account's role, or disables or enables it. */
 export function useUpdateAccount() {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: ({ id, changes }: { id: string; changes: AccountChanges }) =>
       api.patch<Account>(`${accounts}/${id}`, changes),
     // Pending until the list is read again, so a chosen role doesn't flicker back.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountsKey }),
+    onSuccess: refresh,
   });
 }
 
@@ -70,7 +77,7 @@ export function useDeleteAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: (id: string) => api.delete<undefined>(`${accounts}/${id}`),
-    onSuccess: refresh,
+    onSuccess: () => void refresh(),
   });
 }
 

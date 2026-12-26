@@ -12,9 +12,9 @@ from app.core.database import open_write_session
 from app.features.items import service
 from app.features.items.schemas import ItemMerge
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import ItemChange, ItemRow, item_change, item_row
-from app.models import MCP_ACTOR
 
 DUPLICATE_ITEM = """Add a copy of an item beside it, to record a similar thing quickly.
 
@@ -59,7 +59,7 @@ class MergeItemAnswer(BaseModel):
 
 
 def _duplicated(session: Session, item_id: str) -> ItemChange:
-    copy = service.duplicate_item(session, item_id, MCP_ACTOR, clock.now())
+    copy = service.duplicate_item(session, item_id, mcp_actor(), clock.now())
     return item_change(copy, copy.history_entry_id)
 
 
@@ -78,7 +78,7 @@ def _merge(session: Session, item_id: str, into: str, token: str | None) -> Merg
         return MergeItemAnswer(preview=preview, merged=None)
     now = clock.now()
     confirmation.redeem(session, "merge_item", inputs, token, now)
-    merged = service.merge_item(session, item_id, merge, MCP_ACTOR, now)
+    merged = service.merge_item(session, item_id, merge, mcp_actor(), now)
     return MergeItemAnswer(preview=None, merged=item_change(merged, merged.history_entry_id))
 
 

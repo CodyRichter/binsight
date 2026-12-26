@@ -144,10 +144,13 @@ def delete_account(account_id: str, session: WriteSession, settings: AppSettings
 
 
 @mcp_credentials_router.post(
-    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(422)
+    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(404, 409, 422)
 )
-def create_mcp_credential(body: NewMcpCredential, session: WriteSession) -> McpCredentialCreated:
-    return service.create_mcp_credential(session, body.name, clock.now())
+def create_mcp_credential(
+    body: NewMcpCredential, request: Request, session: WriteSession
+) -> McpCredentialCreated:
+    account_id = body.account_id or request.state.account_id
+    return service.create_mcp_credential(session, body.name, account_id, clock.now())
 
 
 @mcp_credentials_router.get("", operation_id="list_mcp_credentials", responses=refusals(400, 422))
