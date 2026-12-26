@@ -1,4 +1,4 @@
-import { MutationObserver, type Query } from "@tanstack/react-query";
+import { MutationObserver, onlineManager, type Query } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { ApiError } from "./client";
 import { createQueryClient } from "./queryClient";
@@ -67,4 +67,14 @@ test("a wrong sign-in leaves the device's status alone", async () => {
   const write = new MutationObserver(client, { mutationFn: failingWith(wrong) });
   await expect(write.mutate()).rejects.toThrow();
   expect(client.getQueryData(authStatusKey)).toEqual({ setup_needed: false, account: null });
+});
+
+test("a change made while the device is offline is refused, not held back", async () => {
+  onlineManager.setOnline(false);
+  const unanswered = new ApiError(0, "network_error", "Can't reach Binsight.");
+  const write = new MutationObserver(createQueryClient(), {
+    mutationFn: failingWith(unanswered),
+  });
+  await expect(write.mutate()).rejects.toThrow("Can't reach Binsight.");
+  onlineManager.setOnline(true);
 });

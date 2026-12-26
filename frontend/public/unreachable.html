@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1e21" media="(prefers-color-scheme: dark)" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Can't reach Binsight</title>
+    <!-- Kept apart from the app's files, so the colors and sizes of tokens.ts are repeated here. -->
+    <style>
+      :root {
+        --surface: light-dark(#ffffff, #1b1e21);
+        --fill: light-dark(#eceff1, #2a2f34);
+        --hover: light-dark(#dfe4e7, #363c42);
+        --ink: light-dark(#14171a, #eef0f1);
+        --muted: light-dark(#55606a, #a3acb4);
+        --focus: light-dark(#14171a, #ffd21f);
+        --body: light-dark(#14171a, #6b757e);
+        --label: light-dark(#ffffff, #e9ebe6);
+        color-scheme: light dark;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 100dvh;
+        max-width: 26rem;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        background: var(--surface);
+        color: var(--ink);
+        font:
+          400 1rem / 1.5rem system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1.625rem;
+        line-height: 2rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      button {
+        align-self: flex-start;
+        min-height: 3rem;
+        margin-top: 1.5rem;
+        padding: 0 1rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: var(--fill);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--hover);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="56" height="56">
+        <path fill="var(--body)" d="M4 10H28L26.2 25.4Q25.9 28 23.3 28H8.7Q6.1 28 5.8 25.4Z" />
+        <rect fill="var(--label)" x="10" y="14.5" width="12" height="8.5" rx="1.4" />
+        <path
+          fill="#ffd21f"
+          d="M4.2 4H27.8Q30 4 30 6.2V9.3Q30 10 29.3 10H2.7Q2 10 2 9.3V6.2Q2 4 4.2 4Z"
+        />
+      </svg>
+      <h1>Can't reach Binsight</h1>
+      <p>
+        Binsight only answers on the home network or over a VPN. This keeps trying until it does.
+      </p>
+      <button type="button">Try again</button>
+    </main>
+    <script src="/unreachable.js"></script>
+  </body>
+</html>

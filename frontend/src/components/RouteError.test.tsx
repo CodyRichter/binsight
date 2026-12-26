@@ -1,8 +1,12 @@
 import { screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { RouteError } from "./RouteError";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 test("renders 404 details, recovery buttons, and navigation rows", async () => {
   const onGoHome = vi.fn();
@@ -35,22 +39,24 @@ test("renders ApiError 404 message", () => {
   ).toBeVisible();
 });
 
-test("renders unreachable status row and Try again action", async () => {
+test("with no answer from Binsight, tries again when asked and once Binsight answers", async () => {
   const onRetry = vi.fn();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+  vi.stubGlobal("fetch", fetchMock);
   const { user } = renderWithTheme(
     <RouteError
       error={new ApiError(0, "network_error", "Can't reach Binsight.")}
       onRetry={onRetry}
     />,
-    ["/locations/12"],
   );
-
   expect(screen.getByRole("heading", { level: 1, name: "Can't reach Binsight" })).toBeVisible();
-  expect(screen.getByText("Offline")).toBeVisible();
-  expect(screen.getByText("/locations/12")).toBeVisible();
-
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(onRetry).toHaveBeenCalledOnce();
+
+  fetchMock.mockImplementation(() => Promise.resolve(new Response("{}")));
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(onRetry).toHaveBeenCalledTimes(2);
 });
 
 test("renders 500 error details cleanly", async () => {

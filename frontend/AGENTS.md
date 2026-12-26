@@ -96,8 +96,9 @@ is not there, stop and ask; do not invent it on the page.
 
 - Treat browser storage as the source of truth. It holds small conveniences,
   such as the last location used.
-- Add a service worker, an offline queue or cached pages. Working without a
-  connection is under LATER in the requirements.
+- Add an offline queue or cached pages, or have the service worker keep more
+  than the unreachable page (decision 0045). Working without a connection is
+  under LATER in the requirements.
 - Add a state library, a form library, a CSS framework or a second component
   library.
 - Add loading skeletons, animations or empty-state illustrations that were

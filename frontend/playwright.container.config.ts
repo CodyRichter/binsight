@@ -2,7 +2,7 @@ import { chmodSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
-import base, { projects } from "./playwright.config";
+import base, { projects, signedIn } from "./playwright.config";
 
 const appAddress = "http://localhost:18001";
 const dataDirectory = mkdtempSync(join(tmpdir(), "binsight-e2e-container-"));
@@ -12,7 +12,16 @@ chmodSync(dataDirectory, 0o777);
 export default defineConfig({
   ...base,
   use: { ...base.use, baseURL: appAddress },
-  projects: projects.filter((project) => project.name !== "look"),
+  projects: [
+    ...projects.filter((project) => project.name !== "look"),
+    {
+      // The development server's app has no service worker.
+      name: "built app",
+      testMatch: "unreachable.spec.ts",
+      use: { ...signedIn, serviceWorkers: "allow" },
+      dependencies: ["owner"],
+    },
+  ],
   webServer: {
     command: [
       "docker run --rm --name binsight-e2e --publish 18001:8000",

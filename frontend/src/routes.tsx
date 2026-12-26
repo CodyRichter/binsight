@@ -19,6 +19,7 @@ import {
   useKnownLocation,
 } from "@/features/locations";
 import { useViewsSection } from "@/features/views";
+import { page } from "@/lib/api/lazyPage";
 
 function PageError() {
   const error = useRouteError();
@@ -90,11 +91,6 @@ function FramedPages() {
       <Outlet />
     </AppFrame>
   );
-}
-
-/** A route whose page loads on its first visit. */
-function page(path: string, load: () => Promise<{ Component: () => React.JSX.Element }>) {
-  return { path, lazy: load };
 }
 
 const framedRoutes: RouteObject[] = [

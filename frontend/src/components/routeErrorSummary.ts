@@ -26,14 +26,6 @@ export function summarizeError(error: unknown, pathname: string): ErrorSummary {
       statusLabel: "404",
     };
   }
-  if (error instanceof ApiError && error.isNetworkError) {
-    return {
-      kind: "failure",
-      title: "Can't reach Binsight",
-      summary: "Check the connection to the home server and try again.",
-      statusLabel: "Offline",
-    };
-  }
   const detail = error instanceof Error ? error.message : undefined;
   const statusLabel = error instanceof ApiError ? `${error.status} ${error.code}` : "500";
   return {

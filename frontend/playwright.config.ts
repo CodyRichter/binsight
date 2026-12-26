@@ -9,7 +9,7 @@ const inCi = Boolean(process.env.CI);
 const backendPort = "8100";
 const appAddress = "http://localhost:5183";
 
-const signedIn = { ...devices["Desktop Chrome"], storageState: signedInState };
+export const signedIn = { ...devices["Desktop Chrome"], storageState: signedInState };
 
 export const projects: Project[] = [
   { name: "owner", testMatch: "auth.setup.ts", use: devices["Desktop Chrome"] },
@@ -21,7 +21,7 @@ export const projects: Project[] = [
   },
   {
     name: "signed in",
-    testIgnore: ["auth.setup.ts", "auth.spec.ts", "look.spec.ts"],
+    testIgnore: ["auth.setup.ts", "auth.spec.ts", "look.spec.ts", "unreachable.spec.ts"],
     use: signedIn,
     dependencies: ["owner"],
   },
@@ -33,7 +33,8 @@ export default defineConfig({
   forbidOnly: inCi,
   // Piped output (an agent's) gets one character a test; failures print in full either way.
   reporter: inCi ? [["list"], ["html", { open: "never" }]] : process.stdout.isTTY ? "line" : "dot",
-  use: { baseURL: appAddress },
+  // Tests answer for the backend themselves, which a service worker would hide from them.
+  use: { baseURL: appAddress, serviceWorkers: "block" },
   projects,
   webServer: [
     {

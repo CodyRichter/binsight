@@ -375,6 +375,11 @@ where its name, photo and lines will be, while there is nothing to show yet.
 No words, icons or shine; a screen reader hears "Loading". They come after
 150ms, so a quick answer never shows them.
 
+**Behind line** (`BehindLine`). "Can't reach Binsight. Showing what was last
+loaded.", in `text-small` and `muted` with an icon, above a page's content.
+It shows while a loaded page can't be refreshed, and leaves by itself. Not
+shown beside an empty state that already says it.
+
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
 `PageState` wraps a page's main body and shows the states in
 [layout.md](layout.md#states-every-page-in-the-frame-handles). The frames

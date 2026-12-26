@@ -18,6 +18,11 @@ if (!root) throw new Error("index.html has no #root element");
 
 const queryClient = createQueryClient();
 
+// Only the built app: on a development address it would answer for whatever runs there next.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/service-worker.js");
+}
+
 createRoot(root).render(
   <StrictMode>
     <MantineProvider

@@ -1,12 +1,9 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { ApiError } from "./client";
+import { ApiError, isNetworkFailure } from "./client";
 import { authStatusKey, type AuthStatus } from "./useAuthStatus";
 
 const networkRetries = 2;
-
-function isNetworkFailure(error: unknown): boolean {
-  return error instanceof ApiError && error.isNetworkError;
-}
+const askAgainAfter = 5000;
 
 function isSignedOut(error: unknown): boolean {
   return error instanceof ApiError && error.code === "not_signed_in";
@@ -23,7 +20,13 @@ export function createQueryClient(): QueryClient {
     queryCache: new QueryCache({ onError: noticeSignOut }),
     mutationCache: new MutationCache({ onError: noticeSignOut }),
     defaultOptions: {
+      // Always asks. By default nothing is sent while the device says it is offline, so a change
+      // would neither be stored nor put back, and a page would load for ever.
+      mutations: { networkMode: "always" },
       queries: {
+        networkMode: "always",
+        refetchOnReconnect: true,
+        refetchInterval: ({ state }) => isNetworkFailure(state.error) && askAgainAfter,
         // The backend answered, so asking again gives the same answer.
         retry: (failureCount, error) => isNetworkFailure(error) && failureCount < networkRetries,
         throwOnError: (error) => !isNetworkFailure(error) && !isSignedOut(error),

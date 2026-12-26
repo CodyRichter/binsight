@@ -97,7 +97,7 @@ export function LocationsHome({ lead }: LocationsHomeProps) {
       current="home"
       destination
       paneLocation={null}
-      loading={tree.isPending}
+      loading={pageStatusOf(tree) === "loading"}
       shapes={<LoadingShapes of="home" />}
     >
       <PageState status={pageStatusOf(tree)} onRetry={() => void tree.refetch()}>
