@@ -9,6 +9,7 @@ import {
 import { AppFrame } from "@/components/AppFrame";
 import { AppPage } from "@/components/AppPage";
 import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAdditions";
+import { RootError } from "@/components/RootError";
 import { RouteError } from "@/components/RouteError";
 import { useInboxCount } from "@/features/items";
 import {
@@ -49,19 +50,6 @@ function AppNotFound() {
         onGoHome={() => navigate("/")}
       />
     </AppPage>
-  );
-}
-
-function RootError() {
-  const error = useRouteError();
-  return (
-    <main id="content">
-      <RouteError
-        error={error}
-        onRetry={() => window.location.reload()}
-        onGoHome={() => window.location.assign("/")}
-      />
-    </main>
   );
 }
 
@@ -134,6 +122,9 @@ const appRoutes: RouteObject[] = [
       ),
       page("/scan", async () => ({ Component: (await import("@/pages/ScanPage")).ScanPage })),
       page("/login", async () => ({ Component: (await import("@/pages/LoginPage")).LoginPage })),
+      page("/password", async () => ({
+        Component: (await import("@/pages/PasswordPage")).PasswordPage,
+      })),
     ],
   },
 ];

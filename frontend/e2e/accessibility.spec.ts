@@ -55,6 +55,25 @@ async function auditPages(page: Page) {
   expect(found).toEqual({});
 }
 
+async function auditAccountSheets(page: Page) {
+  const username = `audit-${Date.now()}`;
+  await openAtPhoneWidth(page, "/settings");
+  await page.getByRole("button", { name: "Add account" }).click();
+  const adding = page.getByRole("dialog", { name: "Add account" });
+  await adding.getByLabel("Username").fill(username);
+  expect(await violations(page), "Add account").toEqual([]);
+  await adding.getByRole("button", { name: "Add account" }).click();
+  const link = await adding.getByLabel(`Invite link for ${username}`).inputValue();
+  expect(await violations(page), "Invite link").toEqual([]);
+  await adding.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: new RegExp(username) }).click();
+  await expect(page.getByRole("button", { name: "New invite link" })).toBeVisible();
+  expect(await violations(page), "Manage account").toEqual([]);
+  await page.goto(link);
+  await expect(page.getByLabel("Username")).toHaveValue(username);
+  expect(await violations(page), "Password page").toEqual([]);
+}
+
 async function auditLocationOverlays(page: Page) {
   const { ids, word } = await home(page);
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
@@ -130,6 +149,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
       await context.close();
     });
+
+    test("Settings' account sheets and the password page meet WCAG 2.1 AA", async ({ page }) =>
+      auditAccountSheets(page));
 
     test("a location's sheets and selection bar meet WCAG 2.1 AA", async ({ page }) =>
       auditLocationOverlays(page));

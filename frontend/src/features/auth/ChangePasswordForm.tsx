@@ -1,29 +1,25 @@
 import { TextInput } from "@mantine/core";
 import { useState } from "react";
-import { InPlaceForm } from "@/components/InPlaceForm";
 import { PasswordField } from "@/components/PasswordField";
+import { SheetForm } from "@/components/SheetForm";
 import { useChangeOwnPassword } from "./useAccounts";
 
-export function ChangePasswordForm({ onClose }: { onClose: () => void }) {
+/** A new password for this account, which signs its other devices out. */
+export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const change = useChangeOwnPassword();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const send = () => {
     if (change.isPending) return;
-    change.mutate({ current_password: current, new_password: password }, { onSuccess: onClose });
+    change.mutate({ current_password: current, new_password: password }, { onSuccess: onDone });
   };
   return (
-    <InPlaceForm
-      label="Change password"
-      submit="Change password"
-      onSubmit={send}
-      onCancel={onClose}
-    >
+    <SheetForm submit="Change password" onSubmit={send}>
       <TextInput
         label="Current password"
         type="password"
         autoComplete="current-password"
-        autoFocus
+        data-autofocus
         value={current}
         onChange={(event) => {
           setCurrent(event.currentTarget.value);
@@ -32,6 +28,6 @@ export function ChangePasswordForm({ onClose }: { onClose: () => void }) {
         error={change.error?.message}
       />
       <PasswordField label="New password" value={password} onChange={setPassword} />
-    </InPlaceForm>
+    </SheetForm>
   );
 }

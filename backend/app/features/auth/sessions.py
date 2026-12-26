@@ -31,5 +31,8 @@ def start_login_session(session: Session, account: Account, now: datetime) -> st
     return secret
 
 
-def end_login_sessions(session: Session, account_id: str) -> None:
-    session.execute(delete(LoginSession).where(LoginSession.account_id == account_id))
+def end_login_sessions(session: Session, account_id: str, kept_secret: str | None = None) -> None:
+    ending = delete(LoginSession).where(LoginSession.account_id == account_id)
+    if kept_secret is not None:
+        ending = ending.where(LoginSession.secret_hash != hash_secret(kept_secret))
+    session.execute(ending)

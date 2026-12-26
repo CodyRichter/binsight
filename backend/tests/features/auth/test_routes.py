@@ -8,7 +8,7 @@ from httpx2 import Response
 from app.core.settings import Settings
 from app.main import build_app
 from app.models import Role
-from tests.conftest import FIRST_ADMIN
+from tests.conftest import FIRST_ADMIN, add_account, secret_in
 
 STATUS = "/api/auth/status"
 ACCOUNTS = "/api/auth/accounts"
@@ -103,25 +103,69 @@ def test_signing_out_with_no_session_succeeds(client: TestClient) -> None:
 
 
 def test_an_admin_adds_an_account_who_can_then_sign_in(signed_in: TestClient) -> None:
-    new = {"username": "Alex", "password": "alex horse", "role": "editor"}
-    created = signed_in.post(ACCOUNTS, json=new)
+    created = signed_in.post(ACCOUNTS, json={"username": "Alex", "role": "editor"})
     assert created.status_code == 201
-    assert (created.json()["username"], created.json()["role"]) == ("alex", "editor")
+    invited = created.json()
+    assert (invited["username"], invited["role"], invited["state"]) == ("alex", "editor", "invited")
     assert [each["username"] for each in signed_in.get(ACCOUNTS).json()["items"]] == [
         "sam",
         "alex",
     ]
+    assert invited["password_link"]["address"].startswith("http://binsight.test/password#")
+    secret = {"secret": secret_in(invited["password_link"])}
     other = TestClient(signed_in.app)
-    assert other.post("/api/auth/sign-in", json=new).status_code == 200
+    opened = other.post("/api/auth/password-link/open", json=secret)
+    assert opened.json() == {"username": "alex"}
+    used = other.post("/api/auth/password-link/use", json={**secret, "password": "alex horse"})
+    assert used.json()["account"]["username"] == "alex"
+    assert other.get(STATUS).json()["account"]["role"] == "editor"
+    alex = {"username": "alex", "password": "alex horse"}
+    assert TestClient(signed_in.app).post("/api/auth/sign-in", json=alex).status_code == 200
+
+
+def test_a_used_or_made_up_password_link_is_refused(signed_in: TestClient) -> None:
+    invited = signed_in.post(ACCOUNTS, json={"username": "alex", "role": "editor"}).json()
+    chosen = {"secret": secret_in(invited["password_link"]), "password": "alex horse"}
+    other = TestClient(signed_in.app)
+    assert other.post("/api/auth/password-link/use", json=chosen).status_code == 200
+    for secret in (chosen["secret"], "made-up"):
+        again = {**chosen, "secret": secret}
+        for action in ("open", "use"):
+            refused = other.post(f"/api/auth/password-link/{action}", json=again)
+            assert _code(refused) == (404, "password_link_not_found")
+
+
+def test_an_admin_resets_a_password_with_a_link(signed_in: TestClient) -> None:
+    alex = add_account(signed_in, "alex", "editor", "alex horse")
+    account = signed_in.get(ACCOUNTS).json()["items"][1]
+    link = signed_in.post(f"{ACCOUNTS}/{account['id']}/password-link")
+    assert link.status_code == 201
+    assert alex.get(STATUS).json()["account"]["username"] == "alex"
+    chosen = {"secret": secret_in(link.json()), "password": "new horse"}
+    TestClient(signed_in.app).post("/api/auth/password-link/use", json=chosen)
+    assert alex.get(STATUS).json()["account"] is None
+
+
+def test_a_disabled_account_is_told_so_only_with_its_password(signed_in: TestClient) -> None:
+    alex = add_account(signed_in, "alex", "editor", "alex horse")
+    account = signed_in.get(ACCOUNTS).json()["items"][1]
+    disabled = signed_in.patch(f"{ACCOUNTS}/{account['id']}", json={"disabled": True})
+    assert disabled.json()["state"] == "disabled"
+    assert alex.get(STATUS).json()["account"] is None
+    sign_in = {"username": "alex", "password": "alex horse"}
+    assert _code(alex.post("/api/auth/sign-in", json=sign_in)) == (403, "account_disabled")
+    wrong = {**sign_in, "password": "wrong horse"}
+    assert _code(alex.post("/api/auth/sign-in", json=wrong)) == (401, "wrong_sign_in")
+    link = signed_in.post(f"{ACCOUNTS}/{account['id']}/password-link")
+    assert _code(link) == (409, "account_disabled")
 
 
 def test_the_last_admin_is_kept(signed_in: TestClient) -> None:
     sam = signed_in.get(ACCOUNTS).json()["items"][0]["id"]
     assert _code(signed_in.delete(f"{ACCOUNTS}/{sam}")) == (409, "last_admin")
-    assert _code(signed_in.patch(f"{ACCOUNTS}/{sam}", json={"role": "viewer"})) == (
-        409,
-        "last_admin",
-    )
+    for change in ({"role": "viewer"}, {"disabled": True}):
+        refused = signed_in.patch(f"{ACCOUNTS}/{sam}", json=change)
+        assert _code(refused) == (409, "last_admin")
 
 
 def test_an_unknown_account_is_not_found(signed_in: TestClient) -> None:
@@ -136,6 +180,17 @@ def test_anyone_signed_in_changes_their_own_password(
     assert viewer.post("/api/auth/password", json=change).status_code == 204
     wrong = {"current_password": "correct horse", "new_password": "third horse"}
     assert _code(viewer.post("/api/auth/password", json=wrong)) == (401, "wrong_password")
+
+
+def test_changing_one_s_own_password_signs_out_only_the_other_devices(
+    signed_in: TestClient,
+) -> None:
+    phone = TestClient(signed_in.app)
+    phone.post("/api/auth/sign-in", json=FIRST_ADMIN)
+    change = {"current_password": FIRST_ADMIN["password"], "new_password": "another horse"}
+    assert signed_in.post("/api/auth/password", json=change).status_code == 204
+    assert phone.get(STATUS).json()["account"] is None
+    assert signed_in.get(STATUS).json()["account"]["username"] == "sam"
 
 
 CREDENTIALS = "/api/auth/mcp-credentials"

@@ -17,7 +17,6 @@ def require(needed: Role | None) -> Callable[[Request], None]:
         with open_read_session(request.app.state.engine) as session:
             account = service.current_account(session, read_session_cookie(request), clock.now())
             request.state.username = account.username if account else None
-            request.state.account_id = account.id if account else None
             role = account.role if account else None
         if needed is None:
             return

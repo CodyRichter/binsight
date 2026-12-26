@@ -19,8 +19,8 @@ has to be able to write to it:
 mkdir -p deploy/data && sudo chown 1000:1000 deploy/data
 ```
 
-The app listens on port 8000. The first visit creates the admin account, and
-admins add everyone else in Settings.
+The app listens on port 8000. The first visit creates the admin account.
+Admins add everyone else in Settings, and send each person the link it gives.
 
 Anyone who can reach the app can browse it without signing in, so keep it on
 your home network or behind a VPN or a proxy that asks for a login.
@@ -36,6 +36,18 @@ These go in `deploy/.env`.
 | --- | --- | --- |
 | `BINSIGHT_APP_ADDRESS` | none | The address you open the app at, such as `https://binsight.example.com`. It is printed on every label, so changing it later breaks them. If it starts with `https`, signing in only works over `https`. |
 | `BINSIGHT_DATA_DIRECTORY` | `./data` | Where data is kept, relative to `deploy/`. Use a local disk: SQLite can corrupt on a network share. |
+
+## Get back in
+
+An admin can reset anyone's password in Settings. If no admin can sign in,
+print a link that sets a new password, with the account's username in place
+of `sam`:
+
+```bash
+docker compose -f deploy/compose.yml exec binsight python -m app.print_password_link sam
+```
+
+A username that doesn't exist is answered with the admins' usernames.
 
 ## Connect a label printer
 

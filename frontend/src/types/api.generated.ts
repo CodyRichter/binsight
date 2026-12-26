@@ -89,6 +89,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/password-link/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Password Link */
+        post: operations["open_password_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password-link/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Password Link */
+        post: operations["use_password_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/locations": {
         parameters: {
             query?: never;
@@ -931,6 +965,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/accounts/{account_id}/password-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Password Link */
+        post: operations["create_password_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/accounts/{account_id}": {
         parameters: {
             query?: never;
@@ -1047,6 +1098,7 @@ export interface components {
             /** Username */
             username: string;
             role: components["schemas"]["Role"];
+            state: components["schemas"]["AccountState"];
             /**
              * Created At
              * Format: date-time
@@ -1056,9 +1108,14 @@ export interface components {
         /** AccountChanges */
         AccountChanges: {
             role?: components["schemas"]["Role"] | null;
-            /** Password */
-            password?: string | null;
+            /** Disabled */
+            disabled?: boolean | null;
         };
+        /**
+         * AccountState
+         * @enum {string}
+         */
+        AccountState: "invited" | "invite_expired" | "active" | "disabled";
         /**
          * ActorKind
          * @enum {string}
@@ -1207,6 +1264,13 @@ export interface components {
             /** Item Count */
             item_count: number;
         };
+        /** ChosenPassword */
+        ChosenPassword: {
+            /** Secret */
+            secret: string;
+            /** Password */
+            password: string;
+        };
         /**
          * ContentsSheet
          * @description A location and everything in it, grouped by the location each item is kept in.
@@ -1352,6 +1416,21 @@ export interface components {
             photo_urls: string[];
             /** Receipts */
             receipts: components["schemas"]["Receipt"][];
+        };
+        /** InvitedAccount */
+        InvitedAccount: {
+            /** Id */
+            id: string;
+            /** Username */
+            username: string;
+            role: components["schemas"]["Role"];
+            state: components["schemas"]["AccountState"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            password_link: components["schemas"]["PasswordLink"];
         };
         /** Item */
         Item: {
@@ -2283,8 +2362,6 @@ export interface components {
         NewAccount: {
             /** Username */
             username: string;
-            /** Password */
-            password: string;
             role: components["schemas"]["Role"];
         };
         /** NewItem */
@@ -2402,6 +2479,26 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** PasswordLink */
+        PasswordLink: {
+            /** Address */
+            address: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** PasswordLinkAccount */
+        PasswordLinkAccount: {
+            /** Username */
+            username: string;
+        };
+        /** PasswordLinkSecret */
+        PasswordLinkSecret: {
+            /** Secret */
+            secret: string;
         };
         /** PathStep */
         PathStep: {
@@ -2709,6 +2806,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unprocessable Content */
             422: {
                 headers: {
@@ -2735,6 +2841,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    open_password_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordLinkSecret"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordLinkAccount"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    use_password_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChosenPassword"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthStatus"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -5325,7 +5515,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Account"];
+                    "application/json": components["schemas"]["InvitedAccount"];
                 };
             };
             /** @description Conflict */
@@ -5344,6 +5534,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_password_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordLink"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

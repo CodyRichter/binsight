@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
@@ -42,13 +43,12 @@ class FirstAdmin(BaseModel):
 
 class NewAccount(BaseModel):
     username: Username
-    password: Password
     role: Role
 
 
 class AccountChanges(BaseModel):
     role: Role | None = None
-    password: Password | None = None
+    disabled: bool | None = None
 
 
 class PasswordChange(BaseModel):
@@ -56,11 +56,40 @@ class PasswordChange(BaseModel):
     new_password: Password
 
 
+class AccountState(StrEnum):
+    invited = "invited"
+    invite_expired = "invite_expired"
+    active = "active"
+    disabled = "disabled"
+
+
 class Account(BaseModel):
     id: str
     username: str
     role: Role
+    state: AccountState
     created_at: datetime
+
+
+class PasswordLink(BaseModel):
+    address: str
+    expires_at: datetime
+
+
+class InvitedAccount(Account):
+    password_link: PasswordLink
+
+
+class PasswordLinkSecret(BaseModel):
+    secret: str = Field(max_length=256)
+
+
+class PasswordLinkAccount(BaseModel):
+    username: str
+
+
+class ChosenPassword(PasswordLinkSecret):
+    password: Password
 
 
 class NewMcpCredential(BaseModel):

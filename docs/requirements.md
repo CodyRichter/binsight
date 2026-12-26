@@ -289,6 +289,13 @@ ACCESS
 - Each person has an account: a username and a password. No email, and
   nothing to verify. The first account, made on a new install's first visit,
   is an admin; admins make the others.
+- An admin adds someone with a username and a role, and gets a password link
+  to send them. They choose their own password with it. It works once, for up
+  to 7 days. A forgotten password is reset with the same kind of link.
+- Admins can disable an account, which signs it out and keeps it out until it
+  is enabled, and delete one for good. There is always an admin who can sign
+  in.
+- An admin who is locked out can get a password link from the server.
 - Every account has one of three fixed roles:
     - View: sees everything in the home, but changes nothing.
     - Edit: also adds, changes, moves and deletes things in the home.

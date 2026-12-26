@@ -215,15 +215,20 @@ mistake. A scanned label opens `/l/{code}` as the phone's own camera does,
 and the primary button swaps the scanner for a field to type the code. Close
 goes back, or home when `/scan` was the first page.
 
-**Settings** (`/settings`, signed in only). Access and Data, for every role,
-then Backups and Label printer, for admins. Each part shows a picture of the thing,
-how it is now, and what can be done to it, all touching (Setting state).
-Nothing but an import's problems opens a sheet: a form opens in place under
-the button that asks for it, and the same button or Cancel closes it.
+**Settings** (`/settings`, signed in only). You and Data, for every role, and
+People, Claude, Backups and Label printer, for admins. Each part shows a
+picture of the thing, how it is now, and what can be done to it, all touching
+(Setting state). Who has access is changed in sheets, and an import's
+problems open one. The label printer's form opens in place under its button,
+and the same button or Cancel closes it.
 
-- **Access**: this account, then for an admin a fold list of everyone else
-  and the MCP credentials. A role changes at once. Deleting an account and
-  revoking a credential ask in a dialog first.
+- **You**: this account, with changing its password and signing out.
+- **People**: everyone else's account, with its role and, when it can't sign
+  in, why: invited, its invite expired, or disabled. Opening one changes its
+  role or disables it at once, or makes a password link. Deleting it asks in
+  a dialog first. Adding one ends on its invite link.
+- **Claude**: the MCP credentials. Adding one ends on the command that uses
+  it. Revoking one asks in a dialog first.
 - **Data**: the insurance list, for every role; export and import, for an
   admin. An import runs at once, with Undo. A file with rows that can't be
   imported imports nothing and lists each problem by its row.
@@ -259,7 +264,8 @@ neighbors can fill the paper.
 **Print item row** (`PrintItem`). An item on a printed page, with its details
 and photos. No controls.
 
-**Gate** (`/login`, and creating the first account on a new install). One
+**Gate** (`/login`, creating the first account on a new install, and
+`/password`, where a password link opens). One
 column in the gate frame. It is reached from "Sign in" in the navigation, and
 by opening a page that needs an account; it is never in the way of reading
 the home.
@@ -281,6 +287,7 @@ the home.
 | `/locations/{id}/sheet` | Print | None |
 | `/locations/{id}/labels` | Print | None |
 | `/login`          | Gate     | None     |
+| `/password`       | Gate     | None     |
 
 ## States every page in the frame handles
 

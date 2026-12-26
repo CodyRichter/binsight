@@ -1,38 +1,34 @@
 import { useState } from "react";
-import { InPlaceForm } from "@/components/InPlaceForm";
-import { PasswordField } from "@/components/PasswordField";
+import { SheetForm } from "@/components/SheetForm";
+import { PasswordLinkShown } from "./PasswordLinkShown";
 import { RoleChoice } from "./RoleChoice";
 import type { Role } from "./roles";
 import { useCreateAccount } from "./useAccounts";
 import { UsernameField } from "./UsernameField";
 
-export function AddAccountForm({ onClose }: { onClose: () => void }) {
+/** Adds someone by username and role, then shows the link they choose their password with. */
+export function AddAccountForm({ onDone }: { onDone: () => void }) {
   const create = useCreateAccount();
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("viewer");
+  if (create.data) {
+    const { username: invited, password_link: link } = create.data;
+    return <PasswordLinkShown label={`Invite link for ${invited}`} link={link} onDone={onDone} />;
+  }
   const send = () => {
-    if (!create.isPending) create.mutate({ username, password, role }, { onSuccess: onClose });
+    if (!create.isPending) create.mutate({ username, role });
   };
   return (
-    <InPlaceForm label="Add account" submit="Add account" onSubmit={send} onCancel={onClose}>
+    <SheetForm submit="Add account" onSubmit={send}>
       <UsernameField
         value={username}
         onChange={(typed) => {
           setUsername(typed);
           create.reset();
         }}
-      />
-      <PasswordField
-        label="Password"
-        value={password}
-        onChange={(typed) => {
-          setPassword(typed);
-          create.reset();
-        }}
         error={create.error?.message}
       />
       <RoleChoice value={role} onChange={setRole} />
-    </InPlaceForm>
+    </SheetForm>
   );
 }

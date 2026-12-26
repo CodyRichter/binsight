@@ -3,8 +3,10 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
 
 export type Account = components["schemas"]["Account"];
+export type AccountChanges = components["schemas"]["AccountChanges"];
+export type PasswordLink = components["schemas"]["PasswordLink"];
+type InvitedAccount = components["schemas"]["InvitedAccount"];
 type NewAccount = components["schemas"]["NewAccount"];
-type AccountChanges = components["schemas"]["AccountChanges"];
 type AccountPage = components["schemas"]["Page_Account_"];
 
 const accountsKey = ["accounts"] as const;
@@ -34,22 +36,32 @@ function useRefreshAccounts(): () => void {
   return () => void queryClient.invalidateQueries({ queryKey: accountsKey });
 }
 
-/** Makes an account for someone in the household. */
+/** Makes an account for someone, with the link they choose its password with. */
 export function useCreateAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
-    mutationFn: (account: NewAccount) => api.post<Account>(accounts, account),
+    mutationFn: (account: NewAccount) => api.post<InvitedAccount>(accounts, account),
     onSuccess: refresh,
   });
 }
 
-/** Changes an account's role, or sets its password, which signs it out everywhere. */
-export function useUpdateAccount() {
+/** Makes a link that sets an account's password once; any link it had stops working. */
+export function useCreatePasswordLink() {
   const refresh = useRefreshAccounts();
+  return useMutation({
+    mutationFn: (id: string) => api.post<PasswordLink>(`${accounts}/${id}/password-link`),
+    onSuccess: refresh,
+  });
+}
+
+/** Changes an account's role, or disables or enables it. */
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, changes }: { id: string; changes: AccountChanges }) =>
       api.patch<Account>(`${accounts}/${id}`, changes),
-    onSuccess: refresh,
+    // Pending until the list is read again, so a chosen role doesn't flicker back.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountsKey }),
   });
 }
 

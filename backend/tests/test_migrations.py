@@ -575,3 +575,24 @@ def test_photos_from_before_previews_get_one_unless_their_file_is_lost_or_damage
     previews = {photo_id: preview for photo_id, preview in rows}
     assert previews["good"].startswith("data:image/webp;base64,")
     assert (previews["damaged"], previews["lost"]) == (None, None)
+
+
+def test_accounts_from_before_password_links_stay_signed_in_and_can_be_used(
+    settings: Settings,
+) -> None:
+    account = {"username": "sam", "password_hash": "scrypt$hash", "role": "admin", **MADE}
+    device = {"account_id": "sam", "secret_hash": "secret", "expires_at": AT, **MADE}
+    rows: Rows = {
+        "account": [{"id": "sam", **account}],
+        "login_session": [{"id": "phone", **device}],
+    }
+    engine = _a_home_at_0020(settings, rows)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        accounts = connection.execute(
+            text("SELECT username, password_hash, role, disabled_at FROM account")
+        ).all()
+        devices = connection.execute(text("SELECT account_id FROM login_session")).scalars().all()
+    engine.dispose()
+    assert [tuple(row) for row in accounts] == [("sam", "scrypt$hash", "admin", None)]
+    assert devices == ["sam"]

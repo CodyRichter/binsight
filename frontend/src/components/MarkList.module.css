@@ -5,31 +5,35 @@
   list-style: none;
 }
 
-.summary {
-  display: inline-flex;
+.row {
+  display: flex;
   align-items: center;
   gap: var(--bs-space-md);
+  width: fit-content;
   max-width: 100%;
   padding: var(--bs-space-sm) 14px var(--bs-space-sm) var(--bs-space-sm);
+  border: 0;
   border-radius: var(--bs-radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.row {
   cursor: pointer;
-  list-style: none;
 }
 
-.summary::-webkit-details-marker {
-  display: none;
-}
-
-.summary:active {
+button.row:active {
   background: var(--bs-fill);
 }
 
 @media (hover: hover) {
-  .summary:hover {
+  button.row:hover {
     background: var(--bs-fill);
   }
 
-  .summary:hover > :first-child {
+  button.row:hover > :first-child {
     background: var(--bs-surface);
   }
 }
@@ -54,19 +58,4 @@
 .chevron {
   flex: none;
   color: var(--bs-muted);
-  transition: transform 120ms ease-out;
-}
-
-.fold[open] .chevron {
-  transform: rotate(180deg);
-}
-
-/* Under the name, past the mark and its gap. */
-.inside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--bs-space-md);
-  padding: var(--bs-space-xs) 0 var(--bs-space-md)
-    calc(48px + var(--bs-space-sm) + var(--bs-space-md));
 }

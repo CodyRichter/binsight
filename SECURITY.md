@@ -22,6 +22,8 @@ a public site needs. Its own sign-in is a second layer.
 - Seeing prices, serial numbers, order links, files, history or the insurance
   list without signing in
 - Using an MCP credential after it was revoked
+- Using a password link twice or after it expired, or signing in to a disabled
+  account
 - Reading or writing files outside the data directory
 - Running code or script through a name, note, attachment, import or QR code
 - An MCP tool that should ask for confirmation acting without it

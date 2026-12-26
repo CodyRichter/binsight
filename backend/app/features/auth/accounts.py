@@ -1,20 +1,43 @@
 from datetime import datetime
 
-from sqlalchemy import and_, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, or_, select
+from sqlalchemy.orm import Session, selectinload
 
 from app import models
 from app.core.errors import AppError
 from app.core.identifiers import new_identifier
 from app.core.pagination import Page, decode_cursor, encode_cursor
-from app.features.auth.passwords import hash_password
-from app.features.auth.schemas import Account, AccountChanges, NewAccount
+from app.features.auth.password_links import end_password_link, make_password_link
+from app.features.auth.schemas import (
+    Account,
+    AccountChanges,
+    AccountState,
+    InvitedAccount,
+    NewAccount,
+    PasswordLink,
+)
 from app.features.auth.sessions import end_login_sessions
 from app.models import Role
 
 
-def shape_account(row: models.Account) -> Account:
-    return Account(id=row.id, username=row.username, role=row.role, created_at=row.created_at)
+def _state(row: models.Account, now: datetime) -> AccountState:
+    if row.disabled_at is not None:
+        return AccountState.disabled
+    if row.password_hash is not None:
+        return AccountState.active
+    if row.password_link is not None and row.password_link.expires_at > now:
+        return AccountState.invited
+    return AccountState.invite_expired
+
+
+def _shape(row: models.Account, now: datetime) -> Account:
+    return Account(
+        id=row.id,
+        username=row.username,
+        role=row.role,
+        state=_state(row, now),
+        created_at=row.created_at,
+    )
 
 
 def _row(session: Session, account_id: str) -> models.Account:
@@ -30,10 +53,21 @@ def _refuse_taken(session: Session, username: str) -> None:
 
 
 def _refuse_last_admin(session: Session, row: models.Account) -> None:
-    admins = select(func.count()).where(models.Account.role == Role.admin)
-    if row.role == Role.admin and session.scalar(admins) == 1:
+    others_who_can_sign_in = (
+        select(models.Account.id)
+        .where(models.Account.role == Role.admin)
+        .where(models.Account.password_hash.is_not(None))
+        .where(models.Account.disabled_at.is_(None))
+        .where(models.Account.id != row.id)
+    )
+    can_sign_in = row.password_hash is not None and row.disabled_at is None
+    if row.role != Role.admin or not can_sign_in:
+        return
+    if session.scalars(others_who_can_sign_in).first() is None:
         raise AppError(
-            409, "last_admin", "This is the only admin. Make another admin before changing it."
+            409,
+            "last_admin",
+            "This is the only admin who can sign in. Make another admin before changing it.",
         )
 
 
@@ -42,24 +76,40 @@ def make_account(session: Session, new: NewAccount, now: datetime) -> models.Acc
     row = models.Account(
         id=new_identifier(),
         username=new.username,
-        password_hash=hash_password(new.password),
+        password_hash=None,
         role=new.role,
         created_at=now,
         updated_at=now,
+        disabled_at=None,
     )
     session.add(row)
     return row
 
 
-def create_account(session: Session, new: NewAccount, now: datetime) -> Account:
-    """Make an account for someone in the household, with the role they are given."""
-    return shape_account(make_account(session, new, now))
+def create_account(
+    session: Session, new: NewAccount, app_address: str, now: datetime
+) -> InvitedAccount:
+    """Make an account for someone, with a link for them to choose its password."""
+    row = make_account(session, new, now)
+    link = make_password_link(session, row, app_address, now)
+    return InvitedAccount(**_shape(row, now).model_dump(), password_link=link)
 
 
-def list_accounts(session: Session, limit: int, cursor: str | None) -> Page[Account]:
+def create_password_link(
+    session: Session, account_id: str, app_address: str, now: datetime
+) -> PasswordLink:
+    """Make a link that sets an account's password once, ending any link it had."""
+    row = _row(session, account_id)
+    if row.disabled_at is not None:
+        raise AppError(409, "account_disabled", "This account is disabled. Enable it first.")
+    return make_password_link(session, row, app_address, now)
+
+
+def list_accounts(session: Session, limit: int, cursor: str | None, now: datetime) -> Page[Account]:
     """Every account, oldest first."""
     oldest_first = (
         select(models.Account)
+        .options(selectinload(models.Account.password_link))
         .order_by(models.Account.created_at, models.Account.id)
         .limit(limit + 1)
     )
@@ -71,24 +121,31 @@ def list_accounts(session: Session, limit: int, cursor: str | None) -> Page[Acco
     rows = list(session.scalars(oldest_first))
     last = rows[limit - 1] if len(rows) > limit else None
     return Page(
-        items=[shape_account(row) for row in rows[:limit]],
+        items=[_shape(row, now) for row in rows[:limit]],
         next_cursor=encode_cursor(last.created_at, last.id) if last else None,
     )
+
+
+def _set_disabled(session: Session, row: models.Account, disabled_at: datetime | None) -> None:
+    if disabled_at is not None:
+        _refuse_last_admin(session, row)
+        end_login_sessions(session, row.id)
+        end_password_link(session, row)
+    row.disabled_at = disabled_at
 
 
 def update_account(
     session: Session, account_id: str, changes: AccountChanges, now: datetime
 ) -> Account:
-    """Change an account's role, or set a new password, which signs it out everywhere."""
+    """Change an account's role, or disable it, which signs it out everywhere, or enable it."""
     row = _row(session, account_id)
     if changes.role is not None and changes.role != row.role:
         _refuse_last_admin(session, row)
         row.role = changes.role
-    if changes.password is not None:
-        row.password_hash = hash_password(changes.password)
-        end_login_sessions(session, row.id)
+    if changes.disabled is not None and changes.disabled != (row.disabled_at is not None):
+        _set_disabled(session, row, now if changes.disabled else None)
     row.updated_at = now
-    return shape_account(row)
+    return _shape(row, now)
 
 
 def delete_account(session: Session, account_id: str) -> None:
@@ -96,4 +153,5 @@ def delete_account(session: Session, account_id: str) -> None:
     row = _row(session, account_id)
     _refuse_last_admin(session, row)
     end_login_sessions(session, row.id)
+    end_password_link(session, row)
     session.delete(row)

@@ -66,7 +66,8 @@ def test_an_item_never_named_stays_out_of_the_csv_but_not_the_json(
 def test_the_export_leaves_out_sign_in_secrets(signed_in: TestClient) -> None:
     signed_in.post("/api/auth/mcp-credentials", json={"name": "Claude Code"})
     document = json.loads(_export(signed_in).read("binsight.json"))
-    assert not {"owner", "login_sessions", "mcp_credentials", "confirmations"} & document.keys()
+    secrets = {"accounts", "login_sessions", "password_links", "mcp_credentials", "confirmations"}
+    assert not secrets & document.keys()
     assert "correct horse" not in json.dumps(document)
 
 

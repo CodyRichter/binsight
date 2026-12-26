@@ -1,5 +1,5 @@
 from app.models.attachments import Attachment, AttachmentKind
-from app.models.auth import Account, LoginSession, McpCredential, Role
+from app.models.auth import Account, LoginSession, McpCredential, PasswordLink, Role
 from app.models.base import Model
 from app.models.categories import Category
 from app.models.confirmations import Confirmation
@@ -31,6 +31,7 @@ __all__ = [
     "LoginSession",
     "McpCredential",
     "Model",
+    "PasswordLink",
     "Role",
     "Upload",
 ]

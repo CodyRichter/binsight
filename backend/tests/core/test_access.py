@@ -54,6 +54,7 @@ ADMIN = {
     "back_up_now",
     "create_account",
     "create_mcp_credential",
+    "create_password_link",
     "delete_account",
     "export_everything",
     "import_items",
@@ -107,8 +108,16 @@ def test_every_route_is_refused_to_the_role_below_the_one_it_needs(
 
 
 def test_every_write_needs_an_editor_at_least(settings: Settings) -> None:
-    # send_upload's unguessable address is its permission (decision 0025).
-    public_writes = {"create_first_admin", "sign_in", "sign_out", "send_upload"}
+    # An upload's address and a password link are secrets, and so their own permission
+    # (decisions 0025 and 0048).
+    public_writes = {
+        "create_first_admin",
+        "sign_in",
+        "sign_out",
+        "send_upload",
+        "open_password_link",
+        "use_password_link",
+    }
     for method, _path, operation in _api_operations(settings):
         if method != "GET" and operation not in public_writes:
             assert operation in NEEDS, f"{operation} changes something and needs no role"

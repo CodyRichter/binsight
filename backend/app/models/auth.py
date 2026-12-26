@@ -18,12 +18,28 @@ class Account(Model):
 
     id: Mapped[str] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(unique=True)
-    password_hash: Mapped[str]
+    password_hash: Mapped[str | None]
     role: Mapped[Role] = mapped_column(
         Enum(Role, native_enum=False, values_callable=lambda roles: [role.value for role in roles])
     )
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
+    disabled_at: Mapped[datetime | None]
+
+    password_link: Mapped[PasswordLink | None] = relationship(back_populates="account")
+
+
+class PasswordLink(Model):
+    __tablename__ = "password_link"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("account.id"), unique=True)
+    secret_hash: Mapped[str] = mapped_column(unique=True)
+    created_at: Mapped[datetime]
+    updated_at: Mapped[datetime]
+    expires_at: Mapped[datetime]
+
+    account: Mapped[Account] = relationship(back_populates="password_link")
 
 
 class LoginSession(Model):

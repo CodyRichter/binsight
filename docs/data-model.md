@@ -207,8 +207,8 @@ Rules:
 ## Export
 
 - The export holds every stored row of the home's tables, and leaves out
-  accounts, login sessions, MCP credentials, confirmations and uploads: they are
-  secrets for signing in, not the household's things.
+  accounts, login sessions, password links, MCP credentials, confirmations and
+  uploads: they are secrets for signing in, not the household's things.
 - An import only adds: it makes items and the locations they name, never
   changes or removes what is there.
 
@@ -217,15 +217,22 @@ Rules:
 | Field           | Notes                                                    |
 | --------------- | -------------------------------------------------------- |
 | `username`      | Required, unique, 1 to 40 letters, digits, `.`, `_` or `-`. Stored lower-cased, so signing in ignores case. |
-| `password_hash` | scrypt, with its salt and cost.                          |
+| `password_hash` | scrypt, with its salt and cost. Null until its owner chooses a password. |
 | `role`          | `viewer`, `editor` or `admin`.                           |
+| `disabled_at`   | When an admin disabled it. Null while it can be used.    |
 
 - The first account is made on the first visit to a new install, and is an
   admin. The site Home is made with it. Admins make every other account.
-- There is always at least one admin: the last one can be neither demoted
-  nor deleted.
-- Deleting an account, or setting its password, ends its login sessions.
+- There is always at least one admin who can sign in, so has a password and
+  is not disabled: the last one can be neither demoted, disabled nor deleted.
+- Deleting or disabling an account ends its login sessions and its password
+  link. Setting its password ends both too, but for the login session of the
+  device that set it.
   The role is read on every request, so a change takes effect at once.
+- A password link belongs to one account, which has one at most. It is a
+  random secret stored as a hash, and expires 7 days after it is made. It is
+  deleted when a password is set
+  ([decision 0048](decisions/0048-accounts-start-with-a-password-link.md)).
 - A login session belongs to one account. It is a random secret held in a
   cookie and stored as a hash.
   Nothing is signed, so an install has no session secret to configure.

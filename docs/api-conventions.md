@@ -29,8 +29,9 @@ The rules every route and MCP tool follows. For one action, see:
 ([decision 0022](decisions/0022-accounts-and-roles.md)). Each role can do
 everything the ones before it can.
 
-- **Anyone:** reading the home, signing in, and sending a file to an upload
-  address, which is a secret in itself
+- **Anyone:** reading the home, signing in, choosing a password with a
+  password link, and sending a file to an upload address. The link and the
+  address are secrets in themselves
 - **Viewer:** files, history, the insurance list and their own password
 - **Editor:** every change to the home, undo, and printing a label or
   checking the label printer
