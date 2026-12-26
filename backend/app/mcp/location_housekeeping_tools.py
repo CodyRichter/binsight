@@ -21,9 +21,9 @@ from app.features.locations.schemas import (
     LocationUpdated,
 )
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import LocationChange, LocationRow, location_change, location_row
-from app.models import MCP_ACTOR
 
 UPDATE_LOCATION = """Rename a location, or change its one-line summary, its type or its icon.
 
@@ -139,7 +139,7 @@ def _delete(
     now = clock.now()
     confirmation.redeem(session, "delete_location", inputs, token, now)
     delete = LocationDelete(move_contents_to=destination_id)
-    deleted = housekeeping.delete_location(session, location_id, delete, MCP_ACTOR, now)
+    deleted = housekeeping.delete_location(session, location_id, delete, mcp_actor(), now)
     return DeleteLocationAnswer(
         preview=None, deleted=location_change(deleted, deleted.history_entry_id)
     )
@@ -155,7 +155,7 @@ def _merge(session: Session, location: str, into: str, token: str | None) -> Mer
     now = clock.now()
     confirmation.redeem(session, "merge_location", inputs, token, now)
     merge = LocationMerge(into=into_id)
-    merged = housekeeping.merge_location(session, location_id, merge, MCP_ACTOR, now)
+    merged = housekeeping.merge_location(session, location_id, merge, mcp_actor(), now)
     return MergeLocationAnswer(
         preview=None, merged=location_change(merged, merged.history_entry_id)
     )
@@ -203,7 +203,7 @@ def _add_update_tool(server: MCPServer, app: FastAPI) -> None:
                     session,
                     locations.location_code(location_id),
                     LocationChanges.model_validate(changes),
-                    MCP_ACTOR,
+                    mcp_actor(),
                     clock.now(),
                 )
             ),
@@ -222,7 +222,7 @@ def add_location_housekeeping_tools(server: MCPServer, app: FastAPI) -> None:
             open_write_session,
             lambda session: _changed(
                 service.restore_location(
-                    session, locations.location_code(location_id), MCP_ACTOR, clock.now()
+                    session, locations.location_code(location_id), mcp_actor(), clock.now()
                 )
             ),
         )
@@ -239,7 +239,7 @@ def add_location_housekeeping_tools(server: MCPServer, app: FastAPI) -> None:
                     session,
                     locations.location_code(location_id),
                     LocationReorder(position=position),
-                    MCP_ACTOR,
+                    mcp_actor(),
                     clock.now(),
                 )
             ),

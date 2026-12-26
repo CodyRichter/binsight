@@ -15,6 +15,7 @@ from app.features.attachments.service import Attachment, StoredFile
 from app.features.items import service as items
 from app.features.items.schemas import AttachmentAdded, NewWebLink
 from app.features.locations import service as locations
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action, run_file_action, run_file_reading_action, run_photo_action
 from app.mcp.answers import LocationChange, attachment_rows, location_change
 from app.mcp.removal_answers import (
@@ -23,7 +24,6 @@ from app.mcp.removal_answers import (
     remove_item_attachment_in_two_calls,
     remove_location_photo_in_two_calls,
 )
-from app.models import MCP_ACTOR
 
 GET_ATTACHMENT_FILE = """Look at a photo, or read a file such as a receipt or a manual.
 
@@ -168,7 +168,7 @@ def _add_item_tools(server: MCPServer, app: FastAPI) -> None:
             app,
             upload_id,
             lambda session, photo: items.add_item_photo(
-                session, item_id, photo, MCP_ACTOR, clock.now()
+                session, item_id, photo, mcp_actor(), clock.now()
             ),
         )
 
@@ -179,7 +179,9 @@ def _add_item_tools(server: MCPServer, app: FastAPI) -> None:
         return await run_file_action(
             app,
             (upload_id, filename),
-            lambda session, file: items.attach_file(session, item_id, file, MCP_ACTOR, clock.now()),
+            lambda session, file: items.attach_file(
+                session, item_id, file, mcp_actor(), clock.now()
+            ),
         )
 
     @server.tool(description=ATTACH_WEB_LINK)
@@ -190,13 +192,13 @@ def _add_item_tools(server: MCPServer, app: FastAPI) -> None:
             app,
             open_write_session,
             lambda session: items.attach_web_link(
-                session, item_id, NewWebLink(url=url, name=name), MCP_ACTOR, clock.now()
+                session, item_id, NewWebLink(url=url, name=name), mcp_actor(), clock.now()
             ),
         )
 
 
 def _photo_set(session: Session, location_id: str, photo: StoredFile) -> LocationChange:
-    changed = locations.set_location_photo(session, location_id, photo, MCP_ACTOR, clock.now())
+    changed = locations.set_location_photo(session, location_id, photo, mcp_actor(), clock.now())
     return location_change(changed, changed.history_entry_id)
 
 

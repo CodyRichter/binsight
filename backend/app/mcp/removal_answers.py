@@ -9,8 +9,8 @@ from app.features.items import service as items
 from app.features.items.schemas import AttachmentRemoved
 from app.features.locations import service as locations
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.answers import LocationChange, LocationRow, location_change, location_row
-from app.models import MCP_ACTOR
 
 
 class AttachmentPreview(BaseModel):
@@ -55,7 +55,7 @@ def remove_item_attachment_in_two_calls(
         )
         return RemoveItemAttachmentAnswer(preview=preview, removed=None)
     confirmation.redeem(session, "remove_item_attachment", inputs, token, now)
-    removed = items.remove_item_attachment(session, item_id, attachment_id, MCP_ACTOR, now)
+    removed = items.remove_item_attachment(session, item_id, attachment_id, mcp_actor(), now)
     return RemoveItemAttachmentAnswer(preview=None, removed=removed)
 
 
@@ -75,7 +75,7 @@ def remove_location_photo_in_two_calls(
         )
         return RemoveLocationPhotoAnswer(preview=preview, removed=None)
     confirmation.redeem(session, "remove_location_photo", inputs, token, now)
-    removed = locations.remove_location_photo(session, location_id, MCP_ACTOR, now)
+    removed = locations.remove_location_photo(session, location_id, mcp_actor(), now)
     return RemoveLocationPhotoAnswer(
         preview=None, removed=location_change(removed, removed.history_entry_id)
     )

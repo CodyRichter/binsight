@@ -10,12 +10,17 @@ from app.features.auth.schemas import (
     Account,
     AccountChanges,
     AuthStatus,
+    ChosenPassword,
     FirstAdmin,
+    InvitedAccount,
     McpCredential,
     McpCredentialCreated,
     NewAccount,
     NewMcpCredential,
     PasswordChange,
+    PasswordLink,
+    PasswordLinkAccount,
+    PasswordLinkSecret,
     SignIn,
 )
 from app.features.auth.session_cookie import (
@@ -47,7 +52,7 @@ def create_first_admin(
     return service.get_auth_status(session, secret, clock.now())
 
 
-@router.post("/sign-in", operation_id="sign_in", responses=refusals(401, 422))
+@router.post("/sign-in", operation_id="sign_in", responses=refusals(401, 403, 422))
 def sign_in(
     body: SignIn, session: WriteSession, response: Response, settings: AppSettings
 ) -> AuthStatus:
@@ -64,6 +69,21 @@ def sign_out(request: Request, session: WriteSession, settings: AppSettings) -> 
     return response
 
 
+# The link's secret is sent in the body, because the address of a request is logged.
+@router.post("/password-link/open", operation_id="open_password_link", responses=refusals(404, 422))
+def open_password_link(body: PasswordLinkSecret, session: ReadSession) -> PasswordLinkAccount:
+    return service.open_password_link(session, body.secret, clock.now())
+
+
+@router.post("/password-link/use", operation_id="use_password_link", responses=refusals(404, 422))
+def use_password_link(
+    body: ChosenPassword, session: WriteSession, response: Response, settings: AppSettings
+) -> AuthStatus:
+    secret = service.use_password_link(session, body, clock.now())
+    set_session_cookie(response, secret, settings)
+    return service.get_auth_status(session, secret, clock.now())
+
+
 @own_account_router.post(
     "/password",
     operation_id="change_own_password",
@@ -72,9 +92,7 @@ def sign_out(request: Request, session: WriteSession, settings: AppSettings) -> 
     responses=refusals(401, 422),
 )
 def change_own_password(request: Request, body: PasswordChange, session: WriteSession) -> Response:
-    service.change_own_password(
-        session, request.state.account_id, body.current_password, body.new_password, clock.now()
-    )
+    service.change_own_password(session, read_session_cookie(request), body, clock.now())
     return Response(status_code=204)
 
 
@@ -82,14 +100,28 @@ def change_own_password(request: Request, body: PasswordChange, session: WriteSe
 def list_accounts(
     session: ReadSession, limit: Limit = DEFAULT_LIMIT, cursor: str | None = None
 ) -> Page[Account]:
-    return service.list_accounts(session, limit, cursor)
+    return service.list_accounts(session, limit, cursor, clock.now())
 
 
 @accounts_router.post(
     "", operation_id="create_account", status_code=201, responses=refusals(409, 422)
 )
-def create_account(body: NewAccount, session: WriteSession) -> Account:
-    return service.create_account(session, body, clock.now())
+def create_account(
+    body: NewAccount, session: WriteSession, settings: AppSettings
+) -> InvitedAccount:
+    return service.create_account(session, body, settings.app_address, clock.now())
+
+
+@accounts_router.post(
+    "/{account_id}/password-link",
+    operation_id="create_password_link",
+    status_code=201,
+    responses=refusals(404, 409),
+)
+def create_password_link(
+    account_id: str, session: WriteSession, settings: AppSettings
+) -> PasswordLink:
+    return service.create_password_link(session, account_id, settings.app_address, clock.now())
 
 
 @accounts_router.patch(
@@ -106,16 +138,19 @@ def update_account(account_id: str, body: AccountChanges, session: WriteSession)
     response_class=Response,
     responses=refusals(404, 409),
 )
-def delete_account(account_id: str, session: WriteSession) -> Response:
-    service.delete_account(session, account_id)
+def delete_account(account_id: str, session: WriteSession, settings: AppSettings) -> Response:
+    service.delete_account(session, settings, account_id)
     return Response(status_code=204)
 
 
 @mcp_credentials_router.post(
-    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(422)
+    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(404, 409, 422)
 )
-def create_mcp_credential(body: NewMcpCredential, session: WriteSession) -> McpCredentialCreated:
-    return service.create_mcp_credential(session, body.name, clock.now())
+def create_mcp_credential(
+    body: NewMcpCredential, request: Request, session: WriteSession
+) -> McpCredentialCreated:
+    account_id = body.account_id or request.state.account_id
+    return service.create_mcp_credential(session, body.name, account_id, clock.now())
 
 
 @mcp_credentials_router.get("", operation_id="list_mcp_credentials", responses=refusals(400, 422))

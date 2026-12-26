@@ -22,9 +22,10 @@ from app.features.items.bulk_schemas import (
 from app.features.items.schemas import Item
 from app.features.locations import service as locations
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
 from app.mcp.answers import ItemsChange, ItemsPreview, items_change, items_preview
-from app.models import ARCHIVED, MCP_ACTOR, Actor, ItemStatus
+from app.models import ARCHIVED, Actor, ItemStatus
 
 TWO_CALLS = """Call it first without a confirmation_token: nothing changes, and it returns
 {"preview": {"count", "names", "confirmation_token", "expires_at"}, "changed": null}: how many
@@ -130,7 +131,7 @@ def _in_two_calls[Body: BaseModel](
         issued = confirmation.issue(session, tool, inputs, now)
         return BulkAnswer(preview=items_preview(items, issued), changed=None)
     confirmation.redeem(session, tool, inputs, token, now)
-    return BulkAnswer(preview=None, changed=items_change(act(session, body, MCP_ACTOR, now)))
+    return BulkAnswer(preview=None, changed=items_change(act(session, body, mcp_actor(), now)))
 
 
 def _move(session: Session, item_ids: list[str], location: str, token: str | None) -> BulkAnswer:
@@ -141,19 +142,19 @@ def _move(session: Session, item_ids: list[str], location: str, token: str | Non
 
 def _tag(session: Session, item_ids: list[str], tag: str) -> ItemsChange:
     tagging = ItemsTag(item_ids=item_ids, tag=tag)
-    return items_change(service.tag_items(session, tagging, MCP_ACTOR, clock.now()))
+    return items_change(service.tag_items(session, tagging, mcp_actor(), clock.now()))
 
 
 def _categorize(session: Session, item_ids: list[str], category: str | None) -> ItemsChange:
     categorizing = ItemsCategory(item_ids=item_ids, category=category)
-    changed = service.change_items_category(session, categorizing, MCP_ACTOR, clock.now())
+    changed = service.change_items_category(session, categorizing, mcp_actor(), clock.now())
     return items_change(changed)
 
 
 def _change_status(session: Session, change: ItemsStatus, token: str | None) -> BulkAnswer:
     # Taking and putting back must cost one call, or nobody keeps it up (decision 0029).
     if change.status not in ARCHIVED:
-        done = service.change_items_status(session, change, MCP_ACTOR, clock.now())
+        done = service.change_items_status(session, change, mcp_actor(), clock.now())
         return BulkAnswer(preview=None, changed=items_change(done))
     steps = (service.preview_change_items_status, service.change_items_status)
     return _in_two_calls(session, "change_items_status", change, steps, token)

@@ -2,7 +2,7 @@ import { AdminOnly } from "@/components/AdminOnly";
 import { AppPage } from "@/components/AppPage";
 import { PageHeader } from "@/components/PageHeader";
 import { SettingsColumns } from "@/components/SettingsColumns";
-import { AccessSection } from "@/features/auth";
+import { ClaudeSection, PeopleSection, YouSection } from "@/features/auth";
 import { BackupsSection } from "@/features/backups";
 import { DataSection } from "@/features/import-export";
 import { LabelPrinterSection } from "@/features/labels";
@@ -14,7 +14,11 @@ export function SettingsPage() {
       <SettingsColumns
         first={
           <>
-            <AccessSection />
+            <YouSection />
+            <AdminOnly>
+              <PeopleSection />
+              <ClaudeSection />
+            </AdminOnly>
             <DataSection />
           </>
         }

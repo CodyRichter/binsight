@@ -1,7 +1,8 @@
 # 0011: The interface follows one design language
 
-Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md)
-and [0036](0036-next-step-is-a-button.md)
+Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md),
+[0036](0036-next-step-is-a-button.md) and
+[0048](0048-accounts-start-with-a-password-link.md)
 
 ## Context
 

@@ -11,9 +11,9 @@ from app.core.settings import Settings
 from app.features.items import service
 from app.features.items.schemas import ItemCreated, ItemsCreated, NewItem, NewItems
 from app.features.locations import service as locations
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action, run_photo_action
 from app.mcp.answers import ItemChange, item_change, item_row
-from app.models import MCP_ACTOR
 
 CREATE_ITEM = """Add an item to the home by name.
 
@@ -106,7 +106,7 @@ def _add_one_item_tools(server: MCPServer, app: FastAPI) -> None:
                 service.create_item(
                     session,
                     NewItem(name=name, home_location_id=_home(home_location_id)),
-                    MCP_ACTOR,
+                    mcp_actor(),
                     clock.now(),
                 )
             ),
@@ -121,7 +121,7 @@ def _add_one_item_tools(server: MCPServer, app: FastAPI) -> None:
             upload_id,
             lambda session, photo: _changed(
                 service.create_item_by_photo(
-                    session, photo, _home(home_location_id), MCP_ACTOR, clock.now()
+                    session, photo, _home(home_location_id), mcp_actor(), clock.now()
                 )
             ),
         )
@@ -136,7 +136,11 @@ def _add_own_item_tool(server: MCPServer, app: FastAPI) -> None:
             open_write_session,
             lambda session: _changed(
                 service.make_own_item(
-                    session, settings, locations.location_code(location_id), MCP_ACTOR, clock.now()
+                    session,
+                    settings,
+                    locations.location_code(location_id),
+                    mcp_actor(),
+                    clock.now(),
                 )
             ),
         )
@@ -158,7 +162,7 @@ def add_adding_tools(server: MCPServer, app: FastAPI) -> None:
                 service.create_items(
                     session,
                     NewItems(names=names, home_location_id=_home(home_location_id)),
-                    MCP_ACTOR,
+                    mcp_actor(),
                     clock.now(),
                 )
             ),

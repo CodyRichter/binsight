@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import ColumnElement, and_, func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, selectinload, undefer
 
 from app import models
 from app.core.pagination import Page, decode_cursor, encode_cursor
@@ -29,7 +29,7 @@ def list_item_history(
         select(models.HistoryEntry)
         .where(models.HistoryEntry.id.in_(touching_item))
         .order_by(models.HistoryEntry.at.desc(), models.HistoryEntry.id.desc())
-        .options(selectinload(models.HistoryEntry.changes))
+        .options(selectinload(models.HistoryEntry.changes), undefer(models.HistoryEntry.name))
         .limit(limit + 1)
     )
     if cursor is not None:
@@ -58,6 +58,7 @@ def _entry_for(entry: models.HistoryEntry, item_id: str) -> HistoryEntry:
         at=entry.at,
         actor=entry.actor,
         username=entry.username,
+        name=entry.name,
         action=entry.action,
         changes=[
             HistoryChange.model_validate(change, from_attributes=True)

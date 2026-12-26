@@ -192,7 +192,7 @@ Rules:
 | ----------- | ------------------------------------------------------------ |
 | `at`        | When.                                                        |
 | `actor`     | `app` or `mcp`.                                              |
-| `username`  | For `app`, the username of the account that made the change, kept as text so it outlives the account. Null for `mcp`. |
+| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts. |
 | `action`    | What happened, e.g. `item.moved`, `location.merged`.         |
 | `changes`   | One per record changed: the record, and its changed fields' values before and after. |
 | `undone_by` | The history entry that reversed this one, if any.            |
@@ -207,8 +207,8 @@ Rules:
 ## Export
 
 - The export holds every stored row of the home's tables, and leaves out
-  accounts, login sessions, MCP credentials, confirmations and uploads: they are
-  secrets for signing in, not the household's things.
+  accounts, login sessions, password links, MCP credentials, confirmations and
+  uploads: they are secrets for signing in, not the household's things.
 - An import only adds: it makes items and the locations they name, never
   changes or removes what is there.
 
@@ -217,20 +217,39 @@ Rules:
 | Field           | Notes                                                    |
 | --------------- | -------------------------------------------------------- |
 | `username`      | Required, unique, 1 to 40 letters, digits, `.`, `_` or `-`. Stored lower-cased, so signing in ignores case. |
-| `password_hash` | scrypt, with its salt and cost.                          |
+| `name`          | Optional, 1 to 80 characters. What the person is called wherever they are shown; the username where there is none. |
+| `photo_id`      | Optional. Names the photo's JPEG in `attachments/`, so backups hold it. Every new photo gets a new one. |
+| `photo_preview` | Of the photo, as an attachment's `preview`.              |
+| `password_hash` | scrypt, with its salt and cost. Null until its owner chooses a password. |
 | `role`          | `viewer`, `editor` or `admin`.                           |
+| `disabled_at`   | When an admin disabled it. Null while it can be used.    |
 
 - The first account is made on the first visit to a new install, and is an
   admin. The site Home is made with it. Admins make every other account.
-- There is always at least one admin: the last one can be neither demoted
-  nor deleted.
-- Deleting an account, or setting its password, ends its login sessions.
+- There is always at least one admin who can sign in, so has a password and
+  is not disabled: the last one can be neither demoted, disabled nor deleted.
+- A name or a photo is changed by the account's owner or an admin, and is not
+  in history. Replacing or removing a photo, or deleting the account, deletes
+  the file.
+- Deleting or disabling an account ends its login sessions and its password
+  link. Setting its password ends both too, but for the login session of the
+  device that set it.
   The role is read on every request, so a change takes effect at once.
+- A password link belongs to one account, which has one at most. It is a
+  random secret stored as a hash, and expires 7 days after it is made. It is
+  deleted when a password is set
+  ([decision 0048](decisions/0048-accounts-start-with-a-password-link.md)).
 - A login session belongs to one account. It is a random secret held in a
   cookie and stored as a hash.
   Nothing is signed, so an install has no session secret to configure.
-- An MCP credential has a required name, such as "Claude Desktop", so it
-  can be told apart when revoking it. Its secret is stored as a hash with a
+- A login session keeps the name of its device, such as "Safari on iPhone",
+  and when it was last used, noted at most once an hour.
+- An MCP credential belongs to one account, and works only while that account
+  is enabled and is an editor or admin
+  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)).
+  Deleting the account deletes it.
+- It has a required name, such as "Claude Desktop", so it
+  can be told apart when revoking it, and when it was last used. Its secret is stored as a hash with a
   created time and a revoked time, and is shown once, when created.
 
 ## Install settings

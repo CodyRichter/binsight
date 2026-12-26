@@ -7,10 +7,11 @@ export interface SignInWords {
   password: string;
 }
 
-function useSignedInWith(path: string) {
+/** Sends something that signs this device in, and reads everything again as that account. */
+export function useSignedInWith<Sent>(path: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (words: SignInWords) => api.post<AuthStatus>(path, words),
+    mutationFn: (sent: Sent) => api.post<AuthStatus>(path, sent),
     onSuccess: (status) => {
       // What was read as a visitor left private details out, so it is read again.
       queryClient.setQueryData(authStatusKey, status);
@@ -22,12 +23,12 @@ function useSignedInWith(path: string) {
 
 /** Signs this device in with an account's username and password. */
 export function useSignIn() {
-  return useSignedInWith("/api/auth/sign-in");
+  return useSignedInWith<SignInWords>("/api/auth/sign-in");
 }
 
 /** Makes a new install's first account, an admin, which also signs this device in. */
 export function useCreateFirstAdmin() {
-  return useSignedInWith("/api/auth/first-admin");
+  return useSignedInWith<SignInWords>("/api/auth/first-admin");
 }
 
 /** Signs this device out and forgets everything read while signed in. */

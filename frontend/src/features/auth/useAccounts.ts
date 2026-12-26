@@ -1,14 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
+import { mcpCredentialsKey } from "./useMcpCredentials";
 
 export type Account = components["schemas"]["Account"];
+export type AccountChanges = components["schemas"]["AccountChanges"];
+export type PasswordLink = components["schemas"]["PasswordLink"];
+type InvitedAccount = components["schemas"]["InvitedAccount"];
 type NewAccount = components["schemas"]["NewAccount"];
-type AccountChanges = components["schemas"]["AccountChanges"];
 type AccountPage = components["schemas"]["Page_Account_"];
 
-const accountsKey = ["accounts"] as const;
-const accounts = "/api/auth/accounts";
+export const accountsKey = ["accounts"] as const;
+export const accounts = "/api/auth/accounts";
 
 // The design has no "more" control, so every page is read before the list shows.
 async function everyAccount(signal: AbortSignal) {
@@ -29,26 +32,42 @@ export function useAccounts() {
   return useQuery({ queryKey: accountsKey, queryFn: ({ signal }) => everyAccount(signal) });
 }
 
-function useRefreshAccounts(): () => void {
+function useRefreshAccounts() {
   const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({ queryKey: accountsKey });
+  // Whether someone's credentials work follows from their account.
+  return () =>
+    Promise.all(
+      [accountsKey, mcpCredentialsKey].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
 }
 
-/** Makes an account for someone in the household. */
+/** Makes an account for someone, with the link they choose its password with. */
 export function useCreateAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
-    mutationFn: (account: NewAccount) => api.post<Account>(accounts, account),
-    onSuccess: refresh,
+    mutationFn: (account: NewAccount) => api.post<InvitedAccount>(accounts, account),
+    onSuccess: () => void refresh(),
   });
 }
 
-/** Changes an account's role, or sets its password, which signs it out everywhere. */
+/** Makes a link that sets an account's password once; any link it had stops working. */
+export function useCreatePasswordLink() {
+  const refresh = useRefreshAccounts();
+  return useMutation({
+    mutationFn: (id: string) => api.post<PasswordLink>(`${accounts}/${id}/password-link`),
+    onSuccess: () => void refresh(),
+  });
+}
+
+/** Changes an account's role, or disables or enables it. */
 export function useUpdateAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: ({ id, changes }: { id: string; changes: AccountChanges }) =>
       api.patch<Account>(`${accounts}/${id}`, changes),
+    // Pending until the list is read again, so a chosen role doesn't flicker back.
     onSuccess: refresh,
   });
 }
@@ -58,7 +77,7 @@ export function useDeleteAccount() {
   const refresh = useRefreshAccounts();
   return useMutation({
     mutationFn: (id: string) => api.delete<undefined>(`${accounts}/${id}`),
-    onSuccess: refresh,
+    onSuccess: () => void refresh(),
   });
 }
 

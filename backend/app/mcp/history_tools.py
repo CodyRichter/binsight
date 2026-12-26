@@ -9,13 +9,14 @@ from app.core.database import open_read_session, open_write_session
 from app.core.pagination import DEFAULT_LIMIT, Page, PageLimit
 from app.features.history import service
 from app.features.history.schemas import HistoryEntry, Undone
+from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
-from app.models import MCP_ACTOR
 
 LIST_HISTORY = """List the changes made to one item, newest first, a page at a time.
 
 Use this to say when an item was added or last changed, and whether the owner (actor
-"app") or Claude (actor "mcp") made the change. limit is 1 to 200 (50 if left out); when
+"app") or Claude (actor "mcp") made the change. username is the account that made it, or
+whose Claude did, and name what that person is called. limit is 1 to 200 (50 if left out); when
 next_cursor is not null, pass it as cursor for the next page.
 
 Returns {"items": [...], "next_cursor": ...}; each entry has its time, actor, action such
@@ -46,7 +47,7 @@ def add_history_tools(server: MCPServer, app: FastAPI) -> None:
             app,
             open_write_session,
             lambda session: service.undo(
-                session, app.state.settings, entry_id, MCP_ACTOR, clock.now()
+                session, app.state.settings, entry_id, mcp_actor(), clock.now()
             ),
         )
 

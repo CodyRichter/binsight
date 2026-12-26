@@ -1,33 +1,58 @@
 import secrets
 from datetime import datetime
 
-from sqlalchemy import and_, exists, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, delete, or_, select, update
+from sqlalchemy.orm import Session, joinedload
 
 from app import models
 from app.core.errors import AppError
 from app.core.identifiers import new_identifier
 from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.features.auth.account_photos import get_account
 from app.features.auth.schemas import McpCredential, McpCredentialCreated
 from app.features.auth.sessions import hash_secret
+from app.models import Role
+
+
+def _may_use_claude(account: models.Account) -> bool:
+    return account.disabled_at is None and account.role != Role.viewer
 
 
 def _credential(row: models.McpCredential) -> McpCredential:
-    return McpCredential(id=row.id, name=row.name, created_at=row.created_at)
+    return McpCredential(
+        id=row.id,
+        name=row.name,
+        account_id=row.account_id,
+        works=_may_use_claude(row.account),
+        created_at=row.created_at,
+        last_used_at=row.last_used_at,
+    )
 
 
-def create_mcp_credential(session: Session, name: str, now: datetime) -> McpCredentialCreated:
-    """Make a credential for one Claude client; its secret is shown only in this answer."""
+def create_mcp_credential(
+    session: Session, name: str, account_id: str, now: datetime
+) -> McpCredentialCreated:
+    """Make a credential for someone's Claude; its secret is shown only in this answer."""
+    account = get_account(session, account_id)
+    if not _may_use_claude(account):
+        raise AppError(
+            409,
+            "account_cannot_edit",
+            "Claude changes things, so it needs an account that can. Give this one Edit first.",
+        )
     secret = secrets.token_urlsafe(32)
     row = models.McpCredential(
         id=new_identifier(),
+        account=account,
         name=name,
         secret_hash=hash_secret(secret),
         created_at=now,
         updated_at=now,
         revoked_at=None,
+        last_used_at=None,
     )
     session.add(row)
+    session.flush()
     return McpCredentialCreated(**_credential(row).model_dump(), secret=secret)
 
 
@@ -35,6 +60,7 @@ def list_mcp_credentials(session: Session, limit: int, cursor: str | None) -> Pa
     """The MCP credentials still in use, newest first."""
     newest_first = (
         select(models.McpCredential)
+        .options(joinedload(models.McpCredential.account))
         .where(models.McpCredential.revoked_at.is_(None))
         .order_by(models.McpCredential.created_at.desc(), models.McpCredential.id.desc())
         .limit(limit + 1)
@@ -61,11 +87,26 @@ def revoke_mcp_credential(session: Session, credential_id: str, now: datetime) -
     row.updated_at = now
 
 
-def is_mcp_credential(session: Session, secret: str) -> bool:
-    """Whether a bearer secret belongs to an MCP credential that has not been revoked."""
-    current = (
-        exists()
+def current_mcp_credential(session: Session, secret: str) -> models.McpCredential | None:
+    """The credential a bearer secret belongs to, if it and its account can still be used."""
+    row = session.scalars(
+        select(models.McpCredential)
+        .options(joinedload(models.McpCredential.account))
         .where(models.McpCredential.secret_hash == hash_secret(secret))
         .where(models.McpCredential.revoked_at.is_(None))
+    ).first()
+    return row if row is not None and _may_use_claude(row.account) else None
+
+
+def note_mcp_credential_use(session: Session, credential_id: str, now: datetime) -> None:
+    """Remember when a credential was last used."""
+    credential = models.McpCredential
+    session.execute(
+        update(credential).where(credential.id == credential_id).values(last_used_at=now)
     )
-    return bool(session.scalar(select(current)))
+
+
+def delete_mcp_credentials(session: Session, account_id: str) -> None:
+    session.execute(
+        delete(models.McpCredential).where(models.McpCredential.account_id == account_id)
+    )

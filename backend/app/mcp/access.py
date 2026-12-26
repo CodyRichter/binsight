@@ -1,10 +1,34 @@
+from contextvars import ContextVar
+from dataclasses import dataclass
+
 import anyio
+from sqlalchemy import Engine
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from app.core.database import open_read_session
+from app.core import clock
+from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError, error_response
 from app.features.auth import service as auth
+from app.models import Actor, ActorKind
+
+
+@dataclass(frozen=True)
+class _Caller:
+    """Whose credential a request carries, and whether to note that it was used."""
+
+    username: str
+    credential_id: str
+    use_is_due: bool
+
+
+# Set for each request, and copied into the threads its tools run in.
+_username: ContextVar[str] = ContextVar("mcp_username")
+
+
+def mcp_actor() -> Actor:
+    """Claude, acting for the account whose credential the current request carries."""
+    return Actor(ActorKind.mcp, _username.get())
 
 
 def _bearer_secret(request: Request) -> str | None:
@@ -12,12 +36,21 @@ def _bearer_secret(request: Request) -> str | None:
     return secret if scheme.lower() == "bearer" and secret else None
 
 
-def _has_mcp_credential(request: Request) -> bool:
+def _caller(request: Request) -> _Caller | None:
     secret = _bearer_secret(request)
     if secret is None:
-        return False
+        return None
     with open_read_session(request.app.state.engine) as session:
-        return auth.is_mcp_credential(session, secret)
+        credential = auth.current_mcp_credential(session, secret)
+        if credential is None:
+            return None
+        due = auth.is_use_due(credential.last_used_at, clock.now())
+        return _Caller(credential.account.username, credential.id, due)
+
+
+def _note_use(engine: Engine, caller: _Caller) -> None:
+    with open_write_session(engine) as session:
+        auth.note_mcp_credential_use(session, caller.credential_id, clock.now())
 
 
 class RequireMcpCredential:
@@ -28,8 +61,14 @@ class RequireMcpCredential:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         request = Request(scope)
-        if await anyio.to_thread.run_sync(_has_mcp_credential, request):
+        caller = await anyio.to_thread.run_sync(_caller, request)
+        if caller is not None:
+            # Taken now, because the MCP server's own app replaces this one in the scope.
+            engine = request.app.state.engine
+            _username.set(caller.username)
             await self.mcp_app(scope, receive, send)
+            if caller.use_is_due:
+                await anyio.to_thread.run_sync(_note_use, engine, caller)
             return
         refusal = AppError(
             401,

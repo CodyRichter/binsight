@@ -2,15 +2,25 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
 from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
+from app.core.settings import Settings
 from app.features.auth import service
-from app.features.auth.schemas import AccountChanges, FirstAdmin, NewAccount
+from app.features.auth.schemas import (
+    AccountChanges,
+    ChosenPassword,
+    FirstAdmin,
+    NewAccount,
+    PasswordChange,
+    PasswordLink,
+)
 from app.features.locations import service as locations
 from app.models import Account, HistoryEntry, LoginSession, McpCredential, Role
 
 NOW = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
+ADDRESS = "http://binsight.test"
 PASSWORD = "correct horse"  # noqa: S105 -- a made-up password for the tests
 NEW_PASSWORD = "another horse"  # noqa: S105 -- a made-up password for the tests
 
@@ -22,10 +32,15 @@ def _create_first_admin(engine: Engine, username: str = "sam") -> str:
         )
 
 
-def _add_account(engine: Engine, username: str, role: Role) -> str:
+def _add_account(engine: Engine, username: str, role: Role) -> None:
     with open_write_session(engine) as session:
-        new = NewAccount(username=username, password=PASSWORD, role=role)
-        return service.create_account(session, new, NOW).id
+        new = NewAccount(username=username, role=role)
+        link = service.create_account(session, new, ADDRESS, NOW).password_link
+        service.use_password_link(session, _chosen(link), NOW)
+
+
+def _chosen(link: PasswordLink, password: str = PASSWORD) -> ChosenPassword:
+    return ChosenPassword(secret=link.address.partition("#")[2], password=password)
 
 
 def _sign_in(engine: Engine, username: str, password: str, now: datetime = NOW) -> str:
@@ -128,6 +143,7 @@ def test_neither_the_password_nor_the_secret_is_stored(migrated_engine: Engine) 
     with open_read_session(migrated_engine) as session:
         password_hash = session.scalars(select(Account.password_hash)).one()
         secret_hash = session.scalars(select(LoginSession.secret_hash)).one()
+    assert password_hash is not None
     assert PASSWORD not in password_hash
     assert secret not in secret_hash
 
@@ -144,8 +160,8 @@ def test_accounts_are_listed_oldest_first_a_page_at_a_time(migrated_engine: Engi
     _add_account(migrated_engine, "alex", Role.editor)
     _add_account(migrated_engine, "kim", Role.viewer)
     with open_read_session(migrated_engine) as session:
-        first = service.list_accounts(session, 2, None)
-        rest = service.list_accounts(session, 2, first.next_cursor)
+        first = service.list_accounts(session, 2, None, NOW)
+        rest = service.list_accounts(session, 2, first.next_cursor, NOW)
     names = [account.username for account in [*first.items, *rest.items]]
     assert sorted(names) == ["alex", "kim", "sam"]
     assert (len(first.items), rest.next_cursor) == (2, None)
@@ -161,27 +177,18 @@ def test_a_new_role_takes_effect_on_the_signed_in_device_at_once(migrated_engine
     assert _signed_in_as(migrated_engine, secret) == ("alex", Role.viewer)
 
 
-def test_setting_a_new_password_signs_the_account_out_everywhere(migrated_engine: Engine) -> None:
+def test_deleting_an_account_signs_it_out(migrated_engine: Engine, settings: Settings) -> None:
     _create_first_admin(migrated_engine)
     _add_account(migrated_engine, "alex", Role.editor)
     secret = _sign_in(migrated_engine, "alex", PASSWORD)
     with open_write_session(migrated_engine) as session:
-        changes = AccountChanges(password=NEW_PASSWORD)
-        service.update_account(session, _account_id(migrated_engine, "alex"), changes, NOW)
-    assert _signed_in_as(migrated_engine, secret) is None
-    assert _sign_in(migrated_engine, "alex", NEW_PASSWORD)
-
-
-def test_deleting_an_account_signs_it_out(migrated_engine: Engine) -> None:
-    _create_first_admin(migrated_engine)
-    _add_account(migrated_engine, "alex", Role.editor)
-    secret = _sign_in(migrated_engine, "alex", PASSWORD)
-    with open_write_session(migrated_engine) as session:
-        service.delete_account(session, _account_id(migrated_engine, "alex"))
+        service.delete_account(session, settings, _account_id(migrated_engine, "alex"))
     assert _signed_in_as(migrated_engine, secret) is None
 
 
-def test_the_last_admin_can_be_neither_demoted_nor_deleted(migrated_engine: Engine) -> None:
+def test_the_last_admin_can_be_neither_demoted_disabled_nor_deleted(
+    migrated_engine: Engine, settings: Settings
+) -> None:
     _create_first_admin(migrated_engine)
     sam = _account_id(migrated_engine, "sam")
 
@@ -191,29 +198,39 @@ def test_the_last_admin_can_be_neither_demoted_nor_deleted(migrated_engine: Engi
 
     def delete() -> None:
         with open_write_session(migrated_engine) as session:
-            service.delete_account(session, sam)
+            service.delete_account(session, settings, sam)
 
-    assert (_refusal_code(demote), _refusal_code(delete)) == ("last_admin", "last_admin")
+    def disable() -> None:
+        with open_write_session(migrated_engine) as session:
+            service.update_account(session, sam, AccountChanges(disabled=True), NOW)
+
+    assert {_refusal_code(action) for action in (demote, delete, disable)} == {"last_admin"}
     _add_account(migrated_engine, "alex", Role.admin)
     demote()
 
 
 def test_changing_one_s_own_password_needs_the_current_one(migrated_engine: Engine) -> None:
-    _create_first_admin(migrated_engine)
-    sam = _account_id(migrated_engine, "sam")
+    secret = _create_first_admin(migrated_engine)
 
     def change(current: str) -> None:
+        passwords = PasswordChange(current_password=current, new_password=NEW_PASSWORD)
         with open_write_session(migrated_engine) as session:
-            service.change_own_password(session, sam, current, NEW_PASSWORD, NOW)
+            service.change_own_password(session, secret, passwords, NOW)
 
     assert _refusal_code(lambda: change("wrong horse")) == "wrong_password"
     change(PASSWORD)
     assert _sign_in(migrated_engine, "sam", NEW_PASSWORD)
 
 
+def _first_admin_id(session: Session) -> str:
+    service.create_first_admin(session, FirstAdmin(username="sam", password=PASSWORD), NOW)
+    return session.scalars(select(Account.id)).one()
+
+
 def _create_credential(engine: Engine, name: str = "Claude Code", now: datetime = NOW) -> str:
     with open_write_session(engine) as session:
-        return service.create_mcp_credential(session, name, now).secret
+        account_id = session.scalars(select(Account.id)).first() or _first_admin_id(session)
+        return service.create_mcp_credential(session, name, account_id, now).secret
 
 
 def _credential_names(engine: Engine, limit: int = 50, cursor: str | None = None) -> list[str]:
@@ -223,7 +240,7 @@ def _credential_names(engine: Engine, limit: int = 50, cursor: str | None = None
 
 def _is_mcp_credential(engine: Engine, secret: str) -> bool:
     with open_read_session(engine) as session:
-        return service.is_mcp_credential(session, secret)
+        return service.current_mcp_credential(session, secret) is not None
 
 
 def _revoke(engine: Engine, credential_id: str) -> None:

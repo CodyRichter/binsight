@@ -10,6 +10,7 @@ function entry(action: string, before: HistoryEntry["changes"][number]["before"]
     at: "2026-11-16T12:00:00Z",
     actor: "app",
     username: "sam",
+    name: null,
     action,
     changes: [{ record_type: "item", record_id: "item", before, after }],
     undone_by: null,

@@ -84,16 +84,25 @@ def signed_in(client: TestClient) -> TestClient:
     return client
 
 
+def secret_in(password_link: dict[str, str]) -> str:
+    return password_link["address"].partition("#")[2]
+
+
+def add_account(admin: TestClient, username: str, role: str, password: str) -> TestClient:
+    """Invite someone and choose their password, giving the client that did, signed in."""
+    invited = admin.post("/api/auth/accounts", json={"username": username, "role": role}).json()
+    chosen = {"secret": secret_in(invited["password_link"]), "password": password}
+    other = TestClient(admin.app)
+    other.post("/api/auth/password-link/use", json=chosen)
+    return other
+
+
 @pytest.fixture
 def sign_in_as(signed_in: TestClient) -> Callable[[Role], TestClient]:
     """Make an account with a role, and give a second client signed in as it."""
 
     def signed_in_as(role: Role) -> TestClient:
-        account = {"username": f"{role}-account", "password": "correct horse"}
-        signed_in.post("/api/auth/accounts", json={**account, "role": role})
-        other = TestClient(signed_in.app)
-        other.post("/api/auth/sign-in", json=account)
-        return other
+        return add_account(signed_in, f"{role}-account", role, "correct horse")
 
     return signed_in_as
 

@@ -14,6 +14,7 @@ from app.core.migrate import migrate_database
 from app.core.security_headers import add_security_headers
 from app.core.settings import Settings, load_settings
 from app.features.attachments import routes as attachments
+from app.features.auth import profile_routes as profiles
 from app.features.auth import routes as auth
 from app.features.auth.access import require
 from app.features.backups import routes as backups
@@ -44,7 +45,12 @@ ROUTERS_BY_ROLE: dict[Role | None, list[APIRouter]] = {
         views.router,
         import_export.router,
     ],
-    Role.viewer: [auth.own_account_router, history.router, import_export.insurance_router],
+    Role.viewer: [
+        auth.own_account_router,
+        profiles.own_profile_router,
+        history.router,
+        import_export.insurance_router,
+    ],
     Role.editor: [
         locations.write_router,
         bulk_items.router,
@@ -56,6 +62,7 @@ ROUTERS_BY_ROLE: dict[Role | None, list[APIRouter]] = {
     ],
     Role.admin: [
         auth.accounts_router,
+        profiles.photos_router,
         auth.mcp_credentials_router,
         import_export.everything_router,
         backups.router,

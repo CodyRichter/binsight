@@ -1,50 +1,53 @@
 import { TextInput } from "@mantine/core";
 import { useState } from "react";
-import { InPlaceForm } from "@/components/InPlaceForm";
-import { ApiError } from "@/lib/api/client";
-import { showToast } from "@/lib/toast";
-import { McpCredentialCommand } from "./McpCredentialCommand";
+import { SheetForm } from "@/components/SheetForm";
+import { ShownOnce } from "@/components/ShownOnce";
+import { claudeCodeCommand } from "./claudeCodeCommand";
+import { PersonChoice } from "./PersonChoice";
+import type { Account } from "./useAccounts";
 import { useCreateMcpCredential } from "./useMcpCredentials";
 
-function refusalOf(error: Error | null): string | undefined {
-  if (error instanceof ApiError && !error.isNetworkError) return error.message;
-  return undefined;
+interface AddMcpCredentialFormProps {
+  /** Everyone whose Claude may have one. */
+  people: Account[];
+  ownId: string;
+  onDone: () => void;
 }
 
-export function AddMcpCredentialForm({ onClose }: { onClose: () => void }) {
+/** Adds an MCP credential for someone, then shows the command that connects their Claude. */
+export function AddMcpCredentialForm({ people, ownId, onDone }: AddMcpCredentialFormProps) {
   const create = useCreateMcpCredential();
   const [name, setName] = useState("");
-  // The secret lives only here, so closing the form by any route forgets it.
-  const [secret, setSecret] = useState<string>();
+  const [personId, setPersonId] = useState(ownId);
+  if (create.data) {
+    return (
+      <ShownOnce
+        label="Command"
+        value={claudeCodeCommand(window.location.origin, create.data.secret)}
+        note="The secret is not shown again."
+        onDone={onDone}
+      />
+    );
+  }
   const send = () => {
-    if (create.isPending) return;
-    create.mutate(name, {
-      onSuccess: (created) => setSecret(created.secret),
-      onError: (error) => {
-        if (error instanceof ApiError && error.isNetworkError)
-          showToast({ message: error.message, onRetry: send });
-      },
-    });
+    if (!create.isPending) create.mutate({ name, account_id: personId });
   };
-  if (secret) return <McpCredentialCommand secret={secret} onDone={onClose} />;
   return (
-    <InPlaceForm
-      label="Add MCP credential"
-      submit="Add MCP credential"
-      onSubmit={send}
-      onCancel={onClose}
-    >
+    <SheetForm submit="Add MCP credential" onSubmit={send}>
       <TextInput
         label="Name"
         placeholder="Claude Code"
-        autoFocus
+        data-autofocus
         value={name}
         onChange={(event) => {
           setName(event.currentTarget.value);
           create.reset();
         }}
-        error={refusalOf(create.error)}
+        error={create.error?.message}
       />
-    </InPlaceForm>
+      {people.length > 1 && (
+        <PersonChoice label="For" people={people} chosenId={personId} onChoose={setPersonId} />
+      )}
+    </SheetForm>
   );
 }

@@ -100,12 +100,15 @@ before naming it in code.
 | Term               | Meaning                                                   |
 | ------------------ | --------------------------------------------------------- |
 | **Owner**          | The household whose home it is; each person signs in with their own account. |
-| **Account**        | One person's way in: a username, a password and a role. |
+| **Account**        | One person's way in: a username, a password and a role. It is invited until its owner chooses a password, and can be disabled. |
+| **Profile**        | An account's name and photo. Both are optional. |
+| **Password link**  | A single-use address an admin sends to one person, who chooses their account's password with it. Shown as "Invite link" for a new account. |
 | **Role**           | What an account may do: `viewer` (shown as View), `editor` (Edit) or `admin` (Admin). Fixed; never user-defined. |
 | **Visitor**        | Someone using the app without signing in. Read-only, with private details hidden. |
 | **Private details** | What a visitor does not see: price, serial number, order link, files, history and the insurance list. |
 | **Login session**  | What keeps one device signed in: a secret in a cookie, ended by signing out. |
-| **MCP credential** | The revocable secret Claude uses to reach the MCP server. |
+| **Device**         | One browser an account is signed in on, which has a login session. |
+| **MCP credential** | The revocable secret one account's Claude uses to reach the MCP server. |
 | **App address**    | The permanent web address of an install.                  |
 | **Unreachable page** | The one page a browser keeps, shown when Binsight does not answer. It holds nothing from the home. |
 | **Data directory** | The one folder holding the database, attachments and backups. |

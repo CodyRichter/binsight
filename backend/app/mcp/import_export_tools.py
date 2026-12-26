@@ -15,8 +15,8 @@ from app.core.settings import Settings
 from app.features.import_export import service as import_export
 from app.features.import_export.schemas import ImportDone, ImportPreview
 from app.mcp import confirmation
+from app.mcp.access import mcp_actor
 from app.mcp.actions import answer_with, run_in_thread, uploaded
-from app.models import MCP_ACTOR
 
 EXPORT_EVERYTHING = """Export everything in the home as one zip file, for a backup or a move.
 
@@ -110,7 +110,7 @@ def _import(app: FastAPI, raw: bytes, token: str) -> ImportItemsAnswer:
     ):
         now = clock.now()
         confirmation.redeem(session, "import_items", _inputs(raw), token, now)
-        done = import_export.import_items(session, file.rows, photos, MCP_ACTOR, now)
+        done = import_export.import_items(session, file.rows, photos, mcp_actor(), now)
     return ImportItemsAnswer(preview=None, done=done)
 
 

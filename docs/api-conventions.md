@@ -29,9 +29,11 @@ The rules every route and MCP tool follows. For one action, see:
 ([decision 0022](decisions/0022-accounts-and-roles.md)). Each role can do
 everything the ones before it can.
 
-- **Anyone:** reading the home, signing in, and sending a file to an upload
-  address, which is a secret in itself
-- **Viewer:** files, history, the insurance list and their own password
+- **Anyone:** reading the home, signing in, choosing a password with a
+  password link, and sending a file to an upload address. The link and the
+  address are secrets in themselves
+- **Viewer:** files, history, the insurance list, accounts' photos, and their
+  own password, name, photo and devices
 - **Editor:** every change to the home, undo, and printing a label or
   checking the label printer
 - **Admin:** accounts, MCP credentials, backups, import, export and setting
@@ -153,7 +155,9 @@ refuse them.
   ([decision 0010](decisions/0010-mcp-access.md)). Without a current one, it
   gets 401 `invalid_mcp_credential`. There is no OAuth, so a client that looks
   for it under `/.well-known/` gets 404.
-- Tools don't check a role. A credential can use all of them, including import,
+- A credential works only while its account can edit
+  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)). Past
+  that, tools don't check a role. A credential can use all of them, including import,
   export and backups, which need an admin in the app
   ([decision 0035](decisions/0035-what-claude-may-do.md)).
 - Tools use the API's field names and error codes. A location can be given by

@@ -17,8 +17,8 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0007 | [Rules are enforced by tools, not prose](0007-enforce-with-tools.md) | Accepted |
 | 0008 | [The frontend is a client-only app served by the backend](0008-frontend-served-by-backend.md) | Accepted |
 | 0009 | [One transaction per action, with history recorded inside it](0009-transactions-and-history.md) | Accepted |
-| 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted |
-| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027, 0032 and 0036 |
+| 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted, amended by 0049 |
+| 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027, 0032, 0036 and 0048 |
 | 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 and 0032 |
 | 0013 to 0015 | The order version 1.0 was built in, in git history | Replaced by 0033 |
 | 0016 | [Search scores names in Python, with no index](0016-search-in-python.md) | Accepted |
@@ -27,7 +27,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0019 | [A location's icon is a Tabler icon name, loaded when shown](0019-location-icons-from-tabler.md) | Accepted |
 | 0020 | [Location contents are not checked](0020-no-checks.md) | Accepted |
 | 0021 | [A location is known by its code](0021-location-codes.md) | Accepted |
-| 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035 |
+| 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035, 0048 and 0049 |
 | 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028, 0032, 0043 and 0044 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted, amended by 0041 |
@@ -40,7 +40,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040, 0043 and 0046 |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
-| 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |
+| 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted, amended by 0049 |
 | 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted |
 | 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
@@ -53,3 +53,5 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0045 | [The browser keeps one page, for when Binsight can't be reached](0045-one-page-kept-for-no-connection.md) | Accepted |
 | 0046 | [A photo is shown whole, and tapping it opens a menu](0046-photos-are-shown-whole.md) | Accepted |
 | 0047 | [A photo comes with a preview, and answers are compressed](0047-photos-come-with-a-preview.md) | Accepted |
+| 0048 | [Accounts start with a password link, and can be disabled](0048-accounts-start-with-a-password-link.md) | Accepted |
+| 0049 | [An MCP credential acts for a person, and use is noted](0049-a-credential-acts-for-a-person.md) | Accepted |

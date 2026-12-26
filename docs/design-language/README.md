@@ -54,8 +54,8 @@ owner's data and the controls to change it, and almost nothing else.
   or section header already says.
 - State numbers bare: "6 items", not "Total items: 6".
 - The only full sentences allowed: a field's error, a dialog body, an empty
-  state heading, and a single small line in settings where a consequence
-  cannot be undone and cannot be guessed.
+  state heading, a single small line in settings where a consequence cannot
+  be undone and cannot be guessed, and what the picked role may do.
 
 ## Voice
 

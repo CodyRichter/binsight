@@ -25,7 +25,8 @@ from app.features.attachments.schemas import ListedAttachment as ListedAttachmen
 from app.features.attachments.schemas import Photo as Photo
 from app.features.attachments.schemas import StoredFile as StoredFile
 from app.features.attachments.sizing import PhotoWidth as PhotoWidth
-from app.features.attachments.sizing import sized_paths, sized_photo
+from app.features.attachments.sizing import sized_paths as sized_paths
+from app.features.attachments.sizing import sized_photo as sized_photo
 from app.features.attachments.storing import MAX_FILE_BYTES as MAX_FILE_BYTES
 from app.features.attachments.storing import MAX_PHOTO_BYTES as MAX_PHOTO_BYTES
 from app.features.attachments.storing import copied_photo as copied_photo

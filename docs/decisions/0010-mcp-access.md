@@ -1,6 +1,6 @@
 # 0010: Claude reaches the MCP server from local clients
 
-Status: Accepted
+Status: Accepted. Amended by [0049](0049-a-credential-acts-for-a-person.md).
 
 ## Context
 

@@ -11,7 +11,7 @@ import { cssVariablesResolver, theme } from "@/lib/theme/theme";
 /** Signed in as an admin, who may do everything. */
 export const signedIn = {
   setup_needed: false,
-  account: { id: "sam", username: "sam", role: "admin" },
+  account: { id: "sam", username: "sam", name: null, photo: null, role: "admin" },
 } satisfies AuthStatus;
 
 /** Signed in with a role, for a page as that account sees it. */

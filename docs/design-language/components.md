@@ -46,8 +46,8 @@ under the label with the location's name, to keep off the QR code. Settings that
 off use `Switch`.
 
 **Segmented control** (`SegmentedControl`). Two or three choices of one
-thing: "Here" and "Everything inside", or an account's role. It never
-navigates.
+thing: "Here" and "Everything inside", or an account's role, which has one
+line under it saying what the picked role may do. It never navigates.
 
 **Filter chip** (`Chip`). Unpressed, it opens a sheet to pick a value.
 Pressed, it shows the value, and tapping it clears it.
@@ -125,7 +125,8 @@ an import's problems.
 change on one line, with when in words and who. With older ones the line is
 a button that shows them under it, newest first. Who is "You" for this
 account, another account's username, "Claude" for MCP, or "Someone" for a
-change from before accounts.
+change from before accounts. A change by MCP says whose Claude it was: "Claude
+for you", "Claude for Alex".
 
 ### Photos
 
@@ -177,7 +178,11 @@ who may change it: a camera that adds by photo, and a field that adds by
 name. Enter adds, clears and keeps focus. Pasting more than one line swaps
 in a field with one name to a line.
 
-**Mark** (`Mark`). Stands for a person or a credential, which have no photo.
+**Mark** (`Mark`). Stands for a person, by their photo or their first letter,
+or for a credential or a device, by an icon.
+
+**Photo picker** (`PhotoPicker`). A person's mark, with adding, replacing and
+removing their photo beside it.
 
 ### Rows
 
@@ -249,7 +254,10 @@ back. Anything longer is a sheet.
 
 **Sheet** (`Sheet`: a Mantine `Drawer` from the bottom, a `Modal` from `md`
 up). One title, one choice. Picking a row acts and closes it. A sheet never
-opens another sheet and never holds more than one field.
+opens another sheet and never holds more than one field. The exceptions are
+the sheets about who has access, in Settings: each holds one short form, or
+what can be done to one account
+([decision 0048](../decisions/0048-accounts-start-with-a-password-link.md)).
 
 Category, Add tag, Out with, Move and Web link are each one short question
 (`Question`): in an action popover on an item's or a location's page, and in
@@ -307,9 +315,11 @@ In the add tile and the add bar, a likely duplicate appears under the field
 asks for them. Its first field is focused, and closing it gives focus back
 to the button.
 
-A value shown only once, such as an MCP credential's secret, is a read-only
-field holding what the owner will paste, with "Copy", left out where the
-browser has no clipboard, and the one line saying it is not shown again.
+**Shown once** (`ShownOnce`). A value that can't be read again, such as a
+password link or an MCP credential's secret: a read-only field holding what
+the owner will paste, with "Copy", left out where the browser has no
+clipboard, and the one line saying it is not shown again. A link also has
+"Share" where the browser can.
 Copy's label becomes "Copied": the one narration allowed, since a copy
 changes nothing on screen.
 
@@ -347,8 +357,13 @@ a location deleted.
 **Setting state** (`SettingState`). One part of Settings: a picture of it, how
 it is now, and what can be done to it.
 
-**Fold list** (`FoldList`, `Fold`). Names that unfold in place to what can be
-done to each.
+**Mark row** (`MarkRow`). Someone or something with access: its mark, its
+name and how it is now. An account's opens a sheet of what can be done to it.
+A credential's or a device's is not a button, and has its one control after
+its words.
+
+**Person choice** (`PersonChoice`, built on `Chip`). Whose something is, one
+chip pressed. Left out when there is only one person to pick.
 
 **Day grid** (`DayGrid`). The last two weeks. A day that holds something is a
 button; a day that holds nothing is plain and can't be picked.

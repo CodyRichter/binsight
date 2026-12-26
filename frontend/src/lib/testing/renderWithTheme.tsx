@@ -11,7 +11,7 @@ import { cssVariablesResolver, theme } from "@/lib/theme/theme";
 
 const admin: AuthStatus = {
   setup_needed: false,
-  account: { id: "sam", username: "sam", role: "admin" },
+  account: { id: "sam", username: "sam", name: null, photo: null, role: "admin" },
 };
 
 /** A fresh query cache that does not retry, already knowing who is signed in. */

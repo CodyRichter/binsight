@@ -1,7 +1,8 @@
 # 0035: Claude can also import, export and take backups
 
 Status: Accepted. Amends [0022](0022-accounts-and-roles.md), which said an
-MCP credential acts as an editor.
+MCP credential acts as an editor. Amended by
+[0049](0049-a-credential-acts-for-a-person.md).
 
 ## Context
 
