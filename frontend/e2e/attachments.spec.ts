@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
@@ -61,8 +61,9 @@ test("a bin's photo shows on its page and its tile, and can be removed", async (
   ]);
   await chooser.setFiles({ name: "bin.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("status")).toContainText("Added a photo to");
-  const photo = page.getByRole("button", { name: "View photo" });
+  const photo = page.getByRole("button", { name: "Photo options" });
   await expect(photo.locator('img[src^="/api/attachments/"]')).toBeVisible();
+  expect((await photo.boundingBox())?.width).toBe(72);
   await openSheet();
   await sheet.getByRole("button", { name: "Remove photo" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Removed the photo" })).toBeVisible();
@@ -75,44 +76,78 @@ test("a bin's photo shows on its page and its tile, and can be removed", async (
 
 const gloves = { name: "gloves.png", mimeType: "image/png", buffer: PNG };
 
-test("an item's first photo is added from its place on the page, and removed from its view", async ({
+const largePhoto = (page: Page) =>
+  page.locator('#content img[src^="/api/attachments/"][src$="width=1280"]');
+
+async function openPhotoMenu(page: Page, choice: string) {
+  await page.getByRole("button", { name: "Photo options" }).click();
+  return page.getByRole("menuitem", { name: choice });
+}
+
+test("an item's first photo is added from its place on the page, replaced and removed", async ({
   page,
 }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Gloves");
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, name, ids.bin)}`);
   const addPhoto = page.getByRole("button", { name: "Add photo" });
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), addPhoto.click()]);
-  await chooser.setFiles(gloves);
+  const [camera] = await Promise.all([page.waitForEvent("filechooser"), addPhoto.click()]);
+  await camera.setFiles(gloves);
   await expect(page.getByRole("status")).toContainText("Added a photo to");
   await expect(addPhoto).toHaveCount(0);
+  const first = await largePhoto(page).getAttribute("src");
 
-  const view = page.getByRole("dialog", { name });
-  await page.getByRole("button", { name: "View photo" }).click();
-  await expect(view.getByRole("img", { name })).toHaveAttribute("src", /^\/api\/attachments\//);
-  await page.keyboard.press("Escape");
-  await expect(view).toHaveCount(0);
+  const replace = await openPhotoMenu(page, "Replace photo");
+  const [library] = await Promise.all([page.waitForEvent("filechooser"), replace.click()]);
+  await library.setFiles({ ...gloves, name: "better.png" });
+  const replaced = page.getByRole("status").filter({ hasText: "Replaced the photo" });
+  await expect(replaced).toBeVisible();
+  await expect(largePhoto(page)).not.toHaveAttribute("src", first ?? "");
+  await replaced.getByRole("button", { name: "Undo" }).click();
+  await expect(largePhoto(page)).toHaveAttribute("src", first ?? "");
 
-  await page.getByRole("button", { name: "View photo" }).click();
-  await view.getByRole("button", { name: "Remove photo" }).click();
+  await (await openPhotoMenu(page, "Remove photo")).click();
   await expect(page.getByRole("status").filter({ hasText: "Removed gloves.png" })).toBeVisible();
   await expect(addPhoto).toBeVisible();
 });
 
-test("an item's other photos sit under the first and open in the photo view", async ({ page }) => {
+test("a photo opens at full size and downloads from its menu", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Gloves");
   const itemId = await addItem(page.request, name, ids.bin);
+  await page.request.post(`/api/items/${itemId}/photos`, { multipart: { photo: gloves } });
+  await openAtPhoneWidth(page, `/items/${itemId}`);
+  const open = await openPhotoMenu(page, "Open full size");
+  await expect(open).toHaveAttribute("href", /^\/api\/attachments\/[^?]+\/file$/);
+  await expect(open).toHaveAttribute("target", "_blank");
+  const download = page.getByRole("menuitem", { name: "Download photo" });
+  const [saved] = await Promise.all([page.waitForEvent("download"), download.click()]);
+  expect(await saved.failure()).toBeNull();
+});
+
+test("an item's other photos show large when tapped, and one becomes the main photo", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  const itemId = await addItem(page.request, uniqueName("Gloves"), ids.bin);
   for (const photo of ["front.png", "back.png"]) {
     await page.request.post(`/api/items/${itemId}/photos`, {
       multipart: { photo: { ...gloves, name: photo } },
     });
   }
   await openAtPhoneWidth(page, `/items/${itemId}`);
-  await expect(page.getByRole("button", { name: "front.png" })).toHaveCount(0);
-  await page.getByRole("button", { name: "back.png" }).click();
-  await expect(page.getByRole("dialog", { name }).getByRole("img", { name })).toBeVisible();
-  expect(page.context().pages()).toHaveLength(1);
+  const front = page.getByRole("button", { name: "front.png" });
+  const back = page.getByRole("button", { name: "back.png" });
+  await expect(front).toHaveAttribute("aria-current", "true");
+  await back.click();
+  await expect(back).toHaveAttribute("aria-current", "true");
+  await expect(front).not.toHaveAttribute("aria-current");
+  const picked = await largePhoto(page).getAttribute("src");
+  await (await openPhotoMenu(page, "Use as main photo")).click();
+  await expect(page.getByRole("status")).toContainText("Changed the main photo");
+  await page.reload();
+  await expect(largePhoto(page)).toHaveAttribute("src", picked ?? "");
+  await expect(back).toHaveAttribute("aria-current", "true");
 });
 
 test("a long list reads small photos, and only those near the screen", async ({ page }) => {

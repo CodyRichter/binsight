@@ -1,5 +1,5 @@
 .grid {
-  --tile-shape: 4 / 3;
+  --tile-shape: 1 / 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px var(--bs-space-md);

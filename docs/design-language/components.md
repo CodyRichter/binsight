@@ -28,7 +28,7 @@ an enabled button that explains a refusal in a toast over a disabled one.
 
 **Icon button** (`ActionIcon`). Only for the icons tokens.md lets stand
 alone. Quiet, but for More beside default buttons, which is default like
-them, and the one over a tile's photo, which is `surface` to read on any
+them, and the one over a photo, which is `surface` to read on any
 photo.
 
 **Menu** (`Menu`). Holds what did not make the header's buttons. Verb-first
@@ -134,28 +134,35 @@ item's or the location's icon. Every photo is read at the size it is shown,
 and only as it nears the screen
 ([decision 0031](../decisions/0031-photo-sizes.md)).
 
-**Header photo** (`HeaderPhoto`). A location's photo across from its name,
-72px square, where its two areas do not fit side by side. Tapping it opens
-the photo view. Left out when there is none.
+A photo on its own is shown whole, on `fill` where its shape leaves room
+([decision 0046](../decisions/0046-photos-are-shown-whole.md)). Only a tile's
+two or three photos and the tree's 20px ones are cropped to fill.
+
+**Small photo** (`SmallPhoto`). A photo as a 72px square button. A location's
+sits across from its name, where its two areas do not fit side by side, and
+opens the photo menu. An item's several sit under the large one, the one shown
+large outlined.
 
 **Large photo** (`LargePhoto`). What an item's page is about, or a location,
-above its details; tapping it opens the photo view. Its smallest size shows
-softened until the sharp one is read, which fades in over it. On an item with none,
-"Add photo" opens the camera, and someone who may not add one sees nothing
-there.
+above its details, in the photo's own shape but never taller than 3:4 or than
+fits under the header. A `dots-vertical` button in its upper right corner
+opens the photo menu, and so does tapping anywhere on it. Its smallest size
+shows softened until the sharp one is read, which fades in over it. On an item
+with none, "Add photo" (`AddPhotoButton`) opens the camera, and someone who may
+not add one sees nothing there.
 
-**Photo view** (`PhotoView`, built on `Modal`). A photo at its whole size,
-fitted inside the screen. An item's photo is removed from here; a location's
-from its photo and icon sheet.
+**Photo menu** (`PhotoMenu`, built on `Menu`). Replace photo, which offers the
+phone's photos as well as its camera; Use as main photo, on an item's others;
+Open full size, in a new tab; Download photo; and Remove photo. Someone who may
+not change it gets the two that only look.
 
-**Attached** (`Attached`, arranged by `AttachedList`). An item's other
-photos, files and web links, under its large photo or, for a location's own
-item, under its details. A file or link opens in
-a new tab. A link without a name reads its address.
+**Attached** (`Attached`, arranged by `AttachedList`). An item's files and web
+links, after its small photos, under its large photo or, for a location's own
+item, under its details. Each opens in a new tab. A link without a name reads its address.
 
 **Photo tile** (`PhotoTile`, arranged by `TileGrid`). A location or an item
 as its photos: up to three for a location, one for an item, and with none
-its icon. The whole tile opens the thing. An item that is out keeps its
+its icon. It is square, or 3:2 on the home page. The whole tile opens the thing. An item that is out keeps its
 place in the grid with its photo faded. One icon button sits over the
 photo's corner, Take or Put back.
 

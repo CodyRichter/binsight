@@ -13,6 +13,8 @@ const fixedWords: Record<string, string> = {
   "location.checked": "Marked missing in a check",
   "history.undone": "Undone",
   "item.photo_added": "Added a photo",
+  "item.photo_replaced": "Replaced a photo",
+  "item.main_photo_set": "Main photo changed",
   "item.web_link_attached": "Attached a link",
 };
 

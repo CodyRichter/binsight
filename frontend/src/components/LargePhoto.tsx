@@ -1,37 +1,45 @@
-import { IconCamera } from "@tabler/icons-react";
+import { ActionIcon } from "@mantine/core";
+import { IconDotsVertical } from "@tabler/icons-react";
 import { useState } from "react";
+import { knownPhotoShape } from "@/lib/photoShapes";
 import { Photo } from "./Photo";
+import { PhotoMenu, type PhotoActions } from "./PhotoMenu";
 import classes from "./LargePhoto.module.css";
 
 interface LargePhotoProps {
-  photoUrl?: string;
-  /** Opens it at its whole size. */
-  onView: () => void;
-  /** With no photo, a place to add one; left out for someone who may not. */
-  onAdd?: () => void;
+  photoUrl: string;
+  /** What the photo is of. */
+  name: string;
+  actions?: PhotoActions;
 }
 
-/** What a page is about, as its photo, or a button to add one. */
-export function LargePhoto({ photoUrl, onView, onAdd }: LargePhotoProps) {
+// Anything taller is shown whole on the fill, or a screwdriver would push the page out of sight.
+const tallest = 3 / 4;
+
+/** What a page is about, as its whole photo in its own shape; tapping it opens its menu. */
+export function LargePhoto({ photoUrl, name, actions }: LargePhotoProps) {
+  const [shape, setShape] = useState(() => knownPhotoShape(photoUrl) ?? tallest);
   const [sharpShown, setSharpShown] = useState(false);
-  if (photoUrl) {
-    return (
-      <button type="button" className={classes.photo} aria-label="View photo" onClick={onView}>
-        {!sharpShown && <Photo className={classes.softened} photoUrl={photoUrl} size="row" />}
-        <Photo
-          className={classes.sharp}
-          photoUrl={photoUrl}
-          size="page"
-          onShown={() => setSharpShown(true)}
-        />
-      </button>
-    );
-  }
-  if (!onAdd) return null;
   return (
-    <button type="button" className={classes.add} onClick={onAdd}>
-      <IconCamera aria-hidden size={28} />
-      Add photo
-    </button>
+    <div
+      className={classes.photo}
+      style={{ "--photo-shape": Math.max(shape, tallest) } as React.CSSProperties}
+    >
+      {!sharpShown && (
+        <Photo className={classes.softened} photoUrl={photoUrl} size="row" onRead={setShape} />
+      )}
+      <Photo
+        className={classes.sharp}
+        photoUrl={photoUrl}
+        size="page"
+        onRead={setShape}
+        onShown={() => setSharpShown(true)}
+      />
+      <PhotoMenu photoUrl={photoUrl} name={name} actions={actions}>
+        <ActionIcon variant="over-photo" className={classes.options} aria-label="Photo options">
+          <IconDotsVertical aria-hidden size={18} />
+        </ActionIcon>
+      </PhotoMenu>
+    </div>
   );
 }

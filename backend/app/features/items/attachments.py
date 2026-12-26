@@ -8,7 +8,14 @@ from app.features.attachments import service as attachments
 from app.features.attachments.service import Attachment, StoredFile
 from app.features.history import service as history
 from app.features.items.records import item_record, live_item
-from app.features.items.schemas import AttachmentAdded, AttachmentRemoved, NewWebLink
+from app.features.items.schemas import (
+    AttachmentAdded,
+    AttachmentRemoved,
+    ItemPhoto,
+    MainPhotoSet,
+    NewWebLink,
+    PhotoReplaced,
+)
 from app.models import Actor, AttachmentKind
 
 
@@ -46,6 +53,56 @@ def add_item_photo(
     """Add a photo to an item; its first photo stays its picture."""
     change = _stored(session, item_id, stored, AttachmentKind.photo, now)
     return _added(session, change, "item.photo_added", actor, now)
+
+
+def _photo_of(session: Session, photo: ItemPhoto) -> Attachment:
+    item = live_item(session, photo.item_id)
+    attachment = attachments.get_item_attachment(session, item.id, photo.attachment_id)
+    if attachment.kind != AttachmentKind.photo:
+        raise AppError(422, "not_a_photo", "That attachment is not a photo.")
+    return attachment
+
+
+def replace_item_photo(
+    session: Session, photo: ItemPhoto, stored: StoredFile, actor: Actor, now: datetime
+) -> PhotoReplaced:
+    """Put a new photo in the place of one an item has; one Undo puts the old one back."""
+    old = _photo_of(session, photo)
+    removed = attachments.detach(session, old.id)
+    added = attachments.attach_to_item(session, photo.item_id, stored, AttachmentKind.photo, now)
+    session.flush()
+    attachments.take_position(session, stored.id, removed["position"], now)
+    session.flush()
+    # The new photo goes first, so undoing takes it away before the old one comes back.
+    changes = [
+        history.RecordChange(
+            "attachment", stored.id, None, {**added, "position": removed["position"]}
+        ),
+        history.RecordChange("attachment", old.id, removed, {}),
+    ]
+    entry_id = history.record(session, actor, "item.photo_replaced", changes, now)
+    shaped = attachments.get_item_attachment(session, photo.item_id, stored.id)
+    return PhotoReplaced(**shaped.model_dump(), history_entry_id=entry_id)
+
+
+def set_item_main_photo(
+    session: Session, photo: ItemPhoto, actor: Actor, now: datetime
+) -> MainPhotoSet:
+    """Make one of an item's photos its main one, shown for it everywhere."""
+    chosen = _photo_of(session, photo)
+    if chosen.file_url == attachments.photo_url(session, photo.item_id):
+        raise AppError(409, "already_main", "That is already the main photo.")
+    before, after = attachments.put_photo_first(session, photo.item_id, chosen.id, now)
+    session.flush()
+    change = history.RecordChange(
+        "attachment",
+        chosen.id,
+        # The item is there for its history, which finds an attachment's changes by it.
+        {"item_id": photo.item_id, "position": before},
+        {"item_id": photo.item_id, "position": after},
+    )
+    entry_id = history.record(session, actor, "item.main_photo_set", [change], now)
+    return MainPhotoSet(**chosen.model_dump(), history_entry_id=entry_id)
 
 
 def attach_file(

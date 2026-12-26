@@ -117,6 +117,13 @@ test("removing an attachment reads Removed and its name, or what it was", () => 
   expect(whatHappened(link, "item")).toBe("Removed a link");
 });
 
+test("replacing a photo and choosing the main one read as what was done", () => {
+  const replaced = entry("item.photo_replaced", null, { kind: "photo", filename: "new.jpg" });
+  expect(whatHappened(replaced, "item")).toBe("Replaced a photo");
+  const chosen = entry("item.main_photo_set", { position: 1 }, { position: -1 });
+  expect(whatHappened(chosen, "item")).toBe("Main photo changed");
+});
+
 test("a merge reads from each side: the item folded in, and the one it went into", () => {
   const folded = entry("item.merged", { deleted_at: null }, { deleted_at: "2026-11-16T12:00:00Z" });
   expect(whatHappened(folded, "item")).toBe("Merged into another item");

@@ -15,6 +15,7 @@ from app.mcp.delete_tools import add_delete_tools
 from app.mcp.duplicate_tools import add_duplicate_tools
 from app.mcp.history_tools import add_history_tools
 from app.mcp.import_export_tools import add_import_export_tools
+from app.mcp.item_photo_tools import add_item_photo_tools
 from app.mcp.item_tools import add_item_tools
 from app.mcp.label_tools import add_label_tools
 from app.mcp.location_housekeeping_tools import add_location_housekeeping_tools
@@ -70,6 +71,7 @@ def add_mcp_server(app: FastAPI) -> MCPServer:
     add_label_tools(server, app)
     add_history_tools(server, app)
     add_attachment_tools(server, app)
+    add_item_photo_tools(server, app)
     add_search_tools(server, app)
     add_move_tools(server, app)
     add_delete_tools(server, app)

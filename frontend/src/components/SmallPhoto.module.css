@@ -14,7 +14,13 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+/* The one shown large above it. */
+.photo[aria-current] {
+  outline: 2px solid var(--bs-inverse);
+  outline-offset: 2px;
 }
 
 .photo:focus-visible {

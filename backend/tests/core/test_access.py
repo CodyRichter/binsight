@@ -37,6 +37,8 @@ EDITOR = {
     "move_location",
     "print_label",
     "remove_item_attachment",
+    "replace_item_photo",
+    "set_item_main_photo",
     "remove_location_photo",
     "reorder_location",
     "restore_item",

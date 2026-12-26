@@ -1,19 +1,19 @@
-.photo,
-.add {
-  display: block;
-  width: 100%;
-  padding: 0;
+/* Never taller than fits on the screen under the page's header. */
+.photo {
+  position: relative;
+  display: grid;
+  width: min(100%, var(--photo-shape) * max(320px, 100dvh - 13rem));
+  aspect-ratio: var(--photo-shape);
   overflow: hidden;
-  border: 0;
   border-radius: var(--bs-radius-photo);
   background: var(--bs-fill);
-  color: var(--bs-ink);
-  cursor: pointer;
 }
 
-.photo {
-  display: grid;
-  aspect-ratio: 4 / 3;
+/* Beside its facts, it also leaves room for the row of an item's other photos. */
+@media (width >= 48em) {
+  .photo {
+    width: min(100%, var(--photo-shape) * max(320px, 100dvh - 19rem));
+  }
 }
 
 .photo > img {
@@ -22,7 +22,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /* Drawn a little larger, so its softened edge falls outside the photo. */
@@ -40,34 +40,29 @@
   animation-duration: 200ms;
 }
 
-.add {
-  display: grid;
-  gap: var(--bs-space-sm);
-  place-content: center;
-  justify-items: center;
-  aspect-ratio: 3 / 1;
-  font: inherit;
-  font-weight: var(--bs-text-body-strong-weight);
+/* Drawn in the corner, but ::after makes the whole photo its tap area. */
+.photo > .options {
+  position: static;
+  z-index: 1;
+  grid-area: 1 / 1;
+  place-self: start end;
+  overflow: visible;
+  width: calc(var(--bs-touch-min) - var(--bs-space-sm));
+  min-width: 0;
+  height: calc(var(--bs-touch-min) - var(--bs-space-sm));
+  min-height: 0;
+  margin: var(--bs-space-sm);
+  transform: none;
 }
 
-@media (width >= 48em) {
-  .add {
-    aspect-ratio: 2 / 1;
-  }
+.photo > .options::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--bs-radius-photo);
 }
 
-.add:active {
-  background: var(--bs-hover);
-}
-
-@media (hover: hover) {
-  .add:hover {
-    background: var(--bs-hover);
-  }
-}
-
-.photo:focus-visible,
-.add:focus-visible {
+.photo:has(> .options:focus-visible) {
   outline: 2px solid var(--bs-focus);
   outline-offset: 2px;
 }

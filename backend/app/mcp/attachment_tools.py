@@ -51,8 +51,9 @@ Use this first whenever a photo or file is to go on an item or location. It retu
 it is on as a multipart form with a file field, for example
 curl -F file=@/path/to/photo.jpg <upload_url>; the address needs no other credential and
 takes one file of at most 50 MB, once. Then pass upload_id to add_item_photo,
-add_item_by_photo, attach_file, set_location_photo or import_items. One upload can be used by
-any number of those calls for an hour, so one photo of a drawer can go on every item in it.
+replace_item_photo, add_item_by_photo, attach_file, set_location_photo or import_items. One
+upload can be used by any number of those calls for an hour, so one photo of a drawer can go
+on every item in it.
 To add many items that each have their own photo, send one zip and use import_items."""
 
 UPLOAD_REFUSALS = "upload_not_found, upload_not_sent or upload_expired"
@@ -60,8 +61,8 @@ UPLOAD_REFUSALS = "upload_not_found, upload_not_sent or upload_expired"
 ADD_ITEM_PHOTO = f"""Add a photo to an item that already exists.
 
 upload_id is an upload the photo was sent to, a JPEG, PNG or WebP of at most 20 MB: see
-create_upload. It is stored upright, as JPEG, without its metadata. The item's first photo
-stays its picture.
+create_upload. It is stored upright, as JPEG, without its metadata. An item's first photo
+is its main one, and stays so: see set_item_main_photo.
 
 Returns the new attachment with the history_entry_id, which undo_history_entry takes to
 remove it again, or unsupported_photo, photo_too_large, item_not_found, item_deleted,
