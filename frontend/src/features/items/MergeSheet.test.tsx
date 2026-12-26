@@ -30,7 +30,7 @@ function item(id: string, name: string): Item {
     out_at: null,
     retired_at: null,
     path: [],
-    photo_url: null,
+    photo: null,
     created_at: "2026-11-16T12:00:00Z",
     deleted_at: null,
   };

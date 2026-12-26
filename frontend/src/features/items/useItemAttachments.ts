@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { itemHistoryKey, useUndo } from "@/features/history";
 import { api } from "@/lib/api/client";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { showToast } from "@/lib/toast";
 import type { components } from "@/types/api.generated";
 import { itemName } from "./placeName";
 import { refreshEverything } from "./refreshEverything";
 import { itemKey, type Item } from "./useItems";
 
-export type AttachmentPage = components["schemas"]["Page_Attachment_"];
+export type AttachmentPage = components["schemas"]["Page_ListedAttachment_"];
 export type Attachment = AttachmentPage["items"][number];
 type Added = components["schemas"]["AttachmentAdded"];
 type Removed = components["schemas"]["AttachmentRemoved"];
@@ -29,8 +30,13 @@ export function useItemAttachments(itemId: string, enabled: boolean) {
 }
 
 /** What an attachment is called: its name, a link's address, or "Photo". */
-export function attachmentName(attachment: Attachment): string {
+export function attachmentName(attachment: Pick<Attachment, "filename" | "url">): string {
   return attachment.filename ?? attachment.url ?? "Photo";
+}
+
+/** One of an item's photos, as it is shown. */
+export function photoSource(photo: Attachment): PhotoSource {
+  return { url: photo.file_url ?? "", preview: photo.preview };
 }
 
 /** Reads again everything an item's attachments show in. */

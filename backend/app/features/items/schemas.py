@@ -4,7 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 
-from app.features.attachments.service import Attachment
+from app.features.attachments.service import Attachment, ListedAttachment, Photo
 from app.features.locations.service import PathStep
 from app.models import ItemStatus
 
@@ -129,7 +129,8 @@ class Item(BaseModel):
     out_at: datetime | None
     retired_at: datetime | None
     path: list[PathStep]
-    photo_url: str | None
+    # Its main photo.
+    photo: Photo | None
     created_at: datetime
     deleted_at: datetime | None
 
@@ -195,7 +196,7 @@ class ItemPhoto:
     attachment_id: str
 
 
-class PhotoReplaced(Attachment):
+class PhotoReplaced(ListedAttachment):
     """The new photo, in the old one's place."""
 
     history_entry_id: str

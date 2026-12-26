@@ -11,15 +11,18 @@ from app.core.settings import Settings
 from app.core.stored_files import remove_after_commit
 from app.core.table_rows import ExportTables, table_rows
 from app.features.attachments.location_pictures import LocationPictures as LocationPictures
-from app.features.attachments.location_pictures import location_photo_copies
+from app.features.attachments.location_pictures import location_photo_copies, shown_photo
 from app.features.attachments.location_pictures import location_pictures as location_pictures
 from app.features.attachments.positions import next_position
 from app.features.attachments.positions import put_photo_first as put_photo_first
 from app.features.attachments.positions import take_position as take_position
+from app.features.attachments.previews import stored_photo_preview as stored_photo_preview
 from app.features.attachments.schemas import (
     Attachment as Attachment,
 )  # re-exported: items and locations reach attachments only through this file
 from app.features.attachments.schemas import FileOnDisk as FileOnDisk
+from app.features.attachments.schemas import ListedAttachment as ListedAttachment
+from app.features.attachments.schemas import Photo as Photo
 from app.features.attachments.schemas import StoredFile as StoredFile
 from app.features.attachments.sizing import PhotoWidth as PhotoWidth
 from app.features.attachments.sizing import sized_paths, sized_photo
@@ -70,6 +73,7 @@ def attach_to_item(
             filename=stored.filename,
             content_type=stored.content_type,
             size=stored.size,
+            preview=stored.preview,
             position=next_position(session, item_id),
             created_at=now,
             updated_at=now,
@@ -109,6 +113,7 @@ def attach_to_location(
             filename=stored.filename,
             content_type=stored.content_type,
             size=stored.size,
+            preview=stored.preview,
             position=0,
             created_at=now,
             updated_at=now,
@@ -153,7 +158,7 @@ def get_item_attachment(session: Session, item_id: str, attachment_id: str) -> A
     return _shaped(attachment, location_photo_copies(session, [item_id]))
 
 
-def attachments_by_item(session: Session, item_ids: list[str]) -> dict[str, list[Attachment]]:
+def attachments_by_item(session: Session, item_ids: list[str]) -> dict[str, list[ListedAttachment]]:
     """Each of these items' attachments, photos first and then in the order added."""
     photos_first = case((models.Attachment.kind == AttachmentKind.photo, 0), else_=1)
     query = (
@@ -162,14 +167,15 @@ def attachments_by_item(session: Session, item_ids: list[str]) -> dict[str, list
         .order_by(photos_first, models.Attachment.position, models.Attachment.id)
     )
     copies = location_photo_copies(session, item_ids)
-    found: dict[str, list[Attachment]] = {item_id: [] for item_id in item_ids}
+    found: dict[str, list[ListedAttachment]] = {item_id: [] for item_id in item_ids}
     for attachment in session.scalars(query):
         if attachment.item_id is not None:
-            found[attachment.item_id].append(_shaped(attachment, copies))
+            shaped = _shaped(attachment, copies).model_dump()
+            found[attachment.item_id].append(ListedAttachment(**shaped, preview=attachment.preview))
     return found
 
 
-def list_item_attachments(session: Session, item_id: str) -> list[Attachment]:
+def list_item_attachments(session: Session, item_id: str) -> list[ListedAttachment]:
     """An item's attachments: its photos first, then its files and links, in the order added."""
     return attachments_by_item(session, [item_id])[item_id]
 
@@ -212,24 +218,25 @@ def detach(session: Session, attachment_id: str) -> dict[str, Any]:
     return _fields(attachment)
 
 
-def _first_photo(session: Session, owner: ColumnElement[bool]) -> str | None:
+def _first_photo(session: Session, owner: ColumnElement[bool]) -> models.Attachment | None:
     query = (
-        select(models.Attachment.id)
+        select(models.Attachment)
         .where(owner, models.Attachment.kind == AttachmentKind.photo)
         .order_by(models.Attachment.position, models.Attachment.id)
     )
     return session.scalars(query).first()
 
 
-def photo_url(session: Session, item_id: str) -> str | None:
-    """The address of an item's picture, or None when it has no photo."""
+def main_photo(session: Session, item_id: str) -> Photo | None:
+    """The photo shown for an item everywhere, or None when it has none."""
     first = _first_photo(session, models.Attachment.item_id == item_id)
-    return f"/api/attachments/{first}/file" if first else None
+    return shown_photo(first.id, first.preview) if first else None
 
 
 def location_photo_id(session: Session, location_id: str) -> str | None:
     """The identifier of a location's photo, or None when it has none."""
-    return _first_photo(session, models.Attachment.location_id == location_id)
+    first = _first_photo(session, models.Attachment.location_id == location_id)
+    return first.id if first else None
 
 
 def location_photo_file(

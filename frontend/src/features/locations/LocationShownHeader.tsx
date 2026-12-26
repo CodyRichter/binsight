@@ -11,7 +11,7 @@ export function LocationShownHeader({ location }: { location: Location }) {
   return (
     <PageHeader
       title={location.name}
-      photo={location.picture_url && <LocationPhoto location={location} />}
+      photo={location.picture && <LocationPhoto location={location} />}
       where={<LocationHome location={location} />}
       actions={
         <>

@@ -2,6 +2,7 @@ import { ActionIcon, Checkbox } from "@mantine/core";
 import { IconPackageExport, IconPackageImport } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { markedText, type Mark } from "./markedText";
 import { Path, type PathSegment } from "./Path";
 import { QuantityStepper } from "./QuantityStepper";
@@ -13,7 +14,7 @@ type ItemRowProps = {
   /** Null for an item added by photo and not named yet; it reads "Unnamed". */
   name: string | null;
   path?: PathSegment[];
-  photoUrl?: string;
+  photo?: PhotoSource;
   status?: Status;
   /** Who has it, while it is out. */
   outWith?: string;
@@ -106,12 +107,12 @@ function rowControls(props: ItemRowProps): ReactNode {
 }
 
 function leading(props: ItemRowProps): ReactNode {
-  const { select, photoUrl, name } = props;
-  if (!select) return <Thumbnail photoUrl={photoUrl} />;
+  const { select, photo, name } = props;
+  if (!select) return <Thumbnail photo={photo} />;
   // The whole thumbnail is the box's target, so the box can be a small badge on its corner.
   return (
     <label className={classes.pick} data-selected={select.selected || undefined}>
-      <Thumbnail photoUrl={photoUrl} />
+      <Thumbnail photo={photo} />
       <Checkbox
         className={classes.pickBox}
         size="sm"

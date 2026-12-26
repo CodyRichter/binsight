@@ -16,6 +16,7 @@ from app.features.history import service as history
 from app.features.items import service as items
 from app.models import Model
 from tests.builders import APP_ACTOR, NOW
+from tests.photos import photo
 
 
 def _current_revision(engine: Engine) -> str | None:
@@ -546,3 +547,31 @@ def test_a_print_address_keeps_only_where_labelqueue_is(settings: Settings) -> N
         query = "SELECT print_address FROM install_settings ORDER BY id"
         kept = list(connection.execute(text(query)).scalars())
     assert kept == ["http://printer.test:8000", other, None]
+
+
+def _photo_row(photo_id: str) -> dict[str, Any]:
+    path = f"attachments/{photo_id}.jpg"
+    return {
+        "id": photo_id,
+        "item_id": "drill",
+        "kind": "photo",
+        "path": path,
+        "position": 0,
+        **MADE,
+    }
+
+
+def test_photos_from_before_previews_get_one_unless_their_file_is_lost_or_damaged(
+    settings: Settings,
+) -> None:
+    photos = [_photo_row(photo_id) for photo_id in ("good", "damaged", "lost")]
+    engine = _a_home_at_0020(settings, {"item": [_item("drill")], "attachment": photos})
+    settings.attachments_directory.mkdir()
+    (settings.attachments_directory / "good.jpg").write_bytes(photo(size=(400, 200)))
+    (settings.attachments_directory / "damaged.jpg").write_bytes(b"not a photo")
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT id, preview FROM attachment")).all()
+    previews = {photo_id: preview for photo_id, preview in rows}
+    assert previews["good"].startswith("data:image/webp;base64,")
+    assert (previews["damaged"], previews["lost"]) == (None, None)

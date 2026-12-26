@@ -9,7 +9,7 @@ from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
 from app.core.settings import AppSettings
 from app.features.attachments import service as attachments
-from app.features.attachments.service import Attachment
+from app.features.attachments.service import ListedAttachment
 from app.features.items import service
 from app.features.items.schemas import (
     AttachmentAdded,
@@ -32,7 +32,7 @@ def list_item_attachments(
     visitor: IsVisitor,
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
-) -> Page[Attachment]:
+) -> Page[ListedAttachment]:
     return service.list_item_attachments(session, item_id, limit, cursor, visitor)
 
 

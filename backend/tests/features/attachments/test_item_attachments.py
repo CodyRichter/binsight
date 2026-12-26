@@ -82,7 +82,7 @@ def test_photos_come_first_and_the_first_photo_stays_the_picture(signed_in: Test
     signed_in.post(f"/api/items/{drill}/photos", files={"photo": ("b.jpg", photo(), "image/jpeg")})
     kinds = [each["kind"] for each in _attachments(signed_in, drill)]
     assert kinds == ["photo", "photo", "file"]
-    assert signed_in.get(f"/api/items/{drill}").json()["photo_url"] == first["file_url"]
+    assert signed_in.get(f"/api/items/{drill}").json()["photo"]["url"] == first["file_url"]
 
 
 def test_removing_an_attachment_keeps_its_file_so_undo_brings_it_back(

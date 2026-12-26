@@ -1,6 +1,7 @@
 import { IconPointFilled } from "@tabler/icons-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { Photo } from "./Photo";
 import classes from "./LocationRow.module.css";
 
@@ -8,7 +9,7 @@ interface TreeItemRowProps {
   name: string;
   to: string;
   depth: number;
-  photoUrl?: string;
+  photo?: PhotoSource;
   quantity: number;
   /** The item whose page is showing, lit in the location pane. */
   current?: boolean;
@@ -21,7 +22,7 @@ export function TreeItemRow({
   name,
   to,
   depth,
-  photoUrl,
+  photo,
   quantity,
   current,
   compact,
@@ -37,8 +38,8 @@ export function TreeItemRow({
         style={{ "--depth": depth } as CSSProperties}
       >
         <span className={classes.toggleSpace} />
-        {photoUrl ? (
-          <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
+        {photo ? (
+          <Photo className={classes.photo} photo={photo} size="row" />
         ) : (
           // A dot, not the package glyph, which a bin's icon resembles: items must not pass for locations.
           <IconPointFilled aria-hidden size={20} className={classes.type} />

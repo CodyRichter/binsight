@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addItem, siteRoomBin, uniqueName } from "./homeData";
+import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 
 const pane = (page: Page) => page.getByRole("complementary", { name: "Locations" });
 
@@ -50,4 +50,20 @@ test("an item opened by its address shows loading shapes beside the pane, then t
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(shapes).toHaveCount(0);
   expect((await page.getByRole("main").locator("header").boundingBox())?.x).toBe(left);
+});
+
+test("a tile shows its photo's preview until the photo is read, then the photo alone", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  await addPhotoItem(page.request, ids.bin);
+  await slowDown(page, "**/api/attachments/*/file?width=640");
+  await page.goto(`/locations/${ids.bin}`);
+  const inside = page.getByRole("region", { name: "Inside" });
+  const preview = inside.locator('img[src^="data:"]');
+  const photo = inside.locator('img[src^="/api/attachments/"]');
+  await expect(preview).toBeVisible();
+  await expect(photo).toBeHidden();
+  await expect(photo).toBeVisible();
+  await expect(preview).toHaveCount(0);
 });

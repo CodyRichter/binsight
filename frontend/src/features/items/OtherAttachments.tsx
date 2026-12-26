@@ -6,6 +6,7 @@ import { useAccess } from "@/lib/api/useAccess";
 import { attachmentDetail } from "./attachmentDetail";
 import {
   attachmentName,
+  photoSource,
   useItemAttachments,
   useRemoveAttachment,
   type Attachment,
@@ -30,13 +31,13 @@ export function OtherAttachments({ item, isShown, picking }: OtherAttachmentsPro
   const others = attachments.filter((each) => !isShown(each));
   if (others.length === 0) return null;
   const smallPhoto = (photo: Attachment) => {
-    const photoUrl = photo.file_url ?? "";
+    const source = photoSource(photo);
     const name = attachmentName(photo);
     if (picking) {
       const current = photo.id === picking.pickedId || undefined;
       return (
         <SmallPhoto
-          photoUrl={photoUrl}
+          photo={source}
           aria-label={name}
           aria-current={current}
           onClick={() => picking.onPick(photo)}
@@ -45,11 +46,11 @@ export function OtherAttachments({ item, isShown, picking }: OtherAttachmentsPro
     }
     return (
       <PhotoMenu
-        photoUrl={photoUrl}
+        photoUrl={source.url}
         name={item.name ?? "Unnamed"}
         actions={canEdit ? actionsOn(photo, true) : undefined}
       >
-        <SmallPhoto photoUrl={photoUrl} aria-label={name} />
+        <SmallPhoto photo={source} aria-label={name} />
       </PhotoMenu>
     );
   };

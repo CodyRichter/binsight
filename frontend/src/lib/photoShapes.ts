@@ -1,8 +1,13 @@
 const shapes = new Map<string, number>();
 
-/** Keeps a photo's width over its height, the same at every size it is served in. */
+/** A read picture's width over its height. */
+export function photoShape(image: HTMLImageElement): number {
+  return image.naturalWidth / image.naturalHeight || 1;
+}
+
+/** Keeps a photo's shape, the same at every size it is served in. */
 export function rememberPhotoShape(photoUrl: string, image: HTMLImageElement): number {
-  const shape = image.naturalWidth / image.naturalHeight || 1;
+  const shape = photoShape(image);
   shapes.set(photoUrl, shape);
   return shape;
 }

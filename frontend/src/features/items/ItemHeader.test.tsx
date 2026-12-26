@@ -53,7 +53,7 @@ function sampleItem(overrides: Partial<Item> = {}): Item {
       { id: "loc-1", name: "Den", type: "room" },
       { id: "loc-2", name: "Bike Rack", type: "furniture" },
     ],
-    photo_url: null,
+    photo: null,
     created_at: "2026-01-01T00:00:00Z",
     deleted_at: null,
     ...overrides,

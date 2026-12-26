@@ -41,7 +41,7 @@ export function ItemTile({ item, where, select }: ItemTileProps) {
     <PhotoTile
       name={item.name}
       to={`/items/${item.id}`}
-      photoUrls={item.photo_url ? [item.photo_url] : []}
+      photos={item.photo ? [item.photo] : []}
       icon={<IconPackage aria-hidden size={28} />}
       dimmed={away}
       select={select}

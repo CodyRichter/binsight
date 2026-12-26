@@ -41,7 +41,7 @@ def test_creating_an_item_answers_with_it_and_its_history_entry(signed_in: TestC
         "out_with": None,
         "out_at": None,
         "retired_at": None,
-        "photo_url": None,
+        "photo": None,
         "created_at": body["created_at"],
         "deleted_at": None,
         "history_entry_id": body["history_entry_id"],
@@ -133,7 +133,7 @@ def test_a_photo_adds_a_nameless_item_listed_in_the_inbox(signed_in: TestClient)
     assert response.status_code == 201
     body = response.json()
     assert (body["name"], body["home_location_id"]) == (None, home)
-    assert body["photo_url"].startswith("/api/attachments/")
+    assert body["photo"]["url"].startswith("/api/attachments/")
     inbox = signed_in.get(f"{ITEMS}/inbox").json()
     assert [item["id"] for item in inbox["items"]] == [body["id"]]
     assert signed_in.get(f"{ITEMS}/inbox/count").json() == {"count": 1}

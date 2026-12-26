@@ -66,7 +66,7 @@ export function PhotoAndIconSheet(props: PhotoAndIconSheetProps) {
     >
       <Title order={2}>Photo</Title>
       <PhotoChoice
-        photoUrl={location.photo_url ?? undefined}
+        photo={location.photo ?? undefined}
         inputLabel="Location photo"
         onPhoto={(photo) => {
           close();

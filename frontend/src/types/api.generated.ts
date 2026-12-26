@@ -1064,29 +1064,6 @@ export interface components {
          * @enum {string}
          */
         ActorKind: "app" | "mcp";
-        /** Attachment */
-        Attachment: {
-            /** Id */
-            id: string;
-            kind: components["schemas"]["AttachmentKind"];
-            /** Filename */
-            filename: string | null;
-            /** Url */
-            url: string | null;
-            /** Content Type */
-            content_type: string | null;
-            /** Size */
-            size: number | null;
-            /** File Url */
-            file_url: string | null;
-            /** Copies Location Photo */
-            copies_location_photo: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
         /** AttachmentAdded */
         AttachmentAdded: {
             /** Id */
@@ -1417,8 +1394,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1500,8 +1476,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1553,8 +1528,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1614,8 +1588,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1672,8 +1645,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1725,8 +1697,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1803,8 +1774,7 @@ export interface components {
             retired_at: string | null;
             /** Path */
             path: components["schemas"]["PathStep"][];
-            /** Photo Url */
-            photo_url: string | null;
+            photo: components["schemas"]["Photo"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1882,6 +1852,31 @@ export interface components {
             /** Items */
             items: components["schemas"]["ItemUpdate"][];
         };
+        /** ListedAttachment */
+        ListedAttachment: {
+            /** Id */
+            id: string;
+            kind: components["schemas"]["AttachmentKind"];
+            /** Filename */
+            filename: string | null;
+            /** Url */
+            url: string | null;
+            /** Content Type */
+            content_type: string | null;
+            /** Size */
+            size: number | null;
+            /** File Url */
+            file_url: string | null;
+            /** Copies Location Photo */
+            copies_location_photo: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Preview */
+            preview: string | null;
+        };
         /** Location */
         Location: {
             /** Id */
@@ -1903,14 +1898,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
         };
@@ -1948,14 +1941,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -1982,14 +1973,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2024,14 +2013,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2063,14 +2050,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2097,14 +2082,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2139,14 +2122,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2173,14 +2154,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2228,14 +2207,12 @@ export interface components {
             direct_item_count: number;
             /** Item Count */
             item_count: number;
-            /** Photo Url */
-            photo_url: string | null;
-            /** Picture Url */
-            picture_url: string | null;
-            /** Tile Photo Urls */
-            tile_photo_urls: string[];
-            /** Direct Photo Urls */
-            direct_photo_urls: string[];
+            photo: components["schemas"]["Photo"] | null;
+            picture: components["schemas"]["Photo"] | null;
+            /** Tile Photos */
+            tile_photos: components["schemas"]["Photo"][];
+            /** Direct Photos */
+            direct_photos: components["schemas"]["Photo"][];
             /** Deleted At */
             deleted_at: string | null;
             /** History Entry Id */
@@ -2370,13 +2347,6 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[Attachment] */
-        Page_Attachment_: {
-            /** Items */
-            items: components["schemas"]["Attachment"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[Category] */
         Page_Category_: {
             /** Items */
@@ -2395,6 +2365,13 @@ export interface components {
         Page_Item_: {
             /** Items */
             items: components["schemas"]["Item"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[ListedAttachment] */
+        Page_ListedAttachment_: {
+            /** Items */
+            items: components["schemas"]["ListedAttachment"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -2435,6 +2412,16 @@ export interface components {
             type: components["schemas"]["LocationType"];
         };
         /**
+         * Photo
+         * @description A photo as it is shown: where to read it, and what stands in for it until then.
+         */
+        Photo: {
+            /** Url */
+            url: string;
+            /** Preview */
+            preview: string | null;
+        };
+        /**
          * PhotoReplaced
          * @description The new photo, in the old one's place.
          */
@@ -2459,6 +2446,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Preview */
+            preview: string | null;
             /** History Entry Id */
             history_entry_id: string;
         };
@@ -3345,7 +3334,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_Attachment_"];
+                    "application/json": components["schemas"]["Page_ListedAttachment_"];
                 };
             };
             /** @description Bad Request */

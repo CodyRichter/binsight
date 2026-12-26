@@ -16,7 +16,7 @@ from app.features.items import service as items
 from app.features.items.schemas import AttachmentAdded, NewWebLink
 from app.features.locations import service as locations
 from app.mcp.actions import run_action, run_file_action, run_file_reading_action, run_photo_action
-from app.mcp.answers import LocationChange, location_change
+from app.mcp.answers import LocationChange, attachment_rows, location_change
 from app.mcp.removal_answers import (
     RemoveItemAttachmentAnswer,
     RemoveLocationPhotoAnswer,
@@ -139,8 +139,10 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
         return await run_action(
             app,
             open_read_session,
-            lambda session: items.list_item_attachments(
-                session, item_id, PageLimit(limit=limit).limit, cursor, visitor=False
+            lambda session: attachment_rows(
+                items.list_item_attachments(
+                    session, item_id, PageLimit(limit=limit).limit, cursor, visitor=False
+                )
             ),
         )
 

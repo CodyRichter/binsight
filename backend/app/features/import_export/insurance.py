@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.features.attachments import service as attachments
-from app.features.attachments.service import Attachment
+from app.features.attachments.service import Attachment, ListedAttachment
 from app.features.import_export.schemas import InsuranceList, InsuredItem, Receipt
 from app.features.items import service as items
 from app.features.items.service import Item
@@ -20,7 +20,7 @@ def _receipt(attachment: Attachment) -> Receipt | None:
     return None
 
 
-def _insured(item: Item, attached: list[Attachment]) -> InsuredItem:
+def _insured(item: Item, attached: list[ListedAttachment]) -> InsuredItem:
     receipts = [receipt for receipt in map(_receipt, attached) if receipt is not None]
     return InsuredItem(
         id=item.id,

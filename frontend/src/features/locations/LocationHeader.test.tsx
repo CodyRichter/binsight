@@ -139,7 +139,7 @@ test("More opens one sheet for the photo, the icon and the type", async () => {
 test("with a photo, the sheet offers to replace or remove it", async () => {
   const { user } = renderWithTheme(
     <LocationHeader
-      location={spareCables({ photo_url: "/api/attachments/1/file" })}
+      location={spareCables({ photo: { url: "/api/attachments/1/file", preview: null } })}
       hasChildren={false}
     />,
   );

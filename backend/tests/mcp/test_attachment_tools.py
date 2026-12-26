@@ -33,6 +33,21 @@ def test_claude_adds_a_photo_and_sees_it_as_an_image(claude: Claude, home: Accep
     assert _content(claude, added["id"])["mimeType"] == "image/jpeg"
 
 
+def test_claude_is_not_sent_the_previews_pages_show(claude: Claude, home: AcceptanceHome) -> None:
+    item_id = home.hdmi_cable
+    old = claude.call("add_item_photo", item_id=item_id, upload_id=claude.upload(photo()))
+    replaced = claude.call(
+        "replace_item_photo",
+        item_id=item_id,
+        attachment_id=old["id"],
+        upload_id=claude.upload(photo()),
+    )
+    [listed] = claude.call("list_item_attachments", item_id=home.hdmi_cable)["items"]
+    item = claude.call("get_item", item_ids=[home.hdmi_cable])["items"][0]
+    assert item["photo_url"] == listed["file_url"]
+    assert "data:image" not in str([old, replaced, listed, item])
+
+
 def test_claude_replaces_a_photo_and_picks_the_main_one(
     claude: Claude, home: AcceptanceHome
 ) -> None:

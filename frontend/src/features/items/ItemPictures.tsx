@@ -12,22 +12,22 @@ import { useShownPhoto } from "./useShownPhoto";
 
 /** An item's photo, large, with all of them to pick from and its files and web links beneath. */
 export function ItemPictures({ item }: { item: Item }) {
-  const { photoUrl, photo, main, only, onPick } = useShownPhoto(item);
+  const { shown, photo, main, only, onPick } = useShownPhoto(item);
   const attach = useAttach(item);
   const actionsOn = useItemPhotoActions(item, onPick);
   const photoInput = useRef<HTMLInputElement>(null);
   const canEdit = useAccess().canEdit && !item.deleted_at;
   return (
     <Stack gap="sm">
-      {photoUrl && (
+      {shown && (
         <LargePhoto
-          key={photoUrl}
-          photoUrl={photoUrl}
+          key={shown.url}
+          photo={shown}
           name={item.name ?? "Unnamed"}
           actions={canEdit && photo ? actionsOn(photo, main) : undefined}
         />
       )}
-      {!photoUrl && canEdit && <AddPhotoButton onAdd={() => photoInput.current?.click()} />}
+      {!shown && canEdit && <AddPhotoButton onAdd={() => photoInput.current?.click()} />}
       <OtherAttachments
         item={item}
         isShown={(each) => each.kind === "photo" && only}

@@ -117,9 +117,9 @@ def test_one_undo_separates_merged_items_again(signed_in: TestClient, home: Acce
     merged = _merge(signed_in, home.usb_c_charger, home.hdmi_cable)
     _undo(signed_in, merged)
     into, back = _item(signed_in, home.hdmi_cable), _item(signed_in, home.usb_c_charger)
-    assert (into["quantity"], into["tags"], into["photo_url"]) == (3, [], None)
+    assert (into["quantity"], into["tags"], into["photo"]) == (3, [], None)
     assert (back["deleted_at"], back["tags"]) == (None, ["power"])
-    assert back["photo_url"] is not None
+    assert back["photo"] is not None
 
 
 def test_merging_into_itself_or_a_deleted_item_is_refused(

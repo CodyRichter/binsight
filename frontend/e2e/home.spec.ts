@@ -96,7 +96,7 @@ test("a room shows what stands in it by photo, and what lies loose behind one ti
   await expect(bin).toContainText("1 item");
   // A photo is read, and shows, only as it nears the screen.
   await bin.scrollIntoViewIfNeeded();
-  await expect(bin.locator("img")).toBeVisible();
+  await expect(bin.locator('img[src^="/api/attachments/"]')).toBeVisible();
   await room.getByRole("link", { name: "In the room" }).click();
   await expect(page).toHaveURL(new RegExp(`/locations/${ids.room}$`));
   await expect(page.getByRole("link", { name: "Ladder" })).toBeVisible();

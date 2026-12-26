@@ -132,7 +132,10 @@ change from before accounts.
 **Thumbnail** (`Thumbnail`). The picture in a row; without a photo, an
 item's or the location's icon. Every photo is read at the size it is shown,
 and only as it nears the screen
-([decision 0031](../decisions/0031-photo-sizes.md)).
+([decision 0031](../decisions/0031-photo-sizes.md)). Until then its preview
+shows in its place, softened, and the photo fades in over it; one the browser
+already has shows at once
+([decision 0047](../decisions/0047-photos-come-with-a-preview.md)).
 
 A photo on its own is shown whole, on `fill` where its shape leaves room
 ([decision 0046](../decisions/0046-photos-are-shown-whole.md)). Only a tile's
@@ -146,8 +149,7 @@ large outlined.
 **Large photo** (`LargePhoto`). What an item's page is about, or a location,
 above its details, in the photo's own shape but never taller than 3:4 or than
 fits under the header. A `dots-vertical` button in its upper right corner
-opens the photo menu, and so does tapping anywhere on it. Its smallest size
-shows softened until the sharp one is read, which fades in over it. On an item
+opens the photo menu, and so does tapping anywhere on it. On an item
 with none, "Add photo" (`AddPhotoButton`) opens the camera, and someone who may
 not add one sees nothing there.
 

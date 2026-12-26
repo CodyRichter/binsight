@@ -44,8 +44,8 @@ test("a zip brings each item's photo with it, and Undo takes both back", async (
   const imported = page.getByRole("status").filter({ hasText: "Imported 1 item" });
   await expect(imported).toBeVisible();
   const found = await page.request.get("/api/search", { params: { query: "Headlamp" } });
-  const { results } = (await found.json()) as { results: { item: { photo_url: string } }[] };
-  const photo = await page.request.get(results[0].item.photo_url);
+  const { results } = (await found.json()) as { results: { item: { photo: { url: string } } }[] };
+  const photo = await page.request.get(results[0].item.photo.url);
   expect(photo.headers()["content-type"]).toBe("image/jpeg");
   await imported.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => locationNames(page.request)).not.toContain("Camping box");

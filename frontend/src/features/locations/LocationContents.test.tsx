@@ -54,9 +54,9 @@ test("with nothing in the locations inside there is no Everything inside", async
 });
 
 test("a location's tile shows the photos the backend picked for it", async () => {
-  const urls = ["/api/attachments/a/file", "/api/attachments/b/file"];
+  const photos = ["a", "b"].map((id) => ({ url: `/api/attachments/${id}/file`, preview: null }));
   stubPaths({
-    "/api/locations": { locations: [site, bin, { ...pouch, tile_photo_urls: urls }] },
+    "/api/locations": { locations: [site, bin, { ...pouch, tile_photos: photos }] },
     "/api/items": { items: [], next_cursor: null },
   });
   renderRoutes(routes, "/locations/cables");

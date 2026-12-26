@@ -1,17 +1,18 @@
 import { IconPackage } from "@tabler/icons-react";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { Photo } from "./Photo";
 import classes from "./Thumbnail.module.css";
 
 interface ThumbnailProps {
-  photoUrl?: string;
+  photo?: PhotoSource;
   large?: boolean;
 }
 
-export function Thumbnail({ photoUrl, large = false }: ThumbnailProps) {
+export function Thumbnail({ photo, large = false }: ThumbnailProps) {
   return (
     <span className={classes.thumbnail} data-large={large || undefined}>
-      {photoUrl ? (
-        <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
+      {photo ? (
+        <Photo className={classes.photo} photo={photo} size="row" />
       ) : (
         <IconPackage aria-hidden size={24} />
       )}

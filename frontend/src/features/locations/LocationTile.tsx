@@ -15,7 +15,7 @@ export function LocationTile({ location, coded }: LocationTileProps) {
     <PhotoTile
       name={location.name}
       to={`/locations/${location.id}`}
-      photoUrls={location.tile_photo_urls}
+      photos={location.tile_photos}
       icon={<LocationIcon type={location.type} icon={location.icon} size={32} />}
       code={coded ? location.id : undefined}
     >

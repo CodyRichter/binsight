@@ -5,6 +5,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from pydantic_core import PydanticCustomError
 
+from app.features.attachments.service import Photo
 from app.models import LocationType
 
 LocationName = Annotated[
@@ -47,13 +48,13 @@ class Location(BaseModel):
     path: list[PathStep]
     direct_item_count: int
     item_count: int
-    photo_url: str | None
+    photo: Photo | None
     # Its own photo, or its own item's when it has none.
-    picture_url: str | None
+    picture: Photo | None
     # Up to three: its picture, then those of items in it at any depth.
-    tile_photo_urls: list[str]
+    tile_photos: list[Photo]
     # Up to three, of the items kept directly in it.
-    direct_photo_urls: list[str]
+    direct_photos: list[Photo]
     deleted_at: datetime | None
 
 
