@@ -25,12 +25,15 @@ test("opening an item from the tree moves neither the tree nor the page, however
   const row = pane(page).getByRole("link", { name: names[8] });
   await row.scrollIntoViewIfNeeded();
   const before = await row.boundingBox();
+  const weight = await row.evaluate((name) => getComputedStyle(name).fontWeight);
   await slowDown(page, "**/api/items/*");
   await row.click();
   const title = page.getByRole("heading", { level: 1, name: names[8] });
   await expect(title).toBeVisible({ timeout: 400 });
   await expect(row).toHaveAttribute("aria-current", "page");
   expect(await row.boundingBox()).toEqual(before);
+  // Only some names are long enough to wrap when heavier, so the box alone would miss it.
+  await expect(row).toHaveCSS("font-weight", weight);
 });
 
 test("an item opened by its address shows loading shapes beside the pane, then the item", async ({
