@@ -3,19 +3,16 @@ import { useCallback, useSyncExternalStore } from "react";
 import { isNetworkFailure } from "./client";
 
 function isUnanswered({ state }: Query): boolean {
-  return state.data === undefined && state.errorUpdateCount > 0;
+  // Asking again clears the error of a query that has nothing yet, though it is still unanswered.
+  const askedAgain = state.status === "pending" && state.errorUpdateCount > 0;
+  return askedAgain || isNetworkFailure(state.error);
 }
 
-/** Whether the page shows what it read before Binsight stopped answering, with no part of it missing. */
+/** Whether Binsight did not answer for something on screen, which may be older than it looks. */
 export function useBehind(): boolean {
   const cache = useQueryClient().getQueryCache();
   return useSyncExternalStore(
     useCallback((notify) => cache.subscribe(notifyManager.batchCalls(notify)), [cache]),
-    () => {
-      const onScreen = cache.findAll({ type: "active" });
-      return (
-        onScreen.some(({ state }) => isNetworkFailure(state.error)) && !onScreen.some(isUnanswered)
-      );
-    },
+    () => cache.findAll({ type: "active" }).some(isUnanswered),
   );
 }

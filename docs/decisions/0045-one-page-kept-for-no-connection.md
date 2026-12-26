@@ -22,7 +22,8 @@ put back.
 - The address stays as it was, so what was asked for opens once Binsight
   answers.
 - The open app keeps what it has loaded, and says in one line that it is
-  behind. It says "Can't reach Binsight" in place of what it has nothing of.
+  behind. With nothing of a page to show, the same screen as the kept page
+  covers the whole window, with "Try again" as its only button.
 - Both ask again every five seconds while they are on screen, and when they
   come back to it.
 - A change that gets no answer is always refused and put back, never held.

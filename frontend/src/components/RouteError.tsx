@@ -65,7 +65,7 @@ export function RouteError({ error, onRetry, onGoHome, onScan }: RouteErrorProps
   const navigate = useNavigate();
   const unreachable = isNetworkFailure(error);
   useOnceAnswered(unreachable, onRetry);
-  if (unreachable) return <PageState status="unreachable" standalone onRetry={onRetry} />;
+  if (unreachable) return <PageState status="unreachable" onRetry={onRetry} />;
   const info = summarizeError(error, pathname);
 
   return (

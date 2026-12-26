@@ -377,8 +377,12 @@ No words, icons or shine; a screen reader hears "Loading". They come after
 
 **Behind line** (`BehindLine`). "Can't reach Binsight. Showing what was last
 loaded.", in `text-small` and `muted` with an icon, above a page's content.
-It shows while a loaded page can't be refreshed, and leaves by itself. Not
-shown beside an empty state that already says it.
+It shows while anything on screen got no answer, and leaves by itself.
+
+**Unreachable screen** (`Unreachable`). Covers everything when a page has
+nothing to show because Binsight does not answer, since nothing under it
+would work. One column, centered in the window: the bin mark, the statement
+in `text-title`, one sentence, "Try again". It can't be closed.
 
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
 `PageState` wraps a page's main body and shows the states in

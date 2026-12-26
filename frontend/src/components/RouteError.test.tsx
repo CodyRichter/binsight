@@ -50,7 +50,7 @@ test("with no answer from Binsight, tries again when asked and once Binsight ans
       onRetry={onRetry}
     />,
   );
-  expect(screen.getByRole("heading", { level: 1, name: "Can't reach Binsight" })).toBeVisible();
+  expect(screen.getByRole("dialog", { name: "Can't reach Binsight" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(onRetry).toHaveBeenCalledOnce();
 

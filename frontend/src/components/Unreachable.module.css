@@ -1,0 +1,22 @@
+.cover {
+  background: var(--bs-surface);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: var(--bs-space-2xl) var(--bs-space-lg);
+}
+
+.title {
+  margin: var(--bs-space-xl) 0 var(--bs-space-sm);
+  font-size: var(--bs-title-size);
+  line-height: var(--bs-title-line-height);
+  font-weight: var(--bs-text-title-weight);
+}

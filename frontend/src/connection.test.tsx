@@ -44,13 +44,12 @@ test("a loaded page stays when a refresh gets no answer, and says so until one d
   expect(screen.queryByText(behind)).not.toBeInTheDocument();
 });
 
-test("a page with nothing to show says so once, and opens by itself once Binsight answers", async () => {
+test("a page with nothing to show is covered, and opens by itself once Binsight answers", async () => {
   loseConnection();
   renderRoutes(routes, "/locations/cables");
-  expect(await screen.findByText("Can't reach Binsight")).toBeVisible();
+  expect(await screen.findByRole("dialog", { name: "Can't reach Binsight" })).toBeVisible();
   await waitForNextTry();
-  expect(screen.getByText("Can't reach Binsight")).toBeVisible();
-  expect(screen.queryByText(behind)).not.toBeInTheDocument();
+  expect(screen.getByRole("dialog", { name: "Can't reach Binsight" })).toBeVisible();
 
   stubPaths(home);
   await waitForNextTry();

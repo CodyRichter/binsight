@@ -96,11 +96,10 @@ test("render error inside Frame stays inside #content while keeping the outer fr
   consoleError.mockRestore();
 });
 
-test("an unreachable backend says so inside the frame, and Try again recovers", async () => {
+test("an unreachable backend takes over the screen, and Try again recovers", async () => {
   stubBackend(new TypeError("Failed to fetch"), answer(200, signedIn));
   renderRoutes(routes, "/does-not-exist");
-  expect(await screen.findByText("Can't reach Binsight")).toBeVisible();
-  expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+  expect(await screen.findByRole("dialog", { name: "Can't reach Binsight" })).toBeVisible();
 
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
