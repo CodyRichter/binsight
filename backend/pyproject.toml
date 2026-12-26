@@ -30,6 +30,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["../.claude/skills/add-from-photos/scripts"]
 addopts = "-ra --strict-markers --strict-config"
 xfail_strict = true
 

@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from tests.photos import photo
 
@@ -118,12 +118,88 @@ def test_cropping_again_leaves_nothing_of_an_item_taken_off_the_list(drawer: Pat
         {"photo": 1, "box": [1500, 100, 1700, 300]},
         {"photo": 1, "box": [600, 100, 200, 300]},
         {"photo": 1},
+        {"photo": 1, "corners": [[200, 100], [600, 100], [600, 300]]},
+        {"photo": 1, "corners": [[600, 100], [200, 100], [200, 300], [600, 300]]},
     ],
 )
 def test_a_wrong_box_is_refused_saying_which_item(drawer: Path, place: dict[str, Any]) -> None:
     write_items(drawer, [{"name": "No photo"}, {**place, "name": "Red thing"}])
     with pytest.raises(SystemExit, match="Item 2"):
         run("crop", drawer)
+
+
+def test_an_item_at_an_angle_comes_out_straight(tmp_path: Path) -> None:
+    corners = [(500, 200), (900, 500), (780, 660), (380, 360)]
+    picture = Image.new("RGB", (1600, 1200), WHITE)
+    ImageDraw.Draw(picture).polygon(corners, fill=RED)
+    picture.save(tmp_path / "leaning.png")
+    run("prepare", tmp_path / "batch", tmp_path / "leaning.png")
+    write_items(tmp_path / "batch", [{"photo": 1, "corners": corners, "name": "Leaning thing"}])
+    run("crop", tmp_path / "batch")
+    with Image.open(tmp_path / "batch/crops/001.jpg") as crop:
+        assert crop.size == (540, 240)
+        inside = [(30, 30), (510, 30), (510, 210), (30, 210)]
+        assert all(near(crop.getpixel(point), RED) for point in inside)
+        assert near(crop.getpixel((8, 120)), WHITE)
+
+
+def test_zoom_enlarges_a_part_and_labels_it_in_the_photo_s_pixels(drawer: Path) -> None:
+    run("zoom", drawer, "1", "950", "450", "1250", "950")
+    with Image.open(drawer / "grid/1-950-450-1250-950.jpg") as part:
+        assert part.size == (1200, 2000)
+        assert near(part.getpixel((500, 900)), BLUE)
+        assert near(part.getpixel((1100, 900)), WHITE)
+        # The line at 1100 is 150 pixels from the part's edge, enlarged four times.
+        assert not near(part.getpixel((600, 900)), BLUE)
+
+
+def test_zooming_outside_the_photo_is_refused(drawer: Path) -> None:
+    with pytest.raises(SystemExit, match="not inside photo 1"):
+        run("zoom", drawer, "1", "1700", "100", "1800", "200")
+
+
+def test_crop_outlines_each_item_and_names_the_soft_ones(
+    drawer: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    small = {"photo": 1, "box": [1000, 500, 1200, 600], "name": "Small thing"}
+    write_items(drawer, [{"photo": 1, "box": RED_BOX, "name": "Red thing"}, small])
+    run("crop", drawer)
+    printed = capsys.readouterr().out
+    assert "soft: 2. Small thing, only 216x116" in printed
+    assert "Red thing" not in printed
+    with Image.open(drawer / "outlines-1.jpg") as outlined:
+        # The room above the red thing starts at 84 in the photo, drawn 1.25 times as large.
+        assert not near(outlined.getpixel((500, 105)), WHITE)
+
+
+def test_send_gives_each_crop_its_own_address(
+    drawer: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent = []
+    monkeypatch.setattr("subprocess.run", lambda command, **_: sent.append(command[-2:]))
+    red = {"photo": 1, "box": RED_BOX, "name": "Red", "item_id": "i1", "attachment_id": "a1"}
+    blue = {"photo": 1, "box": BLUE_BOX, "name": "Blue", "item_id": "i3", "attachment_id": "a3"}
+    write_items(drawer, [red, {"name": "No photo"}, blue])
+    run("crop", drawer)
+    capsys.readouterr()
+    run("send", drawer, "https://example.com/uploads/u1", "https://example.com/uploads/u3")
+    crops = drawer / "crops"
+    assert sent == [
+        [f"file=@{crops / '001.jpg'}", "https://example.com/uploads/u1"],
+        [f"file=@{crops / '003.jpg'}", "https://example.com/uploads/u3"],
+    ]
+    printed = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [(row["item_id"], row["attachment_id"], row["upload_id"]) for row in printed] == [
+        ("i1", "a1", "u1"),
+        ("i3", "a3", "u3"),
+    ]
+
+
+def test_send_refuses_too_few_addresses(drawer: Path) -> None:
+    write_items(drawer, [{"photo": 1, "box": box, "name": "Thing"} for box in (RED_BOX, BLUE_BOX)])
+    run("crop", drawer)
+    with pytest.raises(SystemExit, match="2 crops need as many addresses, not 1"):
+        run("send", drawer, "https://example.com/uploads/u1")
 
 
 def test_packing_uses_the_boxes_as_they_are_now(drawer: Path) -> None:
