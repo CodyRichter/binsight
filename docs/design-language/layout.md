@@ -187,7 +187,8 @@ Merging there stays on the list.
    category. Under it, everything that acts on the item: Take or Put back,
    Move, the quantity stepper and More. Until it has a home location, Move is
    first and strong. Nothing on this page acts on the location the item is in.
-2. The large photo, with the other attachments under it, photos first. A
+2. The large photo, with the other attachments under it, photos first. With
+   more than one photo they are all there, and tapping one shows it large. A
    file can be a receipt, a manual or anything else: its filename says which.
 3. Lives in: the item's home location, or the inbox. A location's own item
    says "Is the location" there.

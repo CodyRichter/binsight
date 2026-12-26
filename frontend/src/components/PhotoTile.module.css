@@ -40,6 +40,11 @@
   transition: filter 120ms ease-out;
 }
 
+/* One photo is shown whole; two or three are pieces of a picture of what is inside. */
+.photos[data-count="1"] > .photo {
+  object-fit: contain;
+}
+
 .tile[data-dimmed] .photo {
   opacity: 0.45;
 }

@@ -1,0 +1,37 @@
+.add {
+  display: grid;
+  gap: var(--bs-space-sm);
+  place-content: center;
+  justify-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+  font: inherit;
+  font-weight: var(--bs-text-body-strong-weight);
+  cursor: pointer;
+}
+
+@media (width >= 48em) {
+  .add {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+.add:active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: var(--bs-hover);
+  }
+}
+
+.add:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}

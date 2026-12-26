@@ -37,7 +37,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 and 0042 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
-| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040 and 0043 |
+| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040, 0043 and 0046 |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted |
@@ -51,3 +51,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
 | 0044 | [The frame stays from page to page, and content fades in](0044-the-frame-stays-and-content-fades-in.md) | Accepted |
 | 0045 | [The browser keeps one page, for when Binsight can't be reached](0045-one-page-kept-for-no-connection.md) | Accepted |
+| 0046 | [A photo is shown whole, and tapping it opens a menu](0046-photos-are-shown-whole.md) | Accepted |

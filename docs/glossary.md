@@ -61,6 +61,7 @@ before naming it in code.
 | **Bulk edit**     | Moving, tagging, recategorizing or changing the status of a selection in one change. Claude can also update many items, each in its own way. |
 | **Attachment**    | A photo, file or web link stored against an item or location. |
 | **Photo**         | An attachment that is an image shown as the item's or location's picture. |
+| **Main photo**    | The first of an item's photos, shown for it in tiles, rows and search. |
 | **File**          | An attachment that is a PDF or image kept as it was sent, such as a receipt or a manual. |
 | **Web link**      | An attachment that is a web address, such as a manual's page. |
 | **Upload**        | A photo or file Claude sent to a short-lived upload address, waiting to be attached by MCP tools; not yet an attachment. |

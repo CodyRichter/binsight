@@ -13,6 +13,9 @@ from app.core.table_rows import ExportTables, table_rows
 from app.features.attachments.location_pictures import LocationPictures as LocationPictures
 from app.features.attachments.location_pictures import location_photo_copies
 from app.features.attachments.location_pictures import location_pictures as location_pictures
+from app.features.attachments.positions import next_position
+from app.features.attachments.positions import put_photo_first as put_photo_first
+from app.features.attachments.positions import take_position as take_position
 from app.features.attachments.schemas import (
     Attachment as Attachment,
 )  # re-exported: items and locations reach attachments only through this file
@@ -48,13 +51,6 @@ def _fields(attachment: models.Attachment) -> dict[str, Any]:
     return {field: getattr(attachment, field) for field in RECORDED}
 
 
-def _next_position(session: Session, item_id: str) -> int:
-    last = session.scalar(
-        select(func.max(models.Attachment.position)).where(models.Attachment.item_id == item_id)
-    )
-    return 0 if last is None else last + 1
-
-
 def _added(session: Session, attachment: models.Attachment) -> dict[str, Any]:
     session.add(attachment)
     return _fields(attachment)
@@ -74,7 +70,7 @@ def attach_to_item(
             filename=stored.filename,
             content_type=stored.content_type,
             size=stored.size,
-            position=_next_position(session, item_id),
+            position=next_position(session, item_id),
             created_at=now,
             updated_at=now,
         ),
@@ -92,7 +88,7 @@ def attach_link(
         kind=AttachmentKind.link,
         url=url,
         filename=name,
-        position=_next_position(session, item_id),
+        position=next_position(session, item_id),
         created_at=now,
         updated_at=now,
     )
@@ -198,7 +194,7 @@ def move_item_attachments(
         .where(models.Attachment.item_id == item_id)
         .order_by(models.Attachment.position, models.Attachment.id)
     )
-    position = _next_position(session, to_item_id)
+    position = next_position(session, to_item_id)
     moved: list[Moved] = []
     for attachment in list(session.scalars(query)):
         before = {"item_id": item_id, "position": attachment.position}

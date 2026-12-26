@@ -24,6 +24,8 @@ UNDOABLE = {
     "item.merged",
     "item.status_changed",
     "item.photo_added",
+    "item.photo_replaced",
+    "item.main_photo_set",
     "item.file_attached",
     "item.web_link_attached",
     "item.attachment_removed",

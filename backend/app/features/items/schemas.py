@@ -187,6 +187,24 @@ class AttachmentRemoved(Attachment):
     history_entry_id: str
 
 
+@dataclass(frozen=True)
+class ItemPhoto:
+    """Which photo of which item."""
+
+    item_id: str
+    attachment_id: str
+
+
+class PhotoReplaced(Attachment):
+    """The new photo, in the old one's place."""
+
+    history_entry_id: str
+
+
+class MainPhotoSet(Attachment):
+    history_entry_id: str
+
+
 class InboxCount(BaseModel):
     count: int
 

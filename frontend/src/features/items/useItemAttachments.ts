@@ -7,13 +7,13 @@ import { itemName } from "./placeName";
 import { refreshEverything } from "./refreshEverything";
 import { itemKey, type Item } from "./useItems";
 
-type AttachmentPage = components["schemas"]["Page_Attachment_"];
+export type AttachmentPage = components["schemas"]["Page_Attachment_"];
 export type Attachment = AttachmentPage["items"][number];
 type Added = components["schemas"]["AttachmentAdded"];
 type Removed = components["schemas"]["AttachmentRemoved"];
 type NewWebLink = components["schemas"]["NewWebLink"];
 
-function attachmentsKey(itemId: string) {
+export function attachmentsKey(itemId: string) {
   return ["item-attachments", itemId] as const;
 }
 
@@ -33,7 +33,8 @@ export function attachmentName(attachment: Attachment): string {
   return attachment.filename ?? attachment.url ?? "Photo";
 }
 
-function useRefresh(item: Item) {
+/** Reads again everything an item's attachments show in. */
+export function useRefresh(item: Item) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
@@ -50,7 +51,7 @@ export type NewAttachment =
   | { kind: "file"; file: File }
   | { kind: "link"; link: NewWebLink };
 
-function upload(part: string, file: File): FormData {
+export function upload(part: string, file: File): FormData {
   const form = new FormData();
   form.append(part, file);
   return form;

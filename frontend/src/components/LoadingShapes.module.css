@@ -31,9 +31,17 @@
   height: var(--bs-touch-min);
 }
 
+/* As LargePhoto makes room for a photo whose shape it does not know yet. */
 .photo {
-  aspect-ratio: 4 / 3;
+  width: min(100%, 0.75 * max(320px, 100dvh - 13rem));
+  aspect-ratio: 3 / 4;
   border-radius: var(--bs-radius-photo);
+}
+
+@media (width >= 48em) {
+  .photo {
+    width: min(100%, 0.75 * max(320px, 100dvh - 19rem));
+  }
 }
 
 .lines {

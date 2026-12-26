@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Request, UploadFile
 
 from app.core import clock
 from app.core.access import AppActor, IsVisitor
@@ -11,7 +11,14 @@ from app.core.settings import AppSettings
 from app.features.attachments import service as attachments
 from app.features.attachments.service import Attachment
 from app.features.items import service
-from app.features.items.schemas import AttachmentAdded, AttachmentRemoved, NewWebLink
+from app.features.items.schemas import (
+    AttachmentAdded,
+    AttachmentRemoved,
+    ItemPhoto,
+    MainPhotoSet,
+    NewWebLink,
+    PhotoReplaced,
+)
 
 # An item's attachments are its own, so items owns their addresses.
 router = APIRouter(prefix="/items/{item_id}")
@@ -46,6 +53,37 @@ def add_item_photo(
         open_write_session(request.app.state.engine) as session,
     ):
         return service.add_item_photo(session, item_id, stored, actor, clock.now())
+
+
+@write_router.post(
+    "/photos/{attachment_id}/replace",
+    operation_id="replace_item_photo",
+    responses=refusals(404, 409, 422),
+)
+def replace_item_photo(
+    item_photo: Annotated[ItemPhoto, Depends()],
+    request: Request,
+    settings: AppSettings,
+    photo: Annotated[UploadFile, File()],
+    actor: AppActor,
+) -> PhotoReplaced:
+    raw = photo.file.read(attachments.MAX_PHOTO_BYTES + 1)
+    with (
+        attachments.saved_photo(settings, raw, photo.filename) as stored,
+        open_write_session(request.app.state.engine) as session,
+    ):
+        return service.replace_item_photo(session, item_photo, stored, actor, clock.now())
+
+
+@write_router.post(
+    "/photos/{attachment_id}/make-main",
+    operation_id="set_item_main_photo",
+    responses=refusals(404, 409, 422),
+)
+def set_item_main_photo(
+    item_photo: Annotated[ItemPhoto, Depends()], session: WriteSession, actor: AppActor
+) -> MainPhotoSet:
+    return service.set_item_main_photo(session, item_photo, actor, clock.now())
 
 
 @write_router.post(

@@ -33,6 +33,23 @@ def test_claude_adds_a_photo_and_sees_it_as_an_image(claude: Claude, home: Accep
     assert _content(claude, added["id"])["mimeType"] == "image/jpeg"
 
 
+def test_claude_replaces_a_photo_and_picks_the_main_one(
+    claude: Claude, home: AcceptanceHome
+) -> None:
+    item_id = home.hdmi_cable
+    first = claude.call("add_item_photo", item_id=item_id, upload_id=claude.upload(photo()))
+    second = claude.call("add_item_photo", item_id=item_id, upload_id=claude.upload(photo()))
+    claude.call("set_item_main_photo", item_id=item_id, attachment_id=second["id"])
+    crop = claude.call(
+        "replace_item_photo",
+        item_id=item_id,
+        attachment_id=second["id"],
+        upload_id=claude.upload(photo()),
+    )
+    listed = claude.call("list_item_attachments", item_id=item_id)
+    assert [each["id"] for each in listed["items"]] == [crop["id"], first["id"]]
+
+
 def test_one_upload_puts_the_same_photo_on_several_items(
     claude: Claude, home: AcceptanceHome
 ) -> None:

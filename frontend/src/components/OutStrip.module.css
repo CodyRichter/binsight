@@ -20,13 +20,13 @@
   width: 48px;
   height: 48px;
   border-radius: var(--bs-radius-md);
-  object-fit: cover;
+  background: var(--bs-surface);
+  object-fit: contain;
 }
 
 .icon {
   display: grid;
   place-items: center;
-  background: var(--bs-surface);
   color: var(--bs-muted);
 }
 

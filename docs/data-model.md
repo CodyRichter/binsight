@@ -168,7 +168,7 @@ Rules:
 | `filename`     | The original name, or a web link's name, for display.         |
 | `content_type` | For photos and files: `image/jpeg`, `image/png`, `image/webp` or `application/pdf`. |
 | `size`         | For photos and files: bytes on disk.                          |
-| `position`     | Order among the owner's attachments. The first photo is the picture shown. |
+| `position`     | Order among the owner's attachments. The first photo is the main one. |
 
 - File bytes live on disk in the data directory, never in the database.
 - A photo is stored as JPEG under `attachments/`, turned upright from its
@@ -180,6 +180,8 @@ Rules:
   whether it is a receipt, a manual or a warranty document.
 - Locations take one photo and nothing else; a new one takes the old one's
   place.
+- Replacing an item's photo gives the new one its position. Making a photo the
+  main one puts it before the others, so a position can be negative.
 - Removing an attachment deletes its record but leaves its file on disk, so
   Undo can bring it back. An unnamed item's only photo can't be removed.
 

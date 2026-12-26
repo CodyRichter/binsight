@@ -51,6 +51,6 @@ test("a tracked desk's photo shows once among its details, with its receipt unde
   await expect(page.locator("#content header")).toContainText(
     `Lives in ${names.room}, ${names.site}`,
   );
-  await page.locator("#content header").getByRole("button", { name: "View photo" }).click();
-  await expect(page.getByRole("img", { name: desk })).toBeVisible();
+  await page.locator("#content header").getByRole("button", { name: "Photo options" }).click();
+  await expect(page.getByRole("menuitem", { name: "Replace photo" })).toBeVisible();
 });

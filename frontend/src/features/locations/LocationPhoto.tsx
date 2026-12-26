@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { HeaderPhoto } from "@/components/HeaderPhoto";
 import { LargePhoto } from "@/components/LargePhoto";
-import { PhotoView } from "@/components/PhotoView";
+import { PhotoMenu } from "@/components/PhotoMenu";
+import { SmallPhoto } from "@/components/SmallPhoto";
+import { useAccess } from "@/lib/api/useAccess";
+import { useLocationPhoto } from "./useLocationPhoto";
 import type { Location } from "./useLocations";
 
 interface LocationPhotoProps {
@@ -10,20 +11,25 @@ interface LocationPhotoProps {
   large?: boolean;
 }
 
-/** A location's photo, or its own item's, opened at its whole size by tapping it. */
+/** A location's photo, or its own item's; tapping it opens its menu. */
 export function LocationPhoto({ location, large }: LocationPhotoProps) {
-  const [viewing, setViewing] = useState(false);
+  const { canEdit } = useAccess();
+  const setPhoto = useLocationPhoto(location);
   const photoUrl = location.picture_url;
   if (!photoUrl) return null;
-  const Shown = large ? LargePhoto : HeaderPhoto;
+  const actions = canEdit
+    ? {
+        onReplace: setPhoto,
+        // Its own item's photo belongs to that item, and is removed on the item's page.
+        onRemove: location.photo_url ? () => setPhoto(null) : undefined,
+      }
+    : undefined;
+  if (large) {
+    return <LargePhoto key={photoUrl} photoUrl={photoUrl} name={location.name} actions={actions} />;
+  }
   return (
-    <>
-      <Shown photoUrl={photoUrl} onView={() => setViewing(true)} />
-      <PhotoView
-        photoUrl={viewing ? photoUrl : undefined}
-        title={location.name}
-        onClose={() => setViewing(false)}
-      />
-    </>
+    <PhotoMenu photoUrl={photoUrl} name={location.name} actions={actions}>
+      <SmallPhoto photoUrl={photoUrl} aria-label="Photo options" />
+    </PhotoMenu>
   );
 }

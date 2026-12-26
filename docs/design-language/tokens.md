@@ -12,7 +12,7 @@ theme in the same change, before it is used.
 | ---------------- | --------- | --------- | -------- |
 | `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the location pane and the bottom bar, and behind what is inside a location. |
 | `surface`        | `#ffffff` | `#1b1e21` | The page, and what floats over it: sheets, dialogs, menus, popovers. The chosen segment. |
-| `fill`           | `#eceff1` | `#2a2f34` | A button at rest, a tile or thumbnail with no photo, and the hover and pressed fill of a row, a quiet button or a value. |
+| `fill`           | `#eceff1` | `#2a2f34` | A button at rest, a tile or thumbnail, seen with no photo or around one of another shape, and the hover and pressed fill of a row, a quiet button or a value. |
 | `hover`          | `#dfe4e7` | `#363c42` | Hover and pressed fill of what is already filled. |
 | `ground-hover`   | `#e3e7ea` | `#1f2327` | Hover and pressed fill of a row or an entry in the navigation and the location pane. Always quieter than `lit`. |
 | `ground-line`    | `#d3d8dc` | `#30353a` | The line at each side of the location pane. |
@@ -160,7 +160,7 @@ them: a page arranges components and sets no spacing of its own.
   rows, 18px in a slim button, 16px beside `text-small`.
 - An icon repeats a word that is also on screen. The exceptions, which may
   stand alone with an `aria-label`: Back, Search, Scan, Add, Close, More,
-  Camera, Take and Put back (on an item row or tile), Reorder and its Done, a
+  Photo options, Camera, Take and Put back (on an item row or tile), Reorder and its Done, a
   stepper's plus and minus, Collapse and Expand navigation, and the
   entries of the collapsed side navigation, each named by its title.
 - Icons are `ink`, `muted`, or the color of the status they sit in.

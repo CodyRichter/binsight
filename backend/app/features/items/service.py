@@ -19,6 +19,8 @@ from app.features.items.attachments import (
     preview_remove_item_attachment as preview_remove_item_attachment,
 )
 from app.features.items.attachments import remove_item_attachment as remove_item_attachment
+from app.features.items.attachments import replace_item_photo as replace_item_photo
+from app.features.items.attachments import set_item_main_photo as set_item_main_photo
 from app.features.items.bulk import change_items_category as change_items_category
 from app.features.items.bulk import delete_items as delete_items
 from app.features.items.bulk import move_items as move_items

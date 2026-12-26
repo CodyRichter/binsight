@@ -1,48 +1,39 @@
 import { Stack } from "@mantine/core";
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { AddPhotoButton } from "@/components/AddPhotoButton";
 import { LargePhoto } from "@/components/LargePhoto";
-import { PhotoView } from "@/components/PhotoView";
 import { useAccess } from "@/lib/api/useAccess";
 import { AttachInput } from "./AttachInput";
 import { OtherAttachments } from "./OtherAttachments";
-import {
-  useAttach,
-  useItemAttachments,
-  useRemoveAttachment,
-  type Attachment,
-} from "./useItemAttachments";
+import { useAttach } from "./useItemAttachments";
+import { useItemPhotoActions } from "./useItemPhotoActions";
 import type { Item } from "./useItems";
+import { useShownPhoto } from "./useShownPhoto";
 
-/** An item's photo, large, with its other photos, files and web links beneath. */
+/** An item's photo, large, with all of them to pick from and its files and web links beneath. */
 export function ItemPictures({ item }: { item: Item }) {
-  const photoUrl = item.photo_url ?? undefined;
-  const attachments = useItemAttachments(item.id, !item.deleted_at).data?.items ?? [];
+  const { photoUrl, photo, main, only, onPick } = useShownPhoto(item);
   const attach = useAttach(item);
-  const remove = useRemoveAttachment(item);
+  const actionsOn = useItemPhotoActions(item, onPick);
   const photoInput = useRef<HTMLInputElement>(null);
-  const [viewing, setViewing] = useState(false);
   const canEdit = useAccess().canEdit && !item.deleted_at;
-  const isShown = (each: Attachment) => each.kind === "photo" && each.file_url === item.photo_url;
-  const photo = attachments.find(isShown);
-  const removeShown = (shown: Attachment) => {
-    setViewing(false);
-    remove(shown);
-  };
   return (
     <Stack gap="sm">
-      <LargePhoto
-        photoUrl={photoUrl}
-        onView={() => setViewing(true)}
-        onAdd={canEdit ? () => photoInput.current?.click() : undefined}
+      {photoUrl && (
+        <LargePhoto
+          key={photoUrl}
+          photoUrl={photoUrl}
+          name={item.name ?? "Unnamed"}
+          actions={canEdit && photo ? actionsOn(photo, main) : undefined}
+        />
+      )}
+      {!photoUrl && canEdit && <AddPhotoButton onAdd={() => photoInput.current?.click()} />}
+      <OtherAttachments
+        item={item}
+        isShown={(each) => each.kind === "photo" && only}
+        picking={{ pickedId: photo?.id, onPick }}
       />
-      <OtherAttachments item={item} isShown={isShown} />
       <AttachInput kind="photo" inputRef={photoInput} onAttach={attach} />
-      <PhotoView
-        photoUrl={viewing ? photoUrl : undefined}
-        title={item.name || "Unnamed"}
-        onClose={() => setViewing(false)}
-        onRemove={canEdit && photo ? () => removeShown(photo) : undefined}
-      />
     </Stack>
   );
 }
