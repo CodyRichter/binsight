@@ -74,6 +74,8 @@ export function useItemsIn(locationIds: string[]): Map<string, Item[]> {
     queries: locationIds.map((locationId) => ({
       queryKey: itemListKey(locationId, false),
       queryFn: ({ signal }: { signal: AbortSignal }) => everyItem(locationId, false, signal),
+      // Its location may have been deleted since the tree was read, which must not take the page away.
+      throwOnError: false,
     })),
     combine: (results) =>
       new Map(
