@@ -3,9 +3,13 @@
   flex: none;
 }
 
-/* Dark mode lightens the bin to grey, so its shape reads on the dark ground and the label stays clear. */
 .body {
-  fill: light-dark(var(--bs-ink), var(--bs-control-border));
+  fill: var(--bs-ink);
+}
+
+/* Grey, so the bin's shape reads on the dark ground. Not light-dark(), which the build breaks. */
+[data-mantine-color-scheme="dark"] .body {
+  fill: var(--bs-control-border);
 }
 
 .lid {
