@@ -125,10 +125,12 @@ def test_disabling_ends_the_link_and_enabling_does_not_bring_it_back(
     assert not _works(migrated_engine, invited.password_link)
 
 
-def test_deleting_an_invited_account_ends_its_link(migrated_engine: Engine) -> None:
+def test_deleting_an_invited_account_ends_its_link(
+    migrated_engine: Engine, settings: Settings
+) -> None:
     invited = _invite(migrated_engine)
     with open_write_session(migrated_engine) as session:
-        service.delete_account(session, invited.id)
+        service.delete_account(session, settings, invited.id)
     assert not _works(migrated_engine, invited.password_link)
 
 

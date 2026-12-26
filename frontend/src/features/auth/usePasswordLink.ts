@@ -3,7 +3,7 @@ import { ApiError, api, isNetworkFailure } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
 import { useSignedInWith } from "./useAuthActions";
 
-type PasswordLinkAccount = components["schemas"]["PasswordLinkAccount"];
+export type PasswordLinkAccount = components["schemas"]["PasswordLinkAccount"];
 type ChosenPassword = components["schemas"]["ChosenPassword"];
 
 /** Whether an answer says that a link was used, expired or never made. */

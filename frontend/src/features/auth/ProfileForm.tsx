@@ -1,0 +1,43 @@
+import { TextInput } from "@mantine/core";
+import { useState } from "react";
+import { PhotoPicker } from "@/components/PhotoPicker";
+import { SheetForm } from "@/components/SheetForm";
+import type { PhotoSource } from "@/lib/api/photoAddress";
+import { PersonMark } from "./PersonMark";
+import { useProfile } from "./useProfile";
+
+interface ProfileFormProps {
+  person: { username: string; name: string | null; photo: PhotoSource | null };
+  /** Where its name and photo are changed. */
+  address: string;
+  onDone: () => void;
+}
+
+/** A person's photo, which changes as soon as one is picked, and their name. */
+export function ProfileForm({ person, address, onDone }: ProfileFormProps) {
+  const { rename, changePhoto } = useProfile(address);
+  const [name, setName] = useState(person.name ?? "");
+  const save = () => {
+    if (!rename.isPending) rename.mutate(name, { onSuccess: onDone });
+  };
+  return (
+    <SheetForm submit="Save" onSubmit={save}>
+      <PhotoPicker
+        mark={<PersonMark large person={person} />}
+        hasPhoto={person.photo !== null}
+        onPhoto={(photo) => changePhoto.mutate(photo)}
+      />
+      <TextInput
+        label="Name"
+        placeholder={person.username}
+        autoComplete="off"
+        value={name}
+        onChange={(event) => {
+          setName(event.currentTarget.value);
+          rename.reset();
+        }}
+        error={rename.error?.message}
+      />
+    </SheetForm>
+  );
+}

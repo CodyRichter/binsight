@@ -7,6 +7,8 @@ from app import models
 from app.core.errors import AppError
 from app.core.identifiers import new_identifier
 from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.core.settings import Settings
+from app.features.auth.account_photos import account_photo, forget_photo, get_account
 from app.features.auth.password_links import end_password_link, make_password_link
 from app.features.auth.schemas import (
     Account,
@@ -30,21 +32,16 @@ def _state(row: models.Account, now: datetime) -> AccountState:
     return AccountState.invite_expired
 
 
-def _shape(row: models.Account, now: datetime) -> Account:
+def shape_account(row: models.Account, now: datetime) -> Account:
     return Account(
         id=row.id,
         username=row.username,
+        name=row.name,
+        photo=account_photo(row),
         role=row.role,
         state=_state(row, now),
         created_at=row.created_at,
     )
-
-
-def _row(session: Session, account_id: str) -> models.Account:
-    row = session.get(models.Account, account_id)
-    if row is None:
-        raise AppError(404, "account_not_found", "That account does not exist.")
-    return row
 
 
 def _refuse_taken(session: Session, username: str) -> None:
@@ -76,6 +73,7 @@ def make_account(session: Session, new: NewAccount, now: datetime) -> models.Acc
     row = models.Account(
         id=new_identifier(),
         username=new.username,
+        name=new.name,
         password_hash=None,
         role=new.role,
         created_at=now,
@@ -92,14 +90,14 @@ def create_account(
     """Make an account for someone, with a link for them to choose its password."""
     row = make_account(session, new, now)
     link = make_password_link(session, row, app_address, now)
-    return InvitedAccount(**_shape(row, now).model_dump(), password_link=link)
+    return InvitedAccount(**shape_account(row, now).model_dump(), password_link=link)
 
 
 def create_password_link(
     session: Session, account_id: str, app_address: str, now: datetime
 ) -> PasswordLink:
     """Make a link that sets an account's password once, ending any link it had."""
-    row = _row(session, account_id)
+    row = get_account(session, account_id)
     if row.disabled_at is not None:
         raise AppError(409, "account_disabled", "This account is disabled. Enable it first.")
     return make_password_link(session, row, app_address, now)
@@ -121,7 +119,7 @@ def list_accounts(session: Session, limit: int, cursor: str | None, now: datetim
     rows = list(session.scalars(oldest_first))
     last = rows[limit - 1] if len(rows) > limit else None
     return Page(
-        items=[_shape(row, now) for row in rows[:limit]],
+        items=[shape_account(row, now) for row in rows[:limit]],
         next_cursor=encode_cursor(last.created_at, last.id) if last else None,
     )
 
@@ -137,21 +135,24 @@ def _set_disabled(session: Session, row: models.Account, disabled_at: datetime |
 def update_account(
     session: Session, account_id: str, changes: AccountChanges, now: datetime
 ) -> Account:
-    """Change an account's role, or disable it, which signs it out everywhere, or enable it."""
-    row = _row(session, account_id)
+    """Change an account's name or role, or disable it, which signs it out everywhere."""
+    row = get_account(session, account_id)
     if changes.role is not None and changes.role != row.role:
         _refuse_last_admin(session, row)
         row.role = changes.role
     if changes.disabled is not None and changes.disabled != (row.disabled_at is not None):
         _set_disabled(session, row, now if changes.disabled else None)
+    if "name" in changes.model_fields_set:
+        row.name = changes.name
     row.updated_at = now
-    return _shape(row, now)
+    return shape_account(row, now)
 
 
-def delete_account(session: Session, account_id: str) -> None:
+def delete_account(session: Session, settings: Settings, account_id: str) -> None:
     """Remove an account and sign it out everywhere; its changes keep its username in history."""
-    row = _row(session, account_id)
+    row = get_account(session, account_id)
     _refuse_last_admin(session, row)
     end_login_sessions(session, row.id)
     end_password_link(session, row)
+    forget_photo(session, settings, row)
     session.delete(row)

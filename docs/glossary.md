@@ -101,6 +101,7 @@ before naming it in code.
 | ------------------ | --------------------------------------------------------- |
 | **Owner**          | The household whose home it is; each person signs in with their own account. |
 | **Account**        | One person's way in: a username, a password and a role. It is invited until its owner chooses a password, and can be disabled. |
+| **Profile**        | An account's name and photo. Both are optional. |
 | **Password link**  | A single-use address an admin sends to one person, who chooses their account's password with it. Shown as "Invite link" for a new account. |
 | **Role**           | What an account may do: `viewer` (shown as View), `editor` (Edit) or `admin` (Admin). Fixed; never user-defined. |
 | **Visitor**        | Someone using the app without signing in. Read-only, with private details hidden. |

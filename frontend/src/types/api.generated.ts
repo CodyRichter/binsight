@@ -436,6 +436,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account Photo */
+        get: operations["get_account_photo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Own Account */
+        patch: operations["update_own_account"];
+        trace?: never;
+    };
+    "/api/auth/account/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Own Photo */
+        post: operations["set_own_photo"];
+        /** Remove Own Photo */
+        delete: operations["remove_own_photo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/history": {
         parameters: {
             query?: never;
@@ -1000,6 +1052,24 @@ export interface paths {
         patch: operations["update_account"];
         trace?: never;
     };
+    "/api/auth/accounts/{account_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Account Photo */
+        post: operations["set_account_photo"];
+        /** Remove Account Photo */
+        delete: operations["remove_account_photo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/mcp-credentials": {
         parameters: {
             query?: never;
@@ -1097,6 +1167,9 @@ export interface components {
             id: string;
             /** Username */
             username: string;
+            /** Name */
+            name: string | null;
+            photo: components["schemas"]["Photo"] | null;
             role: components["schemas"]["Role"];
             state: components["schemas"]["AccountState"];
             /**
@@ -1107,6 +1180,8 @@ export interface components {
         };
         /** AccountChanges */
         AccountChanges: {
+            /** Name */
+            name?: string | null;
             role?: components["schemas"]["Role"] | null;
             /** Disabled */
             disabled?: boolean | null;
@@ -1249,8 +1324,24 @@ export interface components {
              */
             file: string;
         };
+        /** Body_set_account_photo */
+        Body_set_account_photo: {
+            /**
+             * Photo
+             * Format: binary
+             */
+            photo: string;
+        };
         /** Body_set_location_photo */
         Body_set_location_photo: {
+            /**
+             * Photo
+             * Format: binary
+             */
+            photo: string;
+        };
+        /** Body_set_own_photo */
+        Body_set_own_photo: {
             /**
              * Photo
              * Format: binary
@@ -1270,6 +1361,8 @@ export interface components {
             secret: string;
             /** Password */
             password: string;
+            /** Name */
+            name?: string | null;
         };
         /**
          * ContentsSheet
@@ -1345,6 +1438,8 @@ export interface components {
             actor: components["schemas"]["ActorKind"];
             /** Username */
             username: string | null;
+            /** Name */
+            name: string | null;
             /** Action */
             action: string;
             /** Changes */
@@ -1423,6 +1518,9 @@ export interface components {
             id: string;
             /** Username */
             username: string;
+            /** Name */
+            name: string | null;
+            photo: components["schemas"]["Photo"] | null;
             role: components["schemas"]["Role"];
             state: components["schemas"]["AccountState"];
             /**
@@ -2362,6 +2460,8 @@ export interface components {
         NewAccount: {
             /** Username */
             username: string;
+            /** Name */
+            name?: string | null;
             role: components["schemas"]["Role"];
         };
         /** NewItem */
@@ -2416,6 +2516,11 @@ export interface components {
             url: string;
             /** Name */
             name?: string | null;
+        };
+        /** OwnAccountChanges */
+        OwnAccountChanges: {
+            /** Name */
+            name: string | null;
         };
         /** Page[Account] */
         Page_Account_: {
@@ -2494,6 +2599,10 @@ export interface components {
         PasswordLinkAccount: {
             /** Username */
             username: string;
+            /** Name */
+            name: string | null;
+            /** Invited */
+            invited: boolean;
         };
         /** PasswordLinkSecret */
         PasswordLinkSecret: {
@@ -2634,6 +2743,9 @@ export interface components {
             id: string;
             /** Username */
             username: string;
+            /** Name */
+            name: string | null;
+            photo: components["schemas"]["Photo"] | null;
             role: components["schemas"]["Role"];
         };
         /** Tag */
@@ -3973,6 +4085,130 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
+            };
+        };
+    };
+    get_account_photo: {
+        parameters: {
+            query?: {
+                width?: components["schemas"]["PhotoWidth"] | null;
+            };
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_own_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnAccountChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_own_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_set_own_photo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_own_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5683,6 +5919,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_account_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_set_account_photo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_account_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

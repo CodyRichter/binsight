@@ -5,6 +5,7 @@ from sqlalchemy import Engine, select
 
 from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
+from app.core.settings import Settings
 from app.features.auth import service
 from app.features.auth.schemas import (
     AccountChanges,
@@ -175,17 +176,17 @@ def test_a_new_role_takes_effect_on_the_signed_in_device_at_once(migrated_engine
     assert _signed_in_as(migrated_engine, secret) == ("alex", Role.viewer)
 
 
-def test_deleting_an_account_signs_it_out(migrated_engine: Engine) -> None:
+def test_deleting_an_account_signs_it_out(migrated_engine: Engine, settings: Settings) -> None:
     _create_first_admin(migrated_engine)
     _add_account(migrated_engine, "alex", Role.editor)
     secret = _sign_in(migrated_engine, "alex", PASSWORD)
     with open_write_session(migrated_engine) as session:
-        service.delete_account(session, _account_id(migrated_engine, "alex"))
+        service.delete_account(session, settings, _account_id(migrated_engine, "alex"))
     assert _signed_in_as(migrated_engine, secret) is None
 
 
 def test_the_last_admin_can_be_neither_demoted_disabled_nor_deleted(
-    migrated_engine: Engine,
+    migrated_engine: Engine, settings: Settings
 ) -> None:
     _create_first_admin(migrated_engine)
     sam = _account_id(migrated_engine, "sam")
@@ -196,7 +197,7 @@ def test_the_last_admin_can_be_neither_demoted_disabled_nor_deleted(
 
     def delete() -> None:
         with open_write_session(migrated_engine) as session:
-            service.delete_account(session, sam)
+            service.delete_account(session, settings, sam)
 
     def disable() -> None:
         with open_write_session(migrated_engine) as session:

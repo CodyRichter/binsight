@@ -49,6 +49,8 @@ const listed = (...items: object[]) => ({ items, next_cursor: null });
 const alex = {
   id: "alex",
   username: "alex",
+  name: null,
+  photo: null,
   role: "editor",
   state: "active",
   created_at: "2026-12-20T12:00:00Z",
@@ -129,7 +131,9 @@ test("a password link that is over says so and offers the way in", async () => {
 });
 
 test("a password link's secret is sent in the body, never in an address", async () => {
-  const fetched = stubPaths({ "/api/auth/password-link/open": { username: "alex" } });
+  const fetched = stubPaths({
+    "/api/auth/password-link/open": { username: "alex", name: null, invited: true },
+  });
   renderRoutes(routes, "/password#made-up");
   expect(await screen.findByLabelText("Username")).toHaveValue("alex");
   expect(fetched.mock.calls.some(([path]) => path.includes("made-up"))).toBe(false);

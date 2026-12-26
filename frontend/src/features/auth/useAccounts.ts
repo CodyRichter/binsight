@@ -9,8 +9,8 @@ type InvitedAccount = components["schemas"]["InvitedAccount"];
 type NewAccount = components["schemas"]["NewAccount"];
 type AccountPage = components["schemas"]["Page_Account_"];
 
-const accountsKey = ["accounts"] as const;
-const accounts = "/api/auth/accounts";
+export const accountsKey = ["accounts"] as const;
+export const accounts = "/api/auth/accounts";
 
 // The design has no "more" control, so every page is read before the list shows.
 async function everyAccount(signal: AbortSignal) {

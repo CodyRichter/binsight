@@ -138,8 +138,8 @@ def update_account(account_id: str, body: AccountChanges, session: WriteSession)
     response_class=Response,
     responses=refusals(404, 409),
 )
-def delete_account(account_id: str, session: WriteSession) -> Response:
-    service.delete_account(session, account_id)
+def delete_account(account_id: str, session: WriteSession, settings: AppSettings) -> Response:
+    service.delete_account(session, settings, account_id)
     return Response(status_code=204)
 
 

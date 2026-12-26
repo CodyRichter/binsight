@@ -1,5 +1,5 @@
 import { expect, test, type APIRequest, type APIRequestContext, type Page } from "@playwright/test";
-import { addItem, siteRoomBin } from "./homeData";
+import { addItem, photoFile, siteRoomBin } from "./homeData";
 import { openAtPhoneWidth, ownerPassword, ownerUsername, signedInState, signIn } from "./owner";
 
 const accountPassword = "household horse";
@@ -185,6 +185,40 @@ async function settingsWithViewer(page: Page, request: APIRequest, baseURL?: str
     sheet: page.getByRole("dialog", { name: username, exact: true }),
   };
 }
+
+test("an invited person picks a name and a photo, which Settings and history then show", async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
+  const username = `robin-${Date.now()}`;
+  const made = await admin.post("/api/auth/accounts", { data: { username, role: "editor" } });
+  const invited = (await made.json()) as { password_link: { address: string } };
+  await admin.dispose();
+
+  await openAtPhoneWidth(page, invited.password_link.address);
+  await page.getByLabel("Name", { exact: true }).fill("Robin Lee");
+  await page.getByLabel("Photo", { exact: true }).setInputFiles(photoFile);
+  await expect(page.getByRole("button", { name: "Replace photo" })).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill(accountPassword);
+  const stored = page.waitForResponse((answer) => answer.url().endsWith("/api/auth/account/photo"));
+  await page.getByRole("button", { name: "Set password" }).click();
+  expect((await stored).ok()).toBe(true);
+
+  await page.goto("/settings");
+  const you = page.getByRole("region", { name: "You" });
+  await expect(you.getByText("Robin Lee")).toBeVisible();
+  await expect(you.getByText(`${username} · Edit`)).toBeVisible();
+  await expect(you.locator('img[src^="/api/auth/photos/"]')).toBeVisible();
+  await you.getByRole("button", { name: "Edit profile" }).click();
+  const sheet = page.getByRole("dialog", { name: "Edit profile" });
+  await sheet.getByRole("button", { name: "Remove photo" }).click();
+  await expect(sheet.getByRole("button", { name: "Add photo" })).toBeVisible();
+  await sheet.getByLabel("Name", { exact: true }).fill("Robin");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(you.getByText("Robin", { exact: true })).toBeVisible();
+});
 
 test("an admin changes someone's role at once, and resets their password with a link", async ({
   page,

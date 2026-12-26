@@ -3,6 +3,7 @@ import { IconPlugConnected } from "@tabler/icons-react";
 import { useState } from "react";
 import { ButtonRow } from "@/components/ButtonRow";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Mark } from "@/components/Mark";
 import { MarkRow } from "@/components/MarkRow";
 import { timeAgo } from "@/components/timeAgo";
 import { showToast } from "@/lib/toast";
@@ -21,7 +22,11 @@ export function McpCredentialRow({ credential }: { credential: McpCredential }) 
   return (
     <>
       <MarkRow
-        mark={<IconPlugConnected size={22} />}
+        mark={
+          <Mark>
+            <IconPlugConnected size={22} />
+          </Mark>
+        }
         name={credential.name}
         detail={`Added ${timeAgo(new Date(credential.created_at))}`}
       >

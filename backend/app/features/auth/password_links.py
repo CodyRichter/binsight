@@ -54,13 +54,18 @@ def _account_of(session: Session, secret: str, now: datetime) -> models.Account:
 
 def open_password_link(session: Session, secret: str, now: datetime) -> PasswordLinkAccount:
     """Whose password a link sets; opening it does not use it up."""
-    return PasswordLinkAccount(username=_account_of(session, secret, now).username)
+    account = _account_of(session, secret, now)
+    return PasswordLinkAccount(
+        username=account.username, name=account.name, invited=account.password_hash is None
+    )
 
 
 def use_password_link(session: Session, chosen: ChosenPassword, now: datetime) -> str:
     """Set the password a link was made for, and leave only this device signed in."""
     account = _account_of(session, chosen.secret, now)
     account.password_hash = hash_password(chosen.password)
+    if "name" in chosen.model_fields_set:
+        account.name = chosen.name
     account.updated_at = now
     end_password_link(session, account)
     end_login_sessions(session, account.id)

@@ -21,6 +21,8 @@ class HistoryEntry(BaseModel):
     actor: ActorKind
     # For an app change, who made it; it outlives the account.
     username: str | None
+    # What that account is called now, if it has a name and still exists.
+    name: str | None
     action: str
     changes: list[HistoryChange]
     undone_by: str | None

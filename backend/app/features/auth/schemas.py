@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
+from app.features.attachments.service import Photo
 from app.models import Role
 
 CredentialName = Annotated[
@@ -16,12 +17,15 @@ Username = Annotated[
     ),
     AfterValidator(str.lower),
 ]
+AccountName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Password = Annotated[str, Field(min_length=8, max_length=256)]
 
 
 class SignedInAccount(BaseModel):
     id: str
     username: str
+    name: str | None
+    photo: Photo | None
     role: Role
 
 
@@ -43,12 +47,19 @@ class FirstAdmin(BaseModel):
 
 class NewAccount(BaseModel):
     username: Username
+    name: AccountName | None = None
     role: Role
 
 
 class AccountChanges(BaseModel):
+    # Null takes the name away; left out, it stays.
+    name: AccountName | None = None
     role: Role | None = None
     disabled: bool | None = None
+
+
+class OwnAccountChanges(BaseModel):
+    name: AccountName | None
 
 
 class PasswordChange(BaseModel):
@@ -66,6 +77,8 @@ class AccountState(StrEnum):
 class Account(BaseModel):
     id: str
     username: str
+    name: str | None
+    photo: Photo | None
     role: Role
     state: AccountState
     created_at: datetime
@@ -86,10 +99,15 @@ class PasswordLinkSecret(BaseModel):
 
 class PasswordLinkAccount(BaseModel):
     username: str
+    name: str | None
+    # Whether its owner is choosing their first password, rather than a new one.
+    invited: bool
 
 
 class ChosenPassword(PasswordLinkSecret):
     password: Password
+    # Null takes the name away; left out, it stays.
+    name: AccountName | None = None
 
 
 class NewMcpCredential(BaseModel):

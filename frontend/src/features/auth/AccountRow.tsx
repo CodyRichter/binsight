@@ -3,8 +3,9 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MarkRow } from "@/components/MarkRow";
 import { Sheet } from "@/components/Sheet";
 import { showToast } from "@/lib/toast";
-import { accountDetail } from "./accountDetail";
+import { accountDetail, personName } from "./accountWords";
 import { ManageAccount } from "./ManageAccount";
+import { PersonMark } from "./PersonMark";
 import { useDeleteAccount, type Account } from "./useAccounts";
 
 /** Someone else's account, which opens to manage it. */
@@ -21,18 +22,18 @@ export function AccountRow({ account }: { account: Account }) {
   return (
     <>
       <MarkRow
-        mark={account.username.charAt(0)}
-        name={account.username}
+        mark={<PersonMark person={account} />}
+        name={personName(account)}
         detail={accountDetail(account)}
         onOpen={() => setOpen("managing")}
       />
-      <Sheet opened={open === "managing"} title={account.username} onClose={close}>
+      <Sheet opened={open === "managing"} title={personName(account)} onClose={close}>
         <ManageAccount account={account} onDelete={() => setOpen("deleting")} onDone={close} />
       </Sheet>
       <ConfirmDialog
         opened={open === "deleting"}
-        title={`Delete ${account.username}?`}
-        detail="They are signed out everywhere. Their changes stay in history under their name."
+        title={`Delete ${personName(account)}?`}
+        detail="They are signed out everywhere. Their changes stay in history under their username."
         cancelLabel="Keep it"
         confirmLabel="Delete"
         onCancel={close}

@@ -217,6 +217,9 @@ Rules:
 | Field           | Notes                                                    |
 | --------------- | -------------------------------------------------------- |
 | `username`      | Required, unique, 1 to 40 letters, digits, `.`, `_` or `-`. Stored lower-cased, so signing in ignores case. |
+| `name`          | Optional, 1 to 80 characters. What the person is called wherever they are shown; the username where there is none. |
+| `photo_id`      | Optional. Names the photo's JPEG in `attachments/`, so backups hold it. Every new photo gets a new one. |
+| `photo_preview` | Of the photo, as an attachment's `preview`.              |
 | `password_hash` | scrypt, with its salt and cost. Null until its owner chooses a password. |
 | `role`          | `viewer`, `editor` or `admin`.                           |
 | `disabled_at`   | When an admin disabled it. Null while it can be used.    |
@@ -225,6 +228,9 @@ Rules:
   admin. The site Home is made with it. Admins make every other account.
 - There is always at least one admin who can sign in, so has a password and
   is not disabled: the last one can be neither demoted, disabled nor deleted.
+- A name or a photo is changed by the account's owner or an admin, and is not
+  in history. Replacing or removing a photo, or deleting the account, deletes
+  the file.
 - Deleting or disabling an account ends its login sessions and its password
   link. Setting its password ends both too, but for the login session of the
   device that set it.

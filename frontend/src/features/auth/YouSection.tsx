@@ -1,21 +1,23 @@
 import { Button } from "@mantine/core";
 import { useState } from "react";
 import { ButtonRow } from "@/components/ButtonRow";
-import { Mark } from "@/components/Mark";
 import { Section } from "@/components/Section";
 import { SettingState } from "@/components/SettingState";
 import { Sheet } from "@/components/Sheet";
 import { useAccess } from "@/lib/api/useAccess";
 import { showToast } from "@/lib/toast";
+import { accountDetail, personName } from "./accountWords";
 import { ChangePasswordForm } from "./ChangePasswordForm";
-import { wordsOf } from "./roles";
+import { PersonMark } from "./PersonMark";
+import { ProfileForm } from "./ProfileForm";
 import { useSignOut } from "./useAuthActions";
+import { ownProfile } from "./useProfile";
 
 /** Who this device is signed in as, with changing its password and signing out. */
 export function YouSection() {
   const { account } = useAccess();
   const signOut = useSignOut();
-  const [changing, setChanging] = useState(false);
+  const [open, setOpen] = useState<"profile" | "password">();
   if (!account) return null;
   const signOutNow = () => {
     if (signOut.isPending) return;
@@ -23,21 +25,25 @@ export function YouSection() {
       onError: (error) => showToast({ message: error.message, onRetry: signOutNow }),
     });
   };
-  const close = () => setChanging(false);
+  const close = () => setOpen(undefined);
   return (
     <Section title="You">
       <SettingState
         person
-        picture={<Mark large>{account.username.charAt(0)}</Mark>}
-        state={account.username}
-        details={[wordsOf(account.role).word]}
+        picture={<PersonMark large person={account} />}
+        state={personName(account)}
+        details={[accountDetail(account)]}
       >
         <ButtonRow slim>
-          <Button onClick={() => setChanging(true)}>Change password</Button>
+          <Button onClick={() => setOpen("profile")}>Edit profile</Button>
+          <Button onClick={() => setOpen("password")}>Change password</Button>
           <Button onClick={signOutNow}>Sign out</Button>
         </ButtonRow>
       </SettingState>
-      <Sheet opened={changing} title="Change password" onClose={close}>
+      <Sheet opened={open === "profile"} title="Edit profile" onClose={close}>
+        <ProfileForm person={account} address={ownProfile} onDone={close} />
+      </Sheet>
+      <Sheet opened={open === "password"} title="Change password" onClose={close}>
         <ChangePasswordForm onDone={close} />
       </Sheet>
     </Section>

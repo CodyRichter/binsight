@@ -9,6 +9,10 @@ from app.models import Role
 
 # The role each route needs (decision 0022); every route must be named in exactly one.
 VIEWER = {
+    "get_account_photo",
+    "remove_own_photo",
+    "set_own_photo",
+    "update_own_account",
     "change_own_password",
     "get_insurance_list",
     "list_history",
@@ -61,6 +65,8 @@ ADMIN = {
     "list_accounts",
     "list_backups",
     "list_mcp_credentials",
+    "remove_account_photo",
+    "set_account_photo",
     "revoke_mcp_credential",
     "set_print_address",
     "update_account",

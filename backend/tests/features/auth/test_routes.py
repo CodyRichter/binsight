@@ -115,7 +115,7 @@ def test_an_admin_adds_an_account_who_can_then_sign_in(signed_in: TestClient) ->
     secret = {"secret": secret_in(invited["password_link"])}
     other = TestClient(signed_in.app)
     opened = other.post("/api/auth/password-link/open", json=secret)
-    assert opened.json() == {"username": "alex"}
+    assert opened.json() == {"username": "alex", "name": None, "invited": True}
     used = other.post("/api/auth/password-link/use", json={**secret, "password": "alex horse"})
     assert used.json()["account"]["username"] == "alex"
     assert other.get(STATUS).json()["account"]["role"] == "editor"

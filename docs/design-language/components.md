@@ -177,7 +177,11 @@ who may change it: a camera that adds by photo, and a field that adds by
 name. Enter adds, clears and keeps focus. Pasting more than one line swaps
 in a field with one name to a line.
 
-**Mark** (`Mark`). Stands for a person or a credential, which have no photo.
+**Mark** (`Mark`). Stands for a person, by their photo or their first letter,
+or for a credential, by an icon.
+
+**Photo picker** (`PhotoPicker`). A person's mark, with adding, replacing and
+removing their photo beside it.
 
 ### Rows
 

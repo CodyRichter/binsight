@@ -222,10 +222,11 @@ picture of the thing, how it is now, and what can be done to it, all touching
 problems open one. The label printer's form opens in place under its button,
 and the same button or Cancel closes it.
 
-- **You**: this account, with changing its password and signing out.
+- **You**: this account, with changing its profile, its password and signing
+  out. A photo changes as soon as one is picked.
 - **People**: everyone else's account, with its role and, when it can't sign
   in, why: invited, its invite expired, or disabled. Opening one changes its
-  role or disables it at once, or makes a password link. Deleting it asks in
+  role or disables it at once, edits its profile, or makes a password link. Deleting it asks in
   a dialog first. Adding one ends on its invite link.
 - **Claude**: the MCP credentials. Adding one ends on the command that uses
   it. Revoking one asks in a dialog first.

@@ -1,10 +1,9 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { Mark } from "./Mark";
 import classes from "./MarkList.module.css";
 
 interface MarkRowProps {
-  /** A letter or an icon standing for it. */
+  /** The `Mark` that stands for it. */
   mark: ReactNode;
   name: string;
   detail: string;
@@ -18,7 +17,7 @@ interface MarkRowProps {
 export function MarkRow({ mark, name, detail, onOpen, children }: MarkRowProps) {
   const words = (
     <>
-      <Mark>{mark}</Mark>
+      {mark}
       <span className={classes.words}>
         <span className={classes.name}>{name}</span>
         <span className={classes.detail}>{detail}</span>

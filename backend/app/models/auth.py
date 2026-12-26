@@ -18,6 +18,7 @@ class Account(Model):
 
     id: Mapped[str] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str | None]
     password_hash: Mapped[str | None]
     role: Mapped[Role] = mapped_column(
         Enum(Role, native_enum=False, values_callable=lambda roles: [role.value for role in roles])
@@ -25,6 +26,9 @@ class Account(Model):
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     disabled_at: Mapped[datetime | None]
+    # Names its JPEG in the attachments directory, and is new for every photo.
+    photo_id: Mapped[str | None] = mapped_column(unique=True)
+    photo_preview: Mapped[str | None]
 
     password_link: Mapped[PasswordLink | None] = relationship(back_populates="account")
 

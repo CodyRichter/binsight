@@ -3,9 +3,10 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Enum, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import JSON, Enum, ForeignKey, select
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
+from app.models.auth import Account
 from app.models.base import Model
 
 
@@ -38,10 +39,19 @@ class HistoryEntry(Model):
             values_callable=lambda actors: [actor.value for actor in actors],
         )
     )
-    username: Mapped[str | None]
+    username: Mapped[str | None] = mapped_column()
     action: Mapped[str]
     # The entry that undid this one; history is append-only, so the undo is an entry too.
     undone_by: Mapped[str | None] = mapped_column(ForeignKey("history_entry.id"))
+
+    # Read here so the history feature never queries the account table (decision 0009).
+    name: Mapped[str | None] = column_property(
+        select(Account.name)
+        .where(Account.username == username)
+        .correlate_except(Account)
+        .scalar_subquery(),
+        deferred=True,
+    )
 
     changes: Mapped[list[HistoryChange]] = relationship(foreign_keys="HistoryChange.entry_id")
 

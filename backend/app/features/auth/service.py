@@ -4,6 +4,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.features.auth.account_photos import account_photo
+from app.features.auth.account_photos import account_photo_file as account_photo_file
+from app.features.auth.account_photos import remove_account_photo as remove_account_photo
+from app.features.auth.account_photos import set_account_photo as set_account_photo
 from app.features.auth.accounts import create_account as create_account
 from app.features.auth.accounts import create_password_link as create_password_link
 from app.features.auth.accounts import delete_account as delete_account
@@ -50,14 +54,22 @@ def current_account(session: Session, secret: str | None, now: datetime) -> Acco
     return session.scalars(signed_in).first()
 
 
+def _signed_in(account: Account) -> SignedInAccount:
+    return SignedInAccount(
+        id=account.id,
+        username=account.username,
+        name=account.name,
+        photo=account_photo(account),
+        role=account.role,
+    )
+
+
 def get_auth_status(session: Session, secret: str | None, now: datetime) -> AuthStatus:
     """Say whether the install still needs its first admin, and who this device is signed in as."""
     account = current_account(session, secret, now)
     return AuthStatus(
         setup_needed=session.scalars(select(Account.id)).first() is None,
-        account=SignedInAccount(id=account.id, username=account.username, role=account.role)
-        if account
-        else None,
+        account=_signed_in(account) if account else None,
     )
 
 
