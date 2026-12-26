@@ -67,7 +67,7 @@ def test_claude_imports_a_zip_of_items_and_photos_with_one_upload(
     done = claude.call("import_items", upload_id=upload_id, confirmation_token=token)["done"]
     assert done["items_created"] == 2
     tools = signed_in.get("/api/items", params={"location_id": home.tools}).json()["items"]
-    assert [each["photo_url"] is not None for each in tools] == [True, False]
+    assert [each["photo"] is not None for each in tools] == [True, False]
     claude.call("undo_history_entry", entry_id=done["history_entry_id"])
     assert claude.call("list_items", location_id=home.tools)["items"] == []
 

@@ -1,6 +1,7 @@
 # 0044: The frame stays from page to page, and content fades in
 
-Status: Accepted. Amends [0023](0023-desktop-panes-and-mouse-density.md).
+Status: Accepted, amended by [0047](0047-photos-come-with-a-preview.md). Amends
+[0023](0023-desktop-panes-and-mouse-density.md).
 
 ## Context
 

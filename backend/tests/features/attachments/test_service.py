@@ -61,16 +61,16 @@ def test_a_photo_is_deleted_again_when_the_action_using_it_fails(settings: Setti
     assert not (settings.data_directory / stored.path).exists()
 
 
-def test_an_item_s_photo_url_names_its_first_photo(
-    settings: Settings, migrated_engine: Engine
-) -> None:
+def test_an_item_s_main_photo_is_its_first(settings: Settings, migrated_engine: Engine) -> None:
     with (
         service.saved_photo(settings, photo(), None) as stored,
         open_write_session(migrated_engine) as session,
     ):
         item = items.create_item_by_photo(session, stored, None, APP_ACTOR, builders.NOW)
     with open_read_session(migrated_engine) as session:
-        assert service.photo_url(session, item.id) == f"/api/attachments/{stored.id}/file"
+        assert service.main_photo(session, item.id) == service.Photo(
+            url=f"/api/attachments/{stored.id}/file", preview=stored.preview
+        )
         assert service.attachment_file(
             session, settings, stored.id, visitor=False
         ).path.read_bytes()

@@ -68,7 +68,7 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
   await page.locator('input[type="file"][aria-hidden="true"]').setInputFiles(photoFile);
   await expect(page.getByText(`Added a photo to ${names.bin}`)).toBeVisible();
   const unnamed = itemRows(page).filter({ hasText: "Unnamed" });
-  await expect(unnamed.locator("img")).toBeVisible();
+  await expect(unnamed.locator('img[src^="/api/attachments/"]')).toBeVisible();
 
   await page.goto("/inbox");
   const waiting = itemRows(page).filter({ hasText: names.bin });

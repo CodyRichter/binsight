@@ -15,21 +15,21 @@ interface LocationPhotoProps {
 export function LocationPhoto({ location, large }: LocationPhotoProps) {
   const { canEdit } = useAccess();
   const setPhoto = useLocationPhoto(location);
-  const photoUrl = location.picture_url;
-  if (!photoUrl) return null;
+  const { picture } = location;
+  if (!picture) return null;
   const actions = canEdit
     ? {
         onReplace: setPhoto,
         // Its own item's photo belongs to that item, and is removed on the item's page.
-        onRemove: location.photo_url ? () => setPhoto(null) : undefined,
+        onRemove: location.photo ? () => setPhoto(null) : undefined,
       }
     : undefined;
   if (large) {
-    return <LargePhoto key={photoUrl} photoUrl={photoUrl} name={location.name} actions={actions} />;
+    return <LargePhoto key={picture.url} photo={picture} name={location.name} actions={actions} />;
   }
   return (
-    <PhotoMenu photoUrl={photoUrl} name={location.name} actions={actions}>
-      <SmallPhoto photoUrl={photoUrl} aria-label="Photo options" />
+    <PhotoMenu photoUrl={picture.url} name={location.name} actions={actions}>
+      <SmallPhoto photo={picture} aria-label="Photo options" />
     </PhotoMenu>
   );
 }

@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core import clock, health
 from app.core.cross_site import refuse_cross_site_writes
@@ -102,6 +103,8 @@ def build_app(settings: Settings) -> FastAPI:
     # Middleware added last runs first: headers go on every answer, refusals included.
     refuse_cross_site_writes(app, settings.app_address)
     add_security_headers(app)
+    # Leaves photos and fonts alone, which are compressed already.
+    app.add_middleware(GZipMiddleware)
     app.include_router(health.router, prefix="/api")
     app.include_router(_routes_by_role(), prefix="/api")
     mcp_server = add_mcp_server(app)

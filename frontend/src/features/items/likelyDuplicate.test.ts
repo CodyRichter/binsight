@@ -11,7 +11,7 @@ function item(id: string, name: string | null): Item {
     home_location_id: "cables",
     own_item_of: null,
     path: [],
-    photo_url: null,
+    photo: null,
     created_at: "2026-11-16T12:00:00Z",
     deleted_at: null,
     status: "in_place",

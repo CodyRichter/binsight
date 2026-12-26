@@ -160,8 +160,10 @@ refuse them.
   its code, in any case and with or without the hyphen.
 - Items and locations are answered in short, in the shapes in
   `app/mcp/answers.py`: `path` is one line, such as `Garage > Shelf 3`, and a
-  field left out is empty
-  ([decision 0042](decisions/0042-short-answers-for-claude.md)).
+  field left out is empty. A photo is its address alone, as `photo_url`,
+  without the preview the app gets with it
+  ([decision 0042](decisions/0042-short-answers-for-claude.md),
+  [decision 0047](decisions/0047-photos-come-with-a-preview.md)).
 - To send a photo or file, Claude calls `create_upload`, sends the file to the
   address it gets, and passes the `upload_id` to the next tool
   ([decision 0025](decisions/0025-mcp-uploads-by-link.md)).

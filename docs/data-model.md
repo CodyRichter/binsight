@@ -168,6 +168,7 @@ Rules:
 | `filename`     | The original name, or a web link's name, for display.         |
 | `content_type` | For photos and files: `image/jpeg`, `image/png`, `image/webp` or `application/pdf`. |
 | `size`         | For photos and files: bytes on disk.                          |
+| `preview`      | For photos: a few blurred pixels as a WebP `data:` address, shown until the photo is read. Not in history. |
 | `position`     | Order among the owner's attachments. The first photo is the main one. |
 
 - File bytes live on disk in the data directory, never in the database.

@@ -49,6 +49,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |
 | 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
-| 0044 | [The frame stays from page to page, and content fades in](0044-the-frame-stays-and-content-fades-in.md) | Accepted |
+| 0044 | [The frame stays from page to page, and content fades in](0044-the-frame-stays-and-content-fades-in.md) | Accepted, amended by 0047 |
 | 0045 | [The browser keeps one page, for when Binsight can't be reached](0045-one-page-kept-for-no-connection.md) | Accepted |
 | 0046 | [A photo is shown whole, and tapping it opens a menu](0046-photos-are-shown-whole.md) | Accepted |
+| 0047 | [A photo comes with a preview, and answers are compressed](0047-photos-come-with-a-preview.md) | Accepted |

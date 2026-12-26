@@ -19,7 +19,7 @@ export function adding(name: string | null, home: Destination | null, photoUrl?:
     home_location_id: home?.id ?? null,
     own_item_of: null,
     path: home?.path ?? [],
-    photo_url: photoUrl ?? null,
+    photo: photoUrl ? { url: photoUrl, preview: null } : null,
     created_at: new Date().toISOString(),
     deleted_at: null,
     status: "in_place",

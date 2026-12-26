@@ -1,18 +1,19 @@
 import type { ComponentProps } from "react";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { Photo } from "./Photo";
 import classes from "./SmallPhoto.module.css";
 
 interface SmallPhotoProps extends Omit<ComponentProps<"button">, "children"> {
-  photoUrl: string;
+  photo: PhotoSource;
   /** What a screen reader calls it. */
   "aria-label": string;
 }
 
 /** A photo as a small button: across from a location's name, or among an item's photos. */
-export function SmallPhoto({ photoUrl, className = "", ...button }: SmallPhotoProps) {
+export function SmallPhoto({ photo, className = "", ...button }: SmallPhotoProps) {
   return (
     <button type="button" className={`${classes.photo} ${className}`} {...button}>
-      <Photo photoUrl={photoUrl} size="tile" />
+      <Photo photo={photo} size="tile" />
     </button>
   );
 }

@@ -1,6 +1,7 @@
 import { Checkbox } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { LocationCode } from "./LocationCode";
 import { Photo } from "./Photo";
 import classes from "./PhotoTile.module.css";
@@ -10,7 +11,7 @@ interface PhotoTileProps {
   name: string | null;
   to: string;
   /** Up to three; the first is the largest. */
-  photoUrls: string[];
+  photos: PhotoSource[];
   /** What shows with no photo. */
   icon: ReactNode;
   /** The words under the name: a count, a code, a status. */
@@ -41,10 +42,10 @@ function pickBox(name: string, select: PhotoTileProps["select"]): ReactNode {
   );
 }
 
-function photos({ photoUrls, icon }: PhotoTileProps): ReactNode {
-  if (photoUrls.length === 0) return icon;
-  return photoUrls.map((url) => (
-    <Photo key={url} className={classes.photo} photoUrl={url} size="tile" />
+function pictures({ photos, icon }: PhotoTileProps): ReactNode {
+  if (photos.length === 0) return icon;
+  return photos.map((photo) => (
+    <Photo key={photo.url} className={classes.photo} photo={photo} size="tile" />
   ));
 }
 
@@ -66,7 +67,7 @@ function caption({ name, to, children, code }: PhotoTileProps): ReactNode {
 
 /** A thing shown by its photos: its name and a few words under them, all opening its page. */
 export function PhotoTile(props: PhotoTileProps) {
-  const { photoUrls, controls, action, dimmed, select } = props;
+  const { photos, controls, action, dimmed, select } = props;
   return (
     <li
       className={classes.tile}
@@ -74,8 +75,8 @@ export function PhotoTile(props: PhotoTileProps) {
       data-picking={select?.picking || undefined}
       data-selected={select?.selected || undefined}
     >
-      <div className={classes.photos} data-count={photoUrls.length}>
-        {photos(props)}
+      <div className={classes.photos} data-count={photos.length}>
+        {pictures(props)}
       </div>
       {caption(props)}
       {controls && <div className={classes.controls}>{controls}</div>}

@@ -235,6 +235,6 @@ def test_a_packed_zip_imports_with_every_detail(drawer: Path, signed_in: TestCli
     [in_shed] = items_in(signed_in, "Shed")
     assert {key: in_shed[key] for key in details} == details
     assert in_shed["price_cents"] == 3999
-    assert signed_in.get(in_shed["photo_url"]).status_code == 200
+    assert signed_in.get(in_shed["photo"]["url"]).status_code == 200
     [in_box] = items_in(signed_in, "Box")
-    assert (in_box["name"], in_box["photo_url"]) == ("Documents", None)
+    assert (in_box["name"], in_box["photo"]) == ("Documents", None)

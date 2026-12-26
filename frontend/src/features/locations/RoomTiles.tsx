@@ -22,7 +22,7 @@ export function RoomTiles({ room, locations }: RoomTilesProps) {
         <PhotoTile
           name={`In the ${room.type}`}
           to={`/locations/${room.id}`}
-          photoUrls={room.direct_photo_urls}
+          photos={room.direct_photos}
           icon={<LocationIcon type={room.type} icon={room.icon} size={32} />}
         >
           <span>{countWords(room.direct_item_count, "item")}</span>

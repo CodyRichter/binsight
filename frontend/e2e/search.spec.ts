@@ -30,7 +30,7 @@ test("typing hdmi lists the HDMI cable with its path, photo and the match marked
   await expect(row).toBeVisible();
   await expect(page).toHaveURL(/\/search\?q=hdmi$/);
   await expect(row).toContainText(`${names.site}${names.room}${names.bin}`);
-  await expect(row.locator("img")).toBeVisible();
+  await expect(row.locator('img[src^="/api/attachments/"]')).toBeVisible();
   await expect(row.locator("mark")).toHaveText("HDMI");
 });
 

@@ -139,7 +139,7 @@ ITEMS
   alone, with the name filled in afterwards, is an acceptable way to add.
 - A photo is shown whole, whatever its shape. It can be replaced in one step,
   opened at full size and downloaded, and any of an item's photos can be made
-  its main one.
+  its main one. Its colors show, blurred, until it has loaded.
 - Quantity or individually tracked: "12x AA batteries" vs. "Drill, serial
   123."
 - Quantity is a plain count with one-tap +/- on the item and in lists. It may

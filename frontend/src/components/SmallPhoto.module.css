@@ -10,8 +10,7 @@
   cursor: pointer;
 }
 
-.photo > img {
-  display: block;
+.photo > span {
   width: 100%;
   height: 100%;
   object-fit: contain;

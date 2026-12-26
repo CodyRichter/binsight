@@ -16,6 +16,8 @@ class StoredFile:
     filename: str | None
     content_type: str
     size: int
+    # Only a photo has one.
+    preview: str | None
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,14 @@ class FileOnDisk:
     path: Path
     content_type: str
     filename: str | None
+
+
+class Photo(BaseModel):
+    """A photo as it is shown: where to read it, and what stands in for it until then."""
+
+    url: str
+    # A few blurred pixels as a data address; none for a photo whose file could not be read.
+    preview: str | None
 
 
 class Attachment(BaseModel):
@@ -38,6 +48,11 @@ class Attachment(BaseModel):
     # The same picture as the location the item is, so that location's page shows it once.
     copies_location_photo: bool
     created_at: datetime
+
+
+class ListedAttachment(Attachment):
+    # Of a photo, as in Photo.
+    preview: str | None
 
 
 class NewUpload(BaseModel):

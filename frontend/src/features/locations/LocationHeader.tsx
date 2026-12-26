@@ -48,7 +48,7 @@ export function LocationHeader({ location, hasChildren }: LocationHeaderProps) {
       title={location.name}
       onRename={(name) => change({ name })}
       status={awayCount > 0 ? { status: "out", count: allAway ? undefined : awayCount } : undefined}
-      photo={location.picture_url && <LocationPhoto location={location} />}
+      photo={location.picture && <LocationPhoto location={location} />}
       where={<LocationHome location={location} />}
       actions={
         <>

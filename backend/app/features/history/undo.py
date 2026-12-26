@@ -146,7 +146,7 @@ def _changed_since() -> AppError:
 
 
 def _recreate_attachment(
-    session: Session, record_id: str, removed: dict[str, Any], now: datetime
+    session: Session, settings: Settings, record_id: str, removed: dict[str, Any], now: datetime
 ) -> None:
     # A location has one photo, and it may have been given another since.
     location_id = removed["location_id"]
@@ -155,6 +155,9 @@ def _recreate_attachment(
         raise _changed_since()
     kind = models.AttachmentKind(removed["kind"])
     fields = {**removed, "kind": kind}
+    if kind == models.AttachmentKind.photo:
+        photo = settings.data_directory / removed["path"]
+        fields["preview"] = attachments.stored_photo_preview(photo)
     session.add(models.Attachment(id=record_id, **fields, created_at=now, updated_at=now))
 
 
@@ -165,7 +168,7 @@ def _reverse(
     # An attachment is removed outright, so nothing is recorded after.
     if not change.after:
         removed: dict[str, Any] = change.before or {}
-        _recreate_attachment(session, change.record_id, removed, now)
+        _recreate_attachment(session, settings, change.record_id, removed, now)
         session.flush()
         return RecordChange(record_type, change.record_id, {}, removed)
     current = _current(session, change)

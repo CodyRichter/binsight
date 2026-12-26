@@ -1,5 +1,8 @@
 from fastapi.testclient import TestClient
 
+from app.core.settings import Settings
+from tests.photos import photo
+
 
 def test_health_reports_ok(client: TestClient) -> None:
     response = client.get("/api/health")
@@ -53,3 +56,17 @@ def test_a_method_the_api_does_not_take_gets_the_error_shape(client: TestClient)
     response = client.request("OPTIONS", "/api/health")
     assert response.status_code == 405
     assert response.json()["error"]["code"] == "method_not_allowed"
+
+
+def test_the_app_s_code_is_sent_compressed(client: TestClient, settings: Settings) -> None:
+    code = "console.log('app');" * 100
+    (settings.frontend_directory / "assets" / "app.js").write_text(code)
+    response = client.get("/assets/app.js")
+    assert response.headers["content-encoding"] == "gzip"
+    assert response.text == code
+
+
+def test_a_photo_is_not_compressed_again(signed_in: TestClient) -> None:
+    files = {"photo": ("shelf.jpg", photo(size=(800, 600)), "image/jpeg")}
+    item = signed_in.post("/api/items/add-by-photo", files=files).json()
+    assert "content-encoding" not in signed_in.get(item["photo"]["url"]).headers

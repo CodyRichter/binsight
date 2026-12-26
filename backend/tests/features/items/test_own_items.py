@@ -69,13 +69,13 @@ def test_the_own_item_gets_a_copy_of_the_location_photo_and_one_undo_removes_bot
     files = {"photo": ("shelf.jpg", photo(), "image/jpeg")}
     _ok(signed_in.post(f"{LOCATIONS}/{home.shelf}/photo", files=files))
     made = _make(signed_in, home.shelf)
-    location_photo = _location(signed_in, home.shelf)["photo_url"]
-    assert made["photo_url"]
-    assert made["photo_url"] != location_photo
+    location_photo = _location(signed_in, home.shelf)["photo"]["url"]
+    assert made["photo"]["url"]
+    assert made["photo"]["url"] != location_photo
     _undo(signed_in, made)
     assert signed_in.get(f"{ITEMS}/{made['id']}").status_code == 404
     assert _location(signed_in, home.shelf)["own_item_id"] is None
-    assert _location(signed_in, home.shelf)["photo_url"] == location_photo
+    assert _location(signed_in, home.shelf)["photo"]["url"] == location_photo
 
 
 def _copies(client: TestClient, item_id: str) -> list[bool]:

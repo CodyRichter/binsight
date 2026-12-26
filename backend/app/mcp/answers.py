@@ -6,8 +6,9 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.core.pagination import Page
+from app.features.attachments.service import Attachment, ListedAttachment, Photo
 from app.features.items.bulk_schemas import ItemsChanged
-from app.features.items.schemas import Item
+from app.features.items.schemas import AttachmentAdded, Item, PhotoReplaced
 from app.features.locations.schemas import Location
 from app.features.locations.service import PathStep
 from app.mcp.confirmation import IssuedConfirmation
@@ -97,6 +98,11 @@ class LocationDetails(LocationRow):
     photo_url: str | None = None
 
 
+def _photo_url(photo: Photo | None) -> str | None:
+    # A preview is for the eye while a page loads, and would only lengthen the answer.
+    return photo.url if photo else None
+
+
 def _shown_path(path: list[PathStep]) -> str:
     return " > ".join(step.name for step in path)
 
@@ -104,7 +110,7 @@ def _shown_path(path: list[PathStep]) -> str:
 def _row_fields(item: Item) -> dict[str, Any]:
     fields = item.model_dump(include=set(ItemRow.model_fields))
     # An item in the inbox has no path, and an unnamed one is known by its photo.
-    photo_url = item.photo_url if item.name is None else None
+    photo_url = _photo_url(item.photo) if item.name is None else None
     return {**fields, "path": _shown_path(item.path) or None, "photo_url": photo_url}
 
 
@@ -116,13 +122,24 @@ def item_rows(page: Page[Item]) -> Page[ItemRow]:
     return Page(items=[item_row(item) for item in page.items], next_cursor=page.next_cursor)
 
 
+def attachment_rows(page: Page[ListedAttachment]) -> Page[Attachment]:
+    rows = [Attachment(**each.model_dump(exclude={"preview"})) for each in page.items]
+    return Page(items=rows, next_cursor=page.next_cursor)
+
+
+def photo_replaced(replaced: PhotoReplaced) -> AttachmentAdded:
+    return AttachmentAdded(**replaced.model_dump(exclude={"preview"}))
+
+
 def item_change(item: Item, history_entry_id: str) -> ItemChange:
     return ItemChange(**_row_fields(item), history_entry_id=history_entry_id)
 
 
 def item_details(item: Item) -> ItemDetails:
     fields = item.model_dump(include=set(ItemDetails.model_fields))
-    return ItemDetails(**{**fields, "path": _shown_path(item.path) or None})
+    return ItemDetails(
+        **{**fields, "path": _shown_path(item.path) or None, "photo_url": _photo_url(item.photo)}
+    )
 
 
 def _first_names(items: list[Item]) -> list[str]:
@@ -162,4 +179,6 @@ def location_change(location: Location, history_entry_id: str) -> LocationChange
 
 
 def location_details(location: Location) -> LocationDetails:
-    return LocationDetails(**_location_fields(location, LocationDetails))
+    return LocationDetails(
+        **_location_fields(location, LocationDetails), photo_url=_photo_url(location.photo)
+    )

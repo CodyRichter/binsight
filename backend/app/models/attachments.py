@@ -52,6 +52,8 @@ class Attachment(Model):
     filename: Mapped[str | None]
     content_type: Mapped[str | None]
     size: Mapped[int | None]
+    # Of a photo, as a data address; made from its file, so history does not keep it.
+    preview: Mapped[str | None]
     position: Mapped[int]
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]

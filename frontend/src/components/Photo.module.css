@@ -1,10 +1,33 @@
+.photo {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+/* How a photo fits is said where it is used, on the box, and both pictures in it follow. */
+.photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+}
+
+/* Softened by about half of one of its few pixels, or they would show as squares. It waits a
+   moment, so a photo the browser already has never shows one. */
+.preview {
+  filter: blur(3.5cqi);
+  animation: arrive 120ms ease-out 50ms backwards;
+}
+
 /* Hidden, not transparent, so it is still read as it nears the screen. */
-.photo:not([data-read]) {
+.photo:is([data-stage="waiting"], [data-stage="previewed"]) > .sharp {
   visibility: hidden;
 }
 
-.photo[data-read] {
-  animation: arrive 120ms ease-out;
+.photo[data-stage="fading"] > .sharp {
+  animation: arrive 200ms ease-out;
 }
 
 @keyframes arrive {

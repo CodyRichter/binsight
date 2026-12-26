@@ -48,7 +48,7 @@ def _tile_photos(
     row: models.Location,
     children: Mapping[str, list[models.Location]],
     pictures: attachments.LocationPictures,
-) -> Iterator[str]:
+) -> Iterator[attachments.Photo]:
     """The location's own picture, then those of its items, then of the locations inside it."""
     if own := pictures.of(row.id):
         yield own
@@ -89,10 +89,10 @@ def all_locations(session: Session) -> list[Location]:
             path=path(session, row),
             direct_item_count=row.direct_item_count,
             item_count=item_count(row),
-            photo_url=pictures.photos.get(row.id),
-            picture_url=pictures.of(row.id),
-            tile_photo_urls=list(islice(_tile_photos(row, children, pictures), TILE_PHOTOS)),
-            direct_photo_urls=pictures.items.get(row.id, [])[:TILE_PHOTOS],
+            photo=pictures.photos.get(row.id),
+            picture=pictures.of(row.id),
+            tile_photos=list(islice(_tile_photos(row, children, pictures), TILE_PHOTOS)),
+            direct_photos=pictures.items.get(row.id, [])[:TILE_PHOTOS],
             deleted_at=row.deleted_at,
         )
         for row in rows

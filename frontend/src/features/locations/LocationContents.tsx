@@ -33,7 +33,7 @@ function LocationBody({ location, locations, selection }: LocationBodyProps) {
   const { canEdit } = useAccess();
   const children = childrenOf(locations, location.id);
   const inside = useInside(location, children);
-  const known = canEdit || location.picture_url || location.summary || location.own_item_id;
+  const known = canEdit || location.picture || location.summary || location.own_item_id;
   const hasChildren = children.length > 0;
   return (
     <ContentsAreas

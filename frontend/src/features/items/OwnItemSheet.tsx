@@ -29,7 +29,7 @@ export function OwnItemSheet({ opened, locationId, onClose }: OwnItemSheetProps)
         key={each.id}
         name={each.name}
         path={pathSegments(each.path)}
-        photoUrl={each.photo_url ?? undefined}
+        photo={each.photo ?? undefined}
         status={each.status}
         outWith={each.out_with ?? undefined}
         onPick={() => {

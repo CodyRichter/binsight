@@ -36,14 +36,14 @@ def test_a_zip_import_gives_each_item_its_own_photo(signed_in: TestClient) -> No
     response = _import(signed_in, import_zip(TWO_ROWS, photos))
     assert response.status_code == 200
     drill, saw, rake = _shed_items(signed_in)
-    assert (drill["name"], saw["name"], rake["photo_url"]) == ("Drill", "Saw", None)
+    assert (drill["name"], saw["name"], rake["photo"]) == ("Drill", "Saw", None)
     # Each is the photo its own row named, told apart by its shape.
     assert _shape(signed_in, drill) == (40, 20)
     assert _shape(signed_in, saw) == (10, 30)
 
 
 def _shape(signed_in: TestClient, item: dict[str, Any]) -> tuple[int, int]:
-    return Image.open(BytesIO(signed_in.get(item["photo_url"]).content)).size
+    return Image.open(BytesIO(signed_in.get(item["photo"]["url"]).content)).size
 
 
 def test_one_photo_can_be_several_items_and_each_keeps_its_own_copy(
@@ -52,7 +52,7 @@ def test_one_photo_can_be_several_items_and_each_keeps_its_own_copy(
     rows = "name,location,photo\nDrill,Shed,all.jpg\nSaw,Shed,all.jpg\n"
     assert _import(signed_in, import_zip(rows, {"all.jpg": photo()})).status_code == 200
     drill, saw = _shed_items(signed_in)
-    assert drill["photo_url"] != saw["photo_url"]
+    assert drill["photo"]["url"] != saw["photo"]["url"]
     assert len(_stored_files(settings)) == 2
 
 

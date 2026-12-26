@@ -14,7 +14,7 @@ export function OutItem({ item }: { item: Item }) {
     <OutRow
       name={item.name}
       to={`/items/${item.id}`}
-      photoUrl={item.photo_url ?? undefined}
+      photo={item.photo ?? undefined}
       outWith={item.out_with ?? undefined}
       since={item.out_at ? timeAgo(new Date(item.out_at)) : undefined}
       from={item.path

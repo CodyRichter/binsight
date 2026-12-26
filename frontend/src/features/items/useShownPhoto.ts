@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useItemAttachments, type Attachment } from "./useItemAttachments";
+import type { PhotoSource } from "@/lib/api/photoAddress";
+import { photoSource, useItemAttachments, type Attachment } from "./useItemAttachments";
 import type { Item } from "./useItems";
 
 interface ShownPhoto {
   /** Known before the item's attachments are read. */
-  photoUrl?: string;
+  shown?: PhotoSource;
   photo?: Attachment;
   /** Whether it is the main photo. */
   main: boolean;
@@ -18,10 +19,10 @@ export function useShownPhoto(item: Item): ShownPhoto {
   const attachments = useItemAttachments(item.id, !item.deleted_at).data?.items ?? [];
   const [pickedId, setPickedId] = useState<string>();
   const photos = attachments.filter((each) => each.kind === "photo");
-  const main = photos.find((each) => each.file_url === item.photo_url);
+  const main = photos.find((each) => each.file_url === item.photo?.url);
   const photo = photos.find((each) => each.id === pickedId) ?? main;
   return {
-    photoUrl: photo?.file_url ?? item.photo_url ?? undefined,
+    shown: photo ? photoSource(photo) : (item.photo ?? undefined),
     photo,
     main: photo === main,
     only: photos.length === 1,

@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { IconPackage } from "@tabler/icons-react";
 import { Link } from "react-router";
+import type { PhotoSource } from "@/lib/api/photoAddress";
 import { ButtonRow } from "./ButtonRow";
 import { Photo } from "./Photo";
 import { StatusBadge } from "./StatusBadge";
@@ -10,7 +11,7 @@ interface OutRowProps {
   /** Null for an item not named yet; it reads "Unnamed". */
   name: string | null;
   to: string;
-  photoUrl?: string;
+  photo?: PhotoSource;
   outWith?: string;
   /** Since when, in words: "3 days ago". */
   since?: string;
@@ -22,12 +23,12 @@ interface OutRowProps {
 
 /** One thing that is out, how long it has been, and the button that puts it back. */
 export function OutRow(props: OutRowProps) {
-  const { to, photoUrl, outWith, since, from, onPutBack } = props;
+  const { to, photo, outWith, since, from, onPutBack } = props;
   const name = props.name ?? "Unnamed";
   return (
     <li className={classes.row}>
-      {photoUrl ? (
-        <Photo className={classes.photo} photoUrl={photoUrl} size="row" />
+      {photo ? (
+        <Photo className={classes.photo} photo={photo} size="row" />
       ) : (
         <span className={`${classes.photo} ${classes.icon}`}>
           <IconPackage aria-hidden size={24} />

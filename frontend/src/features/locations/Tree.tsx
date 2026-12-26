@@ -40,7 +40,7 @@ function itemRow({ item, depth }: ItemTreeRow, currentItem?: string, compact?: b
       name={itemName(item.name)}
       to={`/items/${item.id}`}
       depth={depth}
-      photoUrl={item.photo_url ?? undefined}
+      photo={item.photo ?? undefined}
       quantity={item.quantity}
       current={item.id === currentItem}
       compact={compact}

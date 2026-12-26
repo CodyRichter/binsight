@@ -54,7 +54,7 @@ def test_an_item_added_by_photo_has_no_name_and_waits_in_the_inbox(
         inbox = service.list_inbox(session, 50, None)
         assert service.count_inbox(session).count == 1
     assert (item.name, item.home_location_id) == (None, home)
-    assert item.photo_url is not None
+    assert item.photo is not None
     assert [listed.id for listed in inbox.items] == [item_id]
 
 
@@ -110,9 +110,9 @@ def test_a_name_can_be_set_but_not_cleared(changes: dict[str, object]) -> None:
 def test_a_photo_is_kept_with_its_item(settings: Settings, migrated_engine: Engine) -> None:
     item_id = _photo_item(settings, migrated_engine)
     with open_read_session(migrated_engine) as session:
-        url = service.get_item(session, item_id).photo_url
-        assert url is not None
-        stored_id = url.split("/")[3]
+        shown = service.get_item(session, item_id).photo
+        assert shown is not None
+        stored_id = shown.url.split("/")[3]
         stored = attachments.attachment_file(session, settings, stored_id, visitor=False).path
     assert stored.exists()
     assert list(settings.attachments_directory.iterdir()) == [stored]

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.pagination import Page, counted_page, decode_offset
 from app.features.attachments import service as attachments
-from app.features.attachments.service import Attachment, StoredFile
+from app.features.attachments.service import Attachment, ListedAttachment, StoredFile
 from app.features.history import service as history
 from app.features.items.records import item_record, live_item
 from app.features.items.schemas import (
@@ -21,7 +21,7 @@ from app.models import Actor, AttachmentKind
 
 def list_item_attachments(
     session: Session, item_id: str, limit: int, cursor: str | None, visitor: bool
-) -> Page[Attachment]:
+) -> Page[ListedAttachment]:
     """An item's photos, files and web links, photos first; a visitor is shown photos only."""
     item_record(session, item_id)
     rows = attachments.list_item_attachments(session, item_id)
@@ -82,7 +82,7 @@ def replace_item_photo(
     ]
     entry_id = history.record(session, actor, "item.photo_replaced", changes, now)
     shaped = attachments.get_item_attachment(session, photo.item_id, stored.id)
-    return PhotoReplaced(**shaped.model_dump(), history_entry_id=entry_id)
+    return PhotoReplaced(**shaped.model_dump(), preview=stored.preview, history_entry_id=entry_id)
 
 
 def set_item_main_photo(
@@ -90,7 +90,8 @@ def set_item_main_photo(
 ) -> MainPhotoSet:
     """Make one of an item's photos its main one, shown for it everywhere."""
     chosen = _photo_of(session, photo)
-    if chosen.file_url == attachments.photo_url(session, photo.item_id):
+    main = attachments.main_photo(session, photo.item_id)
+    if main is not None and chosen.file_url == main.url:
         raise AppError(409, "already_main", "That is already the main photo.")
     before, after = attachments.put_photo_first(session, photo.item_id, chosen.id, now)
     session.flush()

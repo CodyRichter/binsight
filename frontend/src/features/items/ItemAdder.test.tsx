@@ -15,7 +15,7 @@ const hdmiCable = {
   quantity: 3,
   home_location_id: "cables",
   path: [],
-  photo_url: null,
+  photo: null,
   created_at: "2026-11-16T12:00:00Z",
 };
 

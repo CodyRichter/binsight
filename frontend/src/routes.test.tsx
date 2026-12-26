@@ -282,7 +282,7 @@ const photoItem = {
   id: "photo",
   name: null,
   quantity: 1,
-  photo_url: "/api/attachments/a1/file",
+  photo: { url: "/api/attachments/a1/file", preview: null },
 };
 
 test("/inbox lists an item with no name as Unnamed, with its photo and path", async () => {

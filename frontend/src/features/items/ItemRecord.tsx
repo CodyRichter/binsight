@@ -16,7 +16,7 @@ import { useItem, type Item } from "./useItems";
 
 function ItemBody({ item }: { item: Item }) {
   const { canEdit, canView } = useAccess();
-  const pictured = Boolean(item.photo_url) || (canEdit && !item.deleted_at);
+  const pictured = Boolean(item.photo) || (canEdit && !item.deleted_at);
   return (
     <>
       {canEdit ? <ItemHeader item={item} /> : <ItemShownHeader item={item} />}

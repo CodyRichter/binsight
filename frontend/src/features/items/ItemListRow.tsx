@@ -45,7 +45,7 @@ export function ItemListRow(props: ItemListRowProps) {
       name={item.name}
       to={`/items/${item.id}`}
       path={showPath ? pathSegments(item.path) : undefined}
-      photoUrl={item.photo_url ?? undefined}
+      photo={item.photo ?? undefined}
       status={status}
       outWith={out_with ?? undefined}
       since={changing ? undefined : since}

@@ -27,7 +27,7 @@ function Attachments({ location, item }: { location: Location; item: Item }) {
       item={item}
       isShown={(each) =>
         each.copies_location_photo ||
-        (each.kind === "photo" && each.file_url === location.picture_url)
+        (each.kind === "photo" && each.file_url === location.picture?.url)
       }
     />
   );

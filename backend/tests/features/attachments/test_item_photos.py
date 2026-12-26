@@ -24,7 +24,7 @@ def _ids(signed_in: TestClient, item_id: str) -> list[str]:
 
 
 def _shown(signed_in: TestClient, item_id: str) -> str:
-    url: str = signed_in.get(f"/api/items/{item_id}").json()["photo_url"]
+    url: str = signed_in.get(f"/api/items/{item_id}").json()["photo"]["url"]
     return url
 
 
@@ -38,6 +38,7 @@ def test_a_replaced_photo_gives_its_place_to_the_new_one_until_undone(
     drill, [front, back] = _item_with_photos(signed_in, 2)
     address = f"/api/items/{drill}/photos/{front['id']}/replace"
     response = signed_in.post(address, files=_file("better.jpg"))
+    assert response.json()["preview"].startswith("data:image/webp")
     assert response.status_code == 200
     better = response.json()
     assert _ids(signed_in, drill) == [better["id"], back["id"]]
