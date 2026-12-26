@@ -155,7 +155,8 @@
   font-weight: var(--bs-text-title-weight);
 }
 
-.row[data-current] .name {
+/* In the pane the fill alone marks it: a heavier name could wrap and move the rows under it. */
+.row[data-current]:not([data-compact]) .name {
   font-weight: var(--bs-text-body-strong-weight);
 }
 

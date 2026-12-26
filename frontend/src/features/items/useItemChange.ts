@@ -11,12 +11,28 @@ import { itemKey, refreshItemLists, type Item } from "./useItems";
 export type ItemChanges = components["schemas"]["ItemChanges"];
 type ItemUpdated = components["schemas"]["ItemUpdated"];
 
+interface SentChange {
+  id: string;
+  changes: ItemChanges;
+}
+
+const changingKey = ["change-item"] as const;
+
 export function useSendChange() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, changes }: { id: string; changes: ItemChanges }) =>
+    mutationKey: changingKey,
+    // One at a time: sent together, a tag's removal could be saved before the tag was added.
+    scope: { id: "change-item" },
+    mutationFn: ({ id, changes }: SentChange) =>
       api.patch<ItemUpdated>(`/api/items/${id}`, changes),
     onSettled: (_answer, _error, { id }) => {
+      const waiting = queryClient.isMutating({
+        mutationKey: changingKey,
+        predicate: ({ state }) => (state.variables as SentChange).id === id,
+      });
+      // The item already shows its changes still waiting, which the backend does not have yet.
+      if (waiting > 1) return;
       void refreshItemLists(queryClient);
       void queryClient.invalidateQueries({ queryKey: itemKey(id) });
       void queryClient.invalidateQueries({ queryKey: itemHistoryKey(id) });
