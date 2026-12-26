@@ -33,6 +33,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether a request failed because Binsight did not answer it at all. */
+export function isNetworkFailure(error: unknown): boolean {
+  return error instanceof ApiError && error.isNetworkError;
+}
+
 export interface ApiRequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;

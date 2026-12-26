@@ -22,7 +22,7 @@ export function OthersWithAccess({ ownId }: { ownId: string }) {
   const toggle = (kind: "account" | "credential") => setAdding(adding === kind ? undefined : kind);
   const close = () => setAdding(undefined);
   return (
-    <PageState status={pageStatusOf(failed)} onRetry={() => void failed.refetch()}>
+    <PageState part status={pageStatusOf(failed)} onRetry={() => void failed.refetch()}>
       <Stack gap="sm" mt="lg">
         <FoldList>
           {others.map((account) => (

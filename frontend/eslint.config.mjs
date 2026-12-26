@@ -132,6 +132,19 @@ export default tseslint.config(
     files: ["**/*.test.tsx"],
     rules: { "max-lines": sizeLimit(300), "max-lines-per-function": sizeLimit(40) },
   },
+  // Served as they are, outside the build, so they name the browser's globals here.
+  {
+    files: ["public/*.js"],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          ...["self", "caches", "fetch", "location", "document", "setTimeout"],
+          ...["setInterval", "clearInterval"],
+          ...["Request", "URL", "AbortSignal"],
+        ].map((name) => [name, "readonly"]),
+      ),
+    },
+  },
   {
     files: ["src/**"],
     ignores: ["src/lib/api/**"],

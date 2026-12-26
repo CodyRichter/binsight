@@ -8,7 +8,9 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router";
+import { isNetworkFailure } from "@/lib/api/client";
 import { ListSection } from "./ListSection";
+import { PageState } from "./PageState";
 import { summarizeError } from "./routeErrorSummary";
 import { ValueRow } from "./ValueRow";
 import classes from "./RouteError.module.css";
@@ -60,6 +62,7 @@ function notFoundSuggestions(onGoHome?: () => void, onScan?: () => void) {
 export function RouteError({ error, onRetry, onGoHome, onScan }: RouteErrorProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  if (isNetworkFailure(error)) return <PageState status="unreachable" onRetry={onRetry} />;
   const info = summarizeError(error, pathname);
 
   return (

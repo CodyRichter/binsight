@@ -375,6 +375,19 @@ where its name, photo and lines will be, while there is nothing to show yet.
 No words, icons or shine; a screen reader hears "Loading". They come after
 150ms, so a quick answer never shows them.
 
+**Behind line** (`BehindLine`). "Can't reach Binsight. Showing what was last
+loaded.", in `text-small` and `muted` with an icon, above a page's content.
+It shows while anything on screen got no answer, and leaves by itself.
+
+**Unreachable screen** (`Unreachable`). Covers everything when a page has
+nothing to show because Binsight does not answer, since nothing under it
+would work. One column, centered in the window: the bin mark, the statement
+in `text-title`, one sentence, then "Try again" with five dots beside it. A
+dot fills each second. At the fifth the bin's lid lifts while Binsight is
+asked; with no answer it drops, and the dots empty and start over. "Try
+again", and coming back to the screen, go straight to the asking. It can't be
+closed. The page the browser keeps looks and behaves the same.
+
 **Page state** (`PageState`) **and error boundaries** (`ErrorBoundary`, `RouteError`).
 `PageState` wraps a page's main body and shows the states in
 [layout.md](layout.md#states-every-page-in-the-frame-handles). The frames

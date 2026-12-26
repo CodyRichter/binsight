@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAccess } from "@/lib/api/useAccess";
 import { useFreshFrame } from "@/lib/api/useFreshFrame";
 import { gateAddress } from "@/lib/returnAddress";
+import { BehindLine } from "./BehindLine";
 import { Frame } from "./Frame";
 import { FrameAdditionsContext } from "./frameAdditions";
 import { FramePageContext, type FramePage } from "./framePage";
@@ -81,6 +82,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
         selectionBar={page.selectionBar}
         pane={usePane(page)}
       >
+        <BehindLine />
         {children}
         {AddSheet && (
           <AddSheet

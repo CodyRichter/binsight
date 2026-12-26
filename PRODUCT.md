@@ -46,7 +46,8 @@ their own hardware.
 - Physical QR labels with permanent, human-readable codes (`K7Q-4MZ`) that
   survive every upgrade.
 - Reached over the home lab's access layer (Teleport or LAN). Never exposed
-  directly to the internet; no offline use in the first version.
+  directly to the internet; no offline use in the first version, but it says
+  so when it can't be reached.
 - Natural-language questions through Claude ("Put the new drill in K7Q-4MZ").
 
 ## Capabilities and Constraints

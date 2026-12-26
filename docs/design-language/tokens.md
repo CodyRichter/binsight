@@ -174,7 +174,9 @@ them: a page arranges components and sets no spacing of its own.
   toasts slide 200ms in, 150ms out. A tree's branch opens and closes in 150ms
   when its chevron is pressed, once what is in it has been read, and at once
   when the page opens it. Photos and what was waited for fade in, in 120ms; a
-  large photo sharpens in 200ms. Loading shapes breathe once every 1.6s.
+  large photo sharpens in 200ms. Loading shapes breathe once every 1.6s. On
+  the unreachable screen a dot fills each second, and the bin's lid lifts in
+  350ms while Binsight is asked and drops in 200ms.
   Nothing moves with reduced motion set.
 
 ## States

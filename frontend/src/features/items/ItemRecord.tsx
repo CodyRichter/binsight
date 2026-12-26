@@ -50,7 +50,7 @@ export function ItemRecord() {
       // Until its location is read the pane stays as it is, lighting the item if its row shows.
       paneLocation={inInbox ? undefined : (home ?? null)}
       paneItem={id}
-      loading={item.isPending}
+      loading={pageStatusOf(item) === "loading"}
       shapes={<LoadingShapes of="item" />}
     >
       <PageState status={pageStatusOf(item)} onRetry={() => void item.refetch()}>

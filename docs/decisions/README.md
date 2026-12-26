@@ -50,3 +50,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
 | 0044 | [The frame stays from page to page, and content fades in](0044-the-frame-stays-and-content-fades-in.md) | Accepted |
+| 0045 | [The browser keeps one page, for when Binsight can't be reached](0045-one-page-kept-for-no-connection.md) | Accepted |

@@ -289,7 +289,9 @@ the home.
 | Reload or return | What was there, updated in place. |
 | Empty | The empty state, under the header. |
 | Unknown address or code | An empty state stating the fact, with no header ("Nothing at this address"), and one button, inside the frame whenever possible. |
-| Backend unreachable | The empty state "Can't reach Binsight" with a "Try again" button, inside the frame whenever possible. Changes already on screen roll back with a refusal toast. |
+| Backend unreachable, nothing loaded | The unreachable screen, over the whole window, bars and toasts too: the bin mark, "Can't reach Binsight", where Binsight answers, and "Try again", the only button, with a countdown to the next try. It opens by itself. |
+| Backend unreachable, page loaded | What was there, under the behind line. A part that was not loaded, such as an item's history, says so in its place. Changes already on screen roll back with a refusal toast. |
+| App not open yet, backend unreachable | The unreachable page ([decision 0045](../decisions/0045-one-page-kept-for-no-connection.md)): the same screen, kept by the browser. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
 | Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
 | Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. Values read as plain text and empty ones are not shown. A location's Label and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |

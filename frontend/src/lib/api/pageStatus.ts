@@ -3,8 +3,9 @@ import type { PageStatus } from "@/components/PageState";
 
 /** Says which page state a query's progress calls for. */
 export function pageStatusOf(query: UseQueryResult): PageStatus {
-  if (query.isPending) return "loading";
-  // Only a network failure reaches here; any other error is thrown to the frame's boundary.
-  if (query.isError) return "unreachable";
-  return "ready";
+  const answered = query.data !== undefined && !query.isPlaceholderData;
+  // Only a network failure reaches here; any other error is thrown to the frame's boundary. It is
+  // counted, since the error itself is cleared each time the query is asked again.
+  if (!answered && query.errorUpdateCount > 0) return "unreachable";
+  return query.isPending ? "loading" : "ready";
 }

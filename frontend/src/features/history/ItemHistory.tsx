@@ -16,7 +16,7 @@ export function ItemHistory({ itemId }: { itemId: string }) {
     by: madeBy(entry, account?.username),
   }));
   return (
-    <PageState status={pageStatusOf(history)} onRetry={() => void history.refetch()}>
+    <PageState part status={pageStatusOf(history)} onRetry={() => void history.refetch()}>
       <HistoryLines lines={lines} />
     </PageState>
   );

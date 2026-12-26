@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
 import { LoadingShapes } from "./LoadingShapes";
@@ -34,12 +34,16 @@ test("loading shows a page's shapes, which make way for its content", () => {
   expect(screen.getByText("Loaded contents")).toBeVisible();
 });
 
-test("unreachable renders Try again action", async () => {
-  const onRetry = vi.fn();
-  const { user } = renderWithTheme(<PageState status="unreachable" standalone onRetry={onRetry} />);
-  expect(screen.getByRole("heading", { level: 1, name: "Can't reach Binsight" })).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Try again" }));
-  expect(onRetry).toHaveBeenCalledOnce();
+test("a page with nothing to show for want of an answer takes over, with Try again alone", () => {
+  renderWithTheme(<PageState status="unreachable" onRetry={vi.fn()} />);
+  const screenful = screen.getByRole("dialog", { name: "Can't reach Binsight" });
+  expect(within(screenful).getAllByRole("button")).toHaveLength(1);
+});
+
+test("a part of a page says it is unreachable in its own place", () => {
+  renderWithTheme(<PageState part status="unreachable" onRetry={vi.fn()} />);
+  expect(screen.getByRole("heading", { level: 2, name: "Can't reach Binsight" })).toBeVisible();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 test("notFound and empty show their configured messages", () => {

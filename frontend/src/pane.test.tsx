@@ -240,6 +240,20 @@ test("the pane stays when part of the page fails", async () => {
   consoleError.mockRestore();
 });
 
+test("a location deleted elsewhere while the pane reads it leaves the page standing", async () => {
+  const gone = { code: "location_not_found", message: "That location does not exist." };
+  const { fetched } = openWindow(90, "/", {
+    "/api/locations": { locations: [{ ...site, direct_item_count: 1 }, bin] },
+    "/api/items": answer(404, { error: { ...gone, details: {} } }),
+  });
+  await vi.waitFor(() =>
+    expect(fetched.mock.calls.some(([path]) => path.startsWith("/api/items?"))).toBe(true),
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve)));
+  expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  expect(screen.queryByText(gone.message)).not.toBeInTheDocument();
+});
+
 test("an item in the inbox has no pane beside it", async () => {
   openWindow(90, "/items/hdmi", { "/api/items/hdmi": { ...cable, home_location_id: null } });
   expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();

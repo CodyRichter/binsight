@@ -94,7 +94,7 @@ export function LocationView({ id }: { id: string }) {
       addTo={location?.id}
       paneLocation={id}
       selectionBar={selection.bar}
-      loading={tree.isPending}
+      loading={pageStatusOf(tree) === "loading"}
       shapes={<LoadingShapes of="location" />}
     >
       <PageState status={pageStatusOf(tree)} standalone onRetry={() => void tree.refetch()}>

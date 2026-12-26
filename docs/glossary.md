@@ -105,6 +105,7 @@ before naming it in code.
 | **Login session**  | What keeps one device signed in: a secret in a cookie, ended by signing out. |
 | **MCP credential** | The revocable secret Claude uses to reach the MCP server. |
 | **App address**    | The permanent web address of an install.                  |
+| **Unreachable page** | The one page a browser keeps, shown when Binsight does not answer. It holds nothing from the home. |
 | **Data directory** | The one folder holding the database, attachments and backups. |
 | **Backup**         | A copy of the database and every stored file, taken daily into the data directory; the newest 14 are kept. Restoring one is done on the server, not in the app. |
 | **Export**         | One zip of everything in the home: the data as JSON and CSV, with every photo and file. |

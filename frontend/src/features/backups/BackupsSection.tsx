@@ -49,7 +49,7 @@ export function BackupsSection() {
   const backups = useBackups();
   return (
     <Section title="Backups">
-      <PageState status={pageStatusOf(backups)} onRetry={() => void backups.refetch()}>
+      <PageState part status={pageStatusOf(backups)} onRetry={() => void backups.refetch()}>
         {backups.data && <KeptBackups backups={backups.data.backups} />}
       </PageState>
     </Section>

@@ -307,7 +307,9 @@ EXPERIENCE AND QUALITY
 - Dark mode.
 - Large touch targets for one-handed use at a shelf.
 - Works over Teleport or the LAN. It needs a connection to the home lab;
-  there is no offline use (see LATER).
+  there is no offline use (see LATER). Without one, opening Binsight or
+  scanning a label says that it can't be reached, and opens what was asked for
+  once it can. A page already open keeps what it has loaded, and says so.
 - Fast at a few thousand items: pages and search feel instant.
 - Accessible: works with the keyboard and screen readers.
 - Simple to run: one service, one place where all data lives, no required
