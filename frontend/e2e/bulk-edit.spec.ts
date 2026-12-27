@@ -131,13 +131,13 @@ test("packing: selected items are taken at once, and selecting them again puts t
   const { word, first, second } = await twoItemsInABin(page);
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
   await select(page, first, second);
-  await bar(page).getByRole("button", { name: "Take" }).click();
-  await expect(toast(page, "Took 2 items")).toBeVisible();
+  await bar(page).getByRole("button", { name: "Take out" }).click();
+  await expect(toast(page, "Took out 2 items")).toBeVisible();
   await expect(page.getByRole("button", { name: `Put back ${first}` })).toBeVisible();
   await select(page, first, second);
   await bar(page).getByRole("button", { name: "Put back" }).click();
-  await expect(toast(page, "Put back 2 items")).toBeVisible();
-  await expect(page.getByRole("button", { name: `Take ${first}` })).toBeVisible();
+  await expect(toast(page, "Put 2 items back")).toBeVisible();
+  await expect(page.getByRole("button", { name: `Take out ${first}` })).toBeVisible();
 });
 
 test("marking searched items sold moves them into the archive view", async ({ page }) => {
@@ -145,8 +145,10 @@ test("marking searched items sold moves them into the archive view", async ({ pa
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
   await select(page, first, second);
   await bar(page).getByRole("button", { name: "More" }).click();
-  await page.getByRole("menuitem", { name: "Sold" }).click();
-  await expect(toast(page, "Marked 2 items sold")).toBeVisible();
+  await page.getByRole("menuitem", { name: "No longer own them…" }).click();
+  const question = page.getByRole("dialog", { name: "What happened to them?" });
+  await question.getByRole("button", { name: "Sold" }).click();
+  await expect(toast(page, "Marked 2 items as sold")).toBeVisible();
   await page.goto("/views/archive");
   await expect(page.getByRole("link", { name: first })).toBeVisible();
   await expect(page.getByRole("link", { name: second })).toBeVisible();

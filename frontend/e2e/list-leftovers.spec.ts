@@ -46,15 +46,15 @@ test("deleting two items from a bin at once, and Undo brings both back", async (
   await expect(page.getByRole("link", { name: second })).toBeVisible();
 });
 
-test("two search results are out with one person at once", async ({ page }) => {
+test("two search results are lent to one person at once", async ({ page }) => {
   const { word, first, second, firstId, secondId } = await twoItemsInABin(page);
   const person = uniqueName("Dana");
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
-  await selectAndPick(page, [first, second], "Out with…");
-  const sheet = page.getByRole("dialog", { name: "Out with" });
-  await sheet.getByRole("textbox", { name: "Who has it?" }).fill(person);
-  await sheet.getByRole("button", { name: "Take" }).click();
-  await expect(page.getByText(`2 items are out with ${person}`)).toBeVisible();
+  await selectAndPick(page, [first, second], "Lend to…");
+  const sheet = page.getByRole("dialog", { name: "Lend to" });
+  await sheet.getByRole("textbox", { name: "Name" }).fill(person);
+  await sheet.getByRole("button", { name: "Lend" }).click();
+  await expect(page.getByText(`Lent 2 items to ${person}`)).toBeVisible();
   for (const id of [firstId, secondId]) {
     expect(await itemOf(page, id)).toMatchObject({ status: "out", out_with: person });
   }

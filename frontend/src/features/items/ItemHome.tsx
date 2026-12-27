@@ -8,7 +8,8 @@ import type { Item } from "./useItems";
 
 function titleFor(item: Item): string {
   if (item.own_item_of) return "Is the location";
-  return isArchived(item) ? "Lived in" : "Lives in";
+  if (isArchived(item)) return "Lived in";
+  return item.status !== "in_place" && item.home_location_id ? "Goes back in" : "Lives in";
 }
 
 /** Where an item is kept: its home location, or the inbox until it has one. */

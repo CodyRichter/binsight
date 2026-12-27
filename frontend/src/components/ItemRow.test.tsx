@@ -57,13 +57,13 @@ test("an item that is out says so, and who has it when someone does", () => {
       <ItemRow name="AA batteries" to="/items/1" status="out" outWith="Sam" />
     </ul>,
   );
-  expect(screen.getByText("Out with Sam")).toBeInTheDocument();
+  expect(screen.getByText("Lent to Sam")).toBeInTheDocument();
 });
 
 test("the row's button takes that item in one tap", async () => {
   const onTake = vi.fn();
   const { user } = renderRow({ onTake });
-  await user.click(screen.getByRole("button", { name: "Take AA batteries" }));
+  await user.click(screen.getByRole("button", { name: "Take out AA batteries" }));
   expect(onTake).toHaveBeenCalledOnce();
 });
 

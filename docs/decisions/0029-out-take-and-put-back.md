@@ -1,6 +1,7 @@
 # 0029: An item that has left its place is out, and one tap says so
 
-Status: Accepted, amended by [0036](0036-next-step-is-a-button.md)
+Status: Accepted, amended by [0036](0036-next-step-is-a-button.md) and
+[0052](0052-an-items-actions-say-what-they-do.md)
 
 ## Context
 

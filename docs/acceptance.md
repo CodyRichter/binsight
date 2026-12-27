@@ -78,7 +78,7 @@ Also:
 
 Taking an item:
 
-1. Search for `charger` and tap take on `USB-C charger`.
+1. Search for `charger` and tap take out on `USB-C charger`.
 
 Results:
 
@@ -89,7 +89,7 @@ Results:
 
 Taking a bin:
 
-1. On the page for `Cables`, tap take.
+1. On the page for `Cables`, tap take out.
 
 Results:
 

@@ -108,6 +108,18 @@ async function auditLocationOverlays(page: Page) {
 async function auditItemOverlays(page: Page) {
   const { itemId } = await home(page);
   await openAtPhoneWidth(page, `/items/${itemId}`);
+  for (const [entry, title] of [
+    ["Lend to…", "Lend to"],
+    ["No longer own it…", "What happened to it?"],
+  ]) {
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: entry }).click();
+    const question = page.getByRole("dialog", { name: title });
+    await expect(question).toBeVisible();
+    expect(await violations(page), title).toEqual([]);
+    await question.getByRole("button", { name: "Cancel" }).click();
+    await expect(question).toBeHidden();
+  }
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });

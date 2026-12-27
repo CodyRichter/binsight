@@ -1,6 +1,6 @@
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
-import { statusMessage, withStatus, type NewStatus } from "./newStatus";
+import { isArchived, statusMessage, withStatus, type NewStatus } from "./newStatus";
 import { itemName } from "./placeName";
 import { useItemAction } from "./useItemAction";
 
@@ -16,6 +16,9 @@ export function useStatusChange() {
         ...change,
       } satisfies ItemsStatus),
     shown: withStatus,
-    message: (item, change) => statusMessage(itemName(item.name), change),
+    message: (item, change) =>
+      isArchived(item) && change.status === "in_place"
+        ? `Restored ${itemName(item.name)}`
+        : statusMessage(itemName(item.name), change),
   });
 }

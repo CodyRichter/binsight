@@ -20,7 +20,7 @@ interface ItemTileProps {
 }
 
 function cornerButton(item: Item, away: boolean, onPress: () => void): ReactNode {
-  const words = `${away ? "Put back" : "Take"} ${itemName(item.name)}`;
+  const words = `${away ? "Put back" : "Take out"} ${itemName(item.name)}`;
   const Icon = away ? IconPackageImport : IconPackageExport;
   return (
     <ActionIcon variant="over-photo" aria-label={words} title={words} onClick={onPress}>

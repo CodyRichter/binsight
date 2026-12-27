@@ -18,7 +18,7 @@ test("an item that is out is in Out with who has it, and a sold one in the Archi
   await page.getByRole("main").getByRole("link", { name: "Out", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out" })).toBeVisible();
   const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: taken }) });
-  await expect(row).toContainText(`Out with ${person}`);
+  await expect(row).toContainText(`Lent to ${person}`);
   await page.goto("/views/archive");
   await expect(page.getByRole("link", { name: sold })).toBeVisible();
   await expect(page.getByRole("link", { name: taken })).toHaveCount(0);

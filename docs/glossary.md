@@ -42,10 +42,11 @@ before naming it in code.
 | **Home location** | The location an item lives in and returns to. An item keeps it while out or missing. |
 | **Status**        | Where an item is in its life: `in_place`, `out`, `missing`, `sold`, `given_away`, `thrown_away`. |
 | **Out**           | The status of an item away from its home location and coming back, since a moment: in use, on a trip or lent. |
-| **Out with**      | The name of whoever has an item that is out, when that is a person. Free text, optional. |
-| **Take**          | Making items out: one, several, or everything in a location with its own item. |
+| **Lend**          | Taking items out for a person, by name. The name is free text, stored as `out_with`; the item reads "Lent to {name}" and its status is `out`. |
+| **Take**          | Making items out: one, several, or everything in a location with its own item. "Take out" on screen. |
 | **Put back**      | Making items that are out or missing in place again, at their home location. |
-| **Archive**       | Items whose status is `sold`, `given_away` or `thrown_away`. Still searchable. |
+| **Archive**       | Items whose status is `sold`, `given_away` or `thrown_away`: the ones no longer owned. Still searchable. |
+| **Restore**       | Bringing back an item that is deleted or in the archive, or a deleted location. |
 | **Inbox**         | Items missing a name or a home location.                   |
 | **Add several**   | Adding several items at once by name, one per line, as one change. |
 | **Add by photo**  | Adding an item with a photo and no name; it is named later. |
@@ -129,5 +130,5 @@ before naming it in code.
 | ID, number (for what is on a label)   | code                 | A location's code is its identifier; other records' identifiers are never shown. |
 | user, member, login (for a person)    | account              | One word for who signed in. |
 | remove (when it can be restored)      | delete, or archive   | They are different actions. |
-| in use, lent, borrowed, checked out   | out                  | One status for a thing away from its place. |
+| in use, borrowed, checked out         | out, or lent         | One status for a thing away from its place; lent when a person has it. |
 | return, mark found                    | put back, or move    | Home again, or a new home.  |

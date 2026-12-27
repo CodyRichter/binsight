@@ -10,7 +10,7 @@ const fixedWords: Record<string, string> = {
   "item.deleted": "Deleted",
   "item.restored": "Restored",
   // Checks are gone (decision 0020), but an item's history keeps those that marked it missing.
-  "location.checked": "Marked missing in a check",
+  "location.checked": "Marked as missing in a check",
   "history.undone": "Undone",
   "item.photo_added": "Added a photo",
   "item.photo_replaced": "Replaced a photo",
@@ -20,8 +20,8 @@ const fixedWords: Record<string, string> = {
 
 const statusWords: Record<string, string> = {
   in_place: "Put back",
-  out: "Taken",
-  missing: "Marked missing",
+  out: "Taken out",
+  missing: "Marked as missing",
   sold: "Sold",
   given_away: "Given away",
   thrown_away: "Thrown away",
@@ -54,7 +54,8 @@ function tagsChanged(before: string[], after: string[]): string {
 
 // Someone handed a thing that was already out has no new status in the entry, only their name.
 function restatused(change: Change): string {
-  if (change.after.out_with) return `Out with ${change.after.out_with}`;
+  if (change.after.out_with) return `Lent to ${change.after.out_with}`;
+  if (change.before?.retired_at && !change.after.retired_at) return "Restored";
   return statusWords[String(change.after.status ?? "out")];
 }
 

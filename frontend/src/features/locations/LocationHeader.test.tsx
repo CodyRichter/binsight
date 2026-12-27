@@ -45,10 +45,10 @@ function holding(...items: { status: string; out_with?: string }[]) {
   return { sent, fetched };
 }
 
-test("Take on a bin takes everything inside it", async () => {
+test("Take out on a bin takes everything inside it", async () => {
   const { sent } = holding({ status: "in_place" }, { status: "in_place" });
   const { user } = renderWithTheme(<LocationHeader location={spareCables()} hasChildren={false} />);
-  await user.click(await screen.findByRole("button", { name: "Take" }));
+  await user.click(await screen.findByRole("button", { name: "Take out" }));
   expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "out" });
   await user.click(screen.getByRole("button", { name: "More" }));
   expect(await screen.findByRole("menuitem", { name: "Contents sheet" })).toBeVisible();
@@ -61,10 +61,10 @@ test("once nothing in a bin is in its place, the button puts it all back", async
   expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "in_place" });
 });
 
-test("a bin with some things out offers Take, and putting them back in More", async () => {
+test("a bin with some things out offers Take out, and putting them back in More", async () => {
   const { sent } = holding({ status: "in_place" }, { status: "out" });
   const { user } = renderWithTheme(<LocationHeader location={spareCables()} hasChildren={false} />);
-  expect(await screen.findByRole("button", { name: "Take" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Take out" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "More" }));
   await user.click(await screen.findByRole("menuitem", { name: "Put everything back" }));
   expect(sent()).toEqual({ location_id: "K7Q-4MZ", status: "in_place" });
@@ -74,7 +74,7 @@ test("a room is not taken whole", () => {
   const { fetched } = holding({ status: "in_place" });
   renderWithTheme(<LocationHeader location={spareCables({ type: "room" })} hasChildren />);
   expect(screen.getByRole("button", { name: "Move" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Take" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Take out" })).not.toBeInTheDocument();
   const asked = fetched.mock.calls.map(([path]) => path);
   expect(asked.some((path) => path.startsWith("/api/items"))).toBe(false);
 });

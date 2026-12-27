@@ -6,6 +6,8 @@ import classes from "./ActionPopover.module.css";
 interface ActionPopoverProps {
   /** Names the panel for a screen reader: the button's own word. */
   label: string;
+  /** Shows the name above the fields, for a panel a menu's row opened. */
+  titled?: boolean;
   /** The button it opens under. */
   target: ReactNode;
   opened: boolean;
@@ -34,7 +36,7 @@ function useFocusBack(opened: boolean) {
 
 /** What a button asks before it acts, under that button; Escape or a tap elsewhere closes it. */
 export function ActionPopover(props: ActionPopoverProps) {
-  const { label, target, opened, onClose, rows, buttons, onSubmit, children } = props;
+  const { label, titled, target, opened, onClose, rows, buttons, onSubmit, children } = props;
   const refs = useFocusBack(opened);
   const touch = useTouch();
   // On a touch screen the keyboard would cover the rows, so it waits for a tap on the field.
@@ -68,6 +70,7 @@ export function ActionPopover(props: ActionPopoverProps) {
           tabIndex={-1}
           data-autofocus={resting || undefined}
         >
+          {titled && <p className={classes.title}>{label}</p>}
           {children}
           {rows && <ul className={classes.rows}>{rows}</ul>}
           {buttons}

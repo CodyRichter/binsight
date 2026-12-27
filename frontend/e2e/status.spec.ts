@@ -20,9 +20,9 @@ test("a search result is taken in one tap, shows on the home page, and is put ba
   });
   await addItem(page.request, name, ids.bin);
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(name)}`);
-  await page.getByRole("button", { name: `Take ${name}` }).click();
+  await page.getByRole("button", { name: `Take out ${name}` }).click();
   await expect(rowOf(page, name)).toContainText("Out");
-  await expect(page.getByRole("status")).toContainText(`Took ${name}`);
+  await expect(page.getByRole("status")).toContainText(`Took out ${name}`);
   await page.goto(`/locations/${ids.bin}`);
   await expect(rowOf(page, name)).toContainText("Out");
   await page.goto("/");
@@ -30,7 +30,7 @@ test("a search result is taken in one tap, shows on the home page, and is put ba
   await page.getByRole("link", { name: /^Show all \d+ out$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out" })).toBeVisible();
   await page.getByRole("button", { name: `Put back ${name}` }).click();
-  await expect(page.getByRole("status")).toContainText(`Put back ${name}`);
+  await expect(page.getByRole("status")).toContainText(`Put ${name} back`);
   await expect(page.getByRole("link", { name })).toHaveCount(0);
 });
 
@@ -48,37 +48,39 @@ test("a bin is taken with everything inside it, put back except what a person ha
     data: { item_ids: [ladderId], status: "out", out_with: "Dana" },
   });
   await openAtPhoneWidth(page, `/locations/${ids.bin}`);
-  await page.getByRole("button", { name: "Take", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Took 2 items" })).toBeVisible();
+  await page.getByRole("button", { name: "Take out", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Took out 2 items" })).toBeVisible();
   await page.getByText(/^Everything inside/).click();
   await expect(rowOf(page, adapter)).toContainText("Out");
   await page.getByRole("button", { name: "Put back", exact: true }).click();
-  const returned = page.getByRole("status").filter({ hasText: "Put back 2 items" });
+  const returned = page.getByRole("status").filter({ hasText: "Put 2 items back" });
   await expect(rowOf(page, cable)).not.toContainText("Out");
-  await expect(rowOf(page, ladder)).toContainText("Out with Dana");
+  await expect(rowOf(page, ladder)).toContainText("Lent to Dana");
   await returned.getByRole("button", { name: "Undo" }).click();
   await expect(rowOf(page, cable)).toContainText("Out");
 });
 
-test("out with someone by name, put back, and Undo gives it to them again", async ({ page }) => {
+test("lent to someone by name, put back, and Undo gives it to them again", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   const name = uniqueName("Ladder");
   const person = uniqueName("Sam");
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, name, ids.bin)}`);
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Out with…" }).click();
-  const sheet = page.getByRole("dialog", { name: "Out with" });
-  await sheet.getByRole("textbox", { name: "Who has it?" }).fill(person);
-  await sheet.getByRole("button", { name: "Take", exact: true }).click();
-  await expect(sheet).toBeHidden();
-  await expect(page.getByRole("status")).toContainText(`${name} is out with ${person}`);
-  await expect(page.getByText("Taken today")).toBeVisible();
+  await page.getByRole("menuitem", { name: "Lend to…" }).click();
+  const question = page.getByRole("dialog", { name: "Lend to" });
+  await question.getByRole("textbox", { name: "Name" }).fill(person);
+  await question.getByRole("button", { name: "Lend" }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByRole("status")).toContainText(`Lent ${name} to ${person}`);
+  await expect(page.locator("#content header")).toContainText(`Lent to ${person}today`);
+  await expect(page.getByRole("region", { name: "Goes back in" })).toBeVisible();
   await page.getByRole("button", { name: "Put back" }).click();
-  const returned = page.getByRole("status").filter({ hasText: `Put back ${name}` });
-  await expect(page.getByRole("button", { name: "Take", exact: true })).toBeVisible();
+  const returned = page.getByRole("status").filter({ hasText: `Put ${name} back` });
+  await expect(page.getByRole("button", { name: "Take out", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lives in" })).toBeVisible();
   await returned.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("button", { name: "Put back" })).toBeVisible();
-  await expect(page.getByText(`Out with ${person}`, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(`Lent to ${person}`, { exact: true }).first()).toBeVisible();
 });
 
 test("a missing item found somewhere else is moved there, and is in place", async ({ page }) => {
@@ -88,7 +90,7 @@ test("a missing item found somewhere else is moved there, and is in place", asyn
   await addLocation(page.request, shelf, "shelf", ids.room);
   await openAtPhoneWidth(page, `/items/${await addItem(page.request, name, ids.bin)}`);
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Mark missing" }).click();
+  await page.getByRole("menuitem", { name: "Mark as missing" }).click();
   await expect(page.getByText("Missing", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Move to" });
@@ -96,7 +98,7 @@ test("a missing item found somewhere else is moved there, and is in place", asyn
   await sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }).click();
   await expect(page.getByText("Missing", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Lives in" })).toContainText(shelf);
-  await expect(page.getByRole("button", { name: "Take", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take out", exact: true })).toBeVisible();
 });
 
 test("a sold item leaves its bin, is still found, and comes back in place", async ({ page }) => {
@@ -105,18 +107,20 @@ test("a sold item leaves its bin, is still found, and comes back in place", asyn
   const itemId = await addItem(page.request, name, ids.bin);
   await openAtPhoneWidth(page, `/items/${itemId}`);
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Sold" }).click();
-  await expect(page.getByRole("status")).toContainText(`Marked ${name} sold`);
-  await expect(page.getByText(/^Sold /)).toBeVisible();
+  await page.getByRole("menuitem", { name: "No longer own it…" }).click();
+  const question = page.getByRole("dialog", { name: "What happened to it?" });
+  await question.getByRole("button", { name: "Sold" }).click();
+  await expect(page.getByRole("status")).toContainText(`Marked ${name} as sold`);
+  await expect(page.locator("#content header")).toContainText("Soldtoday");
   await page.goto(`/locations/${ids.bin}`);
   await expect(page.getByRole("link", { name })).toHaveCount(0);
   await page.goto(`/search?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name })).toBeVisible();
   await expect(page.getByText("Sold", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: `Take ${name}` })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: `Take out ${name}` })).toHaveCount(0);
   await page.getByRole("link", { name }).click();
-  await page.getByRole("button", { name: "Put back" }).click();
-  await expect(page.getByRole("status")).toContainText(`Put back ${name}`);
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(page.getByRole("status")).toContainText(`Restored ${name}`);
   await page.goto(`/locations/${ids.bin}`);
   await expect(page.getByRole("link", { name })).toBeVisible();
 });

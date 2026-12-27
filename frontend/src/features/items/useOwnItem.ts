@@ -42,7 +42,7 @@ export function useOwnItemOf(): (item: Item, locationId: string | null) => void 
       own_item_of: locationId,
       home_location_id: locationId ?? item.home_location_id,
     }),
-    message: (_item, locationId) =>
-      locationId ? "Tracked as an item" : "No longer tracked as an item",
+    message: (item, locationId) =>
+      locationId ? "Tracked as an item" : `Separated from ${item.path.at(-1)?.name}`,
   }).act;
 }

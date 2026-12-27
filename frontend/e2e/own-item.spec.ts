@@ -28,6 +28,20 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await expect(page.getByText(desk).first()).toBeVisible();
 });
 
+test("a desk's item is separated from it, and lives in it instead", async ({ page }) => {
+  const { ids } = await siteRoomBin(page.request);
+  const desk = uniqueName("Desk");
+  const deskId = await addLocation(page.request, desk, "furniture", ids.room);
+  const answer = await page.request.post("/api/items/own-item", { data: { location_id: deskId } });
+  const { id } = (await answer.json()) as { id: string };
+  await openAtPhoneWidth(page, `/items/${id}`);
+  await expect(page.getByRole("region", { name: "Is the location" })).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Separate from location" }).click();
+  await expect(page.getByRole("status")).toContainText(`Separated from ${desk}`);
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(desk);
+});
+
 test("a tracked desk's photo shows once among its details, with its receipt under them", async ({
   page,
 }) => {

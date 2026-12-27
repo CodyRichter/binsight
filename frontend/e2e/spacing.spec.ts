@@ -113,7 +113,7 @@ test("hovering an item row fills the row, and hovering its Take fills only Take"
   await addItem(page.request, name, ids.bin);
   await open(page, `/search?q=${encodeURIComponent(name)}`);
   const row = page.locator("#content li").filter({ hasText: name });
-  const take = row.getByRole("button", { name: `Take ${name}` });
+  const take = row.getByRole("button", { name: `Take out ${name}` });
   const fill = (locator: typeof row) =>
     locator.evaluate((element) => getComputedStyle(element).backgroundColor);
   const clear = await fill(row);
@@ -189,7 +189,7 @@ test("a refusal's toast stays compact at phone width", async ({ page }) => {
     route.fulfill({ status: 409, json: { error: { code: "refused", message, details: {} } } }),
   );
   await open(page, `/items/${item}`);
-  await page.getByRole("button", { name: "Take", exact: true }).click();
+  await page.getByRole("button", { name: "Take out", exact: true }).click();
   const toast = page.getByRole("alert").filter({ hasText: message });
   expect((await box(toast)).height).toBeLessThanOrEqual(68);
 });

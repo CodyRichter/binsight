@@ -72,12 +72,12 @@ test("moving an item and undoing it by keyboard", async ({ page }) => {
 test("taking an item from its row by keyboard, and putting it back", async ({ page }) => {
   const { ids, first } = await binWithTwoItems(page);
   await page.goto(`/locations/${ids.bin}`);
-  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: `Take ${first}` }));
+  await pressUntilFocused(page, "Tab", page.getByRole("button", { name: `Take out ${first}` }));
   await page.keyboard.press("Enter");
   // The row's one button changes in place, so focus stays on it.
   await expect(page.getByRole("button", { name: `Put back ${first}` })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: `Take ${first}` })).toBeFocused();
+  await expect(page.getByRole("button", { name: `Take out ${first}` })).toBeFocused();
 });
 
 test("Escape closes a question and gives focus back to what opened it", async ({ page }) => {
@@ -104,7 +104,7 @@ test("ticking rows and choosing from the selection bar's menu by keyboard", asyn
   const bar = page.getByRole("toolbar", { name: "Selected rows" });
   await pressUntilFocused(page, "Tab", bar.getByRole("button", { name: "More", exact: true }));
   await page.keyboard.press("Enter");
-  await pressUntilFocused(page, "ArrowDown", page.getByRole("menuitem", { name: "Out with…" }));
+  await pressUntilFocused(page, "ArrowDown", page.getByRole("menuitem", { name: "Lend to…" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Out with" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Lend to" })).toBeVisible();
 });

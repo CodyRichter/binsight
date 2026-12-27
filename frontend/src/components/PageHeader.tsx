@@ -28,15 +28,16 @@ interface PageHeaderProps {
   where?: ReactNode;
   status?: { status: Status; outWith?: string; count?: number };
   counts?: string[];
-  /** Since when the page's thing has been as it is, read under the title: "Deleted 2 days ago". */
-  since?: { words: string; at: Date };
+  /** Since when it has been as it is: after its status, or with a word where it has none. */
+  since?: { words?: string; at: Date };
   actions?: ReactNode;
   /** In place of a row of actions, one slim button beside the words. */
   beside?: ReactNode;
 }
 
 function metaWords({ counts = [], since }: PageHeaderProps): ReactNode {
-  const words = since ? [...counts, `${since.words} ${timeAgo(since.at)}`] : counts;
+  const when = since && [since.words, timeAgo(since.at)].filter(Boolean).join(" ");
+  const words = when ? [when, ...counts] : counts;
   if (words.length === 0) return null;
   return (
     <>

@@ -39,9 +39,9 @@ export function withStatus(item: Item, { status, out_with }: NewStatus): Item {
 }
 
 /** What a toast says of an item, or of a count of them, given a status. */
-export function statusMessage(what: string, change: NewStatus, several = false): string {
-  if (change.out_with) return `${what} ${several ? "are" : "is"} out with ${change.out_with}`;
-  if (change.status === "out") return `Took ${what}`;
-  if (change.status === "in_place") return `Put back ${what}`;
-  return `Marked ${what} ${markedWords[change.status]}`;
+export function statusMessage(what: string, change: NewStatus): string {
+  if (change.out_with) return `Lent ${what} to ${change.out_with}`;
+  if (change.status === "out") return `Took out ${what}`;
+  if (change.status === "in_place") return `Put ${what} back`;
+  return `Marked ${what} as ${markedWords[change.status]}`;
 }

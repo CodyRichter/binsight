@@ -52,7 +52,7 @@ export function LocationHeader({ location, hasChildren }: LocationHeaderProps) {
       where={<LocationHome location={location} />}
       actions={
         <>
-          {carried && <TakeButton strong onTake={onTake} onPutBack={onPutBack} />}
+          {carried && <TakeButton strongPutBack onTake={onTake} onPutBack={onPutBack} />}
           {/* A site is the top of its tree, so it has nowhere to move to. */}
           {location.parent_id && <MoveButton location={location} />}
           <LabelButton code={location.id} />

@@ -20,6 +20,11 @@
   outline: none;
 }
 
+.title {
+  margin: 0;
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
 /* Rows keep their text at the panel's edge and fill past it. */
 .rows {
   --bs-row-inset: var(--bs-space-sm);
