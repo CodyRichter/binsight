@@ -22,6 +22,7 @@ Open http://localhost:5173. Vite passes `/api` and `/mcp` on to the backend.
 - `src/components/`: components more than one feature uses
 - `src/lib/api/`: the only code that calls the backend
 - `src/lib/theme/`: colors, type and spacing
+- `service-worker/`: the page shown when Binsight can't be reached
 - `e2e/`: browser tests
 
 ## Tests

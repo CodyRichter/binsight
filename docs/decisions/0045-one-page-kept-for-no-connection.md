@@ -31,6 +31,9 @@ put back.
 ## Why
 
 - Only a service worker can answer when the server can't.
+- The page is built into the service worker's own file. Kept beside it, in the
+  browser's storage, the page could be lost while the service worker stayed,
+  and Safari then showed its own error.
 - Keeping the app's own files too would mean an old version running against a
   newer backend, with no data to show in it.
 - Working without a connection stays under LATER. No inventory is stored on
