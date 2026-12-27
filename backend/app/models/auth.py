@@ -13,6 +13,11 @@ class Role(StrEnum):
     admin = "admin"
 
 
+def account_photo_address(photo_id: str) -> str:
+    """Where an account's photo is served."""
+    return f"/api/auth/photos/{photo_id}"
+
+
 class Account(Model):
     __tablename__ = "account"
 

@@ -201,6 +201,7 @@ test("signing out sends the page to the Gate, ready to return to it", async () =
 });
 
 const added = { id: "e1", at: "2026-11-16T12:00:00Z", actor: "app", action: "item.created" };
+const byAlex = { username: "alex", name: null, photo_url: null };
 
 test("/locations/{id} shows the location's items", async () => {
   stubPaths({
@@ -267,7 +268,7 @@ test("/items/{id} shows where the item lives, its quantity and its history", asy
     "/api/items/hdmi": cable,
     "/api/items/hdmi/attachments": { items: [], next_cursor: null },
     "/api/locations": { locations: [site, bin] },
-    "/api/history": { items: [{ ...added, changes: [] }], next_cursor: null },
+    "/api/history": { items: [{ ...added, ...byAlex, changes: [] }], next_cursor: null },
   });
   renderRoutes(routes, "/items/hdmi");
   expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();

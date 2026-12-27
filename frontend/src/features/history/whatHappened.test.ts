@@ -11,6 +11,7 @@ function entry(action: string, before: HistoryEntry["changes"][number]["before"]
     actor: "app",
     username: "sam",
     name: null,
+    photo_url: null,
     action,
     changes: [{ record_type: "item", record_id: "item", before, after }],
     undone_by: null,

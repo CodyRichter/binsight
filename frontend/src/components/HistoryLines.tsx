@@ -9,20 +9,25 @@ export interface HistoryLine {
   at: Date;
   /** Who made the change, as it reads after the time: "You", "Claude" or a username. */
   by: string;
+  /** The small `Mark` that stands for them. */
+  mark: ReactNode;
 }
 
-function words({ happened, at, by }: HistoryLine): ReactNode {
+function words({ happened, at, by, mark }: HistoryLine): ReactNode {
   return (
-    <span>
-      {happened}
-      <span className={classes.when}>
-        {timeAgo(at)} · {by}
+    <>
+      {mark}
+      <span>
+        {happened}
+        <span className={classes.when}>
+          {timeAgo(at)} · {by}
+        </span>
       </span>
-    </span>
+    </>
   );
 }
 
-/** What happened to a thing, the newest first: one line until it is opened. */
+/** What happened to a thing, the newest first: the latest and how it began, until it is opened. */
 export function HistoryLines({ lines }: { lines: HistoryLine[] }) {
   const [open, setOpen] = useState(false);
   const [latest, ...older] = lines;
@@ -31,7 +36,7 @@ export function HistoryLines({ lines }: { lines: HistoryLine[] }) {
     <section aria-label="History">
       <ul className={classes.lines}>
         <li className={classes.line}>
-          {older.length === 0 ? (
+          {older.length < 2 ? (
             words(latest)
           ) : (
             <button
@@ -45,12 +50,11 @@ export function HistoryLines({ lines }: { lines: HistoryLine[] }) {
             </button>
           )}
         </li>
-        {open &&
-          older.map((line) => (
-            <li key={line.id} className={classes.line}>
-              {words(line)}
-            </li>
-          ))}
+        {(open ? older : older.slice(-1)).map((line) => (
+          <li key={line.id} className={classes.line}>
+            {words(line)}
+          </li>
+        ))}
       </ul>
     </section>
   );

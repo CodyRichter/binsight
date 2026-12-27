@@ -43,7 +43,7 @@ export function ChoosePasswordForm({ secret, link, choose }: ChoosePasswordFormP
     >
       {link.invited && (
         <PhotoPicker
-          mark={<PersonMark large person={person} />}
+          mark={<PersonMark size="large" person={person} />}
           hasPhoto={photo !== null}
           onPhoto={(file) => setPhoto(file && { file, url: URL.createObjectURL(file) })}
         />

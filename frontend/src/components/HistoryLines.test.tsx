@@ -11,24 +11,23 @@ beforeEach(() => {
   vi.setSystemTime(now);
 });
 
-test("the latest change says when and who made it, and opens the older ones", () => {
-  renderWithTheme(
-    <HistoryLines
-      lines={[
-        { id: "2", happened: "Taken", at: now, by: "You" },
-        { id: "1", happened: "Added", at: twoWeeksAgo, by: "Claude" },
-      ]}
-    />,
-  );
-  expect(screen.queryByText("Added")).not.toBeInTheDocument();
+const added = { id: "1", happened: "Added", at: twoWeeksAgo, by: "Claude", mark: "C" };
+const moved = { id: "2", happened: "Moved", at: twoWeeksAgo, by: "Alex", mark: "A" };
+const taken = { id: "3", happened: "Taken", at: now, by: "You", mark: "S" };
+
+test("the latest change and the first say who made them, and the ones between open", () => {
+  renderWithTheme(<HistoryLines lines={[taken, moved, added]} />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/^CAdded.*2 weeks ago · Claude$/);
   fireEvent.click(screen.getByRole("button", { name: /Taken.*today · You/ }));
-  expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/Added.*2 weeks ago · Claude/);
+  expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/^AMoved.*Alex$/);
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
 });
 
-test("a single change is a line with nothing to open", () => {
-  renderWithTheme(
-    <HistoryLines lines={[{ id: "1", happened: "Added", at: twoWeeksAgo, by: "Claude" }]} />,
-  );
+test("one change, or two, are lines with nothing to open", () => {
+  const { rerender } = renderWithTheme(<HistoryLines lines={[added]} />);
   expect(screen.getByRole("listitem")).toHaveTextContent(/2 weeks ago · Claude/);
+  rerender(<HistoryLines lines={[taken, added]} />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });

@@ -8,19 +8,20 @@ interface MarkProps {
   children: ReactNode;
   /** Shown in place of the letter. */
   photo?: PhotoSource;
-  large?: boolean;
+  /** Large leads a page; small stands in a line of small text. */
+  size?: "small" | "large";
 }
 
 /** Stands for a person, a credential or a device, beside its name. */
-export function Mark({ children, photo, large }: MarkProps) {
+export function Mark({ children, photo, size }: MarkProps) {
   return (
-    <span aria-hidden className={classes.mark} data-large={large || undefined}>
+    <span aria-hidden className={classes.mark} data-size={size}>
       {photo ? (
         <Photo
           key={photo.url}
           className={classes.photo}
           photo={photo}
-          size={large ? "tile" : "row"}
+          size={size === "large" ? "tile" : "row"}
         />
       ) : (
         children
