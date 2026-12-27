@@ -68,12 +68,22 @@ export default defineConfig({
   resolve: {
     alias: { "@": "/src" },
   },
+  build: {
+    rolldownOptions: {
+      input: ["index.html", "service-worker/service-worker.js"],
+      output: {
+        // A browser looks for a new service worker at the address it got the last one from.
+        entryFileNames: ({ name }) =>
+          name === "service-worker" ? "service-worker.js" : "assets/[name]-[hash].js",
+      },
+    },
+  },
   server: {
     proxy: { "/api": backendAddress, "/mcp": backendAddress },
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["{src,service-worker}/**/*.test.{ts,tsx}"],
     setupFiles: ["src/lib/testing/setup.ts"],
     restoreMocks: true,
   },
