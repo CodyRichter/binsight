@@ -7,8 +7,35 @@ from app.core.settings import Settings
 from app.main import build_app
 from app.models import Role
 
-# The role each route needs (decision 0022); every route must be named in exactly one.
+# What each route needs (decision 0050); every route must be named in exactly one set.
+# An upload's address and a password link are secrets, and so their own permission
+# (decisions 0025 and 0048). A label's image shows only what is printed on the label.
+ANYONE = {
+    "get_health",
+    "get_auth_status",
+    "create_first_admin",
+    "sign_in",
+    "sign_out",
+    "open_password_link",
+    "use_password_link",
+    "send_upload",
+    "get_label_image",
+}
 VIEWER = {
+    "count_inbox",
+    "get_attachment_file",
+    "get_contents_sheet",
+    "get_item",
+    "get_location",
+    "list_categories",
+    "list_inbox",
+    "list_item_attachments",
+    "list_items",
+    "list_locations",
+    "list_tags",
+    "list_view_rows",
+    "list_views",
+    "search_home",
     "get_account_photo",
     "list_own_devices",
     "sign_out_device",
@@ -16,10 +43,11 @@ VIEWER = {
     "set_own_photo",
     "update_own_account",
     "change_own_password",
-    "get_insurance_list",
-    "list_history",
 }
 EDITOR = {
+    "get_insurance_list",
+    "get_print_address",
+    "list_history",
     "create_upload",
     "add_item_photo",
     "add_item_by_photo",
@@ -94,14 +122,17 @@ def _send(client: TestClient, method: str, path: str) -> int:
     return client.request(method, re.sub(r"\{[^}]+\}", "x", path)).status_code
 
 
-def test_every_route_needing_a_role_is_refused_to_a_visitor(
-    settings: Settings, visitor: TestClient
+def test_every_route_is_named_as_needing_a_role_or_open_to_anyone(settings: Settings) -> None:
+    operations = sorted(operation for _method, _path, operation in _api_operations(settings))
+    assert operations == sorted([*ANYONE, *VIEWER, *EDITOR, *ADMIN])
+
+
+def test_every_route_needing_a_role_is_refused_signed_out(
+    settings: Settings, signed_out: TestClient
 ) -> None:
-    operations = {operation for _method, _path, operation in _api_operations(settings)}
-    assert operations >= NEEDS.keys()
     for method, path, operation in _api_operations(settings):
         if operation in NEEDS:
-            assert _send(visitor, method, path) == 401, f"{method} {path} answered a visitor"
+            assert _send(signed_out, method, path) == 401, f"{method} {path} answered signed out"
 
 
 def test_every_route_is_refused_to_the_role_below_the_one_it_needs(
@@ -113,19 +144,3 @@ def test_every_route_is_refused_to_the_role_below_the_one_it_needs(
         if needed in BELOW:
             below = clients[BELOW[needed]]
             assert _send(below, method, path) == 403, f"{method} {path} answered a lower role"
-
-
-def test_every_write_needs_an_editor_at_least(settings: Settings) -> None:
-    # An upload's address and a password link are secrets, and so their own permission
-    # (decisions 0025 and 0048).
-    public_writes = {
-        "create_first_admin",
-        "sign_in",
-        "sign_out",
-        "send_upload",
-        "open_password_link",
-        "use_password_link",
-    }
-    for method, _path, operation in _api_operations(settings):
-        if method != "GET" and operation not in public_writes:
-            assert operation in NEEDS, f"{operation} changes something and needs no role"

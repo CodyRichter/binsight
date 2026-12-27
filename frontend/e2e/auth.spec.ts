@@ -77,37 +77,24 @@ test("settings need an account: signing in returns there, and signing out gates 
   await expect(page).toHaveURL("/login?next=%2Fsettings");
 });
 
-test("a scanned label opens its bin read-only to a visitor, who can sign in to change it", async ({
+test("a scanned label asks for a sign-in, then opens its bin", async ({
   page,
   playwright,
   baseURL,
 }) => {
   const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
   const { names, ids } = await siteRoomBin(admin);
-  const cable = await addItem(admin, "HDMI cable", ids.bin);
-  await admin.patch(`/api/items/${cable}`, { data: { quantity: 3, price_cents: 1250 } });
   await admin.dispose();
 
   await openAtPhoneWidth(page, `/l/${ids.bin}`);
+  await expect(page).toHaveURL(`/login?next=%2Flocations%2F${ids.bin}`);
+  await expect(page.getByText(names.bin)).toHaveCount(0);
+  await signIn(page, ownerUsername, ownerPassword);
   await expect(page).toHaveURL(`/locations/${ids.bin}`);
   await expect(page.getByRole("heading", { level: 1, name: names.bin })).toBeVisible();
-  await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
-  await expect(page.getByText("×3")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Add an item" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Take HDMI cable" })).toHaveCount(0);
-
-  await page.getByRole("link", { name: "HDMI cable" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
-  await expect(page.getByText("Price", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "History" })).toHaveCount(0);
-
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await signIn(page, ownerUsername, ownerPassword);
-  await expect(page).toHaveURL(`/items/${cable}`);
-  await expect(page.getByRole("button", { name: "Name: HDMI cable" })).toBeVisible();
 });
 
-test("a View account sees the private details but nothing to change", async ({
+test("a View account reads the home without private details or anything to change", async ({
   page,
   playwright,
   baseURL,
@@ -115,24 +102,36 @@ test("a View account sees the private details but nothing to change", async ({
   const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
   const { ids } = await siteRoomBin(admin);
   const cable = await addItem(admin, "HDMI cable", ids.bin);
-  await admin.patch(`/api/items/${cable}`, { data: { serial_number: "SN-42" } });
+  const details = { quantity: 3, brand: "Anker", serial_number: "SN-42", price_cents: 1250 };
+  await admin.patch(`/api/items/${cable}`, { data: details });
   const viewer = await addAccount({ request: playwright.request, baseURL }, admin, "viewer");
   await admin.dispose();
 
-  await openAtPhoneWidth(page, "/login");
+  await openAtPhoneWidth(page, `/locations/${ids.bin}`);
   await signIn(page, viewer, accountPassword);
-  await expect(page).toHaveURL("/");
-  await page.goto(`/items/${cable}`);
-  await expect(page.getByText("SN-42")).toBeVisible();
-  await expect(page.getByRole("region", { name: "History" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Name: HDMI cable" })).toHaveCount(0);
+  await expect(page.getByText("×3")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Add an item" })).toHaveCount(0);
+  await page.getByRole("link", { name: "HDMI cable" }).click();
+  await expect(page.getByText("Anker")).toBeVisible();
+  await expect(page.getByText("SN-42")).toHaveCount(0);
+  await expect(page.getByText("Price", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "History" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Move" })).toHaveCount(0);
-  await page.goto("/settings");
+  await page.goto("/insurance");
+  await expect(page.getByText("Your account can't do that.")).toBeVisible();
+});
+
+test("a View account's settings are its own account", async ({ page, playwright, baseURL }) => {
+  const admin = await playwright.request.newContext({ baseURL, storageState: signedInState });
+  const viewer = await addAccount({ request: playwright.request, baseURL }, admin, "viewer");
+  await admin.dispose();
+  await openAtPhoneWidth(page, "/settings");
+  await signIn(page, viewer, accountPassword);
   const access = page.getByRole("region", { name: "You" });
   await expect(access.getByText(viewer)).toBeVisible();
   await expect(access.getByText("View", { exact: true })).toBeVisible();
   await expect(access.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Data" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Data" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add account" })).toHaveCount(0);
 });
 

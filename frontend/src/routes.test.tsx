@@ -11,9 +11,9 @@ import {
   renderRoutes,
   signedIn,
   signedInAs,
+  signedOut,
   site,
   stubPaths,
-  visitor,
 } from "@/lib/testing/routeTesting";
 import { routes } from "./routes";
 
@@ -21,7 +21,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const signedOut = visitor;
 const newInstall = { setup_needed: true, account: null };
 const noCredentials = { items: [], next_cursor: null };
 const credentialsPath = "/api/auth/mcp-credentials?limit=200";
@@ -122,9 +121,10 @@ test("a failure on the backend shows Something went wrong inside the frame", asy
   consoleError.mockRestore();
 });
 
-test("signed out, a page for accounts sends you to the Gate for a username and password", async () => {
-  stubBackend(answer(200, signedOut));
-  renderRoutes(routes, "/settings");
+const everyKindOfPage = ["/", "/settings", "/l/K7Q-4MZ", "/items/hdmi", "/insurance"];
+test.each(everyKindOfPage)("signed out, %s sends you to the Gate", async (address) => {
+  stubPaths({ "/api/auth/status": signedOut });
+  renderRoutes(routes, address);
   expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
   expect(screen.getByLabelText("Username")).toBeVisible();
   expect(screen.getAllByLabelText(/password/i)).toHaveLength(1);
@@ -212,10 +212,10 @@ test("/locations/{id} shows the location's items", async () => {
   expect(await screen.findByRole("link", { name: "HDMI cable" })).toBeVisible();
 });
 
-test("signed out, a location's page reads without its add tile, Move or More's changes", async () => {
+test("a View account's location page reads without its add tile, Move or More's changes", async () => {
   const many = { ...cable, quantity: 3 };
   stubPaths({
-    "/api/auth/status": visitor,
+    "/api/auth/status": signedInAs("viewer"),
     "/api/locations": { locations: [site, bin] },
     "/api/items": { items: [many], next_cursor: null },
   });
@@ -226,7 +226,6 @@ test("signed out, a location's page reads without its add tile, Move or More's c
   expect(screen.queryByRole("button", { name: /^Move/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Name: Cables" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Label" })).toBeVisible();
-  expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
 });
 
 test("an editor's location page has its add tile and Take", async () => {

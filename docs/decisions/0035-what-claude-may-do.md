@@ -2,7 +2,9 @@
 
 Status: Accepted. Amends [0022](0022-accounts-and-roles.md), which said an
 MCP credential acts as an editor. Amended by
-[0049](0049-a-credential-acts-for-a-person.md).
+[0049](0049-a-credential-acts-for-a-person.md) and
+[0050](0050-nothing-is-shown-without-signing-in.md),
+which leaves these to an Admin account's credential.
 
 ## Context
 

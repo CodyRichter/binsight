@@ -3,7 +3,6 @@ import {
   IconChevronsRight,
   IconHome,
   IconInbox,
-  IconLogin,
   IconSettings,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -15,8 +14,6 @@ interface SideNavigationProps {
   current: Destination | null;
   inboxCount?: number;
   sections?: NavSection[];
-  /** For a visitor: where signing in is, shown in the place of Inbox and Settings. */
-  signInAt?: string;
   /** Shows only the entries' icons, each named on hover by its title. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -93,7 +90,7 @@ function collapseToggle({ collapsed = false, onCollapsedChange }: SideNavigation
 }
 
 export function SideNavigation(props: SideNavigationProps) {
-  const { current, inboxCount, sections = [], signInAt, collapsed = false } = props;
+  const { current, inboxCount, sections = [], collapsed = false } = props;
   const visibleSections = sections.filter((section) => section.items.length > 0 || section.to);
   const home = { name: "Home", to: "/", icon: IconHome, current: current === "home" };
   const inbox = { name: "Inbox", to: "/inbox", icon: IconInbox, count: inboxCount, badge: true };
@@ -107,15 +104,13 @@ export function SideNavigation(props: SideNavigationProps) {
       <div className={classes.entries}>
         <ul className={classes.list}>
           {entry(home, collapsed)}
-          {!signInAt && entry({ ...inbox, current: current === "inbox" }, collapsed)}
+          {entry({ ...inbox, current: current === "inbox" }, collapsed)}
         </ul>
         {visibleSections.map((section) => sectionGroup(section, collapsed))}
       </div>
       <div className={classes.pinned}>
         <ul className={classes.list}>
-          {signInAt
-            ? entry({ name: "Sign in", to: signInAt, icon: IconLogin }, collapsed)
-            : entry({ ...settings, current: current === "settings" }, collapsed)}
+          {entry({ ...settings, current: current === "settings" }, collapsed)}
         </ul>
         {collapseToggle(props)}
       </div>

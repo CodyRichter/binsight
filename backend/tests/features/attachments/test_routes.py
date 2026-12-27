@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from io import BytesIO
 from typing import Any
 
@@ -5,6 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.core.settings import Settings
+from app.models import Role
 from tests.photos import PDF, photo
 
 
@@ -97,11 +99,12 @@ def test_a_file_that_is_not_a_photo_has_no_widths(signed_in: TestClient) -> None
     assert response.json()["error"]["code"] == "not_a_photo"
 
 
-def test_a_visitor_sees_a_photo_at_a_width_and_no_file_at_any(
-    signed_in: TestClient, visitor: TestClient
+def test_a_view_account_sees_a_photo_at_a_width_and_no_file_at_any(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
 ) -> None:
     item = _photo_item(signed_in)
     files = {"file": ("receipt.pdf", PDF, "application/pdf")}
     attached = signed_in.post(f"/api/items/{item['id']}/files", files=files).json()
-    assert visitor.get(item["photo"]["url"], params={"width": 160}).status_code == 200
-    assert visitor.get(attached["file_url"], params={"width": 160}).status_code == 401
+    viewer = sign_in_as(Role.viewer)
+    assert viewer.get(item["photo"]["url"], params={"width": 160}).status_code == 200
+    assert viewer.get(attached["file_url"], params={"width": 160}).status_code == 403

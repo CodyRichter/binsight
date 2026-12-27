@@ -72,7 +72,7 @@ def test_an_item_s_main_photo_is_its_first(settings: Settings, migrated_engine: 
             url=f"/api/attachments/{stored.id}/file", preview=stored.preview
         )
         assert service.attachment_file(
-            session, settings, stored.id, visitor=False
+            session, settings, stored.id, sees_private_details=True
         ).path.read_bytes()
 
 

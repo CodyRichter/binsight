@@ -128,7 +128,7 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
         return await run_file_reading_action(
             app,
             lambda session: attachments.attachment_file(
-                session, settings, attachment_id, visitor=False
+                session, settings, attachment_id, sees_private_details=True
             ),
         )
 
@@ -141,7 +141,11 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
             open_read_session,
             lambda session: attachment_rows(
                 items.list_item_attachments(
-                    session, item_id, PageLimit(limit=limit).limit, cursor, visitor=False
+                    session,
+                    item_id,
+                    PageLimit(limit=limit).limit,
+                    cursor,
+                    sees_private_details=True,
                 )
             ),
         )

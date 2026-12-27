@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 
 from app.core import clock
-from app.core.access import AppActor, IsVisitor
+from app.core.access import AppActor, SeesPrivateDetails
 from app.core.database import ReadSession, WriteSession, open_write_session
 from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
@@ -80,23 +80,23 @@ def add_item_by_photo(
 @router.get("", operation_id="list_items", responses=refusals(400, 404, 422))
 def list_items(
     session: ReadSession,
-    visitor: IsVisitor,
+    sees_private_details: SeesPrivateDetails,
     kept: Annotated[ItemsKept, Query()],
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
 ) -> Page[Item]:
     listed = service.list_items(session, kept.location_id, kept.everything_inside, limit, cursor)
-    return service.page_for(listed, visitor)
+    return service.page_for(listed, sees_private_details)
 
 
 @router.get("/inbox", operation_id="list_inbox", responses=refusals(400, 422))
 def list_inbox(
     session: ReadSession,
-    visitor: IsVisitor,
+    sees_private_details: SeesPrivateDetails,
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
 ) -> Page[Item]:
-    return service.page_for(service.list_inbox(session, limit, cursor), visitor)
+    return service.page_for(service.list_inbox(session, limit, cursor), sees_private_details)
 
 
 @router.get("/inbox/count", operation_id="count_inbox")
@@ -105,8 +105,8 @@ def count_inbox(session: ReadSession) -> InboxCount:
 
 
 @router.get("/{item_id}", operation_id="get_item", responses=refusals(404))
-def get_item(item_id: str, session: ReadSession, visitor: IsVisitor) -> Item:
-    return service.item_for(service.get_item(session, item_id), visitor)
+def get_item(item_id: str, session: ReadSession, sees_private_details: SeesPrivateDetails) -> Item:
+    return service.item_for(service.get_item(session, item_id), sees_private_details)
 
 
 @write_router.patch("/{item_id}", operation_id="update_item", responses=refusals(404, 422))

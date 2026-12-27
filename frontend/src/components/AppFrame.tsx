@@ -2,7 +2,6 @@ import { useContext, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAccess } from "@/lib/api/useAccess";
 import { useFreshFrame } from "@/lib/api/useFreshFrame";
-import { gateAddress } from "@/lib/returnAddress";
 import { BehindLine } from "./BehindLine";
 import { Frame } from "./Frame";
 import { FrameAdditionsContext } from "./frameAdditions";
@@ -45,13 +44,10 @@ function useAdding(): [boolean, (open: boolean) => void] {
 
 function useNavigation({ current = null, currentView }: FramePage) {
   const { useInboxCount, useViewsSection } = useContext(FrameAdditionsContext);
-  const { canView } = useAccess();
-  const { pathname, search } = useLocation();
   const inboxCount = useInboxCount();
   const viewsSection = useViewsSection(currentView, current === "views");
-  const signInAt = canView ? undefined : gateAddress(pathname + search);
   return {
-    navigation: { current, inboxCount, signInAt },
+    navigation: { current, inboxCount },
     sections: viewsSection && [viewsSection],
   };
 }

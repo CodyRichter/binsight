@@ -6,6 +6,7 @@ from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
 from app.core.settings import AppSettings
 from app.features.auth import service
+from app.features.auth.password_tries import AppPasswordTries
 from app.features.auth.schemas import (
     Account,
     AccountChanges,
@@ -52,11 +53,15 @@ def create_first_admin(
     return service.get_auth_status(session, secret, clock.now())
 
 
-@router.post("/sign-in", operation_id="sign_in", responses=refusals(401, 403, 422))
+@router.post("/sign-in", operation_id="sign_in", responses=refusals(401, 403, 422, 429))
 def sign_in(
-    body: SignIn, session: WriteSession, response: Response, settings: AppSettings
+    body: SignIn,
+    session: WriteSession,
+    response: Response,
+    settings: AppSettings,
+    tries: AppPasswordTries,
 ) -> AuthStatus:
-    secret = service.sign_in(session, body.username, body.password, clock.now())
+    secret = service.sign_in(session, tries, body.username, body.password, clock.now())
     set_session_cookie(response, secret, settings)
     return service.get_auth_status(session, secret, clock.now())
 
@@ -89,10 +94,13 @@ def use_password_link(
     operation_id="change_own_password",
     status_code=204,
     response_class=Response,
-    responses=refusals(401, 422),
+    responses=refusals(401, 422, 429),
 )
-def change_own_password(request: Request, body: PasswordChange, session: WriteSession) -> Response:
-    service.change_own_password(session, read_session_cookie(request), body, clock.now())
+def change_own_password(
+    request: Request, body: PasswordChange, session: WriteSession, tries: AppPasswordTries
+) -> Response:
+    secret = read_session_cookie(request)
+    service.change_own_password(session, tries, secret, body, clock.now())
     return Response(status_code=204)
 
 

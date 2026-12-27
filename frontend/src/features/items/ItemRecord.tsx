@@ -15,7 +15,7 @@ import { ItemShownHeader } from "./ItemShownHeader";
 import { useItem, type Item } from "./useItems";
 
 function ItemBody({ item }: { item: Item }) {
-  const { canEdit, canView } = useAccess();
+  const { canEdit } = useAccess();
   const pictured = Boolean(item.photo) || (canEdit && !item.deleted_at);
   return (
     <>
@@ -30,7 +30,7 @@ function ItemBody({ item }: { item: Item }) {
             ) : (
               <ItemShownDetails item={item} />
             )}
-            {canView && <ItemHistory itemId={item.id} />}
+            {canEdit && <ItemHistory itemId={item.id} />}
           </>
         }
       />

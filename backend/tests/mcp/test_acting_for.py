@@ -81,3 +81,19 @@ def test_using_a_credential_is_noted(signed_in: TestClient, alexs_claude: Claude
     assert _credential(signed_in)["last_used_at"] is None
     assert _answered(signed_in, alexs_claude)
     assert _credential(signed_in)["last_used_at"] is not None
+
+
+def test_claude_can_do_only_what_its_owner_s_role_allows(
+    claude: Claude, alexs_claude: Claude
+) -> None:
+    admin_only = {"export_everything", "import_items", "list_backups", "back_up_now"}
+    assert claude.tool_names() - alexs_claude.tool_names() == admin_only
+    assert {alexs_claude.refusal(tool)["code"] for tool in admin_only} == {"not_allowed"}
+    assert claude.call("list_backups")["backups"]
+
+
+def test_a_new_role_reaches_claude_at_once(
+    signed_in: TestClient, alex: dict[str, Any], alexs_claude: Claude
+) -> None:
+    signed_in.patch(f"{ACCOUNTS}/{alex['id']}", json={"role": "admin"})
+    assert alexs_claude.call("list_backups")["backups"]

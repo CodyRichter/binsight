@@ -33,7 +33,8 @@ def answer_with(result: BaseModel) -> CallToolResult:
     )
 
 
-def _refusal(error: AppError) -> CallToolResult:
+def refusal(error: AppError) -> CallToolResult:
+    """A tool's refusal, in the API's error shape."""
     body = ErrorBody(code=error.code, message=error.message, details=error.details)
     text = ErrorResponse(error=body).model_dump_json()
     return CallToolResult(content=[TextContent(type="text", text=text)], is_error=True)
@@ -55,9 +56,9 @@ async def run_in_thread(call: Callable[[], CallToolResult]) -> CallToolResult:
         try:
             return call()
         except ValidationError as error:
-            return _refusal(validation_failed(error))
+            return refusal(validation_failed(error))
         except AppError as error:
-            return _refusal(error)
+            return refusal(error)
 
     return await anyio.to_thread.run_sync(run)
 

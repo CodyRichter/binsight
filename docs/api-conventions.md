@@ -26,15 +26,16 @@ The rules every route and MCP tool follows. For one action, see:
 ## Who may call a route
 
 `ROUTERS_BY_ROLE` in `backend/app/main.py` puts each route in one group
-([decision 0022](decisions/0022-accounts-and-roles.md)). Each role can do
-everything the ones before it can.
+([decision 0050](decisions/0050-nothing-is-shown-without-signing-in.md)). Each
+role can do everything the ones before it can.
 
-- **Anyone:** reading the home, signing in, choosing a password with a
-  password link, and sending a file to an upload address. The link and the
-  address are secrets in themselves
-- **Viewer:** files, history, the insurance list, accounts' photos, and their
-  own password, name, photo and devices
-- **Editor:** every change to the home, undo, and printing a label or
+- **Anyone:** signing in, choosing a password with a password link, sending a
+  file to an upload address, and a label's image. The link and the address are
+  secrets in themselves
+- **Viewer:** reading the home without its private details, accounts' photos,
+  and their own password, name, photo and devices
+- **Editor:** private details, files, history, the insurance list, every
+  change to the home, undo, and printing a label or
   checking the label printer
 - **Admin:** accounts, MCP credentials, backups, import, export and setting
   the print address
@@ -90,6 +91,7 @@ to the code, such as which fields failed.
 | 404 | No such record |
 | 409 | It conflicts with how things are now |
 | 422 | A field or file is not valid |
+| 429 | Too many wrong passwords in a row for a username |
 | 502 | The label printer didn't take the label |
 
 ## Changes
@@ -156,10 +158,10 @@ refuse them.
   gets 401 `invalid_mcp_credential`. There is no OAuth, so a client that looks
   for it under `/.well-known/` gets 404.
 - A credential works only while its account can edit
-  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)). Past
-  that, tools don't check a role. A credential can use all of them, including import,
-  export and backups, which need an admin in the app
-  ([decision 0035](decisions/0035-what-claude-may-do.md)).
+  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)). A tool
+  needs the role that the route of the same name does, so import, export and
+  backups need an Admin account's credential
+  ([decision 0050](decisions/0050-nothing-is-shown-without-signing-in.md)).
 - Tools use the API's field names and error codes. A location can be given by
   its code, in any case and with or without the hyphen.
 - Items and locations are answered in short, in the shapes in

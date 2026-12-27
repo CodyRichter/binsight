@@ -52,7 +52,7 @@ export function InsuranceListPrint() {
   const { id } = useParams();
   const close = useClosePrint(id ? `/locations/${id}` : "/settings");
   return (
-    <PrintFrame name="Insurance list" onClose={close} audience="signed in">
+    <PrintFrame name="Insurance list" onClose={close}>
       <InsuranceListState key={id ?? "everything"} locationId={id} />
     </PrintFrame>
   );

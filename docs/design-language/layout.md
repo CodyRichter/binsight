@@ -65,8 +65,7 @@ field always shows the current query. On `/search`, Back returns to where
 the search began.
 
 **Bottom bar.** Exactly five slots: Home, Views, Add, Inbox, Settings.
-Someone who may not change the home has no Add; a visitor sees three: Home,
-Views and "Sign in". Pages below a destination keep it lit.
+Someone who may not change the home has no Add. Pages below a destination keep it lit.
 
 **Location pane** (`LocationPane`). Every location as a tree, scrolling apart
 from the page under its own header. A line at each side sets it apart from the
@@ -82,7 +81,7 @@ page comes first.
 
 **Side navigation.** Home, Inbox with its count, then grouped sections such
 as Views, each listing what has something in it, and Settings pinned to the
-bottom. A visitor has no Inbox, and "Sign in" in Settings' place.
+bottom.
 
 - The current entry is `ink` and strong, with no fill or bar, which are for
   the location pane's lit row.
@@ -304,8 +303,8 @@ the home.
 | Backend unreachable, page loaded | What was there, under the behind line. A part that was not loaded, such as an item's history, says so in its place. Changes already on screen roll back with a refusal toast. |
 | App not open yet, backend unreachable | The unreachable page ([decision 0045](../decisions/0045-one-page-kept-for-no-connection.md)): the same screen, kept by the browser. |
 | Unexpected error (500) | The empty state "Something went wrong" with a "Try again" button, caught inside the frame's error boundary so navigation stays usable. |
-| Signed out | The home, read-only (below). A page that needs an account, such as Settings or an insurance list, sends to the Gate, then back to the address that was asked for. |
-| Read-only | For a visitor, and for a View account: every control that changes the home is left out, never shown disabled. Values read as plain text and empty ones are not shown. A location's Label and the print pages stay. A visitor also sees no prices, serial numbers, order links, files or history. |
+| Signed out | Every page sends to the Gate, then back to the address that was asked for. |
+| Read-only | For a View account: every control that changes the home is left out, never shown disabled. Values read as plain text and empty ones are not shown. A location's Label, contents sheet and label sheet stay. Prices, serial numbers, order links, files, history and the insurance list are left out. |
 | Long content | Names and paths wrap. A 60-character name and a six-segment path never push a row's controls off screen or overlap them. |
 
 ## Sheets and the keyboard

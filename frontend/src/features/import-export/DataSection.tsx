@@ -6,20 +6,23 @@ import { AdminOnly } from "@/components/AdminOnly";
 import { ButtonRow } from "@/components/ButtonRow";
 import { Section } from "@/components/Section";
 import { exportAddress } from "@/lib/api/exportAddress";
+import { useAccess } from "@/lib/api/useAccess";
 import type { ImportProblem } from "./importProblems";
 import { ImportProblemsSheet } from "./ImportProblemsSheet";
 import { useImport } from "./useImport";
 
-/** The Settings section for the insurance list, and for an admin downloading everything and importing items from a CSV file or a zip. */
+/** The Settings section for the insurance list, and for an admin's export and import; none of it is for a View account. */
 export function DataSection() {
   const [problems, setProblems] = useState<ImportProblem[]>([]);
   const importFile = useImport(setProblems);
   const input = useRef<HTMLInputElement>(null);
+  const { canEdit } = useAccess();
   const picked = (event: ChangeEvent<HTMLInputElement>) => {
     const chosen = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (chosen) importFile(chosen);
   };
+  if (!canEdit) return null;
   return (
     <Section title="Data">
       <ButtonRow>

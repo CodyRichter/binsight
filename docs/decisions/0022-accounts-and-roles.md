@@ -1,8 +1,10 @@
 # 0022: Accounts with three fixed roles, and reading without signing in
 
 Status: Accepted. Amended by [0035](0035-what-claude-may-do.md),
-[0048](0048-accounts-start-with-a-password-link.md) and
-[0049](0049-a-credential-acts-for-a-person.md).
+[0048](0048-accounts-start-with-a-password-link.md),
+[0049](0049-a-credential-acts-for-a-person.md) and
+[0050](0050-nothing-is-shown-without-signing-in.md),
+which ended reading without signing in.
 
 ## Context
 

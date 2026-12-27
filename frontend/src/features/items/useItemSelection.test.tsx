@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, test } from "vitest";
 import { testQueryClient } from "@/lib/testing/renderWithTheme";
-import { cable, visitor } from "@/lib/testing/routeTesting";
+import { cable, signedInAs } from "@/lib/testing/routeTesting";
 import { useItemSelection } from "./useItemSelection";
 
 function signedIn(status = testQueryClient()) {
@@ -33,9 +33,9 @@ test("unticking the last row ends the selection", () => {
   expect(result.current.bar).toBeUndefined();
 });
 
-test("a visitor's rows have no select box", () => {
+test("a View account's rows have no select box", () => {
   const { result } = renderHook(() => useItemSelection("bin"), {
-    wrapper: signedIn(testQueryClient(visitor)),
+    wrapper: signedIn(testQueryClient(signedInAs("viewer"))),
   });
   expect(result.current.select).toBeUndefined();
 });

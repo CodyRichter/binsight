@@ -2,7 +2,7 @@ import { ActionIcon, Button } from "@mantine/core";
 import { IconPrinter, IconX } from "@tabler/icons-react";
 import { useEffect, type ReactNode } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { SessionCheck, type PageAudience } from "./SessionCheck";
+import { SessionCheck } from "./SessionCheck";
 import classes from "./PrintFrame.module.css";
 
 interface PrintFrameProps {
@@ -10,7 +10,6 @@ interface PrintFrameProps {
   onClose: () => void;
   /** In place of printing at once; null leaves Print out while there is nothing to print. */
   onPrint?: (() => void) | null;
-  audience?: PageAudience;
   children: ReactNode;
 }
 
@@ -40,7 +39,7 @@ function usePrintedLight() {
 const printNow = () => window.print();
 
 export function PrintFrame(props: PrintFrameProps) {
-  const { name, onClose, onPrint = printNow, audience = "anyone", children } = props;
+  const { name, onClose, onPrint = printNow, children } = props;
   usePrintedLight();
   return (
     <div className={classes.frame} data-frame="print">
@@ -57,7 +56,7 @@ export function PrintFrame(props: PrintFrameProps) {
       </header>
       <main id="content" className={classes.paper}>
         <ErrorBoundary onGoHome={onClose}>
-          <SessionCheck audience={audience}>{children}</SessionCheck>
+          <SessionCheck>{children}</SessionCheck>
         </ErrorBoundary>
       </main>
     </div>

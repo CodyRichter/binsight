@@ -32,6 +32,7 @@ def require(needed: Role | None) -> Callable[[Request, BackgroundTasks], None]:
             request.state.username = account.username if account else None
             request.state.account_id = account.id if account else None
             role = account.role if account else None
+            request.state.role = role
         if needed is None:
             return
         if role is None:
