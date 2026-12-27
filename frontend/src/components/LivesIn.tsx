@@ -7,7 +7,7 @@ import { Section } from "./Section";
 import classes from "./LivesIn.module.css";
 
 interface LivesInProps {
-  /** "Lives in", or "Lived in" once it was sold, given away or thrown away. */
+  /** "Lives in", "Goes back in" while it is away, or "Lived in" once it is archived. */
   title: string;
   name: string;
   to: string;

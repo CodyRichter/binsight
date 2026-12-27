@@ -160,7 +160,7 @@ them: a page arranges components and sets no spacing of its own.
   rows, 18px in a slim button, 16px beside `text-small`.
 - An icon repeats a word that is also on screen. The exceptions, which may
   stand alone with an `aria-label`: Back, Search, Scan, Add, Close, More,
-  Photo options, Camera, Take and Put back (on an item row or tile), Reorder and its Done, a
+  Photo options, Camera, Take out and Put back (on an item row or tile), Reorder and its Done, a
   stepper's plus and minus, Collapse and Expand navigation, and the
   entries of the collapsed side navigation, each named by its title.
 - Icons are `ink`, `muted`, or the color of the status they sit in.

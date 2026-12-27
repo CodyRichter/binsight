@@ -10,7 +10,7 @@ test("deleting an item from its page lands on its bin without it, and Undo bring
   const itemId = await addItem(page.request, name, ids.bin);
   await openAtPhoneWidth(page, `/items/${itemId}`);
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Delete item" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(page).toHaveURL(`/locations/${ids.bin}`);
   await expect(page.getByRole("link", { name })).toHaveCount(0);
   await expect(page.getByText(`Deleted ${name}`)).toBeVisible();

@@ -67,7 +67,7 @@ test("deleting and restoring read Deleted and Restored", () => {
 
 test("a check that marked the item missing says so", () => {
   const checked = entry("location.checked", { status: "in_place" }, { status: "missing" });
-  expect(whatHappened(checked, "item")).toBe("Marked missing in a check");
+  expect(whatHappened(checked, "item")).toBe("Marked as missing in a check");
 });
 
 test("a detail change names the detail", () => {
@@ -95,16 +95,25 @@ test("several details changed at once read Details changed", () => {
 test("each status reads as what happened", () => {
   const words = (after: Change["after"]) =>
     whatHappened(entry("item.status_changed", { status: "in_place" }, after), "item");
-  expect(words({ status: "out", out_at: "2026-11-16T12:00:00Z" })).toBe("Taken");
-  expect(words({ status: "out", out_with: "Sam" })).toBe("Out with Sam");
+  expect(words({ status: "out", out_at: "2026-11-16T12:00:00Z" })).toBe("Taken out");
+  expect(words({ status: "out", out_with: "Sam" })).toBe("Lent to Sam");
   expect(words({ status: "in_place", out_with: null })).toBe("Put back");
-  expect(words({ status: "missing" })).toBe("Marked missing");
+  expect(words({ status: "missing" })).toBe("Marked as missing");
   expect(words({ status: "sold" })).toBe("Sold");
+});
+
+test("an item brought back from the archive reads Restored", () => {
+  const restored = entry(
+    "item.status_changed",
+    { status: "sold", retired_at: "2026-11-16T12:00:00Z" },
+    { status: "in_place", retired_at: null },
+  );
+  expect(whatHappened(restored, "item")).toBe("Restored");
 });
 
 test("handing over a thing that was already out reads who has it", () => {
   const handed = entry("item.status_changed", { out_with: null }, { out_with: "Sam" });
-  expect(whatHappened(handed, "item")).toBe("Out with Sam");
+  expect(whatHappened(handed, "item")).toBe("Lent to Sam");
 });
 
 test("attaching a file reads Attached and its name", () => {

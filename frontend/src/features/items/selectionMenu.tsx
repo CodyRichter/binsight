@@ -1,27 +1,31 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import {
+  IconArchive,
   IconCategory,
   IconDotsVertical,
   IconPackageImport,
   IconTag,
   IconTrash,
   IconUserShare,
+  IconZoomQuestion,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import type { NewStatus } from "./newStatus";
-import { statusChoices } from "./statusChoices";
 
 interface SelectionChoices {
-  /** Given when some of the selection is away and some is not, so the bar's button is Take. */
+  /** Given when some of the selection is away and some is not, so the bar's button is Take out. */
   onPutBack?: () => void;
-  onOutWith: () => void;
-  onStatus: (change: NewStatus) => void;
+  /** More than one item is selected. */
+  several: boolean;
+  onLend: () => void;
+  onMissing: () => void;
+  onRetire: () => void;
   onTag: () => void;
   onCategory: () => void;
   onDelete: () => void;
 }
 
-function statusItems({ onPutBack, onOutWith, onStatus }: SelectionChoices): ReactNode {
+function statusItems(choices: SelectionChoices): ReactNode {
+  const { onPutBack, several, onLend, onMissing, onRetire } = choices;
   const icon = { "aria-hidden": true, size: 20 } as const;
   return (
     <>
@@ -30,18 +34,15 @@ function statusItems({ onPutBack, onOutWith, onStatus }: SelectionChoices): Reac
           Put back
         </Menu.Item>
       )}
-      <Menu.Item leftSection={<IconUserShare {...icon} />} onClick={onOutWith}>
-        Out with…
+      <Menu.Item leftSection={<IconUserShare {...icon} />} onClick={onLend}>
+        Lend to…
       </Menu.Item>
-      {statusChoices.map(({ status, words, Icon }) => (
-        <Menu.Item
-          key={status}
-          leftSection={<Icon {...icon} />}
-          onClick={() => onStatus({ status })}
-        >
-          {words}
-        </Menu.Item>
-      ))}
+      <Menu.Item leftSection={<IconZoomQuestion {...icon} />} onClick={onMissing}>
+        Mark as missing
+      </Menu.Item>
+      <Menu.Item leftSection={<IconArchive {...icon} />} onClick={onRetire}>
+        {several ? "No longer own them…" : "No longer own it…"}
+      </Menu.Item>
     </>
   );
 }

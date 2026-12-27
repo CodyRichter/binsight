@@ -77,7 +77,7 @@ test("moving a selected item it off its location's list before the answer comes"
 test("taking an item from a list says it is out before the answer comes", async () => {
   const sent = home(vi.fn(), false);
   renderRoutes(routes, "/locations/cables");
-  await userEvent.click(await screen.findByRole("button", { name: "Take USB-C charger" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Take out USB-C charger" }));
   const row = screen.getByRole("link", { name: "USB-C charger" }).closest("li");
   expect(row).toHaveTextContent("Out");
   expect(screen.getByRole("button", { name: "Put back USB-C charger" })).toBeVisible();

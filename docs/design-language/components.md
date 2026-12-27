@@ -32,7 +32,9 @@ them, and the one over a photo, which is `surface` to read on any
 photo.
 
 **Menu** (`Menu`). Holds what did not make the header's buttons. Verb-first
-rows with an icon, grouped by kind with rules between. A destructive row is
+rows with an icon, grouped by kind with rules between. "No longer own it…" is
+the one row with no verb
+([decision 0052](../decisions/0052-an-items-actions-say-what-they-do.md)). A destructive row is
 `danger`, last, below a rule. No nesting, no toggles, eight rows at most.
 
 **Text field** (`TextInput`, `Textarea`). Its name sits above it, one to
@@ -103,7 +105,7 @@ In place shows nothing, and nothing is marked "New" or "Incomplete".
 
 | Status | Color | Words |
 | ------ | ----- | ----- |
-| Out | `out` | Out, or Out with {name} |
+| Out | `out` | Out, or Lent to {name} |
 | Missing | `danger` | Missing |
 | Sold, given away, thrown away | `muted` | Sold / Given away / Thrown away |
 
@@ -169,7 +171,7 @@ item, under its details. Each opens in a new tab. A link without a name reads it
 as its photos: up to three for a location, one for an item, and with none
 its icon. It is square, or 3:2 on the home page. The whole tile opens the thing. An item that is out keeps its
 place in the grid with its photo faded. One icon button sits over the
-photo's corner, Take or Put back.
+photo's corner, Take out or Put back.
 
 For bulk edit a tile's checkbox shows while the tile is pointed at or holds
 focus; on a touch screen "Select" starts picking. While picking, a tap
@@ -194,10 +196,10 @@ search matched part of a name, that part is bold.
 
 **Item row.** The whole row opens the item; no chevron. Inside a location's
 own contents the path is left out; an item with no home reads "No location".
-The row ends in one icon button: Take, or Put back when the item is out or
+The row ends in one icon button: Take out, or Put back when the item is out or
 missing. In a list of things to do it is a word that settles the row instead
 ([layout.md](layout.md#page-templates)). An archived item has neither, and nor
-does a row in a sheet. Hovering Take, the stepper or
+does a row in a sheet. Hovering Take out, the stepper or
 the select box fills only that control, so the two targets never read as
 one. The select box sits over the thumbnail and never takes a column of its
 own; with a mouse it shows while the row is hovered, holds focus or is
@@ -262,9 +264,11 @@ the sheets about who has access, in Settings: each holds one short form, or
 what can be done to one account
 ([decision 0048](../decisions/0048-accounts-start-with-a-password-link.md)).
 
-Category, Add tag, Out with, Move and Web link are each one short question
-(`Question`): in an action popover on an item's or a location's page, and in
-a sheet from the selection bar, where several items are changed.
+Category, Add tag, Lend to, No longer own it, Move and Web link are each one
+short question (`Question`): in an action popover on an item's or a location's
+page, and in a sheet from the selection bar, where several items are changed.
+A sheet always shows its title; a popover does only when it opens from a menu,
+whose row is gone by then.
 
 - **Category** and **Add tag** search what is in use and make what is not.
   Recently picked categories come first.
@@ -380,7 +384,7 @@ last row can scroll clear of it.
 Bulk edit selects items on a location's page, `/search`, views and `/inbox`;
 locations listed there have no box. Ticking any row starts the selection; it
 ends on Close, once an edit is stored, or on going to another list. The
-verbs are Take, or Put back when nothing selected is in its place; Move; and
+verbs are Take out, or Put back when nothing selected is in its place; Move; and
 More, for every other status, tag, category and Delete. Each is one change
 with Undo. A move or a delete takes the rows out of the list at once.
 

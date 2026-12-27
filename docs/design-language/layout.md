@@ -129,7 +129,7 @@ What it is, always in this order:
 1. The name, edited in place, and how many are out. It keeps the top left
    whether or not there is a photo.
 2. "Lives in", but on a site, then the code.
-3. What is done to the location: Take or Put back on a bin or a box that
+3. What is done to the location: Take out or Put back on a bin or a box that
    holds something, Move except on a site, Label and More.
 4. Its photo, or its own item's.
 5. What is known of it: the summary, then its own item's details, edited as
@@ -153,8 +153,9 @@ two tabs show either Inside or Details. It opens on Inside, so where a label
 was scanned and the add tile's field both show on a 375 by 667 screen
 ([decision 0040](../decisions/0040-a-location-is-two-areas.md)).
 
-Take makes everything inside out, its own item with it. Once nothing inside
-is in its place it reads Put back, which leaves out whatever a person has.
+Take out makes everything inside out, its own item with it. Once nothing inside
+is in its place it reads Put back, and is strong; that leaves out whatever a
+person has.
 
 Deleting an empty location happens at once; one with something in it first
 asks where the contents go. Deleting goes to the parent (`/` for a site) and
@@ -183,14 +184,17 @@ Merging there stays on the list.
 **Record** (`/items/{id}`)
 
 1. Header: the name, edited in place; the status and since when; the
-   category. Under it, everything that acts on the item: Take or Put back,
-   Move, the quantity stepper and More. Until it has a home location, Move is
-   first and strong. Nothing on this page acts on the location the item is in.
+   category. Under it, everything that acts on the item: Take out or Put back,
+   Move, the quantity stepper and More. Put back is strong and Take out is not,
+   since nothing needs doing to an item in its place. Until it has a home
+   location, Move is first and the strong one. Nothing on this page acts on the
+   location the item is in.
 2. The large photo, with the other attachments under it, photos first. With
    more than one photo they are all there, and tapping one shows it large. A
    file can be a receipt, a manual or anything else: its filename says which.
-3. Lives in: the item's home location, or the inbox. A location's own item
-   says "Is the location" there.
+3. Lives in: the item's home location, or the inbox. It reads "Goes back in"
+   while the item is away from its home, and "Lived in" once it is archived. A
+   location's own item says "Is the location" there.
 4. Details: the notes, then only the facts that have a value, then the tags.
    Each is changed where it stands. A price is a plain number, since an
    install has one currency. "Add detail" offers what has no value yet; one
@@ -206,8 +210,8 @@ Moving an item that was out or missing puts it in place where it went. A
 duplicate opens the copy's page, a merge the item picked, and a delete the
 item's location or `/inbox`.
 
-A deleted item's page says when it was deleted and has "Restore" as its one
-control.
+An archived item's page has "Restore" and More, and a deleted one's "Restore"
+alone. Each says since when.
 
 **Task** (`/scan`). Full screen in the task frame, so nothing is tapped by
 mistake. A scanned label opens `/l/{code}` as the phone's own camera does,

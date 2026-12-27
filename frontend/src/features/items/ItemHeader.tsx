@@ -8,9 +8,10 @@ import { ItemCategory } from "./ItemCategory";
 import { ItemMenu } from "./ItemMenu";
 import { ItemMoveButton } from "./ItemMoveButton";
 import { since } from "./itemSince";
+import { LendQuestion } from "./LendQuestion";
 import { MergeSheet } from "./MergeSheet";
 import { isArchived, putBack, taken } from "./newStatus";
-import { OutWithQuestion } from "./OutWithQuestion";
+import { RetireQuestion } from "./RetireQuestion";
 import { TakeButton } from "./TakeButton";
 import { useRename } from "./useItemChange";
 import type { Item } from "./useItems";
@@ -21,22 +22,31 @@ import { useStatusChange } from "./useStatusChange";
 
 function MoreButton({ item }: { item: Item }) {
   const changeStatus = useStatusChange().act;
-  const [asking, setAsking] = useState<"outWith" | "merge">();
+  const [asking, setAsking] = useState<"lend" | "retire" | "merge">();
   const close = () => setAsking(undefined);
+  const menu = (
+    <MoreMenu>
+      <ItemMenu
+        item={item}
+        onLend={() => setAsking("lend")}
+        onRetire={() => setAsking("retire")}
+        onMerge={() => setAsking("merge")}
+      />
+    </MoreMenu>
+  );
   return (
     <>
-      <OutWithQuestion
+      <LendQuestion
         target={
-          <MoreMenu>
-            <ItemMenu
-              item={item}
-              onOutWith={() => setAsking("outWith")}
-              onMerge={() => setAsking("merge")}
-            />
-          </MoreMenu>
+          <RetireQuestion
+            target={menu}
+            opened={asking === "retire"}
+            onPick={(change) => changeStatus(item, change)}
+            onClose={close}
+          />
         }
-        opened={asking === "outWith"}
-        onTake={(outWith) => changeStatus(item, { ...taken, out_with: outWith })}
+        opened={asking === "lend"}
+        onLend={(name) => changeStatus(item, { ...taken, out_with: name })}
         onClose={close}
       />
       <MergeSheet opened={asking === "merge"} item={item} onClose={close} />
@@ -44,20 +54,27 @@ function MoreButton({ item }: { item: Item }) {
   );
 }
 
+/** For an item deleted or archived: bringing it back, before anything else can be done to it. */
+function RestoreControls({ item }: { item: Item }) {
+  const undelete = useRestoreItem();
+  const changeStatus = useStatusChange().act;
+  const restore = () => (item.deleted_at ? undelete(item) : changeStatus(item, putBack));
+  return (
+    <>
+      <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={restore}>
+        Restore
+      </Button>
+      {!item.deleted_at && <MoreButton item={item} />}
+    </>
+  );
+}
+
 function HeaderControls({ item }: { item: Item }) {
-  const restore = useRestoreItem();
   const changeStatus = useStatusChange().act;
   const changeQuantity = useQuantity(item);
   const { move } = useMoveItem();
-  if (item.deleted_at) {
-    return (
-      <Button leftSection={<IconArrowBackUp aria-hidden />} onClick={() => restore(item)}>
-        Restore
-      </Button>
-    );
-  }
   // With nowhere to be taken from or put back to, giving it a home comes first.
-  const homeless = !item.home_location_id && !isArchived(item);
+  const homeless = !item.home_location_id;
   const moveButton = (
     <ItemMoveButton item={item} strong={homeless} onMove={(place) => move(item, place)} />
   );
@@ -65,7 +82,7 @@ function HeaderControls({ item }: { item: Item }) {
     <>
       {homeless && moveButton}
       <TakeButton
-        strong={!homeless}
+        strongPutBack={!homeless}
         onTake={item.status === "in_place" ? () => changeStatus(item, taken) : undefined}
         onPutBack={() => changeStatus(item, putBack)}
       />
@@ -79,6 +96,8 @@ function HeaderControls({ item }: { item: Item }) {
 /** An item page's header: its name, status and category, and the controls that act on it. */
 export function ItemHeader({ item }: { item: Item }) {
   const rename = useRename().act;
+  const archived = isArchived(item);
+  const Controls = item.deleted_at || archived ? RestoreControls : HeaderControls;
   return (
     <PageHeader
       title={item.name ?? ""}
@@ -87,8 +106,9 @@ export function ItemHeader({ item }: { item: Item }) {
       onRename={(name) => name && rename(item, name)}
       since={since(item)}
       status={{ status: item.status, outWith: item.out_with ?? undefined }}
+      counts={archived && item.quantity > 1 ? [`Quantity ${item.quantity}`] : undefined}
       category={item.category && !item.deleted_at && <ItemCategory item={item} />}
-      actions={<HeaderControls item={item} />}
+      actions={<Controls item={item} />}
     />
   );
 }

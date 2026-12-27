@@ -13,7 +13,7 @@ type ItemsChanged = components["schemas"]["ItemsChanged"];
 interface BulkEdit<Input> {
   path: "move" | "tag" | "category" | "status" | "delete";
   body: (input: Input) => object;
-  message: (count: string, input: Input, several: boolean) => string;
+  message: (count: string, input: Input) => string;
   /** Changes the screen before the answer, returning what puts it back. */
   shown?: (queryClient: QueryClient, ids: string[]) => () => void;
 }
@@ -44,7 +44,7 @@ function useBulkEdit<Input>(
     onSuccess: (changed, { input }) => {
       onDone();
       showToast({
-        message: edit.message(itemCount(changed.items.length), input, changed.items.length > 1),
+        message: edit.message(itemCount(changed.items.length), input),
         onUndo: () => undo(changed.history_entry_id),
       });
     },

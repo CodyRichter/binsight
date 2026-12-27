@@ -1,6 +1,7 @@
 # 0036: The next step is the page's own button, not a tour
 
-Status: Accepted. Amends [0011](0011-design-language.md) and
+Status: Accepted, amended by [0052](0052-an-items-actions-say-what-they-do.md).
+Amends [0011](0011-design-language.md) and
 [0029](0029-out-take-and-put-back.md).
 
 ## Context

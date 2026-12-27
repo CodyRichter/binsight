@@ -32,7 +32,7 @@ test("a built-in view lists its items with their paths and who has them", async 
   renderRoutes(routes, "/views/out");
   expect(await screen.findByRole("heading", { level: 1, name: "Out" })).toBeVisible();
   const row = (await screen.findByRole("link", { name: "HDMI cable" })).closest("li");
-  expect(row).toHaveTextContent(/Out with Sam/);
+  expect(row).toHaveTextContent(/Lent to Sam/);
   // What a person has is not put back with the rest.
   expect(screen.queryByRole("button", { name: "Put all back" })).not.toBeInTheDocument();
   expect(screen.getByText("1 item")).toBeVisible();
@@ -59,7 +59,7 @@ test("Put all back puts back every page of the Out view, but not what a person h
   });
   renderRoutes(routes, "/views/out");
   await userEvent.click(await screen.findByRole("button", { name: "Put all back" }));
-  expect(await screen.findByText("Put back 2 items")).toBeVisible();
+  expect(await screen.findByText("Put 2 items back")).toBeVisible();
   expect(statusesSent(fetched)).toEqual([{ item_ids: ["drill", "saw"], status: "in_place" }]);
 });
 

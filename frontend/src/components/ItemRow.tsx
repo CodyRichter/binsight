@@ -77,7 +77,7 @@ function placeButton({ name, onTake, onPutBack, action }: ItemRowProps): ReactNo
   const onClick = onTake ?? onPutBack;
   if (!onClick) return null;
   const [verb, PlaceIcon] = onTake
-    ? (["Take", IconPackageExport] as const)
+    ? (["Take out", IconPackageExport] as const)
     : (["Put back", IconPackageImport] as const);
   // One button for both, so focus stays on it when a tap turns one into the other.
   return (

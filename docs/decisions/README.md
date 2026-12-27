@@ -34,14 +34,14 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
 | 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
-| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036 and 0042 |
+| 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036, 0042 and 0052 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
 | 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040, 0043 and 0046 |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted, amended by 0049 and 0050 |
-| 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted |
+| 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted, amended by 0052 |
 | 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
 | 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
@@ -57,3 +57,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0049 | [An MCP credential acts for a person, and use is noted](0049-a-credential-acts-for-a-person.md) | Accepted, amended by 0050 and 0051 |
 | 0050 | [Nothing is shown without signing in, and View leaves out private details](0050-nothing-is-shown-without-signing-in.md) | Accepted |
 | 0051 | [Old changes by Claude go to the only account there was](0051-old-changes-by-claude-get-a-person.md) | Accepted |
+| 0052 | [An item's actions say what they do](0052-an-items-actions-say-what-they-do.md) | Accepted |

@@ -6,6 +6,8 @@ import { Sheet } from "./Sheet";
 
 export interface QuestionProps {
   title: string;
+  /** Shows the title under a button too, where the word that asked is not in sight. */
+  titled?: boolean;
   /** The button that asks, which it opens under; without one it opens in a sheet. */
   target?: ReactNode;
   opened: boolean;
@@ -17,8 +19,8 @@ export interface QuestionProps {
   submit?: string;
   /** One more answer, as a quiet button: "No category". */
   other?: { word: string; onPick: () => void };
-  /** The fields. */
-  children: ReactNode;
+  /** The fields; left out when the rows are all the answers there are. */
+  children?: ReactNode;
 }
 
 /** One short question before a change: under the button that asks it, or in a sheet. */

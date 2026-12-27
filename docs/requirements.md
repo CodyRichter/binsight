@@ -116,8 +116,8 @@ LABELS AND QR CODES
   labelqueue. An admin connects it in settings by its address, which is saved
   only if labelqueue answers there. Settings shows whether it answers now,
   and prints a test label.
-- The page after a scan shows contents, quick add, "take" and "put back" on
-  every item, and "take" and "move" for the bin itself.
+- The page after a scan shows contents, quick add, "take out" and "put back"
+  on every item, and "take out" and "move" for the bin itself.
 - Scan-to-move from inside the app: pick an item or scan a bin, then scan
   the destination.
 - Download a label's image again at any time to replace a damaged one. The
@@ -224,14 +224,14 @@ VIEWS ACROSS THE WHOLE HOME
 
 LIFE OF AN ITEM
 ---------------
-- Take: it's out and coming back. Optionally say who has it, which is all
-  that lending is. No due dates, no borrower records.
+- Take out: it's out and coming back. Lending is taking it out with the name
+  of who has it. No due dates, no borrower records.
 - Put back: it's home again. The Out view puts everything back at once,
   except what a person has.
 - Move: it lives here now, even if it was out or missing.
 - Past times out are in each item's history.
-- Retire items (sold, given away, thrown away) with a date. They stay
-  searchable in the archive.
+- Retire items no longer owned (sold, given away, thrown away) with a date.
+  They stay searchable in the archive, and can be restored.
 
 
 MCP

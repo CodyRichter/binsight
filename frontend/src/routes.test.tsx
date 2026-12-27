@@ -229,7 +229,7 @@ test("a View account's location page reads without its add tile, Move or More's 
   expect(screen.getByRole("button", { name: "Label" })).toBeVisible();
 });
 
-test("an editor's location page has its add tile and Take", async () => {
+test("an editor's location page has its add tile and Take out", async () => {
   stubPaths({
     "/api/auth/status": signedInAs("editor"),
     "/api/locations": { locations: [site, bin] },
@@ -237,7 +237,7 @@ test("an editor's location page has its add tile and Take", async () => {
   });
   renderRoutes(routes, "/locations/cables");
   expect(await screen.findByRole("textbox", { name: "Add an item" })).toBeVisible();
-  expect(await screen.findByRole("button", { name: "Take HDMI cable" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Take out HDMI cable" })).toBeVisible();
 });
 
 test("/locations/{id} for a deleted location says so and offers Restore", async () => {

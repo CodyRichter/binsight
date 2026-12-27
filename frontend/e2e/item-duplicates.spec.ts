@@ -4,7 +4,7 @@ import { openAtPhoneWidth } from "./owner";
 
 async function fromMore(page: Page, entry: string) {
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: entry }).click();
+  await page.getByRole("menuitem", { name: entry, exact: true }).click();
 }
 
 test("duplicating an item opens a copy with its name and details, and Undo removes it", async ({
@@ -38,7 +38,7 @@ test("merging an item recorded twice adds its count to the other, and Undo separ
   await page.request.patch(`/api/items/${first}`, { data: { quantity: 4 } });
   await page.request.patch(`/api/items/${second}`, { data: { quantity: 8 } });
   await openAtPhoneWidth(page, `/items/${first}`);
-  await fromMore(page, "Merge into…");
+  await fromMore(page, "Merge duplicate…");
   const sheet = page.getByRole("dialog", { name: "Merge into" });
   await sheet.getByRole("textbox", { name: "Search items" }).fill(name);
   await sheet.getByRole("button", { name }).click();
