@@ -16,7 +16,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0006 | [Frontend types are generated from the backend](0006-generated-api-types.md) | Accepted |
 | 0007 | [Rules are enforced by tools, not prose](0007-enforce-with-tools.md) | Accepted |
 | 0008 | [The frontend is a client-only app served by the backend](0008-frontend-served-by-backend.md) | Accepted |
-| 0009 | [One transaction per action, with history recorded inside it](0009-transactions-and-history.md) | Accepted |
+| 0009 | [One transaction per action, with history recorded inside it](0009-transactions-and-history.md) | Accepted, amended by 0051 |
 | 0010 | [Claude reaches the MCP server from local clients](0010-mcp-access.md) | Accepted, amended by 0049 |
 | 0011 | [The interface follows one design language](0011-design-language.md) | Accepted, amended by 0027, 0032, 0036 and 0048 |
 | 0012 | [The frame has three widths and one column, and text starts at 14px](0012-three-width-frame.md) | Accepted, amended by 0023 and 0032 |
@@ -54,5 +54,6 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0046 | [A photo is shown whole, and tapping it opens a menu](0046-photos-are-shown-whole.md) | Accepted |
 | 0047 | [A photo comes with a preview, and answers are compressed](0047-photos-come-with-a-preview.md) | Accepted |
 | 0048 | [Accounts start with a password link, and can be disabled](0048-accounts-start-with-a-password-link.md) | Accepted |
-| 0049 | [An MCP credential acts for a person, and use is noted](0049-a-credential-acts-for-a-person.md) | Accepted, amended by 0050 |
+| 0049 | [An MCP credential acts for a person, and use is noted](0049-a-credential-acts-for-a-person.md) | Accepted, amended by 0050 and 0051 |
 | 0050 | [Nothing is shown without signing in, and View leaves out private details](0050-nothing-is-shown-without-signing-in.md) | Accepted |
+| 0051 | [Old changes by Claude go to the only account there was](0051-old-changes-by-claude-get-a-person.md) | Accepted |

@@ -31,5 +31,5 @@ test("changes Claude makes through MCP show in the app, and deleting waits for c
   await page.goto(`/items/${chargerId}`);
   const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Deleted");
-  await expect(history.first()).toContainText("Claude for you");
+  await expect(history.first()).toContainText("You (Claude)");
 });

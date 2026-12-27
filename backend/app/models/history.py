@@ -3,8 +3,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Enum, ForeignKey, select
-from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
+from sqlalchemy import JSON, Enum, ForeignKey
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
 from app.models.auth import Account
 from app.models.base import Model
@@ -42,12 +42,8 @@ class HistoryEntry(Model):
     undone_by: Mapped[str | None] = mapped_column(ForeignKey("history_entry.id"))
 
     # Read here so the history feature never queries the account table (decision 0009).
-    name: Mapped[str | None] = column_property(
-        select(Account.name)
-        .where(Account.username == username)
-        .correlate_except(Account)
-        .scalar_subquery(),
-        deferred=True,
+    account: Mapped[Account | None] = relationship(
+        primaryjoin=lambda: foreign(HistoryEntry.username) == Account.username, viewonly=True
     )
 
     changes: Mapped[list[HistoryChange]] = relationship(foreign_keys="HistoryChange.entry_id")

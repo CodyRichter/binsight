@@ -1,6 +1,7 @@
 # 0009: One transaction per action, with history recorded inside it
 
-Status: Accepted
+Status: Accepted. Amended by
+[0051](0051-old-changes-by-claude-get-a-person.md).
 
 ## Context
 

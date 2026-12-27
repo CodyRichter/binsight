@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import ColumnElement, and_, func, or_, select
-from sqlalchemy.orm import Session, selectinload, undefer
+from sqlalchemy.orm import Session, selectinload
 
 from app import models
 from app.core.pagination import Page, decode_cursor, encode_cursor
@@ -12,6 +12,7 @@ from app.features.history.recording import RecordChange as RecordChange
 from app.features.history.recording import record as record
 from app.features.history.schemas import HistoryChange, HistoryEntry, Undone
 from app.models import Actor
+from app.models.auth import account_photo_address
 
 
 def list_item_history(
@@ -29,7 +30,9 @@ def list_item_history(
         select(models.HistoryEntry)
         .where(models.HistoryEntry.id.in_(touching_item))
         .order_by(models.HistoryEntry.at.desc(), models.HistoryEntry.id.desc())
-        .options(selectinload(models.HistoryEntry.changes), undefer(models.HistoryEntry.name))
+        .options(
+            selectinload(models.HistoryEntry.changes), selectinload(models.HistoryEntry.account)
+        )
         .limit(limit + 1)
     )
     if cursor is not None:
@@ -52,13 +55,15 @@ def _touches(change: models.HistoryChange, item_id: str) -> bool:
 
 
 def _entry_for(entry: models.HistoryEntry, item_id: str) -> HistoryEntry:
+    account = entry.account
     # A bulk edit or an import is one entry holding every item's change, and only one is asked for.
     return HistoryEntry(
         id=entry.id,
         at=entry.at,
         actor=entry.actor,
         username=entry.username,
-        name=entry.name,
+        name=account.name if account else None,
+        photo_url=account_photo_address(account.photo_id) if account and account.photo_id else None,
         action=entry.action,
         changes=[
             HistoryChange.model_validate(change, from_attributes=True)

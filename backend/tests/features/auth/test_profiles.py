@@ -126,17 +126,18 @@ def test_a_photo_for_an_unknown_account_is_refused_and_not_kept(
     assert _stored(settings) == []
 
 
-def test_history_gives_the_name_an_account_has_now_and_its_username_once_it_is_gone(
+def test_history_gives_an_account_s_name_and_photo_now_and_its_username_once_it_is_gone(
     signed_in: TestClient, alex: TestClient
 ) -> None:
     item = alex.post("/api/items", json={"name": "Drill"}).json()["id"]
 
-    def made_by() -> tuple[str, str | None]:
+    def made_by() -> tuple[str, str | None, str | None]:
         history = signed_in.get("/api/history", params={"item_id": item}).json()["items"]
-        return history[0]["username"], history[0]["name"]
+        return history[0]["username"], history[0]["name"], history[0]["photo_url"]
 
-    assert made_by() == ("alex", None)
+    assert made_by() == ("alex", None, None)
     alex.patch(OWN, json={"name": "Alex Kim"})
-    assert made_by() == ("alex", "Alex Kim")
+    url = _send_photo(alex, f"{OWN}/photo")
+    assert made_by() == ("alex", "Alex Kim", url)
     signed_in.delete(f"{ACCOUNTS}/{_own(alex)['id']}")
-    assert made_by() == ("alex", None)
+    assert made_by() == ("alex", None, None)

@@ -111,7 +111,8 @@ to the code, such as which fields failed.
   which. Items that are already as asked are skipped. `update_items` instead
   takes 1 to 100 `items`, each an `item_id` with `changes` of its own.
 - An item's history gives each entry with only the changes to that item and
-  its attachments, though the entry may have changed other things too.
+  its attachments, though the entry may have changed other things too. `name`
+  and `photo_url` are the account's as they are now, and null once it is gone.
 
 `POST /api/history/{entry_id}/undo` reverses a change. It covers everything
 except another undo. It is refused with `already_undone`, or with

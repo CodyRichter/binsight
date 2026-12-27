@@ -23,7 +23,7 @@ export function ProfileForm({ person, address, onDone }: ProfileFormProps) {
   return (
     <SheetForm submit="Save" onSubmit={save}>
       <PhotoPicker
-        mark={<PersonMark large person={person} />}
+        mark={<PersonMark size="large" person={person} />}
         hasPhoto={person.photo !== null}
         onPhoto={(photo) => changePhoto.mutate(photo)}
       />

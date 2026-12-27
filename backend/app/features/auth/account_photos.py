@@ -9,16 +9,15 @@ from app.core.errors import AppError
 from app.core.settings import Settings
 from app.core.stored_files import remove_after_commit
 from app.features.attachments import service as attachments
-
-
-def _address(photo_id: str) -> str:
-    return f"/api/auth/photos/{photo_id}"
+from app.models.auth import account_photo_address
 
 
 def account_photo(account: models.Account) -> attachments.Photo | None:
     if account.photo_id is None:
         return None
-    return attachments.Photo(url=_address(account.photo_id), preview=account.photo_preview)
+    return attachments.Photo(
+        url=account_photo_address(account.photo_id), preview=account.photo_preview
+    )
 
 
 def _path(settings: Settings, photo_id: str) -> Path:
@@ -57,7 +56,7 @@ def set_account_photo(
     account.photo_id = photo.id
     account.photo_preview = photo.preview
     account.updated_at = now
-    return attachments.Photo(url=_address(photo.id), preview=photo.preview)
+    return attachments.Photo(url=account_photo_address(photo.id), preview=photo.preview)
 
 
 def remove_account_photo(

@@ -31,7 +31,7 @@ export function YouSection() {
     <Section title="You">
       <SettingState
         person
-        picture={<PersonMark large person={account} />}
+        picture={<PersonMark size="large" person={account} />}
         state={personName(account)}
         details={[accountDetail(account)]}
       >

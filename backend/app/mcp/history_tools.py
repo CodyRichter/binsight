@@ -16,8 +16,8 @@ LIST_HISTORY = """List the changes made to one item, newest first, a page at a t
 
 Use this to say when an item was added or last changed, and whether the owner (actor
 "app") or Claude (actor "mcp") made the change. username is the account that made it, or
-whose Claude did, and name what that person is called. limit is 1 to 200 (50 if left out); when
-next_cursor is not null, pass it as cursor for the next page.
+whose Claude did, name what that person is called and photo_url their photo. limit is 1
+to 200 (50 if left out); when next_cursor is not null, pass it as cursor for the next page.
 
 Returns {"items": [...], "next_cursor": ...}; each entry has its time, actor, action such
 as item.created or item.updated, and each changed record's fields before and after."""

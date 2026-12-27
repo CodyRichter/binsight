@@ -1495,6 +1495,8 @@ export interface components {
             username: string | null;
             /** Name */
             name: string | null;
+            /** Photo Url */
+            photo_url: string | null;
             /** Action */
             action: string;
             /** Changes */

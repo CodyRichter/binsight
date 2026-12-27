@@ -11,6 +11,9 @@
 }
 
 .line {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
   max-width: 100%;
 }
 
@@ -23,7 +26,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--bs-space-sm);
   margin: calc(-1 * var(--bs-space-xs)) calc(-1 * var(--bs-space-sm));
   padding: var(--bs-space-xs) var(--bs-space-sm);
   border: 0;

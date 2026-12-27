@@ -12,10 +12,17 @@
   text-transform: uppercase;
 }
 
-.mark[data-large] {
+.mark[data-size="large"] {
   width: 88px;
   height: 88px;
   font-size: 2.25rem;
+}
+
+.mark[data-size="small"] {
+  width: 24px;
+  height: 24px;
+  font-size: var(--bs-text-small-size);
+  line-height: 1;
 }
 
 .photo {

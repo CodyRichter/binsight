@@ -212,6 +212,13 @@ test("an invited person picks a name and a photo, which Settings and history the
   await page.getByRole("button", { name: "Set password" }).click();
   expect((await stored).ok()).toBe(true);
 
+  const { ids } = await siteRoomBin(page.request);
+  const itemId = await addItem(page.request, "Drill", ids.bin);
+  await page.goto(`/items/${itemId}`);
+  const added = page.getByRole("region", { name: "History" }).getByRole("listitem");
+  await expect(added).toContainText("Added");
+  await expect(added.locator('img[src^="/api/auth/photos/"]')).toBeVisible();
+
   await page.goto("/settings");
   const you = page.getByRole("region", { name: "You" });
   await expect(you.getByText("Robin Lee")).toBeVisible();

@@ -182,7 +182,6 @@ test("an item's page says where it lives, and a burst of taps is one history ent
 
   const history = page.getByRole("region", { name: "History" }).locator("li");
   await expect(history.first()).toContainText("Quantity changed from 1 to 3");
-  await history.first().getByRole("button").click();
   await expect(history).toHaveCount(2);
   await expect(history.last()).toContainText("Added");
 });

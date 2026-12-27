@@ -2,7 +2,8 @@
 
 Status: Accepted. Amends [0010](0010-mcp-access.md),
 [0022](0022-accounts-and-roles.md) and [0035](0035-what-claude-may-do.md).
-Amended by [0050](0050-nothing-is-shown-without-signing-in.md).
+Amended by [0050](0050-nothing-is-shown-without-signing-in.md) and
+[0051](0051-old-changes-by-claude-get-a-person.md).
 
 ## Context
 

@@ -598,18 +598,19 @@ def test_accounts_from_before_password_links_stay_signed_in_and_can_be_used(
     assert devices == ["sam"]
 
 
+def _account(name: str, role: str, created_at: str) -> dict[str, Any]:
+    times = {"created_at": created_at, "updated_at": AT}
+    return {"id": name, "username": name, "password_hash": "x", "role": role, **times}
+
+
 def test_credentials_from_before_they_had_accounts_go_to_the_first_admin(
     settings: Settings,
 ) -> None:
-    def account(name: str, role: str, created_at: str) -> dict[str, Any]:
-        times = {"created_at": created_at, "updated_at": AT}
-        return {"id": name, "username": name, "password_hash": "x", "role": role, **times}
-
     rows: Rows = {
         "account": [
-            account("kim", "admin", "2026-11-18 12:00:00"),
-            account("alex", "editor", "2026-11-16 12:00:00"),
-            account("sam", "admin", "2026-11-17 12:00:00"),
+            _account("kim", "admin", "2026-11-18 12:00:00"),
+            _account("alex", "editor", "2026-11-16 12:00:00"),
+            _account("sam", "admin", "2026-11-17 12:00:00"),
         ],
         "mcp_credential": [{"id": "laptop", "name": "Laptop", "secret_hash": "secret", **MADE}],
     }
@@ -629,3 +630,35 @@ def test_credentials_of_an_install_with_no_accounts_go(settings: Settings) -> No
         kept = connection.execute(text("SELECT count(*) FROM mcp_credential")).scalar()
     engine.dispose()
     assert kept == 0
+
+
+def test_old_changes_by_claude_go_to_the_only_account_there_was(settings: Settings) -> None:
+    def entry(identifier: str, actor: str, day: int, username: str | None = None) -> dict[str, Any]:
+        made = {"id": identifier, "actor": actor, "action": "item.created", "username": username}
+        return {**made, "at": f"2026-11-{day} 12:00:00"}
+
+    rows: Rows = {
+        "account": [
+            _account("sam", "admin", "2026-11-12 12:00:00"),
+            _account("alex", "editor", "2026-11-16 12:00:00"),
+        ],
+        "history_entry": [
+            entry("before accounts", "mcp", 11),
+            entry("only sam", "mcp", 14),
+            entry("sam or alex", "mcp", 18),
+            entry("known", "mcp", 14, "robin"),
+            entry("in the app", "app", 14),
+        ],
+    }
+    engine = _a_home_at_0020(settings, rows)
+    migrate_database(engine, settings)
+    with engine.connect() as connection:
+        made_by = connection.execute(text("SELECT id, username FROM history_entry")).all()
+    engine.dispose()
+    assert {row[0]: row[1] for row in made_by} == {
+        "before accounts": None,
+        "only sam": "sam",
+        "sam or alex": None,
+        "known": "robin",
+        "in the app": None,
+    }

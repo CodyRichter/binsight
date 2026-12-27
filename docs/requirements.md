@@ -153,7 +153,8 @@ ITEMS
 - An item keeps its home location while it is out or missing, so it's clear
   where it goes back to.
 - Duplicate an item to quickly add similar things.
-- Item history: created, edited, every move, taken and put back.
+- Item history: created, edited, every move, taken and put back. An item's page
+  shows who added it and who changed it last, with their photo.
 
 
 ADDING AND UPDATING QUICKLY

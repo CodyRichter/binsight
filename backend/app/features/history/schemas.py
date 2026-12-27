@@ -23,6 +23,8 @@ class HistoryEntry(BaseModel):
     username: str | None
     # What that account is called now, if it has a name and still exists.
     name: str | None
+    # That account's photo now, if it has one.
+    photo_url: str | None
     action: str
     changes: list[HistoryChange]
     undone_by: str | None
