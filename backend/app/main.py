@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.routing import APIRoute
 
 from app.core import clock, health
 from app.core.cross_site import refuse_cross_site_writes
@@ -17,6 +18,7 @@ from app.features.attachments import routes as attachments
 from app.features.auth import profile_routes as profiles
 from app.features.auth import routes as auth
 from app.features.auth.access import require
+from app.features.auth.password_tries import PasswordTries
 from app.features.backups import routes as backups
 from app.features.backups import service as backup_schedule
 from app.features.history import routes as history
@@ -31,27 +33,28 @@ from app.features.views import routes as views
 from app.mcp.server import add_mcp_server
 from app.models import Role
 
-# Every feature router goes in exactly one group; tests/test_access.py fails on any left out.
+# None is open to anyone, signed in or not. tests/core/test_access.py names every route's group.
 ROUTERS_BY_ROLE: dict[Role | None, list[APIRouter]] = {
     None: [
         auth.router,
+        attachments.sending_router,
+        labels.router,
+    ],
+    Role.viewer: [
+        auth.own_account_router,
+        profiles.own_profile_router,
         locations.router,
         items.router,
         items.categories_and_tags_router,
         item_attachments.router,
-        labels.router,
         attachments.router,
         search.router,
         views.router,
         import_export.router,
     ],
-    Role.viewer: [
-        auth.own_account_router,
-        profiles.own_profile_router,
+    Role.editor: [
         history.router,
         import_export.insurance_router,
-    ],
-    Role.editor: [
         locations.write_router,
         bulk_items.router,
         items.write_router,
@@ -81,6 +84,16 @@ def _routes_by_role() -> APIRouter:
     return api
 
 
+def _role_of_each_route() -> dict[str, Role]:
+    return {
+        route.operation_id: role
+        for role, routers in ROUTERS_BY_ROLE.items()
+        for router in routers
+        for route in router.routes
+        if role is not None and isinstance(route, APIRoute) and route.operation_id is not None
+    }
+
+
 def build_app(settings: Settings) -> FastAPI:
     """Assemble the web API, the MCP server and the frontend's files for one install."""
 
@@ -106,6 +119,7 @@ def build_app(settings: Settings) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.settings = settings
+    app.state.password_tries = PasswordTries()
     add_error_handlers(app)
     # Middleware added last runs first: headers go on every answer, refusals included.
     refuse_cross_site_writes(app, settings.app_address)
@@ -114,7 +128,7 @@ def build_app(settings: Settings) -> FastAPI:
     app.add_middleware(GZipMiddleware)
     app.include_router(health.router, prefix="/api")
     app.include_router(_routes_by_role(), prefix="/api")
-    mcp_server = add_mcp_server(app)
+    mcp_server = add_mcp_server(app, _role_of_each_route())
     add_frontend_files(app, settings.frontend_directory)
     return app
 

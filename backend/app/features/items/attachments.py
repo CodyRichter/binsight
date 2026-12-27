@@ -20,12 +20,12 @@ from app.models import Actor, AttachmentKind
 
 
 def list_item_attachments(
-    session: Session, item_id: str, limit: int, cursor: str | None, visitor: bool
+    session: Session, item_id: str, limit: int, cursor: str | None, sees_private_details: bool
 ) -> Page[ListedAttachment]:
-    """An item's photos, files and web links, photos first; a visitor is shown photos only."""
+    """An item's photos, files and web links, photos first; only photos without private details."""
     item_record(session, item_id)
     rows = attachments.list_item_attachments(session, item_id)
-    if visitor:
+    if not sees_private_details:
         rows = [row for row in rows if row.kind == AttachmentKind.photo]
     return counted_page(rows, decode_offset(cursor) if cursor else 0, limit)
 

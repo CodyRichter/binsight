@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { authStatusQuery } from "./useAuthStatus";
 
-/** What whoever is looking may do: a visitor reads, a viewer also sees private details, and so on. */
+/** Who is signed in, and what they may do: a viewer reads, an editor also sees private details. */
 export function useAccess() {
   // The frame asks too, outside its error boundary, so a failure is left to the session check.
   const status = useQuery({ ...authStatusQuery, throwOnError: false });
@@ -9,7 +9,6 @@ export function useAccess() {
   const role = account?.role;
   return {
     account,
-    canView: account !== null,
     canEdit: role === "editor" || role === "admin",
     isAdmin: role === "admin",
   };

@@ -13,14 +13,16 @@ from it; older versions are not patched.
 ## How it is meant to be run
 
 Binsight belongs behind something you already trust: your home network, a VPN,
-or a proxy that asks for a login. It has no rate limiting or other protection
-a public site needs. Its own sign-in is a second layer.
+or a proxy that asks for a login. It slows down password guessing, but has none
+of the other protection a public site needs. Its own sign-in is a second layer.
 
 ## What counts
 
 - Changing data without an MCP credential or an account whose role allows it
+- Seeing anything in the home without signing in, apart from a label's image
 - Seeing prices, serial numbers, order links, files, history or the insurance
-  list without signing in
+  list with a View account
+- Claude doing something its owner's role doesn't allow
 - Using an MCP credential after it was revoked, or while its account is
   disabled or can only view
 - Using a password link twice or after it expired, or signing in to a disabled
@@ -34,6 +36,5 @@ a public site needs. Its own sign-in is a second layer.
 
 - Anything that needs the app to be open to the internet
 - Anything that needs access to the host, the container or the data directory
-- Browsing the rest of the home without signing in, which is
-  [intended](docs/decisions/0022-accounts-and-roles.md)
+- Private details that someone typed into an item's name or notes
 - Harm done by someone with an Edit or Admin account

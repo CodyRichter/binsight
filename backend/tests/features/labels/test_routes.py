@@ -25,9 +25,11 @@ def _site(client: TestClient) -> str:
     return location_id
 
 
-def test_a_visitor_can_see_a_label(visitor: TestClient) -> None:
-    response = visitor.get(f"{LABELS}/ZZZ-999/image")
-    assert (response.status_code, response.json()["error"]["code"]) == (404, "location_not_found")
+def test_a_label_printer_can_fetch_a_label_without_signing_in(
+    signed_in: TestClient, signed_out: TestClient
+) -> None:
+    response = signed_out.get(f"{LABELS}/{_site(signed_in)}/image")
+    assert (response.status_code, response.headers["content-type"]) == (200, "image/png")
 
 
 def test_an_unknown_code_is_not_found(signed_in: TestClient) -> None:

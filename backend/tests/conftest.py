@@ -108,6 +108,6 @@ def sign_in_as(signed_in: TestClient) -> Callable[[Role], TestClient]:
 
 
 @pytest.fixture
-def visitor(signed_in: TestClient) -> TestClient:
+def signed_out(signed_in: TestClient) -> TestClient:
     """A client on the same install that has not signed in."""
     return TestClient(signed_in.app)

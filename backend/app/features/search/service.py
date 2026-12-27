@@ -141,10 +141,10 @@ def search_home(
     )
 
 
-def results_for(results: SearchResults, visitor: bool) -> SearchResults:
-    """Search results as someone sees them, items' private details left out for a visitor."""
+def results_for(results: SearchResults, sees_private_details: bool) -> SearchResults:
+    """Search results as someone sees them, with items' private details or without."""
     shown = [
-        result.model_copy(update={"item": items.item_for(result.item, visitor)})
+        result.model_copy(update={"item": items.item_for(result.item, sees_private_details)})
         if isinstance(result, ItemResult)
         else result
         for result in results.results

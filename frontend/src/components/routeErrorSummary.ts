@@ -26,6 +26,14 @@ export function summarizeError(error: unknown, pathname: string): ErrorSummary {
       statusLabel: "404",
     };
   }
+  if (error instanceof ApiError && error.code === "not_allowed") {
+    return {
+      kind: "notFound",
+      title: error.message,
+      summary: "Ask an admin if you need it.",
+      statusLabel: "403",
+    };
+  }
   const detail = error instanceof Error ? error.message : undefined;
   const statusLabel = error instanceof ApiError ? `${error.status} ${error.code}` : "500";
   return {

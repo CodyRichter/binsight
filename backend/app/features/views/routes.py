@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.core import clock
-from app.core.access import IsVisitor
+from app.core.access import SeesPrivateDetails
 from app.core.database import ReadSession
 from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
@@ -24,9 +24,9 @@ def list_views(
 def list_view_rows(
     view: ViewName,
     session: ReadSession,
-    visitor: IsVisitor,
+    sees_private_details: SeesPrivateDetails,
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
 ) -> Page[Item]:
     rows = service.list_view_rows(session, view, clock.now(), limit, cursor)
-    return items.page_for(rows, visitor)
+    return items.page_for(rows, sees_private_details)

@@ -33,7 +33,7 @@ Also:
 - The label address opens the location's page at `/locations/{Cables}`,
   and a code typed in lower case without its hyphen does the same.
 - An unknown code opens a page saying nothing is there, with a way home.
-- Signed out, the bin opens read-only; signing in from it lands back on it.
+- Signed out, the address asks for a sign-in, which lands on the bin.
 
 ## 2. Scan a bin label and add things to it
 

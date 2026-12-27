@@ -26,7 +26,7 @@ def get_label_image(code: str, session: ReadSession, settings: AppSettings) -> R
     )
 
 
-@router.get("/print-address", operation_id="get_print_address")
+@print_router.get("/print-address", operation_id="get_print_address")
 def get_print_address(session: ReadSession) -> PrintAddress:
     return service.get_print_address(session)
 

@@ -9,7 +9,7 @@ import { LabelPrinterSection } from "@/features/labels";
 
 export function SettingsPage() {
   return (
-    <AppPage current="settings" destination audience="signed in">
+    <AppPage current="settings" destination>
       <PageHeader title="Settings" />
       <SettingsColumns
         first={

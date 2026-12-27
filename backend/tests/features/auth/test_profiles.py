@@ -81,15 +81,15 @@ def test_a_reset_link_leaves_the_name_alone(signed_in: TestClient, alex: TestCli
     assert _own(phone)["name"] == "Alex Kim"
 
 
-def test_a_photo_is_served_in_its_sizes_to_anyone_signed_in_but_not_to_a_visitor(
-    signed_in: TestClient, alex: TestClient, visitor: TestClient
+def test_a_photo_is_served_in_its_sizes_to_anyone_signed_in_and_nobody_else(
+    signed_in: TestClient, alex: TestClient, signed_out: TestClient
 ) -> None:
     url = _send_photo(alex, f"{OWN}/photo")
     assert _own(alex)["photo"]["url"] == url
     served = signed_in.get(url, params={"width": 160})
     assert served.headers["cache-control"].startswith("private")
     assert Image.open(BytesIO(served.content)).size == (160, 80)
-    assert visitor.get(url).status_code == 401
+    assert signed_out.get(url).status_code == 401
     assert signed_in.get("/api/auth/photos/made-up").status_code == 404
 
 

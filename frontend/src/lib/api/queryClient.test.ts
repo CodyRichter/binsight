@@ -45,6 +45,16 @@ test("a session that ended mid-use marks the device signed out instead of throwi
   expect(typeof throwOnError === "function" && throwOnError(signedOutError, never())).toBe(false);
 });
 
+test("a refusal on a new install still leaves its first admin to make", async () => {
+  const client = createQueryClient();
+  const newInstall = { setup_needed: true, account: null };
+  client.setQueryData(authStatusKey, newInstall);
+  await expect(
+    client.fetchQuery({ queryKey: ["any"], queryFn: failingWith(signedOutError) }),
+  ).rejects.toThrow();
+  expect(client.getQueryData(authStatusKey)).toEqual(newInstall);
+});
+
 test("a write refused because the session ended marks the device signed out", async () => {
   const client = createQueryClient();
   client.setQueryData(authStatusKey, {

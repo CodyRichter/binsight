@@ -22,8 +22,9 @@ mkdir -p deploy/data && sudo chown 1000:1000 deploy/data
 The app listens on port 8000. The first visit creates the admin account.
 Admins add everyone else in Settings, and send each person the link it gives.
 
-Anyone who can reach the app can browse it without signing in, so keep it on
-your home network or behind a VPN or a proxy that asks for a login.
+Nothing in the home is shown without signing in, but Binsight isn't built to
+face the internet. Keep it on your home network or behind a VPN or a proxy
+that asks for a login.
 
 To put it on a phone, open it there and choose "Add to Home Screen". On an
 iPhone the installed app has its own sign-in, separate from Safari's.

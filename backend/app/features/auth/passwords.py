@@ -3,7 +3,7 @@ import hmac
 import secrets
 from base64 import b64decode, b64encode
 
-# scrypt's cost is the only brake on guessing; there is no lockout (SECURITY.md).
+# scrypt's cost slows guessing at a stolen database; PasswordTries slows it at the Gate.
 COST = 2**17
 BLOCK_SIZE = 8
 PARALLELISM = 1

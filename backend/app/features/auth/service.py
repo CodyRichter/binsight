@@ -26,6 +26,7 @@ from app.features.auth.mcp_credentials import revoke_mcp_credential as revoke_mc
 from app.features.auth.password_links import end_password_link
 from app.features.auth.password_links import open_password_link as open_password_link
 from app.features.auth.password_links import use_password_link as use_password_link
+from app.features.auth.password_tries import PasswordTries
 from app.features.auth.passwords import hash_password, password_matches
 from app.features.auth.schemas import (
     AuthStatus,
@@ -98,15 +99,20 @@ def create_first_admin(session: Session, first: FirstAdmin, now: datetime) -> st
     return start_login_session(session, account, now)
 
 
-def sign_in(session: Session, username: str, password: str, now: datetime) -> str:
+def sign_in(
+    session: Session, tries: PasswordTries, username: str, password: str, now: datetime
+) -> str:
     """Sign this device in with an account's username and password."""
+    tries.refuse_if_too_many(username, now)
     account = session.scalars(select(Account).where(Account.username == username)).first()
     password_hash = account.password_hash if account else None
     if password_hash is None:
         # Hashed anyway, so a wrong username takes as long to refuse as a wrong password.
         hash_password(password)
     if account is None or password_hash is None or not password_matches(password, password_hash):
+        tries.note_wrong(username, now)
         raise AppError(401, "wrong_sign_in", "That username or password is wrong. Try again.")
+    tries.forget(username)
     if account.disabled_at is not None:
         raise AppError(403, "account_disabled", "This account is disabled. Ask an admin.")
     session.execute(delete(LoginSession).where(LoginSession.expires_at <= now))
@@ -121,14 +127,21 @@ def sign_out(session: Session, secret: str | None) -> None:
 
 
 def change_own_password(
-    session: Session, secret: str | None, change: PasswordChange, now: datetime
+    session: Session,
+    tries: PasswordTries,
+    secret: str | None,
+    change: PasswordChange,
+    now: datetime,
 ) -> None:
     """Set a new password for the signed-in account, and sign its other devices out."""
     account = current_account(session, secret, now)
     if account is None or account.password_hash is None:
         raise AppError(401, "not_signed_in", "Sign in to continue.")
+    tries.refuse_if_too_many(account.username, now)
     if not password_matches(change.current_password, account.password_hash):
+        tries.note_wrong(account.username, now)
         raise AppError(401, "wrong_password", "That current password is wrong. Try again.")
+    tries.forget(account.username)
     account.password_hash = hash_password(change.new_password)
     account.updated_at = now
     end_login_sessions(session, account.id, kept_secret=secret)

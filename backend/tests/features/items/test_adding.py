@@ -113,6 +113,7 @@ def test_a_photo_is_kept_with_its_item(settings: Settings, migrated_engine: Engi
         shown = service.get_item(session, item_id).photo
         assert shown is not None
         stored_id = shown.url.split("/")[3]
-        stored = attachments.attachment_file(session, settings, stored_id, visitor=False).path
+        file = attachments.attachment_file(session, settings, stored_id, sees_private_details=True)
+    stored = file.path
     assert stored.exists()
     assert list(settings.attachments_directory.iterdir()) == [stored]

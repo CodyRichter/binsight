@@ -297,21 +297,22 @@ ACCESS
   to 7 days. A forgotten password is reset with the same kind of link.
 - An account can have a name and a photo, which history and Settings show in
   place of the username. Its owner sets them, and so can an admin. Neither is
-  required, and a visitor sees neither.
+  required.
 - Admins can disable an account, which signs it out and keeps it out until it
   is enabled, and delete one for good. There is always an admin who can sign
   in.
 - Everyone can see the devices they are signed in on, and sign one out.
 - An admin who is locked out can get a password link from the server.
 - Every account has one of three fixed roles:
-    - View: sees everything in the home, but changes nothing.
-    - Edit: also adds, changes, moves and deletes things in the home.
+    - View: sees what is in the home and where, but changes nothing. Prices,
+      serial numbers, order links, files, history and the insurance list are
+      left out.
+    - Edit: also sees those, and adds, changes, moves and deletes things in the home.
     - Admin: also manages accounts, MCP credentials, backups, import and
       export.
-- Anyone who can reach the app can browse it without signing in, so someone
-  in the house can see what is in a bin. Signed out, it is read-only, and
-  prices, serial numbers, order links, files, history and the insurance
-  list are hidden.
+- Nothing in the home is shown without signing in. Scanning a label signed
+  out asks for an account, then opens the bin.
+- After several wrong passwords in a row, a username gets one try a minute.
 - Login session that stays signed in on your phone, so you aren't logging in
   every scan.
 - Works behind the home lab's existing access layer (Teleport or LAN). The

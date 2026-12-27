@@ -5,9 +5,9 @@ import { useAccess } from "@/lib/api/useAccess";
 import { isDivided } from "./newLocationType";
 import type { Location } from "./useLocations";
 
-/** The menu entries that open a location's print pages; its prices are not for a visitor. */
+/** The menu entries that open a location's print pages; prices are not for a View account. */
 export function PrintPagesMenu({ location }: { location: Location }) {
-  const { canView } = useAccess();
+  const { canEdit } = useAccess();
   return (
     <>
       <Menu.Item
@@ -26,7 +26,7 @@ export function PrintPagesMenu({ location }: { location: Location }) {
           Label sheet
         </Menu.Item>
       )}
-      {canView && (
+      {canEdit && (
         <Menu.Item
           component={Link}
           to={`/locations/${location.id}/insurance`}

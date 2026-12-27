@@ -10,7 +10,7 @@ from app.core import clock
 from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError, error_response
 from app.features.auth import service as auth
-from app.models import Actor, ActorKind
+from app.models import Actor, ActorKind, Role
 
 
 @dataclass(frozen=True)
@@ -18,17 +18,23 @@ class _Caller:
     """Whose credential a request carries, and whether to note that it was used."""
 
     username: str
+    role: Role
     credential_id: str
     use_is_due: bool
 
 
 # Set for each request, and copied into the threads its tools run in.
-_username: ContextVar[str] = ContextVar("mcp_username")
+_current_caller: ContextVar[_Caller] = ContextVar("mcp_caller")
 
 
 def mcp_actor() -> Actor:
     """Claude, acting for the account whose credential the current request carries."""
-    return Actor(ActorKind.mcp, _username.get())
+    return Actor(ActorKind.mcp, _current_caller.get().username)
+
+
+def mcp_caller_may(needed: Role) -> bool:
+    """Whether the account whose Claude is asking has the role a tool's route needs."""
+    return auth.allows(_current_caller.get().role, needed)
 
 
 def _bearer_secret(request: Request) -> str | None:
@@ -45,7 +51,8 @@ def _caller(request: Request) -> _Caller | None:
         if credential is None:
             return None
         due = auth.is_use_due(credential.last_used_at, clock.now())
-        return _Caller(credential.account.username, credential.id, due)
+        account = credential.account
+        return _Caller(account.username, account.role, credential.id, due)
 
 
 def _note_use(engine: Engine, caller: _Caller) -> None:
@@ -65,7 +72,7 @@ class RequireMcpCredential:
         if caller is not None:
             # Taken now, because the MCP server's own app replaces this one in the scope.
             engine = request.app.state.engine
-            _username.set(caller.username)
+            _current_caller.set(caller)
             await self.mcp_app(scope, receive, send)
             if caller.use_is_due:
                 await anyio.to_thread.run_sync(_note_use, engine, caller)

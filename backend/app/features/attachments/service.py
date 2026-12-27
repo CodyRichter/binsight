@@ -245,22 +245,22 @@ def location_photo_file(
 ) -> FileOnDisk | None:
     """Where a location's photo is on disk, or None when it has none."""
     photo = location_photo_id(session, location_id)
-    return attachment_file(session, settings, photo, visitor=False) if photo else None
+    return attachment_file(session, settings, photo, sees_private_details=True) if photo else None
 
 
 def attachment_file(
     session: Session,
     settings: Settings,
     attachment_id: str,
-    visitor: bool,
+    sees_private_details: bool,
     width: PhotoWidth | None = None,
 ) -> FileOnDisk:
-    """Where a photo or file is on disk, a photo at most `width` wide; visitors get photos only."""
+    """Where a photo or file is on disk, a photo at most `width` wide."""
     attachment = _get(session, attachment_id)
     if attachment.path is None or attachment.content_type is None:
         raise _not_found()
-    if visitor and attachment.kind != AttachmentKind.photo:
-        raise AppError(401, "not_signed_in", "Sign in to see this file.")
+    if not sees_private_details and attachment.kind != AttachmentKind.photo:
+        raise AppError(403, "not_allowed", "Your account can't see this file.")
     path = settings.data_directory / attachment.path
     if width is not None:
         if attachment.kind != AttachmentKind.photo:

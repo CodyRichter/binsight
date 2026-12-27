@@ -21,38 +21,41 @@ def _drill(signed_in: TestClient) -> tuple[str, str]:
     return site, item["id"]
 
 
-def test_a_visitor_sees_an_item_without_its_private_details(
-    signed_in: TestClient, visitor: TestClient
+def test_a_view_account_sees_an_item_without_its_private_details(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
 ) -> None:
     site, drill = _drill(signed_in)
-    shown = visitor.get(f"/api/items/{drill}").json()
+    viewer = sign_in_as(Role.viewer)
+    shown = viewer.get(f"/api/items/{drill}").json()
     assert shown["name"] == "Drill"
     assert {field: shown[field] for field in PRIVATE} == dict.fromkeys(PRIVATE)
-    listed = visitor.get("/api/items", params={"location_id": site}).json()["items"]
-    assert [each["price_cents"] for each in listed] == [None]
-    found = visitor.get("/api/search", params={"query": "drill"}).json()["results"]
+    listed = viewer.get("/api/items", params={"location_id": site}).json()["items"]
+    recent = viewer.get("/api/views/recently-added").json()["items"]
+    assert [each["price_cents"] for each in [*listed, *recent]] == [None, None]
+    found = viewer.get("/api/search", params={"query": "drill"}).json()["results"]
     assert [each["item"]["serial_number"] for each in found if each["kind"] == "item"] == [None]
 
 
-def test_a_viewer_sees_the_private_details(
+def test_an_edit_account_sees_the_private_details(
     signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
 ) -> None:
     _site, drill = _drill(signed_in)
-    shown = sign_in_as(Role.viewer).get(f"/api/items/{drill}").json()
+    shown = sign_in_as(Role.editor).get(f"/api/items/{drill}").json()
     assert {field: shown[field] for field in PRIVATE} == PRIVATE
 
 
-def test_a_visitor_sees_an_item_s_photos_but_not_its_files(
-    signed_in: TestClient, visitor: TestClient
+def test_a_view_account_sees_an_item_s_photos_but_not_its_files(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
 ) -> None:
     _site, drill = _drill(signed_in)
+    viewer = sign_in_as(Role.viewer)
     every = signed_in.get(f"/api/items/{drill}/attachments").json()["items"]
-    shown = visitor.get(f"/api/items/{drill}/attachments").json()["items"]
+    shown = viewer.get(f"/api/items/{drill}/attachments").json()["items"]
     assert [each["kind"] for each in shown] == ["photo"]
     receipt = next(each for each in every if each["kind"] == "file")
-    assert visitor.get(shown[0]["file_url"]).status_code == 200
-    refused = visitor.get(receipt["file_url"])
-    assert (refused.status_code, refused.json()["error"]["code"]) == (401, "not_signed_in")
+    assert viewer.get(shown[0]["file_url"]).status_code == 200
+    refused = viewer.get(receipt["file_url"])
+    assert (refused.status_code, refused.json()["error"]["code"]) == (403, "not_allowed")
 
 
 def test_a_change_s_history_keeps_who_made_it(

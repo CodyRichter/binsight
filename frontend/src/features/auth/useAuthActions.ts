@@ -13,7 +13,7 @@ export function useSignedInWith<Sent>(path: string) {
   return useMutation({
     mutationFn: (sent: Sent) => api.post<AuthStatus>(path, sent),
     onSuccess: (status) => {
-      // What was read as a visitor left private details out, so it is read again.
+      // What was refused signed out, or read as someone else, is read again.
       queryClient.setQueryData(authStatusKey, status);
       const statusHash = hashKey(authStatusKey);
       void queryClient.invalidateQueries({ predicate: (query) => query.queryHash !== statusHash });

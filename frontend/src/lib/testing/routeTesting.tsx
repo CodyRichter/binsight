@@ -19,8 +19,8 @@ export function signedInAs(role: "viewer" | "editor" | "admin") {
   return { ...signedIn, account: { ...signedIn.account, role } } satisfies AuthStatus;
 }
 
-/** Not signed in: the home read-only. */
-export const visitor = { setup_needed: false, account: null } satisfies AuthStatus;
+/** Not signed in: only the Gate. */
+export const signedOut = { setup_needed: false, account: null } satisfies AuthStatus;
 
 export function answer(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {

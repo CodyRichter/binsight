@@ -11,8 +11,12 @@ interface RoleWords {
 
 /** The roles from least to most allowed, each with the word it is shown as. */
 export const roles: RoleWords[] = [
-  { role: "viewer", word: "View", allows: "Sees everything in the home, but changes nothing." },
-  { role: "editor", word: "Edit", allows: "Adds, changes, moves and deletes things." },
+  { role: "viewer", word: "View", allows: "Sees what is where, but not prices, files or history." },
+  {
+    role: "editor",
+    word: "Edit",
+    allows: "Sees everything, and adds, changes, moves and deletes things.",
+  },
   {
     role: "admin",
     word: "Admin",

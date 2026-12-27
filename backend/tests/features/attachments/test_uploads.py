@@ -71,16 +71,16 @@ def test_making_an_upload_deletes_expired_ones_and_their_files(
 
 
 def test_anyone_with_the_address_can_send_but_only_an_editor_can_create(
-    signed_in: TestClient, visitor: TestClient
+    signed_in: TestClient, signed_out: TestClient
 ) -> None:
-    assert visitor.post("/api/attachments/uploads").status_code == 401
+    assert signed_out.post("/api/attachments/uploads").status_code == 401
     upload = signed_in.post("/api/attachments/uploads").json()
     assert upload["upload_url"].startswith("http://binsight.test/api/attachments/uploads/")
     address = f"/api/attachments/uploads/{upload['upload_id']}"
-    sent = visitor.post(address, files={"file": ("shelf.jpg", photo())})
+    sent = signed_out.post(address, files={"file": ("shelf.jpg", photo())})
     assert (sent.status_code, sent.json()["size"]) == (201, len(photo()))
     assert (
-        visitor.post("/api/attachments/uploads/nothing", files={"file": ("x", b"x")}).json()[
+        signed_out.post("/api/attachments/uploads/nothing", files={"file": ("x", b"x")}).json()[
             "error"
         ]["code"]
         == "upload_not_found"

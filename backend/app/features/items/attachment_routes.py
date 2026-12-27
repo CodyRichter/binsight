@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Request, UploadFile
 
 from app.core import clock
-from app.core.access import AppActor, IsVisitor
+from app.core.access import AppActor, SeesPrivateDetails
 from app.core.database import ReadSession, WriteSession, open_write_session
 from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
@@ -29,11 +29,11 @@ write_router = APIRouter(prefix="/items/{item_id}")
 def list_item_attachments(
     item_id: str,
     session: ReadSession,
-    visitor: IsVisitor,
+    sees_private_details: SeesPrivateDetails,
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
 ) -> Page[ListedAttachment]:
-    return service.list_item_attachments(session, item_id, limit, cursor, visitor)
+    return service.list_item_attachments(session, item_id, limit, cursor, sees_private_details)
 
 
 @write_router.post(

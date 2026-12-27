@@ -36,8 +36,11 @@ test("an MCP credential lets Claude in until it is revoked", async ({ page }) =>
 
   await page.getByRole("button", { name: "Done" }).click();
   await expect(credentialRow(page, name)).toBeVisible();
-  await page.reload();
-  await expect(credentialRow(page, name)).toContainText("Used today");
+  // Use is noted after the answer is sent, so the first reload can come too early.
+  await expect(async () => {
+    await page.reload();
+    await expect(credentialRow(page, name)).toContainText("Used today", { timeout: 1000 });
+  }).toPass();
   await expect(page.getByText(secret)).toHaveCount(0);
 
   await credentialRow(page, name)

@@ -12,18 +12,15 @@ test.each([
   ["viewer", "View"],
   ["editor", "Edit"],
 ] as const)(
-  "a %s's settings show their account and the insurance list, not the admin's sections",
+  "a %s's settings show their account, not the admin's sections, and only an editor the insurance list",
   async (role, word) => {
     stubPaths({ "/api/auth/status": signedInAs(role) });
     renderRoutes(routes, "/settings");
     expect(await screen.findByText(word)).toBeVisible();
     expect(screen.getByText("sam")).toBeVisible();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Data" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Insurance list" })).toHaveAttribute(
-      "href",
-      "/insurance",
-    );
+    const insurance = screen.queryByRole("link", { name: "Insurance list" });
+    expect(insurance?.getAttribute("href")).toBe(role === "editor" ? "/insurance" : undefined);
     for (const admins of ["People", "Claude", "Labels", "Backups"]) {
       expect(screen.queryByRole("heading", { name: admins })).not.toBeInTheDocument();
     }
@@ -116,7 +113,7 @@ test("the role's line says what the picked role may do", async () => {
   openSettingsWith({});
   await userEvent.click(await screen.findByRole("button", { name: "Add account" }));
   const sheet = await screen.findByRole("dialog", { name: "Add account" });
-  expect(within(sheet).getByText(/changes nothing/)).toBeInTheDocument();
+  expect(within(sheet).getByText(/not prices, files or history/)).toBeInTheDocument();
   await userEvent.click(within(sheet).getByText("Admin"));
   expect(within(sheet).getByText(/manages people/)).toBeInTheDocument();
 });

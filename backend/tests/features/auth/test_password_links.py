@@ -7,6 +7,7 @@ from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
 from app.core.settings import Settings
 from app.features.auth import service
+from app.features.auth.password_tries import PasswordTries
 from app.features.auth.schemas import (
     AccountChanges,
     AccountState,
@@ -111,7 +112,7 @@ def test_a_new_link_ends_the_one_before(migrated_engine: Engine) -> None:
 def test_an_invited_account_can_t_sign_in_yet(migrated_engine: Engine) -> None:
     _invite(migrated_engine)
     with open_write_session(migrated_engine) as session, pytest.raises(AppError) as refusal:
-        service.sign_in(session, "alex", PASSWORD, NOW)
+        service.sign_in(session, PasswordTries(), "alex", PASSWORD, NOW)
     assert refusal.value.code == "wrong_sign_in"
 
 
@@ -140,7 +141,7 @@ def test_changing_one_s_own_password_ends_a_reset_link(
     link = _new_link(migrated_engine, _sam(migrated_engine))
     change = PasswordChange(current_password=PASSWORD, new_password="another horse")  # noqa: S106 -- a made-up password
     with open_write_session(migrated_engine) as session:
-        service.change_own_password(session, first_admin, change, NOW)
+        service.change_own_password(session, PasswordTries(), first_admin, change, NOW)
     assert not _works(migrated_engine, link)
 
 

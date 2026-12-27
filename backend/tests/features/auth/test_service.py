@@ -8,6 +8,7 @@ from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError
 from app.core.settings import Settings
 from app.features.auth import service
+from app.features.auth.password_tries import PasswordTries
 from app.features.auth.schemas import (
     AccountChanges,
     ChosenPassword,
@@ -45,7 +46,7 @@ def _chosen(link: PasswordLink, password: str = PASSWORD) -> ChosenPassword:
 
 def _sign_in(engine: Engine, username: str, password: str, now: datetime = NOW) -> str:
     with open_write_session(engine) as session:
-        return service.sign_in(session, username, password, now)
+        return service.sign_in(session, PasswordTries(), username, password, now)
 
 
 def _signed_in_as(engine: Engine, secret: str, now: datetime = NOW) -> tuple[str, Role] | None:
@@ -215,7 +216,7 @@ def test_changing_one_s_own_password_needs_the_current_one(migrated_engine: Engi
     def change(current: str) -> None:
         passwords = PasswordChange(current_password=current, new_password=NEW_PASSWORD)
         with open_write_session(migrated_engine) as session:
-            service.change_own_password(session, secret, passwords, NOW)
+            service.change_own_password(session, PasswordTries(), secret, passwords, NOW)
 
     assert _refusal_code(lambda: change("wrong horse")) == "wrong_password"
     change(PASSWORD)
