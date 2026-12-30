@@ -248,8 +248,9 @@ Claude should be able to do everything you can do, through tools:
   go on several items.
 - Import: add many items with their details and photos from one upload,
   after a preview that says which may be in the home already. The
-  `add-from-photos` skill does this from photos of a drawer or shelf, and
-  gives items that are in the home already a cropped photo of their own.
+  `add-from-photos` skill does this from photos of a drawer or shelf, gives
+  the locations it adds to a fitting icon if they have none, and gives items
+  that are in the home already a cropped photo of their own.
 
 Also:
 - Answers include the full location path and the label code or link.
