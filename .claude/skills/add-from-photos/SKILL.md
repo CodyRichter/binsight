@@ -90,9 +90,17 @@ and a Mac for HEIC photos.
   get a new one the same way.
 - Raise the quantity of existing items with one `update_items` call, if
   agreed.
-- Say how many items were added and where, name any left without a price or
-  model, and say that one undo takes the import back. Then delete the
-  temporary folder, never the owner's photos.
+- Give an icon to every location the import made, and to each one the items
+  went into. `get_location` shows whether it has an `icon`: never replace one.
+  Pick a Tabler outline icon for what the place is, such as `backpack`, or
+  else for what it holds, such as `usb`. Set it with `update_location`,
+  without asking, since the owner can change it on the site.
+- Binsight takes any icon name but shows only real ones. Before setting one,
+  open `/icons/NAME.json` on the host that `create_upload` gives: a real icon
+  answers with JSON, any other name with a web page.
+- Say how many items were added and where, which icons were set, name any
+  items left without a price or model, and say that one undo takes the import
+  back. Then delete the temporary folder, never the owner's photos.
 
 ## Photos for items that exist
 
