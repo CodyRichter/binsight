@@ -11,10 +11,13 @@ import { useStatusChange } from "./useStatusChange";
 
 interface ItemListRowProps {
   item: Item;
-  showPath: boolean;
+  /** The path to read under its name, when not the whole of it. */
+  path?: Item["path"];
   marks?: Mark[];
-  /** Since when it has had its status, as a view of items that are out or archived shows. */
-  since?: string;
+  /** Why this list has it, until its status is changed here. */
+  reason?: string;
+  /** The status the list's title has said already. */
+  saidStatus?: Item["status"];
   select?: RowSelect;
   /** In place of Take or Put back, where a list is about doing something else. */
   action?: ReactNode;
@@ -31,7 +34,7 @@ function placeAction(status: Item["status"], change: (to: NewStatus) => void) {
 
 /** An item in a list, taken, put back or counted on screen at once wherever the list came from. */
 export function ItemListRow(props: ItemListRowProps) {
-  const { item, showPath, marks, since, select, action, nameField } = props;
+  const { item, path = item.path, marks, reason, saidStatus, select, action, nameField } = props;
   const { canEdit } = useAccess();
   const { act, changing } = useStatusChange();
   const [quantity, changeQuantity] = useShownQuantity(item);
@@ -44,11 +47,12 @@ export function ItemListRow(props: ItemListRowProps) {
     <ItemRow
       name={item.name}
       to={`/items/${item.id}`}
-      path={showPath ? pathSegments(item.path) : undefined}
+      path={pathSegments(path)}
       photo={item.photo ?? undefined}
       status={status}
       outWith={out_with ?? undefined}
-      since={changing ? undefined : since}
+      reason={changing ? undefined : reason}
+      saidStatus={saidStatus}
       quantity={quantity}
       marks={marks}
       select={select}

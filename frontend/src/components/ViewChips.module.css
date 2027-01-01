@@ -1,0 +1,67 @@
+.chips {
+  display: flex;
+  gap: var(--bs-space-sm);
+}
+
+.chips > * {
+  flex: none;
+}
+
+@media (width >= 48em) {
+  .chips {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
+  height: 32px;
+  padding-inline: var(--bs-space-md);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  color: var(--bs-ink);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-weight: var(--bs-text-small-weight);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((32px - var(--bs-touch-min)) / 2) 0;
+}
+
+.chip:active {
+  background: var(--bs-hover);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--bs-hover);
+  }
+}
+
+.chip[data-empty],
+.count {
+  color: var(--bs-muted);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-current] {
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+.chip[aria-current] .count {
+  color: inherit;
+}

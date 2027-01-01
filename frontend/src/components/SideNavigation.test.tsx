@@ -1,74 +1,31 @@
 import { screen } from "@testing-library/react";
-import { IconClock, IconPackageExport } from "@tabler/icons-react";
 import { useState } from "react";
 import { expect, test } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
-import type { NavSection } from "./navigation";
 import { SideNavigation } from "./SideNavigation";
 
-const viewItems = [{ name: "Out", to: "/views/out", count: 2, icon: IconPackageExport }];
-
-function viewsSection(current: boolean, activeView?: string): NavSection {
-  return {
-    id: "views",
-    title: "Views",
-    to: "/views",
-    current,
-    items: viewItems.map((item) => ({ ...item, current: item.to === activeView })),
-  };
-}
-
-test("Views is lit on the list of views", () => {
-  renderWithTheme(<SideNavigation current="views" sections={[viewsSection(true)]} />);
+test("Views is lit on a view's page, expanded or collapsed", () => {
+  const { rerender } = renderWithTheme(<SideNavigation current="views" />);
+  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent(/^Views$/);
+  rerender(<SideNavigation current="views" collapsed />);
   expect(screen.getByRole("link", { current: "page" })).toHaveTextContent(/^Views$/);
 });
 
-test("on one view only that view is lit", () => {
-  renderWithTheme(
-    <SideNavigation current="views" sections={[viewsSection(false, "/views/out")]} />,
-  );
-  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Out");
-});
-
-test("without sections or inbox count the skeleton renders no placeholders", () => {
+test("without an inbox count the skeleton renders no placeholders", () => {
   const { container } = renderWithTheme(<SideNavigation current="home" />);
   expect(container.querySelector("svg[viewBox='0 0 32 32']")).toBeInTheDocument();
   expect(screen.getByText("Binsight")).toBeInTheDocument();
-  expect(screen.getAllByRole("link")).toHaveLength(3);
-  expect(screen.queryByText("Views")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("link")).toHaveLength(4);
   expect(screen.getByRole("link", { name: "Inbox" })).toHaveTextContent(/^Inbox$/);
-});
-
-test("extensible sections render their own group and entries", () => {
-  const sections: NavSection[] = [
-    viewsSection(false),
-    {
-      id: "archive",
-      title: "Archive",
-      items: [{ name: "Old bins", to: "/views/old", count: 4, icon: IconClock }],
-    },
-  ];
-  renderWithTheme(<SideNavigation current="home" sections={sections} />);
-  expect(screen.getByRole("group", { name: "Archive" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Old bins/ })).toBeInTheDocument();
 });
 
 function CollapsibleNavigation() {
   const [collapsed, setCollapsed] = useState(true);
-  return (
-    <SideNavigation
-      current="home"
-      sections={[viewsSection(false)]}
-      collapsed={collapsed}
-      onCollapsedChange={setCollapsed}
-    />
-  );
+  return <SideNavigation current="home" collapsed={collapsed} onCollapsedChange={setCollapsed} />;
 }
 
-test("collapsed, the inbox keeps its count in sight and the views are left to Views", () => {
-  renderWithTheme(
-    <SideNavigation current="home" collapsed inboxCount={3} sections={[viewsSection(false)]} />,
-  );
+test("collapsed, the inbox keeps its count in sight", () => {
+  renderWithTheme(<SideNavigation current="home" collapsed inboxCount={3} />);
   expect(screen.getByText("3")).toHaveAttribute("data-badge");
   expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
     "Home",
@@ -76,13 +33,6 @@ test("collapsed, the inbox keeps its count in sight and the views are left to Vi
     "Views",
     "Settings",
   ]);
-});
-
-test("collapsed, Views is lit on one view", () => {
-  renderWithTheme(
-    <SideNavigation current="views" collapsed sections={[viewsSection(false, "/views/out")]} />,
-  );
-  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent(/^Views$/);
 });
 
 test("collapsed, an icon is named while it is pointed at or holds focus", async () => {
@@ -110,7 +60,6 @@ test("expanding keeps focus on the button, and names nothing twice", async () =>
   const { user } = renderWithTheme(<CollapsibleNavigation />);
   await user.click(screen.getByRole("button", { name: "Expand navigation" }));
   expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveFocus();
-  expect(screen.getByRole("link", { name: /^Out/ })).toBeVisible();
   await user.hover(screen.getByRole("link", { name: "Home" }));
   // Longer than a hover label waits before it shows.
   await new Promise((resolve) => setTimeout(resolve, 400));

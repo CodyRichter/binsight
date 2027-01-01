@@ -1,4 +1,4 @@
-# 0023: The frame stays from page to page, and wide screens add a location pane
+# 0023: The frame stays from page to page, and wide screens add a pane
 
 ## Context
 
@@ -38,11 +38,20 @@ The location pane:
 - Reordering is a mode of the pane, entered and left by one icon in its
   header. Handles show only then, and rows can be dragged only then.
 
+The Views pane:
+
+- From 75em, a view's page shows every view with its count, then every
+  category, where the location pane is on other pages. It has the same width
+  and edge.
+- Narrower, the same choices are one row of chips above the list.
+- There is no page that only lists the views. `/views` opens the first one with
+  something in it, or Out.
+
 The side navigation:
 
 - It starts collapsed to five icons: Home, Inbox, Views, Settings and the
-  button that expands it. Expanded, it lists the views that have something in
-  them. Each device remembers the choice.
+  button that expands it. Expanded, it names the same four pages. Each device
+  remembers the choice.
 - An icon that stands alone, and a bare count, get a hover label.
 
 Controls:
@@ -68,7 +77,9 @@ Controls:
   through them should not carry the controls for ordering them.
 - The collapsed icons are the phone's own destinations, so the app has one set
   to learn. Few of the views' icons can be guessed; a view is known by its
-  name and count.
+  name and count, which the pane and the chips show.
+- A page that listed only the views held seven numbers and was in the way each
+  time someone went from one view to another.
 - A floating, dark bar is what a toolbar for a selection looks like elsewhere.
   As a footer it read as page chrome, and owners missed that it acted on the
   ticked rows.
@@ -78,8 +89,8 @@ Controls:
 - Four arrangements to check by eye, and two sizes for every control, so a
   measurement test states which device it runs as.
 - A phone has no folding tree and no reordering.
-- While collapsed, one view is two clicks away. Reordering takes one more
-  click to start.
+- Reordering takes one more click to start.
+- From a page that is not a view, any view but the first is two clicks away.
 - Each open location with items is one more request the first time it opens.
 - What should be dropped on leaving a page, such as an open Add sheet, is
   dropped on purpose, since the frame does not start afresh.

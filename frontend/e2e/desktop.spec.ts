@@ -43,7 +43,7 @@ test("every page starts at one left edge and Add ends at one right edge, with or
   const { ids } = await siteRoomBin(page.request);
   const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
   for (const [path, pageLeft] of [
-    ["/views", 64],
+    ["/views", 64 + 288],
     ["/settings", 64],
     [`/items/${item}`, 64 + 288],
     [`/locations/${ids.bin}`, 64 + 288],
@@ -155,25 +155,16 @@ test("the navigation starts collapsed, and expanding it moves the page and is ke
   await expect(page.getByRole("button", { name: "Collapse navigation" })).toHaveText("Collapse");
 });
 
-test("the collapsed navigation names its icons beside them, and lists the views once expanded", async ({
-  page,
-}) => {
-  const { ids } = await siteRoomBin(page.request);
-  const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
-  await page.goto(`/items/${item}`);
+test("the collapsed navigation names its icons beside them", async ({ page }) => {
+  await page.goto("/settings");
   const navigation = page.getByRole("navigation", { name: "Main" });
-  const added = navigation.getByRole("link", { name: /^Recently added/ });
   await expect(navigation.getByRole("link")).toHaveCount(4);
   const views = navigation.getByRole("link", { name: "Views" });
   await views.hover();
   const label = page.getByRole("tooltip", { name: "Views" });
   await expect(label).toBeVisible();
   expect((await label.boundingBox())?.x).toBeGreaterThan(right(await views.boundingBox()));
-  await page.getByRole("button", { name: "Expand navigation" }).click();
-  await added.click();
-  await expect(added).toHaveAttribute("aria-current", "page");
-  await page.getByRole("button", { name: "Collapse navigation" }).click();
-  await expect(added).toHaveCount(0);
+  await views.click();
   await expect(views).toHaveAttribute("aria-current", "page");
 });
 

@@ -2644,6 +2644,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[ViewItem] */
+        Page_ViewItem_: {
+            /** Items */
+            items: components["schemas"]["ViewItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[ViewSummary] */
         Page_ViewSummary_: {
             /** Items */
@@ -2859,6 +2866,63 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * ViewItem
+         * @description An item a view lists, with what put it there when the item itself does not say.
+         */
+        ViewItem: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Home Location Id */
+            home_location_id: string | null;
+            /** Own Item Of */
+            own_item_of: string | null;
+            status: components["schemas"]["ItemStatus"];
+            /** Category */
+            category: string | null;
+            /** Tags */
+            tags: string[];
+            /** Notes */
+            notes: string | null;
+            /** Brand */
+            brand: string | null;
+            /** Model */
+            model: string | null;
+            /** Serial Number */
+            serial_number: string | null;
+            /** Purchase Date */
+            purchase_date: string | null;
+            /** Price Cents */
+            price_cents: number | null;
+            /** Order Link */
+            order_link: string | null;
+            /** Warranty Ends */
+            warranty_ends: string | null;
+            /** Out With */
+            out_with: string | null;
+            /** Out At */
+            out_at: string | null;
+            /** Retired At */
+            retired_at: string | null;
+            /** Path */
+            path: components["schemas"]["PathStep"][];
+            photo: components["schemas"]["Photo"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deleted At */
+            deleted_at: string | null;
+            /** Since */
+            since: string | null;
+            /** Moved From */
+            moved_from: string | null;
         };
         /** ViewSummary */
         ViewSummary: {
@@ -4245,7 +4309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_Item_"];
+                    "application/json": components["schemas"]["Page_ViewItem_"];
                 };
             };
             /** @description Bad Request */

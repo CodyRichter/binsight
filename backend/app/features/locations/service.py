@@ -188,6 +188,14 @@ def location_path(session: Session, location_id: str) -> list[PathStep]:
     return path(session, location_record(session, location_id))
 
 
+def location_names(session: Session, location_ids: set[str]) -> dict[str, str]:
+    """The name of each of these locations, even a deleted one, leaving out any never kept."""
+    query = select(models.Location.id, models.Location.name).where(
+        models.Location.id.in_(location_ids)
+    )
+    return {location_id: name for location_id, name in session.execute(query)}
+
+
 def live_location_path(session: Session, location_id: str) -> list[PathStep]:
     """The names down to a location something is being put in, refused once it is deleted."""
     return path(session, live_record(session, location_id))

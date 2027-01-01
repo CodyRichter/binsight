@@ -7,18 +7,24 @@ type ListSectionProps = {
   bare?: boolean;
   /** Rows inside a sheet's or a section's own edges, which their fill reaches past. */
   inset?: boolean;
+  /** Rows in two columns where each has room. */
+  columns?: boolean;
 } & (
   | { title: string; count?: number; action?: ReactNode }
   | { title?: never; count?: never; action?: never }
 );
 
 export function ListSection(props: ListSectionProps) {
-  const { title, count, action, bare, inset, children } = props;
+  const { title, count, action, bare, inset, columns, children } = props;
   const edges = inset ? classes.inset : classes.open;
   const rows = bare ? classes.rows : `${classes.rows} ${edges}`;
   if (title === undefined) {
     if (Children.count(children) === 0) return null;
-    return <ul className={rows}>{children}</ul>;
+    return (
+      <ul className={rows} data-columns={columns || undefined}>
+        {children}
+      </ul>
+    );
   }
   return (
     <section className={classes.section}>
@@ -29,7 +35,9 @@ export function ListSection(props: ListSectionProps) {
         </h2>
         {action}
       </div>
-      <ul className={rows}>{children}</ul>
+      <ul className={rows} data-columns={columns || undefined}>
+        {children}
+      </ul>
     </section>
   );
 }

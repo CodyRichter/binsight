@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -94,6 +95,24 @@ def recently_moved_item_ids(session: Session, since: datetime) -> list[str]:
         .order_by(models.HistoryEntry.at.desc(), models.HistoryEntry.id.desc())
     )
     return list(dict.fromkeys(session.scalars(query)))
+
+
+def last_item_changes(
+    session: Session, item_ids: list[str], action: str
+) -> dict[str, tuple[datetime, dict[str, Any]]]:
+    """When each of these items was last changed this way, and how it was before, unless undone."""
+    query = (
+        select(models.HistoryChange.record_id, models.HistoryEntry.at, models.HistoryChange.before)
+        .join(models.HistoryEntry, models.HistoryEntry.id == models.HistoryChange.entry_id)
+        .where(
+            models.HistoryEntry.action == action,
+            models.HistoryEntry.undone_by.is_(None),
+            models.HistoryChange.record_type == "item",
+            models.HistoryChange.record_id.in_(item_ids),
+        )
+        .order_by(models.HistoryEntry.at, models.HistoryEntry.id)
+    )
+    return {item_id: (at, before or {}) for item_id, at, before in session.execute(query)}
 
 
 def undo(

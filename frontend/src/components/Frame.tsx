@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { BottomBar } from "./BottomBar";
 import { shellConfig, useNavCollapsed, useWiderThan } from "./frameWidths";
-import type { Destination, NavSection } from "./navigation";
-import { PaneAside } from "./PaneAside";
+import type { Destination } from "./navigation";
+import { PaneAside, type Pane } from "./PaneAside";
 import { SideNavigation } from "./SideNavigation";
 import { TopBar } from "./TopBar";
 import { useTitleFocusAfterNavigating } from "./useTitleFocusAfterNavigating";
@@ -12,14 +12,13 @@ import classes from "./Frame.module.css";
 
 interface FrameProps {
   navigation: { current: Destination | null; inboxCount?: number };
-  sections?: NavSection[];
   search: { query: string; onChange: (query: string) => void };
   actions?: { onAdd?: () => void; onScan?: () => void };
   parent?: string;
   destination?: boolean;
   selectionBar?: ReactNode;
-  /** The location pane, shown beside the content from the widest arrangement. */
-  pane?: ReactNode;
+  /** The pane beside the content, shown in the widest arrangement. */
+  pane?: Pane;
   children: ReactNode;
 }
 
@@ -32,21 +31,13 @@ function useBack(parent: string, destination?: boolean): (() => void) | undefine
   return () => navigate(-1);
 }
 
-/** The location pane, only in the widest arrangement. */
-function useShownPane(pane: ReactNode): ReactNode {
+/** The pane, only in the widest arrangement. */
+function useShownPane(pane: Pane | undefined): Pane | undefined {
   return useWiderThan("lg") ? pane : undefined;
 }
 
 export function Frame(props: FrameProps) {
-  const {
-    navigation,
-    sections,
-    search,
-    actions = {},
-    parent = "/",
-    selectionBar,
-    children,
-  } = props;
+  const { navigation, search, actions = {}, parent = "/", selectionBar, children } = props;
   const wide = useWiderThan("md");
   const pane = useShownPane(props.pane);
   const [navCollapsed, setNavCollapsed] = useNavCollapsed();
@@ -74,7 +65,6 @@ export function Frame(props: FrameProps) {
       {wide && (
         <AppShell.Navbar className={classes.navigation}>
           <SideNavigation
-            sections={sections}
             {...navigation}
             collapsed={navCollapsed}
             onCollapsedChange={setNavCollapsed}

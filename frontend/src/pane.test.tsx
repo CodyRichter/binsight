@@ -12,6 +12,7 @@ import {
   site,
   stubPaths,
 } from "@/lib/testing/routeTesting";
+import { matchingWidths } from "@/lib/testing/windowWidth";
 import { routes } from "./routes";
 
 const garage = { ...site, id: "garage", name: "Garage", path: [{ id: "garage", name: "Garage" }] };
@@ -28,23 +29,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.mocked(window.matchMedia).mockImplementation(matchingWidths(0));
 });
-
-/** A window this many em wide: min-width queries up to it match, nothing else does. */
-function matchingWidths(em: number) {
-  return (query: string) => {
-    const minimum = /min-width: ([\d.]+)em/.exec(query);
-    return {
-      matches: minimum !== null && Number(minimum[1]) <= em,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    };
-  };
-}
 
 function openWindow(em: number, address: string, bodies: Record<string, unknown> = {}) {
   vi.mocked(window.matchMedia).mockImplementation(matchingWidths(em));

@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components, operations } from "@/types/api.generated";
 
+export type ViewItem = components["schemas"]["ViewItem"];
 export type ViewSummary = components["schemas"]["ViewSummary"];
 export type ViewName = ViewSummary["view"];
 type ViewSummaries = components["schemas"]["Page_ViewSummary_"];
@@ -9,11 +10,11 @@ type ViewRows = operations["list_view_rows"]["responses"][200]["content"]["appli
 
 export const viewsKey = ["views"] as const;
 
-/** Every view with its count; the frame's navigation reads it on every page. */
+/** Every view with its count. */
 export function useViews(fromFrame = false) {
   return useQuery({
-    // The frame's navigation counts these on every page; a failure there is the page's to show.
-    throwOnError: !fromFrame,
+    // A failure in the frame must not take the page beside it away.
+    ...(fromFrame && { throwOnError: false }),
     queryKey: viewsKey,
     // The views fit on one page.
     queryFn: ({ signal }) => api.get<ViewSummaries>("/api/views", signal),

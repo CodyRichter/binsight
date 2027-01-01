@@ -36,6 +36,9 @@ class ItemRow(BaseModel):
     deleted_at: datetime | None = None
     # In a list, only an item with no name shows its photo, which is what says what it is.
     photo_url: str | None = None
+    # In a view: when it was moved or went missing, and the location it was moved out of.
+    since: datetime | None = None
+    moved_from: str | None = None
 
 
 class ItemChange(ItemRow):
@@ -118,7 +121,7 @@ def item_row(item: Item) -> ItemRow:
     return ItemRow(**_row_fields(item))
 
 
-def item_rows(page: Page[Item]) -> Page[ItemRow]:
+def item_rows[T: Item](page: Page[T]) -> Page[ItemRow]:
     return Page(items=[item_row(item) for item in page.items], next_cursor=page.next_cursor)
 
 

@@ -10,7 +10,18 @@ import classes from "./Frame.module.css";
 
 const keyStep = 16;
 
-function PaneEdge({ pane }: { pane: RefObject<HTMLElement | null> }) {
+export interface Pane {
+  /** What its rows are, "Locations" or "Views". */
+  name: string;
+  rows: ReactNode;
+}
+
+interface PaneEdgeProps {
+  pane: RefObject<HTMLElement | null>;
+  name: string;
+}
+
+function PaneEdge({ pane, name }: PaneEdgeProps) {
   const { width, min, max, drag, keep, reset } = usePaneWidth();
   const reached = useRef<number>(undefined);
   const follow = (event: PointerEvent<HTMLDivElement>) => {
@@ -39,7 +50,7 @@ function PaneEdge({ pane }: { pane: RefObject<HTMLElement | null> }) {
       className={classes.paneEdge}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize locations"
+      aria-label={`Resize ${name.toLowerCase()}`}
       aria-valuenow={width}
       aria-valuemin={min}
       aria-valuemax={max}
@@ -53,16 +64,16 @@ function PaneEdge({ pane }: { pane: RefObject<HTMLElement | null> }) {
   );
 }
 
-/** The location pane beside the page, its right edge dragged to make it wider or narrower. */
-export function PaneAside({ pane }: { pane: ReactNode }) {
+/** The pane beside the page, its right edge dragged to make it wider or narrower. */
+export function PaneAside({ pane }: { pane?: Pane }) {
   const aside = useRef<HTMLElement>(null);
   if (!pane) return null;
   return (
     <>
-      <aside ref={aside} className={classes.pane} aria-label="Locations">
-        {pane}
+      <aside ref={aside} className={classes.pane} aria-label={pane.name}>
+        {pane.rows}
       </aside>
-      <PaneEdge pane={aside} />
+      <PaneEdge pane={aside} name={pane.name} />
     </>
   );
 }

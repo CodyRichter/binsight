@@ -12,7 +12,7 @@ Four widths. Design the narrow one first.
 | Region          | Under 48em | 48em to 62em | 62em to 75em | 75em and up |
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
-| Location pane   | None | None | None | On the home page and location and item pages, between the navigation and the page |
+| Pane            | None | None | None | The location pane on the home page and location and item pages, the Views pane on views and categories, between the navigation and the page |
 | Page            | Full width, `gutter` at each side | Full width, `gutter-wide` | The width beside the navigation, `gutter-wide` | The width beside the pane, `gutter-wide` |
 | Top bar         | Back, search field, Scan | The same | Search field, then Scan and Add at the right | The same, over the page only |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
@@ -35,7 +35,7 @@ Four widths. Design the narrow one first.
   have no edge, shadow or blur. The selection bar is the one thing that
   floats, and only while rows are selected.
 - A wide screen shows the same content with more room. Its only additions
-  are the location pane and a second column; it gets no cards or features of
+  are a pane and a second column; it gets no cards or features of
   its own ([decision 0023](../decisions/0023-the-frame.md)).
 - Components own the gutter and the space between them. A page file sets no
   gap, padding or margin.
@@ -54,11 +54,10 @@ Long-pressing it offers Scan (`/scan`), Add (`/?add`, which opens the add
 sheet over the home page) and Search (`/search`).
 
 **Top bar.** Back shows on every page except the four destinations (`/`,
-`/views`, `/inbox`, `/settings`). A destination's page says so to the frame;
+every view and category, `/inbox`, `/settings`). A destination's page says so to the frame;
 the frame does not guess from the address. Back goes to the previous page in
 the app. With none, as when a scan opened the page, it goes to the parent: a
-location's parent, an item's home location, a view's `/views`. Wide screens
-have no Back.
+location's parent, or an item's home location. Wide screens have no Back.
 
 Typing in search opens `/search` and updates the results as you type. The
 field always shows the current query. On `/search`, Back returns to where
@@ -79,9 +78,13 @@ arrows while it has focus; a double-click or Home puts it back, and each
 device remembers the width. It follows the content in tab order, since the
 page comes first.
 
-**Side navigation.** Home, Inbox with its count, then grouped sections such
-as Views, each listing what has something in it while expanded, and Settings
-pinned to the bottom.
+**Views pane** (`ViewsPane`). Every view, one with nothing in it included,
+then every category in use, each with its count. The one showing is lit. It has
+the location pane's place, width and edge, and nothing in it folds. Where there
+is no pane, View chips hold the same choices.
+
+**Side navigation.** Home, Inbox with its count, Views, and Settings pinned to
+the bottom.
 
 - The current entry is `ink` and strong, with no fill or bar, which are for
   the location pane's lit row.
@@ -91,8 +94,7 @@ pinned to the bottom.
   Each is 24px, `space-sm` from the next, with a hover label to its right.
   The space between Views and Settings stays empty. The Inbox keeps its count
   over its icon. Each device remembers the choice.
-- On `/views/{view}` only that view is lit, or Views while collapsed. The
-  Inbox is not repeated among the views.
+- The Inbox is not repeated among the views.
 - The bin mark (`BrandMark`) keeps its shape against the dark ground by
   changing its body's color in dark mode. The favicon is the same bin,
   outlined so it reads on a dark tab bar.
@@ -102,7 +104,7 @@ pinned to the bottom.
 Every page is one of eight templates. "Header" is the page header component.
 Every change to the home offers Undo.
 
-**Browse** (`/`, `/views`)
+**Browse** (`/`)
 
 `/` shows the home as photos. Every name of a place opens that place's page.
 
@@ -119,7 +121,6 @@ Every change to the home offers Undo.
 6. Every other site, with its own "Add location" and its rooms as above.
 7. "Add site".
 
-`/views` is one list of view rows, every built-in view with its count.
 `/l/{code}` opens `/locations/{code}`, since a location's code is its
 identifier.
 
@@ -168,13 +169,24 @@ A deleted location's page is its header, with when it was deleted, its code
 and the path to where it was, and "Restore" as the one button. It comes back
 empty.
 
-**List** (`/search`, `/views/{view}`, `/inbox`)
+**List** (`/search`, `/views/{view}`, `/views/category/{category}`, `/inbox`)
 
 1. Header: the title and the count. On `/search` the title is the query in
-   quotes.
-2. One row of filter chips. Left out when the list has no filters.
-3. One list of rows, or the empty state. No section header: the page title
-   already names the list.
+   quotes. Without the Views pane a view's is "Views", since its chip has its
+   name and count.
+2. One row of chips: the filters, or the views where there is no Views pane.
+   Left out when the list has neither.
+3. What acts on everything listed, such as "Put all back".
+4. One list of rows, or the empty state. No section header: the page title
+   already names the list. Recently added is the exception, with a section for
+   each of Today, Yesterday, Earlier this week, Last week and Earlier.
+
+`/views` opens the first view with something in it, or Out. A view's or a
+category's rows stand in two columns where each has 400px, and their paths
+start at the room, as on an item's page. A row ends with why the view has it,
+unless the title or its section says so: how long it has been out, missing or
+archived, when its warranty ends, or when it was moved and from where. It does
+not repeat the status in the title.
 
 `/search` lists items and locations in one list, best match first. With
 nothing found, its button adds an item with the words typed. With no query,
@@ -286,8 +298,9 @@ back to that page.
 | `/locations/{id}` | Location | Home     |
 | `/items/{id}`     | Record   | Home     |
 | `/search`         | List     | None     |
-| `/views`          | Browse   | Views    |
-| `/views/{view}`   | List     | That view, or Views while collapsed |
+| `/views`          | None, opens a view | Views |
+| `/views/{view}`   | List     | Views    |
+| `/views/category/{category}` | List | Views |
 | `/inbox`          | List     | Inbox    |
 | `/scan`           | Task     | None     |
 | `/settings`       | Settings | Settings |

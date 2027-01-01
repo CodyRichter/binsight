@@ -37,48 +37,6 @@
   list-style: none;
 }
 
-.section {
-  margin-top: var(--bs-space-lg);
-}
-
-.sectionTitle,
-.sectionLink {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--bs-space-md);
-  color: var(--bs-muted);
-  font-size: var(--bs-text-small-size);
-  line-height: var(--bs-text-small-line-height);
-  font-weight: var(--bs-text-body-strong-weight);
-  text-decoration: none;
-}
-
-.sectionTitle {
-  min-height: var(--bs-space-xl);
-  padding-block: var(--bs-space-xs);
-}
-
-.sectionLink {
-  min-height: var(--bs-touch-min);
-  border-radius: var(--bs-radius-md);
-}
-
-.sectionLink:active {
-  background: var(--bs-ground-hover);
-  color: var(--bs-ink);
-}
-
-@media (hover: hover) {
-  .sectionLink:hover {
-    background: var(--bs-ground-hover);
-    color: var(--bs-ink);
-  }
-}
-
-.sectionLink[aria-current="page"] {
-  color: var(--bs-ink);
-}
-
 .pinned {
   display: flex;
   flex: none;
@@ -148,11 +106,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.sectionIcon {
-  display: none;
-  flex: none;
-}
-
 /* Names stay in the links, read aloud and shown in tooltips, while only icons are drawn. */
 .navigation[data-collapsed] :is(.name, .count:not([data-badge])) {
   position: absolute;
@@ -163,7 +116,7 @@
   white-space: nowrap;
 }
 
-.navigation[data-collapsed] :is(.brand, .entry, .sectionLink) {
+.navigation[data-collapsed] :is(.brand, .entry) {
   justify-content: center;
   padding-inline: 0;
 }
@@ -195,23 +148,9 @@
   gap: var(--bs-space-sm);
 }
 
-/* One more icon in the column, as far from the last entry as entries are from each other. */
-.navigation[data-collapsed] .section {
-  margin-top: var(--bs-space-sm);
-}
-
 /* As large as a line of text, so it needs no margin to sit in the middle of its entry. */
-.navigation[data-collapsed] :is(.icon, .sectionIcon) {
+.navigation[data-collapsed] .icon {
   width: 24px;
   height: 24px;
   margin-top: 0;
-}
-
-.navigation[data-collapsed] .sectionIcon {
-  display: block;
-}
-
-.navigation[data-collapsed] .sectionTitle {
-  min-height: 0;
-  padding: 0;
 }

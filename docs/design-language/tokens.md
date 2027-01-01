@@ -10,13 +10,13 @@ theme in the same change, before it is used.
 
 | Token            | Light     | Dark      | Used for |
 | ---------------- | --------- | --------- | -------- |
-| `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the location pane and the bottom bar, and behind what is inside a location. |
+| `ground`         | `#eef0f1` | `#111315` | Behind the navigation, the panes and the bottom bar, and behind what is inside a location. |
 | `surface`        | `#ffffff` | `#1b1e21` | The page, and what floats over it: sheets, dialogs, menus, popovers. The chosen segment. |
 | `fill`           | `#eceff1` | `#2a2f34` | A button at rest, a tile or thumbnail, seen with no photo or around one of another shape, and the hover and pressed fill of a row, a quiet button or a value. |
 | `hover`          | `#dfe4e7` | `#363c42` | Hover and pressed fill of what is already filled. |
-| `ground-hover`   | `#e3e7ea` | `#1f2327` | Hover and pressed fill of a row or an entry in the navigation and the location pane. Always quieter than `lit`. |
-| `ground-line`    | `#d3d8dc` | `#30353a` | The line at each side of the location pane. |
-| `lit`            | `#ffffff` | `#30363c` | The current row of the location pane. |
+| `ground-hover`   | `#e3e7ea` | `#1f2327` | Hover and pressed fill of a row or an entry in the navigation and the panes. Always quieter than `lit`. |
+| `ground-line`    | `#d3d8dc` | `#30353a` | The line at each side of a pane. |
+| `lit`            | `#ffffff` | `#30363c` | The current row of a pane. |
 | `ink`            | `#14171a` | `#eef0f1` | Primary text and icons. |
 | `muted`          | `#55606a` | `#a3acb4` | Secondary text: paths, counts, codes, placeholders. |
 | `hairline`       | `#dde1e4` | `#30353a` | Between rows in a sheet, above another site, and around what floats. Carries no meaning. |
@@ -58,7 +58,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-state`       | 20 / 28     | 650    | What a part of Settings is now: who is signed in, the last backup. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
-| `text-tree`        | 15 / 20     | 400    | Names in the location pane, and nowhere else. |
+| `text-tree`        | 15 / 20     | 400    | Names in the location pane and the Views pane, and nowhere else. |
 | `text-small`       | 14 / 20     | 400    | Paths, counts, statuses (650), tags, field errors, detail names and invitations, side navigation section headers and setting row buttons (650). |
 | `text-nav`         | 14 / 16     | 500    | Bottom bar labels and its count badge. Nowhere else. |
 | `code`             | 14 / 20     | 500    | A location's code (mono). |
@@ -106,10 +106,10 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `bar-height`          | 64px  | Top bar, task frame header and print bar. |
 | `nav-height`          | 64px  | Bottom bar on a phone. |
 | `content-max`         | 720px | Widest a task page, a print page and the selection bar get. |
-| `list-max`            | 680px | Widest a list of rows gets, so its buttons stay near its names. |
+| `list-max`            | 680px | Widest a row gets, so its button stays near its name. A list in two columns is twice as wide. |
 | `nav-width`           | 240px | Side navigation on wide screens. |
 | `nav-width-rail`      | 64px  | Side navigation collapsed to its icons. |
-| `pane-width`          | 288px | The location pane, until the owner drags its edge. |
+| `pane-width`          | 288px | The pane, until the owner drags its edge. |
 | `pane-width-min`      | 240px | The narrowest the pane can be dragged. |
 | `pane-width-max`      | 560px | The widest the pane can be dragged. |
 | `gate-width`          | 360px | The Gate's column. |

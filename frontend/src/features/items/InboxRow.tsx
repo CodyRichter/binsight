@@ -33,7 +33,6 @@ export function InboxRow({ item, select }: { item: Item; select?: RowSelect }) {
   return (
     <ItemListRow
       item={shown}
-      showPath
       select={select}
       nameField={
         naming && (

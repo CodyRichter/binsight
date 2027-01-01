@@ -58,6 +58,17 @@
   border-radius: var(--bs-radius-md);
 }
 
+/* As many as fit, up to two: a column is never narrower than half the list. */
+.open[data-columns] {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(25rem, 50% - var(--bs-space-md) / 2)), 1fr)
+  );
+  column-gap: var(--bs-space-md);
+  max-width: calc(2 * var(--bs-list-max));
+}
+
 /* With no header, the rows follow the page's. */
 :not(.section) > .open {
   margin-top: var(--bs-space-lg);
