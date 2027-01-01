@@ -64,7 +64,8 @@ the five core flows are in [docs/acceptance.md](docs/acceptance.md).
 - Delete code you replace. Nothing is kept "just in case"; git has the
   history.
 - Ask before adding a dependency, and say what it replaces writing by hand.
-- Do not commit or push unless asked.
+- When a change is done, commit, push and open a pull request without asking;
+  make it a draft if any part is unverified or needs the owner's decision.
 
 ## Keep it plain
 
