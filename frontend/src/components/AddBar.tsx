@@ -1,11 +1,12 @@
-import { Textarea } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
-import { useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
-import { AddByPhotoButton } from "./AddByPhotoButton";
+import { Textarea, UnstyledButton } from "@mantine/core";
+import { useState, type ReactNode } from "react";
 import { AddBarActions } from "./AddBarActions";
+import { AddByPhotoButton } from "./AddByPhotoButton";
+import { AddField } from "./AddField";
 import { LocationCode } from "./LocationCode";
 import { useWiderThan } from "./frameWidths";
 import { namesIn } from "./namesIn";
+import { useNameField } from "./useNameField";
 import classes from "./AddBar.module.css";
 
 interface AddBarProps {
@@ -34,14 +35,30 @@ function destinationButton(props: AddBarProps): ReactNode {
   if (!props.onChangeDestination) return null;
   const where = props.destinationCode ?? props.destinationName ?? "Inbox";
   return (
-    <button
-      type="button"
+    <UnstyledButton
       className={classes.destination}
       aria-label={`Add to ${where}, change destination`}
       onClick={props.onChangeDestination}
     >
       to {destination(props.destinationCode, props.destinationName)}
-    </button>
+    </UnstyledButton>
+  );
+}
+
+function severalField(shown: boolean, lines: string, onChange: (lines: string) => void) {
+  if (!shown) return undefined;
+  return (
+    <Textarea
+      className={classes.several}
+      classNames={{ input: classes.lines }}
+      aria-label="Add several, one name per line"
+      placeholder="One name per line"
+      autosize
+      minRows={3}
+      autoFocus
+      value={lines}
+      onChange={(event) => onChange(event.currentTarget.value)}
+    />
   );
 }
 
@@ -51,98 +68,64 @@ function useActionsInBar(narrow?: boolean) {
 }
 
 export function AddBar(props: AddBarProps) {
+  const { onAdd, onAddSeveral, onAddByPhoto, onNameChange } = props;
   const [several, setSeveral] = useState(false);
   const [switched, setSwitched] = useState(false);
   const [lines, setLines] = useState("");
-  const nameInput = useRef<HTMLInputElement>(null);
   const inBar = useActionsInBar(props.narrow);
-
-  function clearName() {
-    if (nameInput.current) nameInput.current.value = "";
-    nameInput.current?.focus();
-    props.onNameChange?.("");
-  }
 
   function switchField() {
     setSeveral(!several);
     setSwitched(true);
   }
 
-  function submitOne() {
-    const name = nameInput.current?.value.trim() ?? "";
-    if (!name) return;
-    props.onAdd([name]);
-    clearName();
-  }
+  const name = useNameField({
+    onEnter: (typed) => onAdd([typed]),
+    onNameChange,
+    onPasteSeveral:
+      onAddSeveral &&
+      ((pasted) => {
+        setLines(pasted);
+        switchField();
+      }),
+  });
 
   function addPhoto(photo: File) {
-    const name = nameInput.current?.value.trim() || null;
-    props.onAddByPhoto?.(photo, name);
-    if (name) clearName();
-  }
-
-  function addOne(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.key !== "Enter") return;
-    submitOne();
-  }
-
-  // Pasting several lines into the one-name field switches to adding several, lines kept.
-  function pasteLines(event: ClipboardEvent<HTMLInputElement>) {
-    const pasted = event.clipboardData.getData("text");
-    if (!props.onAddSeveral || namesIn(pasted).length < 2) return;
-    event.preventDefault();
-    setLines(pasted.trim());
-    switchField();
+    const typed = name.typed() || null;
+    onAddByPhoto?.(photo, typed);
+    if (typed) name.clear();
   }
 
   function addSeveral() {
     const names = namesIn(lines);
     if (names.length === 0) return;
-    props.onAddSeveral?.(names);
+    onAddSeveral?.(names);
     setLines("");
   }
 
   const actions = (
     <AddBarActions
       several={several}
-      onSwitch={props.onAddSeveral && switchField}
-      onAdd={several ? addSeveral : submitOne}
+      onSwitch={onAddSeveral && switchField}
+      onAdd={several ? addSeveral : name.enter}
     />
   );
   return (
     <div className={classes.addBar}>
-      <div className={classes.bar}>
-        <IconPlus aria-hidden className={classes.plus} />
-        {several ? (
-          <Textarea
-            className={classes.several}
-            aria-label="Add several, one name per line"
-            placeholder="One name per line"
-            autosize
-            minRows={3}
-            autoFocus
-            value={lines}
-            onChange={(event) => setLines(event.currentTarget.value)}
-          />
-        ) : (
-          <input
-            ref={nameInput}
-            className={classes.input}
-            aria-label="Add an item"
-            placeholder="Add an item"
-            defaultValue={props.defaultName}
-            autoFocus={switched}
-            data-autofocus={props.autoFocus || undefined}
-            onChange={(event) => props.onNameChange?.(event.currentTarget.value.trim())}
-            onKeyDown={addOne}
-            onPaste={pasteLines}
-          />
-        )}
+      <AddField
+        {...name.field}
+        aria-label="Add an item"
+        placeholder="Add an item"
+        defaultValue={props.defaultName}
+        autoFocus={switched}
+        data-autofocus={props.autoFocus || undefined}
+        several={severalField(several, lines, setLines)}
+      >
         {destinationButton(props)}
-        {props.onAddByPhoto && <AddByPhotoButton onAddByPhoto={addPhoto} />}
+        {onAddByPhoto && <AddByPhotoButton onAddByPhoto={addPhoto} />}
         {inBar && actions}
-      </div>
-      {!several && props.suggestion?.(clearName)}
+      </AddField>
+      {!several && props.suggestion?.(name.clear)}
       {!inBar && <div className={classes.below}>{actions}</div>}
     </div>
   );

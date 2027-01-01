@@ -1,4 +1,4 @@
-import { VisuallyHidden } from "@mantine/core";
+import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { IconHome, IconInbox, IconListDetails, IconPlus, IconSettings } from "@tabler/icons-react";
 import { Link } from "react-router";
 import type { Destination } from "./navigation";
@@ -45,12 +45,12 @@ export function BottomBar({ current, inboxCount = 0, onAdd }: BottomBarProps) {
     <nav className={classes.bar} aria-label="Main">
       {links.slice(0, 2)}
       {onAdd && (
-        <button type="button" className={classes.slot} data-add onClick={onAdd}>
+        <UnstyledButton className={classes.slot} data-add onClick={onAdd}>
           <span className={classes.icon}>
             <IconPlus aria-hidden />
           </span>
           Add
-        </button>
+        </UnstyledButton>
       )}
       {links.slice(2)}
     </nav>

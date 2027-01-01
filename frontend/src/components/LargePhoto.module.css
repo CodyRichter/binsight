@@ -1,5 +1,6 @@
 /* Never taller than fits on the screen under the page's header. */
 .photo {
+  --bs-icon-button-size: calc(var(--bs-touch-min) - var(--bs-space-sm));
   position: relative;
   display: grid;
   width: min(100%, var(--photo-shape) * max(320px, 100dvh - 13rem));
@@ -28,11 +29,6 @@
   z-index: 1;
   grid-area: 1 / 1;
   place-self: start end;
-  overflow: visible;
-  width: calc(var(--bs-touch-min) - var(--bs-space-sm));
-  min-width: 0;
-  height: calc(var(--bs-touch-min) - var(--bs-space-sm));
-  min-height: 0;
   margin: var(--bs-space-sm);
   transform: none;
 }

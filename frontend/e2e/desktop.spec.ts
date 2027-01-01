@@ -221,7 +221,11 @@ test("dragging the pane's edge widens it and moves the page, and the width is ke
   if (!edge || !before) throw new Error("The pane's edge is not on screen");
   await page.mouse.move(edge.x + edge.width / 2, edge.y + 200);
   await page.mouse.down();
+  const kept = () => page.evaluate(() => localStorage.getItem("binsight.pane-width"));
+  const keptBefore = await kept();
   await page.mouse.move(edge.x + edge.width / 2 + 120, edge.y + 200, { steps: 4 });
+  // The width is kept once the edge is let go, not at every step of the way.
+  expect(await kept()).toBe(keptBefore);
   await page.mouse.up();
   const after = await heading.boundingBox();
   expect(after?.x).toBeCloseTo(before.x + 120, -1);
@@ -241,7 +245,7 @@ test("selecting items floats a shadowed bar over the items' column, clear of the
   await addItem(page.request, name, ids.bin);
   await page.goto(`/locations/${ids.bin}`);
   await page.getByRole("checkbox", { name: `Select ${name}` }).check();
-  const bar = page.getByRole("toolbar", { name: "Selected rows" });
+  const bar = page.getByRole("group", { name: "Selected rows" });
   await expect(bar).toContainText("1 selected");
   const barBox = await bar.boundingBox();
   const paneBox = await pane(page).boundingBox();

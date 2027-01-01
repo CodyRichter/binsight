@@ -10,15 +10,11 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border: 0;
-  background: none;
   color: var(--bs-muted);
-  font-family: inherit;
   font-size: var(--bs-text-nav-size);
   line-height: var(--bs-text-nav-line-height);
   font-weight: var(--bs-text-nav-weight);
   text-decoration: none;
-  cursor: pointer;
 }
 
 .icon {

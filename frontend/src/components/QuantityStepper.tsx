@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconMinus, IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import classes from "./QuantityStepper.module.css";
@@ -55,15 +56,14 @@ export function QuantityStepper({ named, value, onChange }: QuantityStepperProps
           Quantity
         </span>
       )}
-      <button
-        type="button"
+      <UnstyledButton
         className={classes.step}
         aria-label="One fewer"
         disabled={value <= 1}
         onClick={() => onChange(value - 1)}
       >
         <IconMinus aria-hidden size={20} />
-      </button>
+      </UnstyledButton>
       {typing ? (
         <input
           className={classes.typed}
@@ -78,24 +78,22 @@ export function QuantityStepper({ named, value, onChange }: QuantityStepperProps
           onKeyDown={handleKey}
         />
       ) : (
-        <button
+        <UnstyledButton
           ref={numberRef}
-          type="button"
           className={classes.number}
           aria-label={`Quantity ${value}, type a number`}
           onClick={startTyping}
         >
           {value}
-        </button>
+        </UnstyledButton>
       )}
-      <button
-        type="button"
+      <UnstyledButton
         className={classes.step}
         aria-label="One more"
         onClick={() => onChange(value + 1)}
       >
         <IconPlus aria-hidden size={20} />
-      </button>
+      </UnstyledButton>
     </span>
   );
 }

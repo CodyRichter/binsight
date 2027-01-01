@@ -1,8 +1,8 @@
-import { ActionIcon } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import { useState } from "react";
 import { knownPhotoShape } from "@/lib/photoShapes";
 import type { PhotoSource } from "@/lib/api/photoAddress";
+import { IconButton } from "./IconButton";
 import { Photo } from "./Photo";
 import { PhotoMenu, type PhotoActions } from "./PhotoMenu";
 import classes from "./LargePhoto.module.css";
@@ -27,9 +27,9 @@ export function LargePhoto({ photo, name, actions }: LargePhotoProps) {
     >
       <Photo className={classes.picture} photo={photo} size="page" onShape={setShape} />
       <PhotoMenu photoUrl={photo.url} name={name} actions={actions}>
-        <ActionIcon variant="over-photo" className={classes.options} aria-label="Photo options">
+        <IconButton variant="over-photo" className={classes.options} label="Photo options">
           <IconDotsVertical aria-hidden size={18} />
-        </ActionIcon>
+        </IconButton>
       </PhotoMenu>
     </div>
   );

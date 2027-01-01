@@ -1,4 +1,4 @@
-import { ActionIcon, Menu } from "@mantine/core";
+import { Menu } from "@mantine/core";
 import {
   IconArchive,
   IconCategory,
@@ -10,6 +10,7 @@ import {
   IconZoomQuestion,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 
 interface SelectionChoices {
   /** Given when some of the selection is away and some is not, so the bar's button is Take out. */
@@ -53,9 +54,9 @@ export function selectionMenu(choices: SelectionChoices): ReactNode {
   return (
     <Menu position="top-end">
       <Menu.Target>
-        <ActionIcon variant="default" aria-label="More">
+        <IconButton variant="default" label="More">
           <IconDotsVertical aria-hidden />
-        </ActionIcon>
+        </IconButton>
       </Menu.Target>
       <Menu.Dropdown>
         {statusItems(choices)}

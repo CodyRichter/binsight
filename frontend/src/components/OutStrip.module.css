@@ -55,20 +55,14 @@
 }
 
 /* On the fill a button is the page's surface, so it still reads as one. */
-.row :global(.mantine-Button-root) {
+.action {
+  --bs-fill: var(--bs-surface);
   flex: none;
   margin-left: var(--bs-space-md);
-  background: var(--bs-surface);
-}
-
-@media (hover: hover) {
-  .row :global(.mantine-Button-root):hover {
-    background: var(--bs-hover);
-  }
 }
 
 @media (width < 48em) {
-  .row :global(.mantine-Button-root) {
+  .action {
     margin-left: auto;
   }
 }

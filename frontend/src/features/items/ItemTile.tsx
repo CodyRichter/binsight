@@ -1,6 +1,6 @@
-import { ActionIcon } from "@mantine/core";
 import { IconPackage, IconPackageExport, IconPackageImport } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 import { PhotoTile } from "@/components/PhotoTile";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -20,12 +20,17 @@ interface ItemTileProps {
 }
 
 function cornerButton(item: Item, away: boolean, onPress: () => void): ReactNode {
-  const words = `${away ? "Put back" : "Take out"} ${itemName(item.name)}`;
+  const verb = away ? "Put back" : "Take out";
   const Icon = away ? IconPackageImport : IconPackageExport;
   return (
-    <ActionIcon variant="over-photo" aria-label={words} title={words} onClick={onPress}>
+    <IconButton
+      variant="over-photo"
+      label={`${verb} ${itemName(item.name)}`}
+      hoverLabel={verb}
+      onClick={onPress}
+    >
       <Icon aria-hidden size={18} />
-    </ActionIcon>
+    </IconButton>
   );
 }
 

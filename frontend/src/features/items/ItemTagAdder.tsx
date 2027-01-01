@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactElement } from "react";
 import { TagQuestion } from "./TagQuestion";
 import { useDetailChange } from "./useDetailChange";
 import type { Item } from "./useItems";
 
 interface ItemTagAdderProps {
   item: Item;
-  button: (ask: () => void) => ReactNode;
+  button: (ask: () => void) => ReactElement;
 }
 
 /** The button that adds a tag to an item, and what it asks. */

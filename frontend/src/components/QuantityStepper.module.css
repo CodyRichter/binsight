@@ -12,11 +12,8 @@
   align-items: center;
   justify-content: center;
   height: var(--bs-touch-min);
-  border: 0;
   border-radius: var(--bs-radius-md);
-  background: none;
   color: var(--bs-ink);
-  cursor: pointer;
 }
 
 .step {

@@ -1,5 +1,7 @@
+import { Combobox, UnstyledButton } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { NamePickerContext } from "./NamePicker";
 import classes from "./NameRow.module.css";
 
 interface NameRowProps {
@@ -15,22 +17,32 @@ interface NameRowProps {
   onPick: () => void;
 }
 
-/** A row in a sheet that picks a category, tag or type by its name. */
+/** A row that picks a category, tag or type by its name; in a `NamePicker`, one of its options. */
 export function NameRow({ name, itemCount, icon, detail, chosen, onPick }: NameRowProps) {
-  return (
-    <li className={classes.row}>
-      {icon && <span className={classes.icon}>{icon}</span>}
-      <button
-        type="button"
-        className={classes.name}
-        aria-current={chosen || undefined}
-        onClick={onPick}
-      >
-        {name}
-      </button>
+  const option = useContext(NamePickerContext) !== null;
+  const after = (
+    <>
       {detail && <span className={classes.detail}>{detail}</span>}
       {itemCount !== undefined && <span className={classes.count}>{itemCount}</span>}
       {chosen && <IconCheck aria-hidden size={20} className={classes.chosen} />}
+    </>
+  );
+  if (option) {
+    return (
+      <Combobox.Option value={name} className={classes.row} onClick={onPick}>
+        {icon && <span className={classes.icon}>{icon}</span>}
+        <span className={classes.name}>{name}</span>
+        {after}
+      </Combobox.Option>
+    );
+  }
+  return (
+    <li className={classes.row}>
+      {icon && <span className={classes.icon}>{icon}</span>}
+      <UnstyledButton className={classes.name} aria-current={chosen || undefined} onClick={onPick}>
+        {name}
+      </UnstyledButton>
+      {after}
     </li>
   );
 }

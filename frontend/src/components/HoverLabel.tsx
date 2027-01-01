@@ -5,14 +5,15 @@ import classes from "./HoverLabel.module.css";
 
 interface HoverLabelProps {
   label: string;
-  position: "left" | "right";
+  /** Above, when left out, or below where there is no room above. */
+  position?: "top" | "left" | "right";
   /** Set while the name is on screen beside the icon. */
   disabled?: boolean;
   children: ReactElement;
 }
 
 /** Names an icon that stands alone, or what a bare number counts, while it is pointed at. */
-export function HoverLabel({ label, position, disabled, children }: HoverLabelProps) {
+export function HoverLabel({ label, position = "top", disabled, children }: HoverLabelProps) {
   return (
     <Tooltip
       label={label}

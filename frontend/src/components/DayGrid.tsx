@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import classes from "./DayGrid.module.css";
 
 interface DayGridProps {
@@ -24,16 +25,15 @@ export function DayGrid({ label, days, kept, chosen, onChoose }: DayGridProps) {
       ))}
       {days.map((day) =>
         kept(day) ? (
-          <button
+          <UnstyledButton
             key={day.toISOString()}
-            type="button"
             className={classes.day}
             aria-label={fullDate.format(day)}
             aria-pressed={day.toDateString() === chosen?.toDateString()}
             onClick={() => onChoose(day)}
           >
             {day.getDate()}
-          </button>
+          </UnstyledButton>
         ) : (
           <span key={day.toISOString()} className={classes.day}>
             {day.getDate()}

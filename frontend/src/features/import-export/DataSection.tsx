@@ -1,9 +1,10 @@
 import { Button } from "@mantine/core";
 import { IconDownload, IconFileText, IconTableImport } from "@tabler/icons-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { AdminOnly } from "@/components/AdminOnly";
 import { ButtonRow } from "@/components/ButtonRow";
+import { FilePicker } from "@/components/FilePicker";
 import { Section } from "@/components/Section";
 import { exportAddress } from "@/lib/api/exportAddress";
 import { useAccess } from "@/lib/api/useAccess";
@@ -15,13 +16,7 @@ import { useImport } from "./useImport";
 export function DataSection() {
   const [problems, setProblems] = useState<ImportProblem[]>([]);
   const importFile = useImport(setProblems);
-  const input = useRef<HTMLInputElement>(null);
   const { canEdit } = useAccess();
-  const picked = (event: ChangeEvent<HTMLInputElement>) => {
-    const chosen = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (chosen) importFile(chosen);
-  };
   if (!canEdit) return null;
   return (
     <Section title="Data">
@@ -38,20 +33,17 @@ export function DataSection() {
           >
             Export everything
           </Button>
-          <Button
-            leftSection={<IconTableImport aria-hidden />}
-            onClick={() => input.current?.click()}
-          >
-            Import items
-          </Button>
-          <input
-            ref={input}
-            hidden
-            type="file"
+          <FilePicker
+            label="CSV file or zip"
             accept=".csv,text/csv,.zip,application/zip"
-            aria-label="CSV file or zip"
-            onChange={picked}
-          />
+            onPick={importFile}
+          >
+            {(choose) => (
+              <Button leftSection={<IconTableImport aria-hidden />} onClick={choose}>
+                Import items
+              </Button>
+            )}
+          </FilePicker>
         </AdminOnly>
       </ButtonRow>
       <ImportProblemsSheet problems={problems} onClose={() => setProblems([])} />

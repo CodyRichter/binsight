@@ -23,12 +23,14 @@ const box = {
 };
 const charger = { ...cable, id: "charger", name: "USB-C charger", quantity: 1 };
 
+/** The rest of the browser's navigator stays as it is, since hover labels read it. */
+function stubCamera(getUserMedia: () => Promise<unknown>) {
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+}
+
 beforeEach(() => {
   vi.stubGlobal("localStorage", memoryStorage());
-  vi.stubGlobal("navigator", {
-    ...navigator,
-    mediaDevices: { getUserMedia: () => Promise.resolve({ getTracks: () => [] }) },
-  });
+  stubCamera(() => Promise.resolve({ getTracks: () => [] }));
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, "readyState", "get").mockReturnValue(4);
 });
@@ -61,11 +63,11 @@ test("moving a selected item it off its location's list before the answer comes"
   const moved = home(vi.fn(), false);
   renderRoutes(routes, "/locations/cables");
   await userEvent.click(await screen.findByRole("checkbox", { name: "Select USB-C charger" }));
-  const bar = screen.getByRole("toolbar", { name: "Selected rows" });
+  const bar = screen.getByRole("group", { name: "Selected rows" });
   await userEvent.click(within(bar).getByRole("button", { name: "Move" }));
   const sheet = await screen.findByRole("dialog", { name: "Move 1 item to" });
-  expect(within(sheet).queryByRole("button", { name: /^Cables/ })).toBeNull();
-  await userEvent.click(within(sheet).getByRole("button", { name: /^Tools/ }));
+  expect(within(sheet).queryByRole("option", { name: /^Cables/ })).toBeNull();
+  await userEvent.click(within(sheet).getByRole("option", { name: /^Tools/ }));
   await waitFor(() => expect(screen.queryByRole("link", { name: "USB-C charger" })).toBeNull());
   expect(screen.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   expect(moved).toHaveBeenCalledWith(
@@ -92,12 +94,27 @@ test("a bin's Move leaves out what is inside it, and a scanned label moves it th
   renderRoutes(routes, "/locations/cables");
   await userEvent.click(await screen.findByRole("button", { name: "Move" }));
   const sheet = await screen.findByRole("dialog", { name: "Move to" });
-  expect(await within(sheet).findByRole("button", { name: /^Tools/ })).toBeEnabled();
-  expect(within(sheet).queryByRole("button", { name: /^Small box/ })).toBeNull();
+  const offered = await within(sheet).findByRole("option", { name: /^Tools/ });
+  await waitFor(() => expect(offered).toBeVisible());
+  expect(within(sheet).queryByRole("option", { name: /^Small box/ })).toBeNull();
   detect.mockResolvedValue([{ rawValue: "https://binsight.example/l/B0X-016" }]);
   await userEvent.click(within(sheet).getByRole("button", { name: "Scan destination" }));
   expect(await within(sheet).findByText("Can't move into Small box")).toBeVisible();
   detect.mockResolvedValue([{ rawValue: "https://binsight.example/l/K7Q-4MZ" }]);
+  expect(await screen.findByText("Moved to Tools")).toBeVisible();
+  expect(moved).toHaveBeenCalledWith("/api/locations/cables/move", '{"parent_id":"K7Q-4MZ"}');
+});
+
+test("in Move, Enter goes to the first location that matches what is typed", async () => {
+  const moved = home();
+  renderRoutes(routes, "/locations/cables");
+  await userEvent.click(await screen.findByRole("button", { name: "Move" }));
+  const question = await screen.findByRole("dialog", { name: "Move to" });
+  const field = within(question).getByRole("combobox", { name: "Search locations" });
+  await within(question).findByRole("option", { name: /^Tools/ });
+  await userEvent.type(field, "{Enter}");
+  expect(moved).not.toHaveBeenCalled();
+  await userEvent.type(field, "too{Enter}");
   expect(await screen.findByText("Moved to Tools")).toBeVisible();
   expect(moved).toHaveBeenCalledWith("/api/locations/cables/move", '{"parent_id":"K7Q-4MZ"}');
 });
@@ -114,10 +131,7 @@ test("/scan opens a scanned label's page, and a typed code does the same", async
 
 test("/scan says how to allow the camera when it is refused", async () => {
   home();
-  vi.stubGlobal("navigator", {
-    ...navigator,
-    mediaDevices: { getUserMedia: () => Promise.reject(new Error("NotAllowedError")) },
-  });
+  stubCamera(() => Promise.reject(new Error("NotAllowedError")));
   renderRoutes(routes, "/scan");
   expect(await screen.findByText(/Allow the camera/)).toBeVisible();
 });

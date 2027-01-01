@@ -1,10 +1,9 @@
-.target {
+.menu {
   display: inline-flex;
-  max-width: 100%;
 }
 
 .panel {
-  width: min(340px, calc(100vw - 2 * var(--bs-space-lg))) !important;
+  --panel-width: min(340px, calc(100vw - 2 * var(--bs-space-lg)));
   padding: var(--bs-space-lg);
   border: 1px solid var(--bs-hairline);
   background: var(--bs-surface);
@@ -35,7 +34,7 @@
   list-style: none;
 }
 
-.rows > li {
+.rows > :is(li, div) {
   border-bottom: 0;
   border-radius: var(--bs-radius-md);
 }

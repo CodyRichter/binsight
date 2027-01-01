@@ -65,7 +65,7 @@ test("pasting three lines into the add field adds three items, and one Undo take
 test("a photo adds an Unnamed item that waits in the inbox until it is named", async ({ page }) => {
   const { code, names } = await cablesBin(page);
   await openAtPhoneWidth(page, `/l/${code}`);
-  await page.locator('input[type="file"][aria-hidden="true"]').setInputFiles(photoFile);
+  await page.getByLabel("Photo of an item").setInputFiles(photoFile);
   await expect(page.getByText(`Added a photo to ${names.bin}`)).toBeVisible();
   const unnamed = itemRows(page).filter({ hasText: "Unnamed" });
   await expect(unnamed.locator('img[src^="/api/attachments/"]')).toBeVisible();
@@ -123,8 +123,8 @@ test("the inbox names an item and then gives it a home, in its own row", async (
   const named = itemRows(page).filter({ hasText: name });
   await named.getByRole("button", { name: "Move" }).click();
   const question = page.getByRole("dialog", { name: "Move to" });
-  await question.getByRole("textbox", { name: "Search locations" }).fill(names.bin);
-  await question.getByRole("button", { name: names.bin }).click();
+  await question.getByRole("combobox", { name: "Search locations" }).fill(names.bin);
+  await question.getByRole("option", { name: names.bin }).click();
   await expect(named).toHaveCount(0);
   // Not the toast for the name, still leaving, whose Undo would take the name back instead.
   const moved = page.getByRole("status").filter({ hasText: `Moved to ${names.bin}` });

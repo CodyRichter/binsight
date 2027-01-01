@@ -99,7 +99,7 @@ async function auditLocationOverlays(page: Page) {
   expect(await violations(page), "Details").toEqual([]);
   await page.getByRole("tab", { name: /^Inside/ }).click();
   await page.getByRole("checkbox", { name: `Select ${word} lantern` }).check();
-  const bar = page.getByRole("toolbar", { name: "Selected rows" });
+  const bar = page.getByRole("group", { name: "Selected rows" });
   await bar.getByRole("button", { name: "More", exact: true }).click();
   await expect(page.getByRole("menu")).toBeVisible();
   expect(await violations(page), "Selection bar").toEqual([]);
@@ -125,8 +125,8 @@ async function auditItemOverlays(page: Page) {
   const sheet = page.getByRole("dialog", { name: "Category" });
   await expect(sheet).toBeVisible();
   expect(await violations(page), "Category").toEqual([]);
-  await sheet.getByRole("textbox", { name: "Category" }).fill(uniqueName("Camping"));
-  await sheet.getByRole("button", { name: /^Make/ }).click();
+  await sheet.getByRole("combobox", { name: "Category" }).fill(uniqueName("Camping"));
+  await sheet.getByRole("option", { name: /^Make/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Category set to" })).toBeVisible();
   expect(await violations(page), "Toast").toEqual([]);
 }

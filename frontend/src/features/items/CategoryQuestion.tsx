@@ -1,14 +1,15 @@
-import { TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
+import { NamePicker } from "@/components/NamePicker";
 import { NameRow } from "@/components/NameRow";
+import { PickerField } from "@/components/PickerField";
 import { Question } from "@/components/Question";
 import { recentCategories, recentFirst, rememberCategory } from "./recentCategories";
 import { useCategories } from "./useNames";
 
 interface CategoryQuestionProps {
   /** The button that asks; without one it opens in a sheet. */
-  target?: ReactNode;
+  target?: ReactElement;
   opened: boolean;
   /** The category items have now; undefined for several items, which may differ. */
   current: string | null | undefined;
@@ -44,38 +45,40 @@ export function CategoryQuestion(props: CategoryQuestionProps) {
       );
   };
   return (
-    <Question
-      target={target}
-      opened={opened}
-      title="Category"
-      onClose={() => {
-        setQuery("");
-        onClose();
-      }}
-      onSubmit={submit}
-      other={current === null ? undefined : { word: "No category", onPick: () => pick(null) }}
-      rows={[
-        typed && !exact && (
-          <NameRow key="make" name={`Make "${typed}"`} onPick={() => pick(typed)} />
-        ),
-        ...shown.map((category) => (
-          <NameRow
-            key={category.name}
-            name={category.name}
-            itemCount={category.item_count}
-            onPick={() => pick(category.name)}
-          />
-        )),
-      ]}
-    >
-      <TextInput
-        aria-label="Category"
-        placeholder="Search or make a category"
-        data-autofocus
-        value={query}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-        leftSection={<IconSearch aria-hidden size={20} />}
-      />
-    </Question>
+    <NamePicker query={query} opened={opened}>
+      <Question
+        target={target}
+        opened={opened}
+        title="Category"
+        onClose={() => {
+          setQuery("");
+          onClose();
+        }}
+        onSubmit={submit}
+        other={current === null ? undefined : { word: "No category", onPick: () => pick(null) }}
+        rows={[
+          typed && !exact && (
+            <NameRow key="make" name={`Make "${typed}"`} onPick={() => pick(typed)} />
+          ),
+          ...shown.map((category) => (
+            <NameRow
+              key={category.name}
+              name={category.name}
+              itemCount={category.item_count}
+              onPick={() => pick(category.name)}
+            />
+          )),
+        ]}
+      >
+        <PickerField
+          aria-label="Category"
+          placeholder="Search or make a category"
+          data-autofocus
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          leftSection={<IconSearch aria-hidden size={20} />}
+        />
+      </Question>
+    </NamePicker>
   );
 }

@@ -1,6 +1,8 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { HoverLabel } from "./HoverLabel";
 import classes from "./TagList.module.css";
 
 interface TagListProps {
@@ -20,14 +22,15 @@ export function TagList({ tags, tagHref, onRemoveTag, adder }: TagListProps) {
             {tag}
           </Link>
           {onRemoveTag && (
-            <button
-              type="button"
-              className={classes.remove}
-              aria-label={`Remove tag ${tag}`}
-              onClick={() => onRemoveTag(tag)}
-            >
-              <IconX aria-hidden size={16} />
-            </button>
+            <HoverLabel label="Remove">
+              <UnstyledButton
+                className={classes.remove}
+                aria-label={`Remove tag ${tag}`}
+                onClick={() => onRemoveTag(tag)}
+              >
+                <IconX aria-hidden size={16} />
+              </UnstyledButton>
+            </HoverLabel>
           )}
         </span>
       ))}

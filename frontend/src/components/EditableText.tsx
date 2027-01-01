@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import {
   useEffect,
   useRef,
@@ -80,9 +81,8 @@ function resting(
 ) {
   if (!shown && !invitation) return null;
   return (
-    <button
+    <UnstyledButton
       ref={buttonRef}
-      type="button"
       className={classes.text}
       data-empty={!value || undefined}
       // A name must include the words shown, so an empty field is named by its invitation.
@@ -90,7 +90,7 @@ function resting(
       onClick={onEdit}
     >
       {shown || invitation}
-    </button>
+    </UnstyledButton>
   );
 }
 

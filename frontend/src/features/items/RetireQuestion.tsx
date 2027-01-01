@@ -1,12 +1,12 @@
 import { IconCash, IconGift, IconTrashX } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { NameRow } from "@/components/NameRow";
 import { Question } from "@/components/Question";
 import type { NewStatus } from "./newStatus";
 
 interface RetireQuestionProps {
-  /** The button that asks; without one it opens in a sheet. */
-  target?: ReactNode;
+  /** The menu that asks; without one it opens in a sheet. */
+  target?: ReactElement;
   opened: boolean;
   /** Asked of more than one item. */
   several?: boolean;
@@ -26,6 +26,7 @@ export function RetireQuestion(props: RetireQuestionProps) {
   return (
     <Question
       target={target}
+      fromMenu
       opened={opened}
       title={several ? "What happened to them?" : "What happened to it?"}
       titled

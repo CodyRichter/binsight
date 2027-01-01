@@ -1,19 +1,43 @@
+.button,
+.iconButton {
+  position: relative;
+  overflow: visible;
+}
+
+/* However small one is drawn, its tap area is touch-min. */
+.button::after,
+.iconButton::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - var(--bs-touch-min)) / 2) 0;
+}
+
+.iconButton::after {
+  inset: min(0px, (100% - var(--bs-touch-min)) / 2);
+}
+
 .button {
   transition: background-color 120ms ease-out;
 }
 
+/* Mantine takes a third off the padding beside an icon; a padding set for the button is kept. */
+.button[data-with-left-section] {
+  padding-inline-start: var(--bs-button-padding, calc(var(--button-padding-x) / 1.5));
+}
+
 .button[data-variant="quiet"] {
-  padding-inline: var(--bs-space-sm);
+  padding-inline: var(--bs-button-padding, var(--bs-space-sm));
 }
 
 /* An icon at the size of the word it stands beside, on every button. */
 .buttonSection {
+  display: var(--bs-button-icon, flex);
   margin-inline: 0 var(--bs-space-sm);
 }
 
 .buttonSection svg {
-  width: 20px;
-  height: 20px;
+  width: var(--bs-button-icon-size, 20px);
+  height: var(--bs-button-icon-size, 20px);
 }
 
 .button:disabled,
@@ -27,8 +51,8 @@
 }
 
 .buttonLabel {
-  font-size: var(--bs-text-body-strong-size);
-  line-height: var(--bs-text-body-strong-line-height);
+  font-size: var(--bs-button-label-size, var(--bs-text-body-strong-size));
+  line-height: var(--bs-button-label-line-height, var(--bs-text-body-strong-line-height));
   font-weight: var(--bs-text-body-strong-weight);
 }
 
@@ -88,14 +112,12 @@ textarea.input {
   font-weight: var(--bs-text-body-weight);
 }
 
-.checkboxInput,
-.switchTrack {
+.checkboxInput {
   border: 1.5px solid var(--bs-control-border);
   background: var(--bs-surface);
 }
 
-.checkboxInput:checked,
-.switchInput:checked + .switchTrack {
+.checkboxInput:checked {
   border-color: var(--bs-inverse);
   background: var(--bs-inverse);
 }
@@ -129,19 +151,9 @@ textarea.input {
   transition: opacity 120ms;
 }
 
-.switchInput:focus-visible + .switchTrack,
 .chipInput:focus-visible + .chip {
   outline: 2px solid var(--bs-focus);
   outline-offset: 2px;
-}
-
-.switchThumb {
-  border: 0;
-  background: var(--bs-control-border);
-}
-
-.switchInput:checked + .switchTrack > .switchThumb {
-  background: var(--bs-on-inverse);
 }
 
 .segmented {
@@ -282,19 +294,6 @@ textarea.input {
 
 .chipIcon {
   display: none;
-}
-
-.tag {
-  height: auto;
-  padding: 1px var(--bs-space-sm);
-  border: 0;
-  border-radius: var(--bs-radius-md);
-  background: var(--bs-fill);
-  color: var(--bs-ink);
-  font-size: var(--bs-text-small-size);
-  line-height: var(--bs-text-small-line-height);
-  font-weight: var(--bs-text-body-weight);
-  text-transform: none;
 }
 
 .menu {

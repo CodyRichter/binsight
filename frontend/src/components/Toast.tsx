@@ -1,4 +1,6 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconAlertTriangle, IconX } from "@tabler/icons-react";
+import { HoverLabel } from "./HoverLabel";
 import classes from "./Toast.module.css";
 
 interface ToastProps {
@@ -13,13 +15,15 @@ export function Toast({ message, actionLabel, onAction, onDismiss }: ToastProps)
     <div className={classes.toast}>
       {onDismiss && <IconAlertTriangle aria-hidden className={classes.icon} />}
       <p className={classes.message}>{message}</p>
-      <button type="button" className={classes.action} onClick={onAction}>
+      <UnstyledButton className={classes.action} onClick={onAction}>
         {actionLabel}
-      </button>
+      </UnstyledButton>
       {onDismiss && (
-        <button type="button" className={classes.close} aria-label="Close" onClick={onDismiss}>
-          <IconX aria-hidden size={20} />
-        </button>
+        <HoverLabel label="Close">
+          <UnstyledButton className={classes.close} aria-label="Close" onClick={onDismiss}>
+            <IconX aria-hidden size={20} />
+          </UnstyledButton>
+        </HoverLabel>
       )}
     </div>
   );

@@ -11,11 +11,7 @@ button.word {
   position: relative;
   margin: calc(-1 * var(--bs-space-xs)) calc(-1 * var(--bs-space-sm));
   padding: var(--bs-space-xs) var(--bs-space-sm);
-  border: 0;
   border-radius: var(--bs-radius-md);
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
 }
 
 button.word::before {

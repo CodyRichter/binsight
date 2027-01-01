@@ -47,7 +47,7 @@ function besideHeading({ words, filter, controls }: ContentsAreasProps, titleId:
         Inside
       </Title>
       {words && <span className={classes.words}>{words}</span>}
-      {filter}
+      {filter && <div className={classes.filter}>{filter}</div>}
       <div className={classes.controls}>{controls}</div>
     </div>
   );
@@ -59,7 +59,7 @@ function stackedHeading({ count, words, filter }: ContentsAreasProps) {
   return (
     <div className={classes.heading}>
       {count === 0 && <span className={classes.words}>{words}</span>}
-      {filter}
+      {filter && <div className={classes.filter}>{filter}</div>}
     </div>
   );
 }

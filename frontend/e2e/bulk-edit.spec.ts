@@ -14,13 +14,13 @@ async function twoItemsInABin(page: Page) {
 
 async function select(page: Page, ...names: string[]) {
   for (const name of names) await page.getByRole("checkbox", { name: `Select ${name}` }).check();
-  await expect(page.getByRole("toolbar", { name: "Selected rows" })).toContainText(
+  await expect(page.getByRole("group", { name: "Selected rows" })).toContainText(
     `${names.length} selected`,
   );
 }
 
 function bar(page: Page) {
-  return page.getByRole("toolbar", { name: "Selected rows" });
+  return page.getByRole("group", { name: "Selected rows" });
 }
 
 function toast(page: Page, words: string) {
@@ -76,8 +76,8 @@ test("moving two items from a bin at once, and Undo puts both back", async ({ pa
   await select(page, first, second);
   await bar(page).getByRole("button", { name: "Move" }).click();
   const sheet = page.getByRole("dialog", { name: "Move 2 items to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(otherName);
-  await sheet.getByRole("button", { name: new RegExp(`^${otherName}`) }).click();
+  await sheet.getByRole("combobox", { name: "Search locations" }).fill(otherName);
+  await sheet.getByRole("option", { name: new RegExp(`^${otherName}`) }).click();
   await expect(toast(page, `Moved 2 items to ${otherName}`)).toBeVisible();
   await expect(bar(page)).toHaveCount(0);
   await expect(page.getByRole("link", { name: first })).toHaveCount(0);
@@ -97,7 +97,7 @@ test("tagging search results, and the tag shows on each item's page", async ({ p
   await page.getByRole("menuitem", { name: "Add tag…" }).click();
   await page
     .getByRole("dialog", { name: "Add tag" })
-    .getByRole("textbox", { name: "Tag" })
+    .getByRole("combobox", { name: "Tag" })
     .fill(tag);
   await page.getByRole("dialog", { name: "Add tag" }).getByRole("button", { name: "Add" }).click();
   await expect(toast(page, `Tagged 2 items ${tag}`)).toBeVisible();
@@ -118,8 +118,8 @@ test("giving items that are out a category from their view", async ({ page }) =>
   await bar(page).getByRole("button", { name: "More" }).click();
   await page.getByRole("menuitem", { name: "Change category…" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
-  await sheet.getByRole("textbox", { name: "Category" }).fill(category);
-  await sheet.getByRole("button", { name: `Make "${category}"` }).click();
+  await sheet.getByRole("combobox", { name: "Category" }).fill(category);
+  await sheet.getByRole("option", { name: `Make "${category}"` }).click();
   await expect(toast(page, `Changed the category of 2 items to ${category}`)).toBeVisible();
   await page.goto(`/items/${firstId}`);
   await expect(page.getByText(category, { exact: true })).toBeVisible();
@@ -163,8 +163,8 @@ test("giving inbox items a home at once takes them out of the inbox", async ({ p
   await select(page, ...loose);
   await bar(page).getByRole("button", { name: "Move" }).click();
   const sheet = page.getByRole("dialog", { name: "Move 2 items to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(names.bin);
-  await sheet.getByRole("button", { name: new RegExp(`^${names.bin}`) }).click();
+  await sheet.getByRole("combobox", { name: "Search locations" }).fill(names.bin);
+  await sheet.getByRole("option", { name: new RegExp(`^${names.bin}`) }).click();
   await expect(toast(page, `Moved 2 items to ${names.bin}`)).toBeVisible();
   await page.reload();
   await expect(page.getByRole("link", { name: loose[0] })).toHaveCount(0);

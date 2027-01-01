@@ -3,6 +3,7 @@ import { AddRow } from "@/components/AddRow";
 import { DuplicateOffer } from "./DuplicateOffer";
 import { useAddItem, useAddItems } from "./useAddItem";
 import type { Destination } from "./useItems";
+import { useDuplicate } from "./useDuplicate";
 import { useUnnamedPhoto } from "./useUnnamedPhoto";
 
 interface ItemAddRowProps {
@@ -18,6 +19,7 @@ export function ItemAddRow({ home, onSettled, children }: ItemAddRowProps) {
   const addItem = useAddItem(home, onSettled);
   const addItems = useAddItems(home, onSettled);
   const { add, unnamed } = useUnnamedPhoto(home, onSettled);
+  const existing = useDuplicate(home, unnamed ? "" : typed);
   return (
     <AddRow
       onAdd={addItem}
@@ -25,10 +27,9 @@ export function ItemAddRow({ home, onSettled, children }: ItemAddRowProps) {
       onAddByPhoto={add}
       onNameChange={setTyped}
       unnamed={unnamed}
-      // Mounted throughout: mounting reads the list again, without what is still being added.
-      suggestion={(clearName) => (
-        <DuplicateOffer home={home} typed={unnamed ? "" : typed} clearName={clearName} />
-      )}
+      suggestion={
+        existing && ((clearName) => <DuplicateOffer existing={existing} clearName={clearName} />)
+      }
     >
       {children}
     </AddRow>

@@ -91,13 +91,15 @@
 
 /* On a phone the words alone fit one line with the quantity and More. */
 @media (width < 48em) {
-  .actions :global(.mantine-Button-section) {
-    display: none;
+  .actions {
+    --bs-button-icon: none;
   }
 }
 
 /* A location's words share the width evenly beside More, so they stay put from one location to the next. */
 :global([data-areas]) .actions {
+  --bs-button-padding: 0;
+  --bs-button-icon: none;
   flex-wrap: nowrap;
   width: 100%;
   max-width: 480px;
@@ -110,17 +112,4 @@
 
 :global([data-areas]) .actions > :last-child {
   flex: none;
-}
-
-:global([data-areas]) .actions :global(.mantine-Button-root) {
-  width: 100%;
-  padding-inline: 0;
-}
-
-:global([data-areas]) .actions > span {
-  padding: 0;
-}
-
-:global([data-areas]) .actions :global(.mantine-Button-section) {
-  display: none;
 }

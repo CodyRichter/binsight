@@ -44,11 +44,13 @@ export function OutRow(props: OutRowProps) {
         </div>
       </div>
       {onPutBack && (
-        <ButtonRow slim>
-          <Button aria-label={`Put back ${name}`} onClick={onPutBack}>
-            Put back
-          </Button>
-        </ButtonRow>
+        <div className={classes.action}>
+          <ButtonRow slim>
+            <Button aria-label={`Put back ${name}`} onClick={onPutBack}>
+              Put back
+            </Button>
+          </ButtonRow>
+        </div>
       )}
     </li>
   );

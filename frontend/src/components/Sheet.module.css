@@ -24,7 +24,7 @@
 }
 
 @media (min-width: 62em) {
-  .rows > li {
+  .rows > :is(li, div) {
     padding-inline: var(--bs-space-xl);
   }
 

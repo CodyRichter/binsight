@@ -1,9 +1,11 @@
-import { ActionIcon, TextInput } from "@mantine/core";
 import { IconList, IconScan, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import type { MoveQuestionProps } from "@/components/frameAdditions";
+import { IconButton } from "@/components/IconButton";
 import { LocationIcon } from "@/components/LocationIcon";
+import { NamePicker } from "@/components/NamePicker";
 import { NameRow } from "@/components/NameRow";
+import { PickerField } from "@/components/PickerField";
 import { Question } from "@/components/Question";
 import { placeName } from "@/features/items";
 import { Scanner } from "@/features/scan";
@@ -59,44 +61,46 @@ export function MoveQuestion(props: MoveQuestionProps) {
   });
   const ScanToggle = scanning ? IconList : IconScan;
   return (
-    <Question
-      target={props.target}
-      opened={opened}
-      title={props.title ?? "Move to"}
-      onClose={close}
-      rows={
-        !scanning &&
-        choices.map((location) => (
-          <NameRow
-            key={location.id}
-            name={location.name}
-            icon={<LocationIcon type={location.type} icon={location.icon} size={20} />}
-            detail={pathAround(location)}
-            onPick={() => pick(location)}
-          />
-        ))
-      }
-    >
-      <TextInput
-        aria-label="Search locations"
-        placeholder="Search locations or scan"
-        data-autofocus={props.target ? true : undefined}
-        value={query}
-        onChange={(event) => {
-          setQuery(event.currentTarget.value);
-          setScanning(false);
-        }}
-        leftSection={<IconSearch aria-hidden size={20} />}
-        rightSection={
-          <ActionIcon
-            aria-label={scanning ? "Show locations" : "Scan destination"}
-            onClick={() => setScanning(!scanning)}
-          >
-            <ScanToggle aria-hidden />
-          </ActionIcon>
+    <NamePicker query={query} opened={opened} marksFirst>
+      <Question
+        target={props.target}
+        opened={opened}
+        title={props.title ?? "Move to"}
+        onClose={close}
+        rows={
+          !scanning &&
+          choices.map((location) => (
+            <NameRow
+              key={location.id}
+              name={location.name}
+              icon={<LocationIcon type={location.type} icon={location.icon} size={20} />}
+              detail={pathAround(location)}
+              onPick={() => pick(location)}
+            />
+          ))
         }
-      />
-      {scanning && <Scanner onCode={scanned} message={message} />}
-    </Question>
+      >
+        <PickerField
+          aria-label="Search locations"
+          placeholder="Search locations or scan"
+          data-autofocus={props.target ? true : undefined}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.currentTarget.value);
+            setScanning(false);
+          }}
+          leftSection={<IconSearch aria-hidden size={20} />}
+          rightSection={
+            <IconButton
+              label={scanning ? "Show locations" : "Scan destination"}
+              onClick={() => setScanning(!scanning)}
+            >
+              <ScanToggle aria-hidden />
+            </IconButton>
+          }
+        />
+        {scanning && <Scanner onCode={scanned} message={message} />}
+      </Question>
+    </NamePicker>
   );
 }

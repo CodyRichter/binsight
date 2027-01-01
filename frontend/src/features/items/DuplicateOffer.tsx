@@ -1,21 +1,16 @@
 import { DuplicateSuggestion } from "@/components/DuplicateSuggestion";
 import { itemName } from "./placeName";
-import { likelyDuplicate } from "./likelyDuplicate";
 import { useAddToExisting } from "./useItemChange";
-import { useLocationItems, type Destination } from "./useItems";
+import type { Item } from "./useItems";
 
 interface DuplicateOfferProps {
-  home: Destination;
-  typed: string;
+  existing: Item;
   clearName: () => void;
 }
 
-/** Offers "Add to existing" while the name being typed matches an item already here. */
-export function DuplicateOffer({ home, typed, clearName }: DuplicateOfferProps) {
-  const items = useLocationItems(home.id, false);
+/** Offers "Add to existing" for an item already here with the name being typed. */
+export function DuplicateOffer({ existing, clearName }: DuplicateOfferProps) {
   const addToExisting = useAddToExisting();
-  const existing = likelyDuplicate(typed, items.data ?? []);
-  if (!existing) return null;
   return (
     <DuplicateSuggestion
       message={`${itemName(existing.name)} is already here`}

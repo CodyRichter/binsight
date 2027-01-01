@@ -1,4 +1,6 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconFileTypePdf, IconPhoto, IconWorld, IconX } from "@tabler/icons-react";
+import { HoverLabel } from "./HoverLabel";
 import classes from "./Attached.module.css";
 
 export interface AttachedProps {
@@ -32,14 +34,15 @@ export function Attached(props: AttachedProps) {
         {detail && <span className={classes.detail}>{detail}</span>}
       </a>
       {onRemove && (
-        <button
-          type="button"
-          className={classes.remove}
-          aria-label={`Remove ${name}`}
-          onClick={onRemove}
-        >
-          <IconX aria-hidden size={16} />
-        </button>
+        <HoverLabel label="Remove">
+          <UnstyledButton
+            className={classes.remove}
+            aria-label={`Remove ${name}`}
+            onClick={onRemove}
+          >
+            <IconX aria-hidden size={16} />
+          </UnstyledButton>
+        </HoverLabel>
       )}
     </li>
   );

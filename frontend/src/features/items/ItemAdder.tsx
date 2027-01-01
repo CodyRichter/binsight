@@ -3,6 +3,7 @@ import { AddBar } from "@/components/AddBar";
 import { DuplicateOffer } from "./DuplicateOffer";
 import { useAddItem, useAddItems } from "./useAddItem";
 import { useAddByPhoto } from "./useAddByPhoto";
+import { useDuplicate } from "./useDuplicate";
 import type { Destination } from "./useItems";
 
 interface ItemAdderProps {
@@ -21,6 +22,7 @@ export function ItemAdder(props: ItemAdderProps) {
   const addItem = useAddItem(home, onSettled);
   const addItems = useAddItems(home, onSettled);
   const addByPhoto = useAddByPhoto(home, onSettled);
+  const existing = useDuplicate(home, typed);
   return (
     <AddBar
       destinationCode={home?.id}
@@ -34,7 +36,7 @@ export function ItemAdder(props: ItemAdderProps) {
       defaultName={defaultName}
       narrow={narrow}
       suggestion={(clearName) =>
-        home && <DuplicateOffer home={home} typed={typed} clearName={clearName} />
+        existing && <DuplicateOffer existing={existing} clearName={clearName} />
       }
     />
   );

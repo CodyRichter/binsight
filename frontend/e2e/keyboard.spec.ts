@@ -52,13 +52,11 @@ test("moving an item and undoing it by keyboard", async ({ page }) => {
   await pressUntilFocused(page, "Tab", page.getByRole("button", { name: "Move", exact: true }));
   await page.keyboard.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Move to" });
-  await expect(sheet.getByRole("textbox", { name: "Search locations" })).toBeFocused();
+  await expect(sheet.getByRole("combobox", { name: "Search locations" })).toBeFocused();
+  // Enter with nothing typed or marked answers nothing, and leaves the question open.
+  await page.keyboard.press("Enter");
   await page.keyboard.type(shelf);
-  await pressUntilFocused(
-    page,
-    "Tab",
-    sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }),
-  );
+  await expect(sheet.getByRole("option")).toHaveCount(1);
   await page.keyboard.press("Enter");
   const home = page.getByRole("region", { name: "Lives in" });
   await expect(home).toContainText(shelf);
@@ -80,6 +78,23 @@ test("taking an item from its row by keyboard, and putting it back", async ({ pa
   await expect(page.getByRole("button", { name: `Take out ${first}` })).toBeFocused();
 });
 
+test("Down marks the next place to move to, and Enter goes there", async ({ page }) => {
+  const { ids, firstId } = await binWithTwoItems(page);
+  const shared = uniqueName("Shelf");
+  await addLocation(page.request, `${shared} A`, "shelf", ids.room);
+  await addLocation(page.request, `${shared} B`, "shelf", ids.room);
+  await page.goto(`/items/${firstId}`);
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await page.getByRole("combobox", { name: "Search locations" }).fill(shared);
+  await expect(page.getByRole("option")).toHaveCount(2);
+  const second = (await page.getByRole("option").nth(1).textContent()) ?? "";
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
+    second.startsWith(`${shared} A`) ? `${shared} A` : `${shared} B`,
+  );
+});
+
 test("Escape closes a question and gives focus back to what opened it", async ({ page }) => {
   const { firstId } = await binWithTwoItems(page);
   await page.goto(`/items/${firstId}`);
@@ -88,7 +103,7 @@ test("Escape closes a question and gives focus back to what opened it", async ({
   await page.keyboard.press("Enter");
   const question = page.getByRole("dialog", { name: "Move to" });
   // Focus moves in just after the question shows, and Escape is heard only from inside it.
-  await expect(question.getByRole("textbox", { name: "Search locations" })).toBeFocused();
+  await expect(question.getByRole("combobox", { name: "Search locations" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(question).toBeHidden();
   await expect(move).toBeFocused();
@@ -101,7 +116,7 @@ test("ticking rows and choosing from the selection bar's menu by keyboard", asyn
     await pressUntilFocused(page, "Tab", page.getByRole("checkbox", { name: `Select ${name}` }));
     await page.keyboard.press("Space");
   }
-  const bar = page.getByRole("toolbar", { name: "Selected rows" });
+  const bar = page.getByRole("group", { name: "Selected rows" });
   await pressUntilFocused(page, "Tab", bar.getByRole("button", { name: "More", exact: true }));
   await page.keyboard.press("Enter");
   await pressUntilFocused(page, "ArrowDown", page.getByRole("menuitem", { name: "Lend to…" }));

@@ -58,3 +58,12 @@ test("a photo is replaced with the one picked", async () => {
   await user.upload(screen.getByLabelText("New photo"), better);
   expect(onReplace).toHaveBeenCalledWith(better);
 });
+
+test("the menu stays open when what may be done to the photo arrives", async () => {
+  const photo = photoAt("a1");
+  const { user, rerender } = renderWithTheme(<LargePhoto photo={photo} name="Drill" />);
+  await user.click(screen.getByRole("button", { name: "Photo options" }));
+  await screen.findByRole("menuitem", { name: "Open full size" });
+  rerender(<LargePhoto photo={photo} name="Drill" actions={{ onReplace: vi.fn() }} />);
+  expect(screen.getByRole("menuitem", { name: "Replace photo" })).toBeInTheDocument();
+});

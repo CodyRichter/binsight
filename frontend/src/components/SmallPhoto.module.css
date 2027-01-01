@@ -2,12 +2,9 @@
   display: block;
   width: 72px;
   aspect-ratio: 1;
-  padding: 0;
   overflow: hidden;
-  border: 0;
   border-radius: var(--bs-radius-photo);
   background: var(--bs-fill);
-  cursor: pointer;
 }
 
 .photo > span {

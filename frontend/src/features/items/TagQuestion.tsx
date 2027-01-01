@@ -1,12 +1,13 @@
-import { TextInput } from "@mantine/core";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
+import { NamePicker } from "@/components/NamePicker";
 import { NameRow } from "@/components/NameRow";
+import { PickerField } from "@/components/PickerField";
 import { Question } from "@/components/Question";
 import { useTags } from "./useNames";
 
 interface TagQuestionProps {
   /** The button that asks; without one it opens in a sheet. */
-  target?: ReactNode;
+  target?: ReactElement;
   opened: boolean;
   current: string[];
   onAdd: (tag: string) => void;
@@ -29,32 +30,34 @@ export function TagQuestion({ target, opened, current, onAdd, onClose }: TagQues
     if (typed) add(typed);
   };
   return (
-    <Question
-      target={target}
-      opened={opened}
-      title="Add tag"
-      onClose={() => {
-        setQuery("");
-        onClose();
-      }}
-      onSubmit={submit}
-      submit="Add"
-      rows={shown.map((tag) => (
-        <NameRow
-          key={tag.name}
-          name={tag.name}
-          itemCount={tag.item_count}
-          onPick={() => add(tag.name)}
+    <NamePicker query={query} opened={opened}>
+      <Question
+        target={target}
+        opened={opened}
+        title="Add tag"
+        onClose={() => {
+          setQuery("");
+          onClose();
+        }}
+        onSubmit={submit}
+        submit="Add"
+        rows={shown.map((tag) => (
+          <NameRow
+            key={tag.name}
+            name={tag.name}
+            itemCount={tag.item_count}
+            onPick={() => add(tag.name)}
+          />
+        ))}
+      >
+        <PickerField
+          label="Tag"
+          placeholder="usb-c"
+          data-autofocus
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
         />
-      ))}
-    >
-      <TextInput
-        label="Tag"
-        placeholder="usb-c"
-        data-autofocus
-        value={query}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-      />
-    </Question>
+      </Question>
+    </NamePicker>
   );
 }

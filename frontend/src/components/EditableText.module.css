@@ -4,12 +4,8 @@
   z-index: 0;
   display: block;
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--bs-ink);
   font: inherit;
-  text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   cursor: text;
