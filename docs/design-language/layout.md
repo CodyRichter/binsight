@@ -141,19 +141,19 @@ What it is, always in this order:
    offers everything that can still be added. With no own item, only "Add
    summary"; "Track as an item" is in More.
 
-What is inside it, with its count, as tiles: the add tile, then the
-locations in it in their own order, then its items. "Add location" is here,
-on a site, a room, furniture or a shelf, and strong until something is
+What is inside it, with its count: the add row, then tiles of the locations
+in it in their own order, then of its items. "Add location" is in the add
+row on a site, a room, furniture or a shelf, and strong until something is
 inside. A bin, a drawer and a box mostly hold items, so there it is in More.
 "Here / Everything inside" shows when a location in it holds items;
-Everything inside lists items alone, each saying where it is. An item just
-added comes first until the page is left.
+Everything inside lists items alone, each saying where it is. A location or
+an item just added comes first among its kind until the page is left.
 
 With room the areas are side by side: what it is on `surface`, staying in
 sight as the page scrolls, and what is inside it on `ground`. Without, the
 first three lines above stay, with the photo small across from the name, and
 two tabs show either Inside or Details. It opens on Inside, so where a label
-was scanned and the add tile's field both show on a 375 by 667 screen
+was scanned and the add row's field both show on a 375 by 667 screen
 ([decision 0040](../decisions/0040-a-location-is-two-areas.md)).
 
 Take out makes everything inside out, its own item with it. Once nothing inside

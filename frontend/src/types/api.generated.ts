@@ -1315,6 +1315,8 @@ export interface components {
              * Format: binary
              */
             photo: string;
+            /** Name */
+            name?: string | null;
             /** Home Location Id */
             home_location_id?: string | null;
         };

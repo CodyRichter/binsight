@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useUndo } from "@/features/history";
 import { showToast } from "@/lib/toast";
+import { itemActionKey } from "./useItemAction";
 import {
   itemListKey,
   itemListsKey,
@@ -17,6 +18,8 @@ interface OptimisticAdd<Sent, Answer> {
   shown: (sent: Sent) => Item[];
   createdIds: (answer: Answer) => string[];
   told: (answer: Answer) => string;
+  /** Once the item on screen has its own id. */
+  onCreated?: (answer: Answer, sent: Sent) => void;
   onSettled: () => void;
   afterwards?: () => void;
 }
@@ -58,11 +61,12 @@ export function useOptimisticAdd<Sent, Answer extends { history_entry_id: string
       updateLists(queryClient, lists, (items) => [...items, ...shown]);
       return shown.map((item) => item.id);
     },
-    onSuccess: (answer, _sent, shownIds) => {
+    onSuccess: (answer, sent, shownIds) => {
       showToast({ message: options.told(answer), onUndo: () => undo(answer.history_entry_id) });
-      if (!shownIds) return;
       const realIds = options.createdIds(answer);
-      updateLists(queryClient, lists, (items) => replaceIds(items, shownIds, realIds));
+      if (shownIds)
+        updateLists(queryClient, lists, (items) => replaceIds(items, shownIds, realIds));
+      options.onCreated?.(answer, sent);
     },
     onError: (error, sent, shownIds) => {
       updateLists(queryClient, lists, (items) => items.filter((i) => !shownIds?.includes(i.id)));
@@ -71,6 +75,8 @@ export function useOptimisticAdd<Sent, Answer extends { history_entry_id: string
     onSettled: async () => {
       // Reading the list while another add is on its way would drop that one from the screen.
       if (queryClient.isMutating({ mutationKey: addingKey }) > 1) return;
+      // A name on its way would too; once it is saved, everything is read again.
+      if (queryClient.isMutating({ mutationKey: itemActionKey }) > 0) return;
       await refreshItemLists(queryClient);
       options.onSettled();
     },

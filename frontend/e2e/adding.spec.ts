@@ -86,6 +86,29 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
   await expect(itemRows(page).filter({ hasText: name })).toHaveCount(0);
 });
 
+test("a photo and a name make one item, whichever comes first", async ({ page }) => {
+  const { code } = await cablesBin(page);
+  await openAtPhoneWidth(page, `/l/${code}`);
+  const camera = page.locator('#content input[type="file"]');
+  const withPhoto = (name: string) =>
+    itemRows(page).filter({ hasText: name }).locator('img[src^="/api/attachments/"]');
+
+  await page.getByRole("textbox", { name: "Add an item" }).fill("Floor lamp");
+  await camera.setInputFiles(photoFile);
+  await expect(withPhoto("Floor lamp")).toBeVisible();
+
+  await camera.setInputFiles(photoFile);
+  const name = page.getByRole("textbox", { name: "Name this item" });
+  await expect(name).toBeFocused();
+  await name.fill("Multimeter");
+  await name.press("Enter");
+  await expect(withPhoto("Multimeter")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Add an item" })).toBeFocused();
+  await expect(itemRows(page).filter({ hasText: "Unnamed" })).toHaveCount(0);
+  await page.reload();
+  await expect(itemRows(page).filter({ has: page.getByRole("link") })).toHaveCount(4);
+});
+
 test("the inbox names an item and then gives it a home, in its own row", async ({ page }) => {
   const { names } = await cablesBin(page);
   const itemId = await addPhotoItem(page.request);

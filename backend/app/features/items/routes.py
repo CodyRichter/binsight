@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 
 from app.core import clock
 from app.core.access import AppActor, SeesPrivateDetails
@@ -21,6 +21,7 @@ from app.features.items.schemas import (
     ItemMerged,
     ItemMove,
     ItemMoved,
+    ItemName,
     ItemRestored,
     ItemsCreated,
     ItemsKept,
@@ -28,6 +29,7 @@ from app.features.items.schemas import (
     NewItem,
     NewItems,
     NewOwnItem,
+    NewPhotoItem,
     Tag,
 )
 
@@ -58,6 +60,13 @@ def add_items(body: NewItems, session: WriteSession, actor: AppActor) -> ItemsCr
     return service.create_items(session, body, actor, clock.now())
 
 
+def _photo_item(
+    name: Annotated[ItemName | None, Form()] = None,
+    home_location_id: Annotated[str | None, Form()] = None,
+) -> NewPhotoItem:
+    return NewPhotoItem(name=name, home_location_id=home_location_id)
+
+
 @write_router.post(
     "/add-by-photo", operation_id="add_item_by_photo", status_code=201, responses=refusals(404, 422)
 )
@@ -65,8 +74,8 @@ def add_item_by_photo(
     request: Request,
     settings: AppSettings,
     photo: Annotated[UploadFile, File()],
+    body: Annotated[NewPhotoItem, Depends(_photo_item)],
     actor: AppActor,
-    home_location_id: Annotated[str | None, Form()] = None,
 ) -> ItemCreated:
     raw = photo.file.read(attachments.MAX_PHOTO_BYTES + 1)
     # The photo is stored before the write transaction starts, so the lock is held only briefly.
@@ -74,7 +83,7 @@ def add_item_by_photo(
         attachments.saved_photo(settings, raw, photo.filename) as stored,
         open_write_session(request.app.state.engine) as session,
     ):
-        return service.create_item_by_photo(session, stored, home_location_id, actor, clock.now())
+        return service.create_item_by_photo(session, body, stored, actor, clock.now())
 
 
 @router.get("", operation_id="list_items", responses=refusals(400, 404, 422))

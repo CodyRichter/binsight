@@ -25,6 +25,19 @@ test("Enter adds the name, clears the field and keeps focus", async () => {
   expect(field).toHaveFocus();
 });
 
+test("a photo takes the name already typed", async () => {
+  const onAddByPhoto = vi.fn();
+  const { user, container } = renderWithTheme(
+    <AddBar onAdd={vi.fn()} onAddByPhoto={onAddByPhoto} />,
+  );
+  const photo = new File(["photo"], "photo.jpg", { type: "image/jpeg" });
+  const field = screen.getByRole("textbox", { name: "Add an item" });
+  await user.type(field, "Floor lamp");
+  await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, photo);
+  expect(onAddByPhoto).toHaveBeenCalledWith(photo, "Floor lamp");
+  expect(field).toHaveValue("");
+});
+
 test("a blank name is ignored", async () => {
   const { user, onAdd } = renderBar();
   await user.type(screen.getByRole("textbox", { name: "Add an item" }), "   {Enter}");

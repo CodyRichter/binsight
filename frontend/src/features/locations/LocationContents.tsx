@@ -8,6 +8,7 @@ import { useItemSelection, type ItemSelection } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useAccess } from "@/lib/api/useAccess";
 import { DeletedLocation } from "./DeletedLocation";
+import { InsideAdder } from "./InsideAdder";
 import { InsideControls } from "./InsideControls";
 import { InsideTiles } from "./InsideTiles";
 import { LocationDetails } from "./LocationDetails";
@@ -52,16 +53,15 @@ function LocationBody({ location, locations, selection }: LocationBodyProps) {
           <SegmentedControl data={scopes} value={inside.scope} onChange={inside.setScope} />
         )
       }
-      controls={(beside) => (
-        <InsideControls
-          location={location}
-          hasItems={Boolean(inside.items.data?.length)}
-          empty={location.item_count === 0 && !hasChildren}
-          selection={selection}
-          roomy={beside}
-        />
-      )}
+      controls={
+        <InsideControls hasItems={Boolean(inside.items.data?.length)} selection={selection} />
+      }
     >
+      <InsideAdder
+        location={location}
+        locations={locations}
+        empty={location.item_count === 0 && !hasChildren}
+      />
       <PageState
         status={pageStatusOf(inside.items)}
         shapes={<LoadingShapes of="tiles" count={children.length + location.direct_item_count} />}

@@ -9,6 +9,7 @@ from app.core.errors import AppError
 from app.core.settings import Settings
 from app.features.attachments import service
 from app.features.items import service as items
+from app.features.items.schemas import NewPhotoItem
 from tests import builders
 from tests.builders import APP_ACTOR
 from tests.photos import ORIENTATION_TAG, PDF, photo
@@ -66,7 +67,7 @@ def test_an_item_s_main_photo_is_its_first(settings: Settings, migrated_engine: 
         service.saved_photo(settings, photo(), None) as stored,
         open_write_session(migrated_engine) as session,
     ):
-        item = items.create_item_by_photo(session, stored, None, APP_ACTOR, builders.NOW)
+        item = items.create_item_by_photo(session, NewPhotoItem(), stored, APP_ACTOR, builders.NOW)
     with open_read_session(migrated_engine) as session:
         assert service.main_photo(session, item.id) == service.Photo(
             url=f"/api/attachments/{stored.id}/file", preview=stored.preview

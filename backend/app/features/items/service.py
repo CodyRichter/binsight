@@ -67,6 +67,7 @@ from app.features.items.schemas import (
     ItemUpdated,
     NewItem,
     NewItems,
+    NewPhotoItem,
 )
 from app.features.items.schemas import (
     ItemFilters as ItemFilters,
@@ -129,14 +130,14 @@ def create_items(session: Session, new: NewItems, actor: Actor, now: datetime) -
 
 def create_item_by_photo(
     session: Session,
+    new: NewPhotoItem,
     photo: StoredFile,
-    home_location_id: str | None,
     actor: Actor,
     now: datetime,
 ) -> ItemCreated:
-    """Add an item from a photo alone; it waits in the inbox until it is given a name."""
-    refuse_deleted_home(session, home_location_id)
-    item = _new(None, home_location_id, now)
+    """Add an item by its photo; with no name, it waits in the inbox until it is given one."""
+    refuse_deleted_home(session, new.home_location_id)
+    item = _new(new.name, new.home_location_id, now)
     session.add(item)
     session.flush()
     attached = attachments.attach_to_item(session, item.id, photo, AttachmentKind.photo, now)

@@ -6,7 +6,7 @@ from app.core.database import open_read_session, open_write_session
 from app.core.settings import Settings
 from app.features.attachments import service as attachments
 from app.features.items import service
-from app.features.items.schemas import ItemChanges, NewItems
+from app.features.items.schemas import ItemChanges, NewItems, NewPhotoItem
 from app.models import HistoryEntry
 from tests import builders
 from tests.builders import APP_ACTOR
@@ -40,7 +40,9 @@ def _photo_item(settings: Settings, engine: Engine, home: str | None = None) -> 
         attachments.saved_photo(settings, photo(), "IMG_0001.jpg") as stored,
         open_write_session(engine) as session,
     ):
-        return service.create_item_by_photo(session, stored, home, APP_ACTOR, builders.NOW).id
+        return service.create_item_by_photo(
+            session, NewPhotoItem(home_location_id=home), stored, APP_ACTOR, builders.NOW
+        ).id
 
 
 def test_an_item_added_by_photo_has_no_name_and_waits_in_the_inbox(

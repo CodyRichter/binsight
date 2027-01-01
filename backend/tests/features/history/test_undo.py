@@ -7,7 +7,7 @@ from app.core.settings import Settings
 from app.features.attachments import service as attachments
 from app.features.history import service
 from app.features.items import service as items
-from app.features.items.schemas import ItemChanges, NewItems
+from app.features.items.schemas import ItemChanges, NewItems, NewPhotoItem
 from app.models import HistoryEntry, Item
 from tests import builders
 from tests.builders import APP_ACTOR
@@ -59,7 +59,7 @@ def test_undoing_a_photo_add_removes_the_item_and_its_file(
         attachments.saved_photo(settings, photo(), None) as stored,
         open_write_session(migrated_engine) as session,
     ):
-        added = items.create_item_by_photo(session, stored, None, APP_ACTOR, builders.NOW)
+        added = items.create_item_by_photo(session, NewPhotoItem(), stored, APP_ACTOR, builders.NOW)
     _undo(migrated_engine, settings, added.history_entry_id)
     with open_read_session(migrated_engine) as session:
         assert session.get(Item, added.id) is None
@@ -73,7 +73,7 @@ def test_a_photo_stays_when_its_undo_is_rolled_back(
         attachments.saved_photo(settings, photo(), None) as stored,
         open_write_session(migrated_engine) as session,
     ):
-        added = items.create_item_by_photo(session, stored, None, APP_ACTOR, builders.NOW)
+        added = items.create_item_by_photo(session, NewPhotoItem(), stored, APP_ACTOR, builders.NOW)
 
     def undo_then_fail() -> None:
         with open_write_session(migrated_engine) as session:

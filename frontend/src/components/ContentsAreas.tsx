@@ -14,8 +14,8 @@ interface ContentsAreasProps {
   words?: string;
   /** Picks which of the things inside show. */
   filter?: ReactNode;
-  /** What acts on everything inside, given whether there is room for filled buttons. */
-  controls: (beside: boolean) => ReactNode;
+  /** What acts on everything inside. */
+  controls: ReactNode;
   /** The things inside. */
   children: ReactNode;
 }
@@ -48,7 +48,7 @@ function besideHeading({ words, filter, controls }: ContentsAreasProps, titleId:
       </Title>
       {words && <span className={classes.words}>{words}</span>}
       {filter}
-      <div className={classes.controls}>{controls(true)}</div>
+      <div className={classes.controls}>{controls}</div>
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function ContentsAreas(props: ContentsAreasProps) {
               count={count}
               detailed={Boolean(details)}
             />
-            {shown === "inside" && controls(false)}
+            {shown === "inside" && controls}
           </div>
         )}
         {details && (

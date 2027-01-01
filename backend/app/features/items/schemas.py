@@ -16,6 +16,11 @@ class NewItem(BaseModel):
     home_location_id: str | None = None
 
 
+class NewPhotoItem(BaseModel):
+    name: ItemName | None = None
+    home_location_id: str | None = None
+
+
 class NewOwnItem(BaseModel):
     location_id: str
 
