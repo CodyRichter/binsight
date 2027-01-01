@@ -98,15 +98,15 @@ test("beside the pane only the pane's row is lit, and the pane starts at the top
   expect((await pane(page).boundingBox())?.y).toBe(0);
 });
 
-test("a location's controls start under its name and code", async ({ page }) => {
+test("a location's controls start under its name and where it is", async ({ page }) => {
   const { names, ids } = await siteRoomBin(page.request);
   await page.goto(`/locations/${ids.bin}`);
   const title = await page.getByRole("heading", { level: 1, name: names.bin }).boundingBox();
-  const code = await page.getByText(ids.bin, { exact: true }).boundingBox();
+  const path = await page.getByRole("navigation", { name: "Path" }).boundingBox();
   const move = await page.getByRole("button", { name: "Move", exact: true }).boundingBox();
-  expect(code?.y).toBeGreaterThanOrEqual(bottom(title));
-  expect(move?.y).toBeGreaterThanOrEqual(bottom(code));
-  expect(move?.y).toBeLessThan(bottom(code) + 48);
+  expect(path?.y).toBeGreaterThanOrEqual(bottom(title));
+  expect(move?.y).toBeGreaterThanOrEqual(bottom(path));
+  expect(move?.y).toBeLessThan(bottom(path) + 48);
 });
 
 test("what a location is stays in sight beside what is inside it as that scrolls", async ({

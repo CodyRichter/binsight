@@ -8,7 +8,6 @@ import {
   OtherAttachments,
   OwnItemDetails,
   useItem,
-  useMakeOwnItem,
   type Item,
 } from "@/features/items";
 import { useAccess } from "@/lib/api/useAccess";
@@ -30,30 +29,6 @@ function Attachments({ location, item }: { location: Location; item: Item }) {
         (each.kind === "photo" && each.file_url === location.picture?.url)
       }
     />
-  );
-}
-
-interface UntrackedChoicesProps extends LocationDetailsProps {
-  onAddSummary?: () => void;
-}
-
-/** What can be added to a location that is not an item too. */
-function UntrackedChoices({ location, onAddSummary }: UntrackedChoicesProps) {
-  const track = useMakeOwnItem(location.id);
-  return (
-    <ButtonRow quiet>
-      {onAddSummary && (
-        <Button variant="quiet" leftSection={<IconPlus aria-hidden />} onClick={onAddSummary}>
-          Add summary
-        </Button>
-      )}
-      {/* A room or a site can be tracked too, from More, but seldom is something bought. */}
-      {location.type !== "site" && location.type !== "room" && (
-        <Button variant="quiet" leftSection={<IconPlus aria-hidden />} onClick={track}>
-          Track as an item
-        </Button>
-      )}
-    </ButtonRow>
   );
 }
 
@@ -82,7 +57,13 @@ function ChangedDetails({ location }: LocationDetailsProps) {
           onAddSummary={addSummary}
         />
       )}
-      {!location.own_item_id && <UntrackedChoices location={location} onAddSummary={addSummary} />}
+      {!location.own_item_id && addSummary && (
+        <ButtonRow quiet>
+          <Button variant="quiet" leftSection={<IconPlus aria-hidden />} onClick={addSummary}>
+            Add summary
+          </Button>
+        </ButtonRow>
+      )}
     </>
   );
 }

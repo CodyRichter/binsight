@@ -37,7 +37,7 @@ function MoveButton({ location }: { location: Location }) {
   );
 }
 
-/** A location page's header: its name and code, and the controls that act on it. */
+/** A location page's header: its name, where it is, and the controls that act on it. */
 export function LocationHeader({ location, hasChildren }: LocationHeaderProps) {
   const change = useChangeLocation(location);
   // Only what is carried is taken whole; a room or a shelf stays where it is.

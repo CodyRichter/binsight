@@ -16,7 +16,7 @@ export function LocationShownHeader({ location }: { location: Location }) {
       actions={
         <>
           <LabelButton code={location.id} />
-          <MoreMenu worded>
+          <MoreMenu>
             <PrintPagesMenu location={location} />
           </MoreMenu>
         </>

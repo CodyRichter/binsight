@@ -1,13 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { addItem, addLocation, siteRoomBin } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
-
-/** Expects the page header to hold this title with this large code chip beside it. */
-async function expectTitle(page: Page, name: string, code: string) {
-  const header = page.locator("#content header");
-  await expect(header.locator("h1")).toHaveText(name);
-  await expect(header.getByText(code, { exact: true })).toBeVisible();
-}
 
 test("a label opens its bin at its code, with where it is, its items and quick add in view on a small phone", async ({
   page,
@@ -17,8 +10,8 @@ test("a label opens its bin at its code, with where it is, its items and quick a
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto(`/l/${ids.bin}`);
   await expect(page).toHaveURL(`/locations/${ids.bin}`);
-  await expectTitle(page, names.bin, ids.bin);
-  await expect(page.getByText(`Lives in ${names.room}, ${names.site}`)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: names.bin })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Path" })).toHaveText(names.room);
   await expect(page.getByRole("link", { name: "HDMI cable" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Add an item" })).toBeInViewport({ ratio: 1 });
 });

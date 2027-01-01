@@ -45,7 +45,7 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
 | 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
-| 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted |
+| 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted, amended by 0054 |
 | 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |
 | 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
@@ -59,3 +59,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0051 | [Old changes by Claude go to the only account there was](0051-old-changes-by-claude-get-a-person.md) | Accepted |
 | 0052 | [An item's actions say what they do](0052-an-items-actions-say-what-they-do.md) | Accepted |
 | 0053 | [The collapsed navigation keeps five icons](0053-the-collapsed-navigation-keeps-five-icons.md) | Accepted |
+| 0054 | [A location's header is its name, its path from the room and its controls](0054-a-locations-header-is-its-name-and-room.md) | Accepted |

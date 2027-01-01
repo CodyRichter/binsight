@@ -1,7 +1,9 @@
 # 0040: A location's page is two areas: what it is, and what is inside it
 
-Status: Accepted. Amends [0032](0032-one-surface-and-photos-lead.md)
-and replaces [0039](0039-a-locations-photo-is-beside-its-name.md).
+Status: Accepted, amended by
+[0054](0054-a-locations-header-is-its-name-and-room.md). Amends
+[0032](0032-one-surface-and-photos-lead.md) and replaces
+[0039](0039-a-locations-photo-is-beside-its-name.md).
 
 ## Context
 

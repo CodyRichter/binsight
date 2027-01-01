@@ -1,14 +1,18 @@
 import { LivesInLine } from "@/components/LivesInLine";
-import type { Location } from "./useLocations";
+import { LocationIcon } from "@/components/LocationIcon";
+import { pathFromRoom, pathSegments } from "@/features/items";
+import { useKnownLocation, type Location } from "./useLocations";
 
-/** The location this one is inside, and this one's code. */
+/** The locations this one is inside, from its room down; nothing for a room or a site. */
 export function LocationHome({ location }: { location: Location }) {
-  const [, parent, ...around] = [...location.path].reverse();
-  const place = parent && {
-    title: location.deleted_at ? "Lived in" : "Lives in",
-    name: parent.name,
-    to: `/locations/${parent.id}`,
-    above: around.map((step) => step.name),
-  };
-  return <LivesInLine place={place} code={location.id} />;
+  const around = pathFromRoom(location.path).slice(0, -1);
+  const outermost = around.at(0);
+  const outermostLocation = useKnownLocation(outermost?.id ?? null);
+  if (!outermost) return null;
+  return (
+    <LivesInLine
+      segments={pathSegments(around)}
+      icon={<LocationIcon type={outermost.type} icon={outermostLocation?.icon} size={16} />}
+    />
+  );
 }

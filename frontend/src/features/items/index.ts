@@ -16,7 +16,7 @@ export { TakeButton } from "./TakeButton";
 export { putBack } from "./newStatus";
 export { useBulkEdits } from "./useBulkEdit";
 export { useEverythingInside } from "./useEverythingInside";
-export { pathSegments } from "./pathSegments";
+export { pathFromRoom, pathSegments } from "./pathSegments";
 export { dateText, priceText } from "./detailValues";
 export { itemName, placeName } from "./placeName";
 export { useCategories, useTags } from "./useNames";

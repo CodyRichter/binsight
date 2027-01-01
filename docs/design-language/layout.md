@@ -130,15 +130,15 @@ What it is, always in this order:
 
 1. The name, edited in place, and how many are out. It keeps the top left
    whether or not there is a photo.
-2. "Lives in", but on a site, then the code.
+2. The path to it from its room, or from the site when it is in no room. A
+   room and a site have none.
 3. What is done to the location: Take out or Put back on a bin or a box that
    holds something, Move except on a site, Label and More.
 4. Its photo, or its own item's.
 5. What is known of it: the summary, then its own item's details, edited as
    on an item's page, then that item's other attachments. "Add detail"
-   offers everything that can still be added. With no own item, "Add
-   summary" and "Track as an item", but on a room or a site the second is
-   only in More.
+   offers everything that can still be added. With no own item, only "Add
+   summary"; "Track as an item" is in More.
 
 What is inside it, with its count, as tiles: the add tile, then the
 locations in it in their own order, then its items. "Add location" is here,
@@ -163,8 +163,9 @@ Deleting an empty location happens at once; one with something in it first
 asks where the contents go. Deleting goes to the parent (`/` for a site) and
 merging to the location picked. Neither has a dialog.
 
-A deleted location's page is its header, saying when it was deleted and where
-it "Lived in", with "Restore" as the one button. It comes back empty.
+A deleted location's page is its header, with when it was deleted, its code
+and the path to where it was, and "Restore" as the one button. It comes back
+empty.
 
 **List** (`/search`, `/views/{view}`, `/inbox`)
 

@@ -97,8 +97,8 @@ answers "where is it?". In a row the path is plain text, since the whole row
 opens the item.
 
 **Location code** (`LocationCode`). The code exactly as printed on the
-label. Beside a location's name, never alone. On the location's own page it
-is `ink` on a `fill` chip, so it reads as a code and not as a word.
+label. Beside a location's name, never alone. On the location's own page it is
+only on the label, under "Label", but a deleted one's is beside its name.
 
 **Status** (`StatusBadge`). A word in its color, then since when in `muted`.
 In place shows nothing, and nothing is marked "New" or "Incomplete".
@@ -335,8 +335,8 @@ changes nothing on screen.
 **Page header** (`PageHeader`). The name, the first thing on every page,
 with its status and counts on its line. Under it, one row of controls that
 act on the thing named: the strong button first, then the default ones, then
-More. A location's has where it is and its code on a line between the two,
-and its controls share the width evenly. No eyebrow, no path, no summary:
+More. A location's has where it is on a line between the two, and its buttons
+share the width evenly beside More. No eyebrow, no code, no summary:
 what is known of a thing is further down the page. It sets the document
 title.
 
@@ -358,9 +358,10 @@ Slim ones are for one part of a page.
 **Lives in** (`LivesIn`, `LivesInLine`). Where the page's subject is kept. On
 an item's page it is a thing of its own, with the place's picture, so it
 never reads as part of the item. The place's name is under the path to it,
-which starts at the room, or at the site when there is no room. On a
-location's page it is one line under the name, whose first place is a link.
-"Lived in" once an item is archived or a location deleted.
+which starts at the room, or at the site when there is no room. "Lived in"
+once the item is archived. On a location's page it is the same path as one
+line under the name, with no words before it and each place a link. A room and
+a site have none.
 
 **Setting state** (`SettingState`). One part of Settings: a picture of it, how
 it is now, and what can be done to it.
