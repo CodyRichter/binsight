@@ -1,7 +1,8 @@
-import { ActionIcon, Button } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { IconPrinter, IconX } from "@tabler/icons-react";
 import { useEffect, type ReactNode } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { IconButton } from "./IconButton";
 import { SessionCheck } from "./SessionCheck";
 import classes from "./PrintFrame.module.css";
 
@@ -44,9 +45,9 @@ export function PrintFrame(props: PrintFrameProps) {
   return (
     <div className={classes.frame} data-frame="print">
       <header className={classes.bar}>
-        <ActionIcon aria-label="Close" onClick={onClose}>
+        <IconButton label="Close" onClick={onClose}>
           <IconX aria-hidden />
-        </ActionIcon>
+        </IconButton>
         <span className={classes.name}>{name}</span>
         {onPrint && (
           <Button variant="strong" leftSection={<IconPrinter aria-hidden />} onClick={onPrint}>

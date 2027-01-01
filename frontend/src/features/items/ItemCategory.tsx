@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactElement } from "react";
 import { CategoryWord } from "@/components/CategoryWord";
 import { CategoryQuestion } from "./CategoryQuestion";
 import { useDetailChange } from "./useDetailChange";
@@ -7,7 +7,7 @@ import type { Item } from "./useItems";
 interface ItemCategoryProps {
   item: Item;
   /** The button that asks, in place of the category itself. */
-  button?: (ask: () => void) => ReactNode;
+  button?: (ask: () => void) => ReactElement;
 }
 
 /** An item's category, changed by tapping it. */

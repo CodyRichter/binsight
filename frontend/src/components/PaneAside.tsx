@@ -11,14 +11,21 @@ import classes from "./Frame.module.css";
 const keyStep = 16;
 
 function PaneEdge({ pane }: { pane: RefObject<HTMLElement | null> }) {
-  const { width, min, max, resize, reset } = usePaneWidth();
-  const drag = (event: PointerEvent<HTMLDivElement>) => {
+  const { width, min, max, drag, keep, reset } = usePaneWidth();
+  const reached = useRef<number>(undefined);
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     const left = pane.current?.getBoundingClientRect().left ?? 0;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) resize(event.clientX - left);
+    reached.current = event.clientX - left;
+    drag(reached.current);
+  };
+  const letGo = () => {
+    if (reached.current !== undefined) keep(reached.current);
+    reached.current = undefined;
   };
   const keys: Record<string, () => void> = {
-    ArrowLeft: () => resize(width - keyStep),
-    ArrowRight: () => resize(width + keyStep),
+    ArrowLeft: () => keep(width - keyStep),
+    ArrowRight: () => keep(width + keyStep),
     Home: reset,
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -38,7 +45,8 @@ function PaneEdge({ pane }: { pane: RefObject<HTMLElement | null> }) {
       aria-valuemax={max}
       tabIndex={0}
       onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
-      onPointerMove={drag}
+      onPointerMove={follow}
+      onLostPointerCapture={letGo}
       onDoubleClick={reset}
       onKeyDown={onKeyDown}
     />

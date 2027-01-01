@@ -43,13 +43,8 @@
   width: 100%;
   min-height: var(--bs-touch-min);
   padding: var(--bs-space-sm) var(--bs-row-inset, var(--bs-space-lg));
-  border: 0;
   border-radius: inherit;
-  background: none;
   color: var(--bs-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .row:active {

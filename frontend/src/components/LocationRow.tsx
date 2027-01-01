@@ -1,9 +1,10 @@
-import { ActionIcon } from "@mantine/core";
+import { UnstyledButton } from "@mantine/core";
 import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import { countWords } from "./countWords";
 import { HoverLabel } from "./HoverLabel";
+import { IconButton } from "./IconButton";
 import { LocationCode } from "./LocationCode";
 import { markedText, type Mark } from "./markedText";
 import { LocationIcon } from "./LocationIcon";
@@ -41,15 +42,14 @@ type LocationRowProps = {
 function toggleControl({ name, tree, expanded, onToggle }: LocationRowProps): ReactNode {
   if (!onToggle) return tree ? <span className={classes.toggleSpace} /> : null;
   return (
-    <button
-      type="button"
+    <UnstyledButton
       className={classes.toggle}
       aria-label={`${expanded ? "Collapse" : "Expand"} ${name}`}
       aria-expanded={expanded}
       onClick={onToggle}
     >
       <IconChevronRight aria-hidden size={20} />
-    </button>
+    </UnstyledButton>
   );
 }
 
@@ -65,8 +65,7 @@ function nameControl(props: LocationRowProps, shownName: ReactNode): ReactNode {
       {shownName}
     </Link>
   ) : (
-    <button
-      type="button"
+    <UnstyledButton
       className={classes.name}
       data-row-name
       aria-current={props.current ? "true" : undefined}
@@ -75,7 +74,7 @@ function nameControl(props: LocationRowProps, shownName: ReactNode): ReactNode {
       onKeyDown={props.sortable?.onKeyDown}
     >
       {shownName}
-    </button>
+    </UnstyledButton>
   );
 }
 
@@ -98,13 +97,14 @@ function endControls(props: LocationRowProps): ReactNode {
     <>
       {reordering ? sortable?.handle : countShown(props)}
       {onAddInside && (
-        <ActionIcon
+        <IconButton
           className={classes.addInside}
-          aria-label={`Add location inside ${name}`}
+          label={`Add location inside ${name}`}
+          hoverLabel="Add location"
           onClick={onAddInside}
         >
           <IconPlus aria-hidden size={20} />
-        </ActionIcon>
+        </IconButton>
       )}
     </>
   );

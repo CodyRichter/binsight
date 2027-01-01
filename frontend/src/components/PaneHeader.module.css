@@ -1,5 +1,6 @@
 /* As tall as the bars beside it, so the three line up; the rows scroll under it. */
 .header {
+  --bs-icon-button-size: var(--bs-slim);
   position: sticky;
   top: 0;
   z-index: 3;
@@ -18,21 +19,9 @@
   font-weight: var(--bs-text-heading-weight);
 }
 
-/* Drawn at slim, its glyph's edge in line with the counts; ::after keeps touch-min. */
+/* Drawn at slim, its glyph's edge in line with the counts. */
 .reorder {
-  position: relative;
-  overflow: visible;
-  width: var(--bs-slim);
-  min-width: 0;
-  height: var(--bs-slim);
-  min-height: 0;
   margin-right: calc((18px - var(--bs-slim)) / 2);
-}
-
-.reorder::after {
-  content: "";
-  position: absolute;
-  inset: calc((var(--bs-slim) - var(--bs-touch-min)) / 2);
 }
 
 .reorder:not([data-reordering]) {

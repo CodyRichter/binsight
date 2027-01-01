@@ -30,6 +30,11 @@ const importPaths = [
     importNames: ["Tooltip"],
     message: `Use HoverLabel: ${design("components", "Hover label")}`,
   },
+  {
+    name: "@mantine/core",
+    importNames: ["ActionIcon"],
+    message: `Use IconButton, which names the icon on hover: ${design("components", "Icon button")}`,
+  },
   { name: "@mantine/carousel", message: design("mantine", "Building it with Mantine") },
   { name: "@mantine/spotlight", message: design("mantine", "Building it with Mantine") },
 ];
@@ -53,7 +58,7 @@ const pageStyleRules = [
   },
   {
     selector:
-      "JSXOpeningElement[name.name=/^(Button|ActionIcon|TextInput|Textarea)$/] > JSXAttribute[name.name='size']",
+      "JSXOpeningElement[name.name=/^(Button|IconButton|TextInput|Textarea)$/] > JSXAttribute[name.name='size']",
     message: `Buttons and inputs have one size, set in the theme: ${design("mantine", "Building it with Mantine")}`,
   },
   {

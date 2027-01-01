@@ -27,17 +27,13 @@
   flex: none;
   min-height: var(--bs-touch-min);
   padding: 0 var(--bs-space-sm);
-  border: 0;
   border-radius: var(--bs-radius-sm);
-  background: none;
   color: inherit;
-  font: inherit;
   font-size: var(--bs-text-body-strong-size);
   line-height: var(--bs-text-body-strong-line-height);
   font-weight: var(--bs-text-body-strong-weight);
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 .action:last-child {
@@ -52,11 +48,8 @@
   width: var(--bs-touch-min);
   height: var(--bs-touch-min);
   margin-left: calc(-1 * var(--bs-space-sm));
-  border: 0;
   border-radius: var(--bs-radius-sm);
-  background: none;
   color: var(--bs-on-inverse);
-  cursor: pointer;
 }
 
 .action:focus-visible,

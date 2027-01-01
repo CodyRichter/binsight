@@ -1,6 +1,6 @@
-import { ActionIcon } from "@mantine/core";
 import { IconCamera } from "@tabler/icons-react";
-import { useRef, type ChangeEvent } from "react";
+import { FilePicker } from "./FilePicker";
+import { IconButton } from "./IconButton";
 
 interface AddByPhotoButtonProps {
   onAddByPhoto: (photo: File) => void;
@@ -8,29 +8,13 @@ interface AddByPhotoButtonProps {
 
 /** The camera at the end of a field that adds items. */
 export function AddByPhotoButton({ onAddByPhoto }: AddByPhotoButtonProps) {
-  const photoInput = useRef<HTMLInputElement>(null);
-
-  function addPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const photo = event.currentTarget.files?.[0];
-    if (photo) onAddByPhoto(photo);
-    event.currentTarget.value = "";
-  }
-
   return (
-    <>
-      <ActionIcon aria-label="Add by photo" onClick={() => photoInput.current?.click()}>
-        <IconCamera aria-hidden />
-      </ActionIcon>
-      <input
-        ref={photoInput}
-        hidden
-        type="file"
-        accept="image/*"
-        capture="environment"
-        tabIndex={-1}
-        aria-hidden
-        onChange={addPhoto}
-      />
-    </>
+    <FilePicker label="Photo of an item" accept="image/*" camera onPick={onAddByPhoto}>
+      {(choose) => (
+        <IconButton label="Add by photo" onClick={choose}>
+          <IconCamera aria-hidden />
+        </IconButton>
+      )}
+    </FilePicker>
   );
 }

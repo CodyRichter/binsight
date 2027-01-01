@@ -1,4 +1,4 @@
-import { TextInput } from "@mantine/core";
+import { TextInput, UnstyledButton } from "@mantine/core";
 import { useState } from "react";
 import classes from "./PasswordField.module.css";
 
@@ -26,14 +26,13 @@ export function PasswordField({ label, value, onChange, error, autoFocus }: Pass
       error={error}
       rightSectionWidth={64}
       rightSection={
-        <button
-          type="button"
+        <UnstyledButton
           className={classes.toggle}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
           {shown ? "Hide" : "Show"}
-        </button>
+        </UnstyledButton>
       }
     />
   );

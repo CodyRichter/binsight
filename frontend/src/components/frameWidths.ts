@@ -1,6 +1,6 @@
 import { useMantineTheme } from "@mantine/core";
 import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { sizes } from "@/lib/theme/tokens";
 
 export function useWiderThan(breakpoint: "md" | "lg"): boolean {
@@ -25,6 +25,9 @@ const paneWidths = {
   max: parseInt(sizes["pane-width-max"]),
 };
 
+const withinPane = (width: number) =>
+  Math.round(Math.min(paneWidths.max, Math.max(paneWidths.min, width)));
+
 /** How wide this device keeps the location pane, in pixels, and a way to change it. */
 export function usePaneWidth() {
   const [stored, setStored] = useLocalStorage({
@@ -32,14 +35,18 @@ export function usePaneWidth() {
     defaultValue: paneWidths.start,
     getInitialValueInEffect: false,
   });
-  const width = Math.min(paneWidths.max, Math.max(paneWidths.min, stored));
+  // Kept once the edge is let go, not at every step of the way there.
+  const [dragged, setDragged] = useState<number>();
+  const width = withinPane(dragged ?? stored);
   // Set on the page's root, so toasts, drawn outside the frame, keep to the column beside it.
   useEffect(() => {
     document.documentElement.style.setProperty("--bs-pane-width", `${width}px`);
   }, [width]);
-  const resize = (next: number) =>
-    setStored(Math.round(Math.min(paneWidths.max, Math.max(paneWidths.min, next))));
-  return { width, ...paneWidths, resize, reset: () => setStored(paneWidths.start) };
+  const keep = (next: number) => {
+    setDragged(undefined);
+    setStored(withinPane(next));
+  };
+  return { width, ...paneWidths, drag: setDragged, keep, reset: () => keep(paneWidths.start) };
 }
 
 export function shellConfig(wide: boolean, hasFooter: boolean, navCollapsed: boolean) {

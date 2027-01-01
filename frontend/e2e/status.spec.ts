@@ -96,8 +96,8 @@ test("a missing item found somewhere else is moved there, and is in place", asyn
   await expect(page.getByText("Missing", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Move to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(shelf);
-  await sheet.getByRole("button", { name: new RegExp(`^${shelf}`) }).click();
+  await sheet.getByRole("combobox", { name: "Search locations" }).fill(shelf);
+  await sheet.getByRole("option", { name: new RegExp(`^${shelf}`) }).click();
   await expect(page.getByText("Missing", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Lives in" })).toContainText(shelf);
   await expect(page.getByRole("button", { name: "Take out", exact: true })).toBeVisible();

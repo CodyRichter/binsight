@@ -28,44 +28,33 @@
   justify-content: flex-end;
 }
 
-.bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)) {
-  border: 0;
-  background: transparent;
-  color: var(--bs-on-inverse);
+/* What is filled or inked on the page's surface is clear and light on the bar. */
+.bar {
+  --bs-fill: transparent;
+  --bs-ink: var(--bs-on-inverse);
+  --bs-hover: color-mix(in srgb, var(--bs-on-inverse) 14%, transparent);
+  --bs-focus: var(--bs-on-inverse);
+  --bs-button-padding: var(--bs-space-sm);
 }
 
-.bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):active {
-  background: color-mix(in srgb, var(--bs-on-inverse) 14%, transparent);
+.bar button:active {
+  background: var(--bs-hover);
 }
 
-@media (hover: hover) {
-  .bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):hover {
-    background: color-mix(in srgb, var(--bs-on-inverse) 14%, transparent);
-  }
-}
-
-.bar :global(.mantine-Button-root) {
-  padding-inline: var(--bs-space-sm);
+.bar button:focus-visible {
+  outline-offset: -2px;
 }
 
 /* On a phone the words alone keep the count, the verbs and Close on one line. */
 @media (width < 48em) {
-  .bar :global(.mantine-Button-section) {
-    display: none;
+  .bar {
+    --bs-button-icon: none;
   }
 }
 
 @media (width >= 62em) {
   .bar {
+    --bs-button-padding: var(--bs-space-md);
     padding-left: var(--bs-space-lg);
   }
-
-  .bar :global(.mantine-Button-root) {
-    padding-inline: var(--bs-space-md);
-  }
-}
-
-.bar :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):focus-visible {
-  outline: 2px solid var(--bs-on-inverse);
-  outline-offset: -2px;
 }

@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconChevronRight } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import classes from "./MarkList.module.css";
@@ -34,10 +35,10 @@ export function MarkRow({ mark, name, detail, onOpen, children }: MarkRowProps) 
   }
   return (
     <li>
-      <button type="button" aria-haspopup="dialog" className={classes.row} onClick={onOpen}>
+      <UnstyledButton aria-haspopup="dialog" className={classes.row} onClick={onOpen}>
         {words}
         <IconChevronRight aria-hidden size={18} className={classes.chevron} />
-      </button>
+      </UnstyledButton>
     </li>
   );
 }

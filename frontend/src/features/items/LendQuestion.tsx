@@ -1,10 +1,10 @@
 import { TextInput } from "@mantine/core";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { Question } from "@/components/Question";
 
 interface LendQuestionProps {
-  /** The button that asks; without one it opens in a sheet. */
-  target?: ReactNode;
+  /** The menu that asks; without one it opens in a sheet. */
+  target?: ReactElement;
   opened: boolean;
   onLend: (name: string) => void;
   onClose: () => void;
@@ -27,6 +27,7 @@ export function LendQuestion({ target, opened, onLend, onClose }: LendQuestionPr
   return (
     <Question
       target={target}
+      fromMenu
       opened={opened}
       title="Lend to"
       titled

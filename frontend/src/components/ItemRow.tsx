@@ -1,8 +1,9 @@
-import { ActionIcon, Checkbox } from "@mantine/core";
+import { Checkbox, UnstyledButton } from "@mantine/core";
 import { IconPackageExport, IconPackageImport } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { PhotoSource } from "@/lib/api/photoAddress";
+import { IconButton } from "./IconButton";
 import { markedText, type Mark } from "./markedText";
 import { Path, type PathSegment } from "./Path";
 import { QuantityStepper } from "./QuantityStepper";
@@ -47,9 +48,9 @@ function rowName(props: ItemRowProps): ReactNode {
   const unnamed = props.name === null || undefined;
   if (props.to === undefined) {
     return (
-      <button type="button" className={classes.name} data-unnamed={unnamed} onClick={props.onPick}>
+      <UnstyledButton className={classes.name} data-unnamed={unnamed} onClick={props.onPick}>
         {name}
-      </button>
+      </UnstyledButton>
     );
   }
   return (
@@ -81,13 +82,14 @@ function placeButton({ name, onTake, onPutBack, action }: ItemRowProps): ReactNo
     : (["Put back", IconPackageImport] as const);
   // One button for both, so focus stays on it when a tap turns one into the other.
   return (
-    <ActionIcon
+    <IconButton
       className={classes.action}
-      aria-label={`${verb} ${name ?? "Unnamed"}`}
+      label={`${verb} ${name ?? "Unnamed"}`}
+      hoverLabel={verb}
       onClick={onClick}
     >
       <PlaceIcon aria-hidden />
-    </ActionIcon>
+    </IconButton>
   );
 }
 

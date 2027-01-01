@@ -29,13 +29,9 @@
   gap: var(--bs-space-sm);
   margin: calc(-1 * var(--bs-space-xs)) calc(-1 * var(--bs-space-sm));
   padding: var(--bs-space-xs) var(--bs-space-sm);
-  border: 0;
   border-radius: var(--bs-radius-md);
-  background: none;
   color: var(--bs-ink);
   font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 /* The words take one line; the tap area grows to touch-min around them. */

@@ -15,8 +15,6 @@
   display: grid;
   place-items: center;
   height: 40px;
-  padding: 0;
-  border: 0;
   border-radius: var(--bs-radius-md);
   color: var(--bs-muted);
   font-size: var(--bs-text-tree-size);
@@ -26,7 +24,6 @@
 button.day {
   background: var(--bs-fill);
   color: var(--bs-ink);
-  cursor: pointer;
 }
 
 @media (hover: hover) {

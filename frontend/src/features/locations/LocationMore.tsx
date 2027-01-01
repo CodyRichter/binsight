@@ -48,6 +48,7 @@ export function LocationMore({ location, hasChildren, onPutBack }: LocationMoreP
             />
           </MoreMenu>
         }
+        fromMenu
         inside={location}
         opened={asking === "location"}
         onClose={close}

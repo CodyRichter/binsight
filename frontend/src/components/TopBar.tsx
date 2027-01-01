@@ -1,6 +1,7 @@
-import { ActionIcon, Button, Input } from "@mantine/core";
+import { Button, Input } from "@mantine/core";
 import { IconArrowLeft, IconPlus, IconScan, IconSearch, IconX } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
+import { IconButton } from "./IconButton";
 import classes from "./TopBar.module.css";
 
 interface TopBarProps {
@@ -24,16 +25,18 @@ export function TopBar({ wide, onBack, search, onScan, onAdd }: TopBarProps) {
     search.onChange("");
   };
   const clear = search.query && (
-    <ActionIcon aria-label="Clear search" onClick={clearSearch}>
-      <IconX aria-hidden size={20} />
-    </ActionIcon>
+    <span className={classes.clear}>
+      <IconButton label="Clear search" onClick={clearSearch}>
+        <IconX aria-hidden size={20} />
+      </IconButton>
+    </span>
   );
   return (
     <div className={classes.bar}>
       {onBack && (
-        <ActionIcon aria-label="Back" onClick={onBack}>
+        <IconButton className={classes.edge} label="Back" onClick={onBack}>
           <IconArrowLeft aria-hidden />
-        </ActionIcon>
+        </IconButton>
       )}
       <div
         className={classes.search}
@@ -72,9 +75,9 @@ export function TopBar({ wide, onBack, search, onScan, onAdd }: TopBarProps) {
         </>
       ) : (
         onScan && (
-          <ActionIcon aria-label="Scan" onClick={onScan}>
+          <IconButton className={classes.edge} label="Scan" onClick={onScan}>
             <IconScan aria-hidden />
-          </ActionIcon>
+          </IconButton>
         )
       )}
     </div>

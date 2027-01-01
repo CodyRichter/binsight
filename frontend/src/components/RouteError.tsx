@@ -1,4 +1,4 @@
-import { Button } from "@mantine/core";
+import { Button, UnstyledButton } from "@mantine/core";
 import {
   IconArrowLeft,
   IconChevronRight,
@@ -45,14 +45,14 @@ function notFoundSuggestions(onGoHome?: () => void, onScan?: () => void) {
     <ListSection title="Where to go">
       {rows.map(({ icon: RowIcon, title, hint, onClick }) => (
         <li key={title}>
-          <button type="button" className={classes.row} onClick={onClick}>
+          <UnstyledButton className={classes.row} onClick={onClick}>
             <RowIcon aria-hidden size={20} className={classes.rowIcon} />
             <span className={classes.rowText}>
               <span className={classes.rowTitle}>{title}</span>
               <span className={classes.rowHint}>{hint}</span>
             </span>
             <IconChevronRight aria-hidden size={20} className={classes.rowIcon} />
-          </button>
+          </UnstyledButton>
         </li>
       ))}
     </ListSection>

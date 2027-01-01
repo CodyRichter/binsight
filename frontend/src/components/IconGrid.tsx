@@ -1,5 +1,8 @@
+import { UnstyledButton } from "@mantine/core";
 import { LocationIcon } from "./LocationIcon";
 import { iconWords, type LocationType } from "./locationIcons";
+import { HoverLabel } from "./HoverLabel";
+import { HoverLabelGroup } from "./HoverLabelGroup";
 import classes from "./IconGrid.module.css";
 
 interface IconGridProps {
@@ -17,21 +20,24 @@ interface IconGridProps {
 export function IconGrid({ type, icons, chosen, total, onPick }: IconGridProps) {
   return (
     <div className={classes.grid}>
-      <ul className={classes.icons}>
-        {icons.map((icon) => (
-          <li key={icon ?? ""}>
-            <button
-              type="button"
-              className={classes.icon}
-              aria-label={icon ? iconWords(icon) : "Type's icon"}
-              aria-pressed={icon === chosen}
-              onClick={() => onPick(icon)}
-            >
-              <LocationIcon type={type} icon={icon} size={24} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <HoverLabelGroup>
+        <ul className={classes.icons}>
+          {icons.map((icon) => (
+            <li key={icon ?? ""}>
+              <HoverLabel label={icon ? iconWords(icon) : "Type's icon"}>
+                <UnstyledButton
+                  className={classes.icon}
+                  aria-label={icon ? iconWords(icon) : "Type's icon"}
+                  aria-pressed={icon === chosen}
+                  onClick={() => onPick(icon)}
+                >
+                  <LocationIcon type={type} icon={icon} size={24} />
+                </UnstyledButton>
+              </HoverLabel>
+            </li>
+          ))}
+        </ul>
+      </HoverLabelGroup>
       {icons.length === 0 && <p className={classes.more}>No icon matches. Try another word.</p>}
       {total !== undefined && total > icons.length && (
         <p className={classes.more}>

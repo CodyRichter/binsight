@@ -1,5 +1,4 @@
-import { Button, Stack, Text, Textarea } from "@mantine/core";
-import { useState } from "react";
+import { Button, CopyButton, Stack, Text, Textarea } from "@mantine/core";
 import { ButtonRow } from "./ButtonRow";
 
 interface ShownOnceProps {
@@ -22,9 +21,8 @@ function share(url: string): void {
 
 /** A value that can't be read again, to copy or share now. */
 export function ShownOnce({ label, value, note, link, onDone }: ShownOnceProps) {
-  const [copied, setCopied] = useState(false);
   // Both exist only on HTTPS or localhost; elsewhere the value is selected by hand.
-  const clipboard = "clipboard" in navigator ? navigator.clipboard : null;
+  const canCopy = "clipboard" in navigator;
   const canShare = link && "share" in navigator;
   return (
     <Stack gap="lg">
@@ -33,17 +31,17 @@ export function ShownOnce({ label, value, note, link, onDone }: ShownOnceProps) 
         {note}
       </Text>
       <ButtonRow>
-        {clipboard && (
-          <Button
-            variant="strong"
-            autoFocus
-            onClick={() => void clipboard.writeText(value).then(() => setCopied(true))}
-          >
-            {copied ? "Copied" : "Copy"}
-          </Button>
+        {canCopy && (
+          <CopyButton value={value} timeout={2000}>
+            {({ copied, copy }) => (
+              <Button variant="strong" autoFocus onClick={copy}>
+                {copied ? "Copied" : "Copy"}
+              </Button>
+            )}
+          </CopyButton>
         )}
         {canShare && <Button onClick={() => share(value)}>Share</Button>}
-        <Button variant={canShare ? "quiet" : "default"} autoFocus={!clipboard} onClick={onDone}>
+        <Button variant={canShare ? "quiet" : "default"} autoFocus={!canCopy} onClick={onDone}>
           Done
         </Button>
       </ButtonRow>

@@ -1,6 +1,5 @@
-import { ActionIcon } from "@mantine/core";
 import { IconArrowsSort, IconCheck } from "@tabler/icons-react";
-import { HoverLabel } from "./HoverLabel";
+import { IconButton } from "./IconButton";
 import classes from "./PaneHeader.module.css";
 
 interface PaneHeaderProps {
@@ -18,17 +17,16 @@ export function PaneHeader({ title, reordering, onReorderingChange }: PaneHeader
     <div className={classes.header}>
       <h2 className={classes.title}>{title}</h2>
       {onReorderingChange && (
-        <HoverLabel label={label} position="left">
-          <ActionIcon
-            className={classes.reorder}
-            variant={reordering ? "strong" : "quiet"}
-            data-reordering={reordering || undefined}
-            aria-label={label}
-            onClick={() => onReorderingChange(!reordering)}
-          >
-            <Glyph aria-hidden size={18} />
-          </ActionIcon>
-        </HoverLabel>
+        <IconButton
+          hoverSide="left"
+          className={classes.reorder}
+          variant={reordering ? "strong" : "quiet"}
+          data-reordering={reordering || undefined}
+          label={label}
+          onClick={() => onReorderingChange(!reordering)}
+        >
+          <Glyph aria-hidden size={18} />
+        </IconButton>
       )}
     </div>
   );

@@ -21,16 +21,16 @@ function ItemTags({ item }: { item: Item }) {
         change({ tags: item.tags.filter((each) => each !== tag) }, `Removed tag ${tag}`)
       }
       adder={
-        <ItemTagAdder
-          item={item}
-          button={(ask) => (
-            <ButtonRow slim>
+        <ButtonRow slim>
+          <ItemTagAdder
+            item={item}
+            button={(ask) => (
               <Button variant="quiet" onClick={ask}>
                 Add tag
               </Button>
-            </ButtonRow>
-          )}
-        />
+            )}
+          />
+        </ButtonRow>
       }
     />
   );

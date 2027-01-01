@@ -5,14 +5,10 @@
   justify-items: center;
   width: 100%;
   aspect-ratio: 3 / 1;
-  padding: 0;
-  border: 0;
   border-radius: var(--bs-radius-photo);
   background: var(--bs-fill);
   color: var(--bs-ink);
-  font: inherit;
   font-weight: var(--bs-text-body-strong-weight);
-  cursor: pointer;
 }
 
 @media (width >= 48em) {

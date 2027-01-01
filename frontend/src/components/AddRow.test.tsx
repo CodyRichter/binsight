@@ -82,3 +82,51 @@ test("one pasted name stays in the field", async () => {
   await user.paste("Patch cable");
   expect(screen.getByRole("textbox", { name: "Add an item" })).toHaveValue("Patch cable");
 });
+
+function suggestingRow() {
+  return renderWithTheme(
+    <>
+      <AddRow
+        onAdd={vi.fn()}
+        onAddSeveral={vi.fn()}
+        onAddByPhoto={vi.fn()}
+        onNameChange={vi.fn()}
+        suggestion={() => <p>HDMI cable is already here</p>}
+      />
+      <p>Elsewhere</p>
+    </>,
+  );
+}
+
+test("Escape or a tap elsewhere hides a suggestion until the name changes", async () => {
+  const { user } = suggestingRow();
+  const field = screen.getByRole("textbox", { name: "Add an item" });
+  await user.type(field, "HDMI{Escape}");
+  expect(screen.queryByText("HDMI cable is already here")).toBeNull();
+  expect(field).toHaveValue("HDMI");
+  await user.type(field, " cable");
+  expect(screen.getByText("HDMI cable is already here")).toBeVisible();
+  await user.click(screen.getByText("Elsewhere"));
+  expect(screen.queryByText("HDMI cable is already here")).toBeNull();
+});
+
+test("a tap elsewhere keeps a pasted list, and Escape drops it", async () => {
+  const { user } = renderWithTheme(
+    <>
+      <AddRow
+        onAdd={vi.fn()}
+        onAddSeveral={vi.fn()}
+        onAddByPhoto={vi.fn()}
+        onNameChange={vi.fn()}
+      />
+      <p>Elsewhere</p>
+    </>,
+  );
+  await user.click(screen.getByRole("textbox", { name: "Add an item" }));
+  await user.paste("Patch cable\nCable ties");
+  await user.click(screen.getByText("Elsewhere"));
+  const list = screen.getByRole("textbox", { name: "One name per line" });
+  await user.type(list, "{Escape}");
+  expect(list).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Add an item" })).toHaveFocus();
+});

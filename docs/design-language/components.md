@@ -26,10 +26,10 @@ starts with `plus`; otherwise an icon is optional. No button is underlined
 but a toast's action. No blocking spinner for add, move or quantity. Prefer
 an enabled button that explains a refusal in a toast over a disabled one.
 
-**Icon button** (`ActionIcon`). Only for the icons tokens.md lets stand
-alone. Quiet, but for More beside default buttons, which is default like
-them, and the one over a photo, which is `surface` to read on any
-photo.
+**Icon button** (`IconButton`, built on `ActionIcon`). Only for the icons
+tokens.md lets stand alone, each with its hover label. Quiet, but for More
+beside default buttons, which is default like them, and the one over a photo,
+which is `surface` to read on any photo.
 
 **Menu** (`Menu`). Holds what did not make the header's buttons. Verb-first
 rows with an icon, grouped by kind with rules between. "No longer own it…" is
@@ -44,8 +44,7 @@ required. The line under a field exists only for an error.
 
 **Checkbox** (`Checkbox`). For bulk selection, over the corner of a row's
 thumbnail or a tile's photo, named "Select {name}". On a label sheet it sits
-under the label with the location's name, to keep off the QR code. Settings that are on or
-off use `Switch`.
+under the label with the location's name, to keep off the QR code.
 
 **Segmented control** (`SegmentedControl`). Two or three choices of one
 thing: "Here" and "Everything inside", or an account's role, which has one
@@ -57,7 +56,7 @@ Pressed, it shows the value, and tapping it clears it.
 **Type choice** (`TypeChoice`, built on `Chip`). A new location's type, one
 chip pressed. It follows the name being typed until one is picked.
 
-**Tag** (`Badge`, arranged by `TagList`). Never colored. Tapping one searches
+**Tag** (`TagList`). Never colored. Tapping one searches
 for it; when editable, its remove button sits beside it, not inside.
 
 **Toast** (`Notifications`). One at a time. Every reversible action shows one
@@ -185,7 +184,9 @@ while the field asks for its name, with "Skip" to leave it without one; on a
 phone "Add location" is hidden meanwhile. Pasting more than one line opens a
 field with one name to a line. That and a likely duplicate lie over the
 tiles, so nothing moves while typing
-([decision 0055](../decisions/0055-one-row-adds-to-a-location.md)).
+([decision 0055](../decisions/0055-one-row-adds-to-a-location.md)). Escape
+closes either, and so does a tap elsewhere, except on a pasted list, which it
+would lose.
 
 **Mark** (`Mark`). Stands for a person, by their photo or their first letter,
 or for a credential or a device, by an icon. Large leads a page; small
@@ -234,13 +235,18 @@ and a refusal puts the order back. Done or Escape ends it. At any other time
 no row can be dragged.
 
 **Hover label** (`HoverLabel`). The name of an icon that stands alone, or what
-a bare number counts, beside it while it is pointed at or holds keyboard focus.
+a bare number counts, by it while it is pointed at or holds keyboard focus: above
+it, or beside it in the navigation and the location pane. Where what it acts on
+is in sight the label is the verb alone: "Take out". Once one icon in the
+navigation is named, the next is at once. None shows on a touch screen, over an
+open menu, or for a stepper's minus and plus, which sit beside their number.
 
 **View row** (`ViewRow`). A view on `/views`. One with nothing in it has its
 name in `muted`.
 
 **Name row** (`NameRow`). A category, tag or location to pick; the whole row
-picks it.
+picks it. Under a search field (`NamePicker`) Up and Down mark a row, filled as
+when it is pointed at, and Enter picks it.
 
 **Icon grid** (`IconGrid`). Icons to pick from, each named by its words. It
 shows at most 60, and says so when more match.
@@ -259,8 +265,8 @@ and on a print page the rows are bare and keep the place's own edges.
 
 **Action popover** (`ActionPopover`). What a button asks before it acts, in a
 panel under that button, the same at every width: one short question. It
-takes focus, and Escape, Cancel or a tap elsewhere closes it and gives focus
-back. Anything longer is a sheet.
+takes focus, and Escape, Cancel, the button again or a tap elsewhere closes it
+and gives focus back. Anything longer is a sheet.
 
 **Sheet** (`Sheet`: a Mantine `Drawer` from the bottom, a `Modal` from `md`
 up). One title, one choice. Picking a row acts and closes it. A sheet never
@@ -280,7 +286,7 @@ whose row is gone by then.
 - **Move** finds a location by name, by code typed loosely, or by scanning in
   the same panel. Recently used locations come first, then tree order. It
   leaves out where the thing already is and, for a location, everything
-  inside it. On a touch screen the keyboard waits for a tap on the field, so
+  inside it. What is typed marks the first match, so Enter goes there. On a touch screen the keyboard waits for a tap on the field, so
   it does not cover the rows. A scanned label that cannot be the destination
   says why, and scanning carries on. Every location but a site can move.
 - **Merge into** picks an item or location and merges at once, with Undo and
@@ -332,7 +338,7 @@ password link or an MCP credential's secret: a read-only field holding what
 the owner will paste, with "Copy", left out where the browser has no
 clipboard, and the one line saying it is not shown again. A link also has
 "Share" where the browser can.
-Copy's label becomes "Copied": the one narration allowed, since a copy
+Copy's label becomes "Copied" for two seconds: the one narration allowed, since a copy
 changes nothing on screen.
 
 ### Page parts
@@ -390,7 +396,7 @@ last row can scroll clear of it.
 
 Bulk edit selects items on a location's page, `/search`, views and `/inbox`;
 locations listed there have no box. Ticking any row starts the selection; it
-ends on Close, once an edit is stored, or on going to another list. The
+ends on Close or Escape, once an edit is stored, or on going to another list. The
 verbs are Take out, or Put back when nothing selected is in its place; Move; and
 More, for every other status, tag, category and Delete. Each is one change
 with Undo. A move or a delete takes the rows out of the list at once.

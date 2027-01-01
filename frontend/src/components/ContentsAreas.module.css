@@ -63,7 +63,7 @@
 }
 
 /* On the ground a choice's track is a step darker, so the picked one still stands out. */
-.areas[data-areas="beside"] .heading > :global(.mantine-SegmentedControl-root) {
+.areas[data-areas="beside"] .filter {
   --bs-fill: var(--bs-hover);
 }
 

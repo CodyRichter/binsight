@@ -1,0 +1,40 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
+  min-height: calc(var(--bs-touch-min) + 2 * var(--bs-space-xs));
+  padding: 0 var(--bs-space-xs) 0 var(--bs-space-md);
+  border: 1.5px solid var(--bs-control-border);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-surface);
+}
+
+.plus {
+  flex: none;
+}
+
+.field:has(:is(input, textarea):focus) {
+  border-color: var(--bs-focus);
+}
+
+.field:has(:is(input, textarea):focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--bs-focus);
+  outline: 2px solid transparent;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--bs-touch-min);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--bs-ink);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--bs-muted);
+  opacity: 1;
+}

@@ -17,8 +17,8 @@ async function shelfOfTwoBins(page: Page) {
 
 async function pickInSheet(page: Page, title: string, name: string) {
   const sheet = page.getByRole("dialog", { name: title });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(name);
-  await sheet.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await sheet.getByRole("combobox", { name: "Search locations" }).fill(name);
+  await sheet.getByRole("option", { name: new RegExp(`^${name}`) }).click();
 }
 
 async function more(page: Page, choice: string) {

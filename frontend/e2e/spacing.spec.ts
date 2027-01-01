@@ -56,9 +56,9 @@ test("Move's rows are touch-min, their icons space-sm inside the edge of its fie
   await open(page, `/locations/${ids.bin}`);
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Move to" });
-  const field = sheet.getByRole("textbox", { name: "Search locations" });
+  const field = sheet.getByRole("combobox", { name: "Search locations" });
   await field.fill(names.site);
-  const row = sheet.locator("li").first();
+  const row = sheet.getByRole("option").first();
   await settled(page);
   expect((await box(row)).height).toBe(48);
   expect((await box(row.locator("svg").first())).left).toBe((await box(field)).left + 8);

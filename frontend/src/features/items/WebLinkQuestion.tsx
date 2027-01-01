@@ -1,10 +1,10 @@
 import { TextInput } from "@mantine/core";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { Question } from "@/components/Question";
 
 interface WebLinkQuestionProps {
   /** The button that asks. */
-  target: ReactNode;
+  target: ReactElement;
   opened: boolean;
   onAttach: (link: { url: string; name: string | null }) => void;
   onClose: () => void;

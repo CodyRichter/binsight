@@ -16,13 +16,19 @@
   display: none;
 }
 
+/* Inside the field's border, which its fill would otherwise cover. */
+.clear {
+  --bs-icon-button-size: calc(var(--bs-touch-min) - var(--bs-space-sm));
+  display: flex;
+}
+
 /* On a phone the field takes the room, and Back's and Scan's glyphs sit at the gutters. */
 @media (width < 48em) {
   .search {
     flex: 1;
   }
 
-  .bar > :global(.mantine-ActionIcon-root) {
+  .edge {
     margin-inline: calc((24px - var(--bs-touch-min)) / 2);
   }
 }

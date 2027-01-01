@@ -1,4 +1,4 @@
-import { createContext, type ComponentType, type ReactNode } from "react";
+import { createContext, type ComponentType, type ReactElement } from "react";
 import type { components } from "@/types/api.generated";
 import type { NavSection } from "./navigation";
 
@@ -15,7 +15,7 @@ export interface AddSheetProps {
 
 export interface MoveQuestionProps {
   /** The button that asks, which it opens under; without one it opens in a sheet. */
-  target?: ReactNode;
+  target?: ReactElement;
   opened: boolean;
   onClose: () => void;
   /** Where the thing is now, which is left out of the choices; null for the inbox. */

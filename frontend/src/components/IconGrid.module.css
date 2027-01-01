@@ -19,12 +19,8 @@
   justify-content: center;
   width: var(--bs-touch-min);
   height: var(--bs-touch-min);
-  padding: 0;
-  border: 0;
   border-radius: var(--bs-radius-md);
-  background: none;
   color: var(--bs-ink);
-  cursor: pointer;
 }
 
 .icon:active {

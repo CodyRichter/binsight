@@ -16,7 +16,7 @@ never style anything themselves.
 | `autoContrast` | On, so text on `accent` is dark |
 | `shadows` | Every key is `shadow-overlay` |
 | `cssVariablesResolver` | Sets the color tokens per color scheme, and points Mantine's body, text and dimmed colors at `surface`, `ink` and `muted` |
-| `components` | Defaults so no page passes them: buttons and inputs 48px high; `ActionIcon` 48px; `Switch` uses `surface`/`control-border` off and `inverse`/`on-inverse` on; `Badge` on `fill`, no upper case; `Modal` and `Drawer` `radius-lg`, no blur; `Notifications` bottom, one at a time, 6 seconds |
+| `components` | Defaults so no page passes them: buttons and inputs 48px high; `ActionIcon` 48px; `Modal` and `Drawer` `radius-lg`, no blur; `Notifications` bottom, one at a time, 6 seconds |
 
 In feature code:
 
@@ -28,3 +28,13 @@ In feature code:
   `frontend/eslint.config.mjs`: raw colors and pixel sizes, styling and
   help-text props, sizes on buttons and inputs, `color`, variants, banned
   components, icon stroke, and CSS outside `src/components/`.
+
+In components:
+
+- A button with a look of its own is an `UnstyledButton`, not a `button` with
+  the browser's look taken off.
+- A component that draws the buttons in it smaller, or without their icons, sets
+  the `--bs-button-*` and `--bs-icon-button-size` variables that
+  `frontend/src/lib/theme/components.ts` reads. It never reaches for Mantine's
+  class names.
+- A file is chosen with `FilePicker`, built on `FileButton`.

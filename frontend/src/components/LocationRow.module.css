@@ -31,12 +31,8 @@
 .toggle {
   display: grid;
   place-items: center;
-  padding: 0;
-  border: 0;
   border-radius: var(--bs-radius-md);
-  background: none;
   color: var(--bs-ink);
-  cursor: pointer;
 }
 
 .toggle svg {
@@ -103,11 +99,6 @@
 .name {
   min-width: 0;
   padding: calc((var(--bs-touch-min) - var(--bs-text-body-line-height)) / 2) 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
   color: var(--bs-ink);
   font-size: var(--bs-text-body-size);
   line-height: var(--bs-text-body-line-height);

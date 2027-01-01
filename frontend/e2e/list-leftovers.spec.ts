@@ -14,15 +14,15 @@ async function twoItemsInABin(page: Page) {
 
 async function selectAndPick(page: Page, names: string[], entry: string) {
   for (const name of names) await page.getByRole("checkbox", { name: `Select ${name}` }).check();
-  const bar = page.getByRole("toolbar", { name: "Selected rows" });
+  const bar = page.getByRole("group", { name: "Selected rows" });
   await bar.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: entry }).click();
 }
 
 async function moveTo(page: Page, placeName: string) {
   const sheet = page.getByRole("dialog", { name: "Move 1 item to" });
-  await sheet.getByRole("textbox", { name: "Search locations" }).fill(placeName);
-  await sheet.getByRole("button", { name: new RegExp(`^${placeName}`) }).click();
+  await sheet.getByRole("combobox", { name: "Search locations" }).fill(placeName);
+  await sheet.getByRole("option", { name: new RegExp(`^${placeName}`) }).click();
 }
 
 async function itemOf(page: Page, id: string) {
@@ -66,7 +66,7 @@ test("moving a search result from the result list changes its path", async ({ pa
   await addLocation(page.request, otherName, "shelf", ids.room);
   await openAtPhoneWidth(page, `/search?q=${encodeURIComponent(word)}`);
   await page.getByRole("checkbox", { name: `Select ${first}` }).check();
-  const bar = page.getByRole("toolbar", { name: "Selected rows" });
+  const bar = page.getByRole("group", { name: "Selected rows" });
   await bar.getByRole("button", { name: "Move" }).click();
   await moveTo(page, otherName);
   await expect(page.getByText(`Moved 1 item to ${otherName}`)).toBeVisible();
@@ -80,11 +80,11 @@ test("a category picked once is listed first the next time", async ({ page }) =>
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
-  await sheet.getByRole("textbox", { name: "Category" }).fill(category);
-  await sheet.getByRole("button", { name: `Make "${category}"` }).click();
+  await sheet.getByRole("combobox", { name: "Category" }).fill(category);
+  await sheet.getByRole("option", { name: `Make "${category}"` }).click();
   await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
   await page.goto(`/items/${secondId}`);
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();
-  await expect(sheet.getByRole("listitem").first()).toContainText(category);
+  await expect(sheet.getByRole("option").first()).toContainText(category);
 });

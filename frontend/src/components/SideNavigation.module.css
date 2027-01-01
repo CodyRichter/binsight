@@ -91,11 +91,6 @@
 /* An entry, as Settings above it, so its glyph and word say which way it goes. */
 .toggle {
   width: 100%;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 /* Padding centers the first line in a touch-min row, so a wrapped name grows downward. */

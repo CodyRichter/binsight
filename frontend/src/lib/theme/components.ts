@@ -1,6 +1,4 @@
 import {
-  ActionIcon,
-  Badge,
   Button,
   Checkbox,
   Chip,
@@ -11,9 +9,10 @@ import {
   Menu,
   Modal,
   SegmentedControl,
-  Switch,
   Tabs,
 } from "@mantine/core";
+// eslint-disable-next-line no-restricted-imports -- the theme for the one that IconButton draws
+import { ActionIcon } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { Notifications } from "@mantine/notifications";
 import classes from "./mantine.module.css";
@@ -25,6 +24,7 @@ const overlay = { backgroundOpacity: 1, color: "var(--bs-scrim)", blur: 0 };
 
 const closeButton = { size: sizes["touch-min"], iconSize: 24, "aria-label": "Close" };
 
+// A component sizes the buttons in it by setting the --bs-button-* and --bs-icon-button-size here.
 export const components = {
   Button: Button.extend({
     defaultProps: { variant: "default" },
@@ -35,8 +35,8 @@ export const components = {
     },
     vars: () => ({
       root: {
-        "--button-height": touchMin,
-        "--button-padding-x": "var(--bs-space-lg)",
+        "--button-height": `var(--bs-button-height, ${touchMin})`,
+        "--button-padding-x": "var(--bs-button-padding, var(--bs-space-lg))",
         "--button-fz": "var(--mantine-font-size-md)",
       },
     }),
@@ -45,7 +45,8 @@ export const components = {
   Loader: Loader.extend({ classNames: { root: classes.loader } }),
   ActionIcon: ActionIcon.extend({
     defaultProps: { variant: "quiet" },
-    vars: () => ({ root: { "--ai-size": touchMin } }),
+    classNames: { root: classes.iconButton },
+    vars: () => ({ root: { "--ai-size": `var(--bs-icon-button-size, ${touchMin})` } }),
   }),
   Input: Input.extend({
     classNames: { input: classes.input, section: classes.inputSection },
@@ -71,24 +72,6 @@ export const components = {
       },
     }),
   }),
-  Switch: Switch.extend({
-    defaultProps: { radius: "sm", withThumbIndicator: false },
-    classNames: {
-      body: classes.checkboxBody,
-      input: classes.switchInput,
-      track: classes.switchTrack,
-      thumb: classes.switchThumb,
-      label: classes.controlLabel,
-    },
-    vars: () => ({
-      root: {
-        "--switch-height": "24px",
-        "--switch-width": "44px",
-        "--switch-thumb-size": "16px",
-        "--switch-track-label-padding": "2.5px",
-      },
-    }),
-  }),
   SegmentedControl: SegmentedControl.extend({
     vars: () => ({ root: { "--sc-color": "var(--bs-surface)" } }),
     classNames: {
@@ -107,10 +90,6 @@ export const components = {
   Chip: Chip.extend({
     defaultProps: { variant: "outline", radius: "md" },
     classNames: { input: classes.chipInput, label: classes.chip, iconWrapper: classes.chipIcon },
-  }),
-  Badge: Badge.extend({
-    defaultProps: { variant: "outline" },
-    classNames: { root: classes.tag },
   }),
   DateInput: DateInput.extend({
     defaultProps: {

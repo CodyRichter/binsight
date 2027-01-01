@@ -95,6 +95,17 @@ test("collapsed, an icon is named while it is pointed at or holds focus", async 
   expect(await screen.findByRole("tooltip", { name: "Home" })).toBeVisible();
 });
 
+test("collapsed, once one icon is named the next is named at once", async () => {
+  const { user } = renderWithTheme(<CollapsibleNavigation />);
+  await user.hover(screen.getByRole("link", { name: "Home" }));
+  await screen.findByRole("tooltip", { name: "Home" });
+  await user.hover(screen.getByRole("link", { name: "Views" }));
+  // Sooner than the first hover label waits before it shows.
+  expect(
+    await screen.findByRole("tooltip", { name: "Views" }, { timeout: 200, interval: 10 }),
+  ).toBeInTheDocument();
+});
+
 test("expanding keeps focus on the button, and names nothing twice", async () => {
   const { user } = renderWithTheme(<CollapsibleNavigation />);
   await user.click(screen.getByRole("button", { name: "Expand navigation" }));

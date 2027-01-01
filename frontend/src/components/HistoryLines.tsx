@@ -1,3 +1,4 @@
+import { UnstyledButton } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 import { timeAgo } from "./timeAgo";
@@ -39,15 +40,14 @@ export function HistoryLines({ lines }: { lines: HistoryLine[] }) {
           {older.length < 2 ? (
             words(latest)
           ) : (
-            <button
-              type="button"
+            <UnstyledButton
               className={classes.latest}
               aria-expanded={open}
               onClick={() => setOpen(!open)}
             >
               {words(latest)}
               <IconChevronDown aria-hidden size={16} />
-            </button>
+            </UnstyledButton>
           )}
         </li>
         {(open ? older : older.slice(-1)).map((line) => (

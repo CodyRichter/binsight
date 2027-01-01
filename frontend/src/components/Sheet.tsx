@@ -1,6 +1,7 @@
 import { Drawer, Modal, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { PickRows } from "./PickRows";
 import classes from "./Sheet.module.css";
 
 interface SheetProps {
@@ -50,7 +51,7 @@ function sheetBody(props: SheetProps): ReactNode {
   return (
     <>
       {sheetForm(props)}
-      {props.rows && <ul className={classes.rows}>{props.rows}</ul>}
+      {props.rows && <PickRows className={classes.rows}>{props.rows}</PickRows>}
     </>
   );
 }

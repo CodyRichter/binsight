@@ -26,15 +26,15 @@ test("a category made on one item is offered on another", async ({ page }) => {
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();
   const sheet = page.getByRole("dialog", { name: "Category" });
-  await sheet.getByRole("textbox", { name: "Category" }).fill(category);
-  await sheet.getByRole("button", { name: `Make "${category}"` }).click();
+  await sheet.getByRole("combobox", { name: "Category" }).fill(category);
+  await sheet.getByRole("option", { name: `Make "${category}"` }).click();
   await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
   await page.goto(`/items/${second}`);
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Category" }).click();
   await page
     .getByRole("dialog", { name: "Category" })
-    .getByRole("button", { name: category, exact: true })
+    .getByRole("option", { name: new RegExp(`^${category}`) })
     .click();
   await expect(page.getByRole("button", { name: `Category: ${category}` })).toBeVisible();
   await expect(page.getByRole("status")).toContainText(`Category set to ${category}`);
@@ -47,7 +47,7 @@ test("a tag is added and removed, and Undo brings it back", async ({ page }) => 
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Tag", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Add tag" });
-  await sheet.getByRole("textbox", { name: "Tag" }).fill(tag);
+  await sheet.getByRole("combobox", { name: "Tag" }).fill(tag);
   await sheet.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("link", { name: tag })).toBeVisible();
   await page.getByRole("button", { name: `Remove tag ${tag}` }).click();
