@@ -80,16 +80,18 @@ device remembers the width. It follows the content in tab order, since the
 page comes first.
 
 **Side navigation.** Home, Inbox with its count, then grouped sections such
-as Views, each listing what has something in it, and Settings pinned to the
-bottom.
+as Views, each listing what has something in it while expanded, and Settings
+pinned to the bottom.
 
 - The current entry is `ink` and strong, with no fill or bar, which are for
   the location pane's lit row.
-- It starts collapsed to its icons, each named by its title on hover and in
-  the link's name. The Inbox keeps its count over its icon. Each device
-  remembers the choice.
-- On `/views/{view}` only that view is lit. The Inbox is not repeated among
-  the views.
+- It starts collapsed to five icons: Home, Inbox, Views, Settings and the
+  button that expands it
+  ([decision 0053](../decisions/0053-the-collapsed-navigation-keeps-five-icons.md)).
+  Each has a hover label to its right. The Inbox keeps its count over its
+  icon. Each device remembers the choice.
+- On `/views/{view}` only that view is lit, or Views while collapsed. The
+  Inbox is not repeated among the views.
 - The bin mark (`BrandMark`) keeps its shape against the dark ground by
   changing its body's color in dark mode. The favicon is the same bin,
   outlined so it reads on a dark tab bar.
@@ -284,7 +286,7 @@ the home.
 | `/items/{id}`     | Record   | Home     |
 | `/search`         | List     | None     |
 | `/views`          | Browse   | Views    |
-| `/views/{view}`   | List     | That view |
+| `/views/{view}`   | List     | That view, or Views while collapsed |
 | `/inbox`          | List     | Inbox    |
 | `/scan`           | Task     | None     |
 | `/settings`       | Settings | Settings |
