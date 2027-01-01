@@ -196,9 +196,20 @@
   line-height: var(--bs-text-nav-line-height);
 }
 
+.navigation[data-collapsed] :is(.list, .pinned) {
+  gap: var(--bs-space-sm);
+}
+
 /* One more icon in the column, as far from the last entry as entries are from each other. */
 .navigation[data-collapsed] .section {
-  margin-top: 2px;
+  margin-top: var(--bs-space-sm);
+}
+
+/* As large as a line of text, so it needs no margin to sit in the middle of its entry. */
+.navigation[data-collapsed] :is(.icon, .sectionIcon) {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
 }
 
 .navigation[data-collapsed] .sectionIcon {
