@@ -196,6 +196,11 @@
   line-height: var(--bs-text-nav-line-height);
 }
 
+/* One more icon in the column, as far from the last entry as entries are from each other. */
+.navigation[data-collapsed] .section {
+  margin-top: 2px;
+}
+
 .navigation[data-collapsed] .sectionIcon {
   display: block;
 }

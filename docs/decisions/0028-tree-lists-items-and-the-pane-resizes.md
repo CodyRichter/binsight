@@ -1,6 +1,6 @@
 # 0028: The tree lists items, the pane can be resized, and the navigation starts collapsed
 
-Status: Accepted. Amends part of [0023](0023-desktop-panes-and-mouse-density.md).
+Status: Accepted, amended by [0053](0053-the-collapsed-navigation-keeps-five-icons.md). Amends part of [0023](0023-desktop-panes-and-mouse-density.md).
 
 ## Context
 

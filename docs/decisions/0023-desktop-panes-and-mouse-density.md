@@ -1,6 +1,6 @@
 # 0023: Wide screens get a location pane, and a mouse gets denser controls
 
-Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md), [0028](0028-tree-lists-items-and-the-pane-resizes.md), [0043](0043-one-tree-row-and-a-reorder-mode.md) and [0044](0044-the-frame-stays-and-content-fades-in.md). Replaces part of [0012](0012-three-width-frame.md) for
+Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md), [0028](0028-tree-lists-items-and-the-pane-resizes.md), [0043](0043-one-tree-row-and-a-reorder-mode.md), [0044](0044-the-frame-stays-and-content-fades-in.md) and [0053](0053-the-collapsed-navigation-keeps-five-icons.md). Replaces part of [0012](0012-three-width-frame.md) for
 widths of 62em and up.
 
 ## Context

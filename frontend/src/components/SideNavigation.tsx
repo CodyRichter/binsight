@@ -7,6 +7,7 @@ import {
 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { BrandMark } from "./BrandMark";
+import { HoverLabel } from "./HoverLabel";
 import type { Destination, NavItem, NavSection } from "./navigation";
 import classes from "./SideNavigation.module.css";
 
@@ -14,30 +15,26 @@ interface SideNavigationProps {
   current: Destination | null;
   inboxCount?: number;
   sections?: NavSection[];
-  /** Shows only the entries' icons, each named on hover by its title. */
+  /** Shows only the icons of the entries and of each section, each named by its hover label. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 function entry(item: NavItem, collapsed: boolean) {
   const { name, to, icon: EntryIcon, count, badge, current } = item;
-  const label = count === undefined ? name : `${name} ${count}`;
   return (
     <li key={to}>
-      <Link
-        className={classes.entry}
-        to={to}
-        aria-current={current ? "page" : undefined}
-        title={collapsed ? label : undefined}
-      >
-        <EntryIcon aria-hidden size={20} className={classes.icon} />
-        <span className={classes.name}>{name}</span>
-        {count !== undefined && (
-          <span className={classes.count} data-badge={(badge && count > 0) || undefined}>
-            {count}
-          </span>
-        )}
-      </Link>
+      <HoverLabel label={name} position="right" disabled={!collapsed}>
+        <Link className={classes.entry} to={to} aria-current={current ? "page" : undefined}>
+          <EntryIcon aria-hidden size={20} className={classes.icon} />
+          <span className={classes.name}>{name}</span>
+          {count !== undefined && (
+            <span className={classes.count} data-badge={(badge && count > 0) || undefined}>
+              {count}
+            </span>
+          )}
+        </Link>
+      </HoverLabel>
     </li>
   );
 }
@@ -45,26 +42,29 @@ function entry(item: NavItem, collapsed: boolean) {
 function sectionGroup(section: NavSection, collapsed: boolean) {
   const headingId = `nav-${section.id}`;
   const SectionIcon = section.icon;
+  const items = collapsed ? [] : section.items;
+  const current = section.current || (collapsed && section.items.some((item) => item.current));
   return (
     <div key={section.id} className={classes.section} role="group" aria-labelledby={headingId}>
       {section.to ? (
-        <Link
-          id={headingId}
-          className={classes.sectionLink}
-          to={section.to}
-          aria-current={section.current ? "page" : undefined}
-          title={collapsed ? section.title : undefined}
-        >
-          {SectionIcon && <SectionIcon aria-hidden size={20} className={classes.sectionIcon} />}
-          <span className={classes.name}>{section.title}</span>
-        </Link>
+        <HoverLabel label={section.title} position="right" disabled={!collapsed}>
+          <Link
+            id={headingId}
+            className={classes.sectionLink}
+            to={section.to}
+            aria-current={current ? "page" : undefined}
+          >
+            {SectionIcon && <SectionIcon aria-hidden size={20} className={classes.sectionIcon} />}
+            <span className={classes.name}>{section.title}</span>
+          </Link>
+        </HoverLabel>
       ) : (
         <span id={headingId} className={classes.sectionTitle}>
           <span className={classes.name}>{section.title}</span>
         </span>
       )}
-      {section.items.length > 0 && (
-        <ul className={classes.list}>{section.items.map((item) => entry(item, collapsed))}</ul>
+      {items.length > 0 && (
+        <ul className={classes.list}>{items.map((item) => entry(item, collapsed))}</ul>
       )}
     </div>
   );
@@ -75,17 +75,18 @@ function collapseToggle({ collapsed = false, onCollapsedChange }: SideNavigation
   const Glyph = collapsed ? IconChevronsRight : IconChevronsLeft;
   const label = collapsed ? "Expand navigation" : "Collapse navigation";
   return (
-    <button
-      type="button"
-      className={`${classes.entry} ${classes.toggle}`}
-      aria-label={label}
-      aria-expanded={!collapsed}
-      title={collapsed ? label : undefined}
-      onClick={() => onCollapsedChange(!collapsed)}
-    >
-      <Glyph aria-hidden size={20} className={classes.icon} />
-      <span className={classes.name}>Collapse</span>
-    </button>
+    <HoverLabel label={label} position="right" disabled={!collapsed}>
+      <button
+        type="button"
+        className={`${classes.entry} ${classes.toggle}`}
+        aria-label={label}
+        aria-expanded={!collapsed}
+        onClick={() => onCollapsedChange(!collapsed)}
+      >
+        <Glyph aria-hidden size={20} className={classes.icon} />
+        <span className={classes.name}>Collapse</span>
+      </button>
+    </HoverLabel>
   );
 }
 

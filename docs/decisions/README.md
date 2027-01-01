@@ -28,12 +28,12 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0020 | [Location contents are not checked](0020-no-checks.md) | Accepted |
 | 0021 | [A location is known by its code](0021-location-codes.md) | Accepted |
 | 0022 | [Accounts with three fixed roles, and reading without signing in](0022-accounts-and-roles.md) | Accepted, amended by 0035, 0048, 0049 and 0050 |
-| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028, 0032, 0043 and 0044 |
+| 0023 | [Wide screens get a location pane, and a mouse gets denser controls](0023-desktop-panes-and-mouse-density.md) | Accepted, amended by 0027, 0028, 0032, 0043, 0044 and 0053 |
 | 0024 | [The selection bar floats over the content column](0024-floating-selection-bar.md) | Accepted |
 | 0025 | [Claude sends photos and files through an upload link](0025-mcp-uploads-by-link.md) | Accepted, amended by 0041 |
 | 0026 | [Labels are 3x2 and print to a print address](0026-labels-print-to-a-print-address.md) | Accepted, amended by 0037 and 0038 |
 | 0027 | [Sections sit on panels, controls have three weights, and a record shows only what it holds](0027-grouped-panels-and-quiet-controls.md) | Accepted, amended by 0032 |
-| 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 |
+| 0028 | [The tree lists items, the pane can be resized, and the navigation starts collapsed](0028-tree-lists-items-and-the-pane-resizes.md) | Accepted, amended by 0032 and 0053 |
 | 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036, 0042 and 0052 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
@@ -58,3 +58,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0050 | [Nothing is shown without signing in, and View leaves out private details](0050-nothing-is-shown-without-signing-in.md) | Accepted |
 | 0051 | [Old changes by Claude go to the only account there was](0051-old-changes-by-claude-get-a-person.md) | Accepted |
 | 0052 | [An item's actions say what they do](0052-an-items-actions-say-what-they-do.md) | Accepted |
+| 0053 | [The collapsed navigation keeps five icons](0053-the-collapsed-navigation-keeps-five-icons.md) | Accepted |

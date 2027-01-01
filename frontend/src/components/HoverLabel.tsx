@@ -6,15 +6,18 @@ import classes from "./HoverLabel.module.css";
 interface HoverLabelProps {
   label: string;
   position: "left" | "right";
+  /** Set while the name is on screen beside the icon. */
+  disabled?: boolean;
   children: ReactElement;
 }
 
 /** Names an icon that stands alone, or what a bare number counts, while it is pointed at. */
-export function HoverLabel({ label, position, children }: HoverLabelProps) {
+export function HoverLabel({ label, position, disabled, children }: HoverLabelProps) {
   return (
     <Tooltip
       label={label}
       position={position}
+      disabled={disabled}
       offset={8}
       openDelay={300}
       events={{ hover: true, focus: true, touch: false }}
