@@ -30,8 +30,8 @@ PRINCIPLES
 - Rough and right beats detailed and wrong. A bin with one photo and a
   one-line summary is a valid, complete record.
 - Every item shows where it lives as a full path, e.g.
-  Garage > Shelf 2 > Cables. An item's own page starts at its room, and at the
-  site only when it is in no room.
+  Garage > Shelf 2 > Cables. An item's or a location's own page starts at
+  the room, and at the site only when there is no room.
 - You own the data: self-hosted, full export, nothing hidden in proprietary
   formats.
 - When in doubt, leave it out. A new feature must make finding or updating

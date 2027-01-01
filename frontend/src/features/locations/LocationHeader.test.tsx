@@ -150,13 +150,31 @@ test("with a photo, the sheet offers to replace or remove it", async () => {
   expect(within(sheet).getByRole("button", { name: "Remove photo" })).toBeVisible();
 });
 
-test("where a location is comes before its code, and a site has its code alone", () => {
-  holding();
-  const { unmount } = renderWithTheme(<LocationShownHeader location={spareCables()} />);
-  expect(screen.getByText(/^Lives in/).parentElement).toHaveTextContent("Lives in GarageK7Q-4MZ");
-  unmount();
-  const site = spareCables({ path: [{ id: "K7Q-4MZ", name: "Spare cables", type: "site" }] });
-  renderWithTheme(<LocationShownHeader location={site} />);
-  expect(screen.getByText("K7Q-4MZ")).toBeVisible();
-  expect(screen.queryByText(/^Lives in/)).not.toBeInTheDocument();
+test("where a location is reads from its room down, each place a link", () => {
+  const path: Location["path"] = [
+    { id: "home", name: "Home", type: "site" },
+    { id: "garage", name: "Garage", type: "room" },
+    { id: "shelf", name: "Shelf 2", type: "shelf" },
+    { id: "K7Q-4MZ", name: "Spare cables", type: "bin" },
+  ];
+  renderWithTheme(<LocationShownHeader location={spareCables({ path })} />);
+  const links = within(screen.getByRole("navigation", { name: "Path" })).getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual(["Garage", "Shelf 2"]);
+  expect(links[0]).toHaveAttribute("href", "/locations/garage");
+  expect(screen.queryByText("K7Q-4MZ")).not.toBeInTheDocument();
+});
+
+test("with no room, where a location is starts at the site", () => {
+  renderWithTheme(<LocationShownHeader location={spareCables()} />);
+  expect(screen.getByRole("navigation", { name: "Path" })).toHaveTextContent(/^Garage$/);
+});
+
+test("a room and a site have only their name", () => {
+  const site = { id: "home", name: "Home", type: "site" } as const;
+  const room = { id: "garage", name: "Garage", type: "room" } as const;
+  for (const path of [[site], [site, room]]) {
+    const { unmount } = renderWithTheme(<LocationShownHeader location={spareCables({ path })} />);
+    expect(screen.queryByRole("navigation", { name: "Path" })).not.toBeInTheDocument();
+    unmount();
+  }
 });

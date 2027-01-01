@@ -19,7 +19,7 @@ function useNewestFirst(items: Item[]): Item[] {
   return [...added.reverse(), ...items.filter((item) => before.has(item.id))];
 }
 
-/** Where an item is within a location, the nearest first, as Lives in reads. */
+/** Where an item is within a location, the nearest first. */
 function whereInside(item: Item, location: Location): string {
   const below = item.path.slice(item.path.findIndex((step) => step.id === location.id) + 1);
   return below

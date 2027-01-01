@@ -12,7 +12,8 @@ test("a desk tracked as an item shows its price on its page and in its room's in
   await openAtPhoneWidth(page, `/locations/${deskId}`);
   await expect(page.getByText("This furniture is empty")).toBeVisible();
   await page.getByRole("tab", { name: "Details" }).click();
-  await page.getByRole("button", { name: "Track as an item" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Track as an item" }).click();
   await expect(page.getByRole("status")).toContainText("Tracked as an item");
   await page.getByRole("button", { name: "Add detail" }).click();
   await page.getByRole("button", { name: "Price" }).click();
@@ -52,7 +53,8 @@ test("a tracked desk's photo shows once among its details, with its receipt unde
   await page.request.post(`/api/locations/${deskId}/photo`, { multipart: { photo } });
   await openAtPhoneWidth(page, `/locations/${deskId}`);
   await page.getByRole("tab", { name: "Details" }).click();
-  await page.getByRole("button", { name: "Track as an item" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Track as an item" }).click();
   await page.getByRole("button", { name: "Add detail" }).click();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
@@ -62,9 +64,7 @@ test("a tracked desk's photo shows once among its details, with its receipt unde
   await expect(page.getByRole("link", { name: "receipt.jpg" })).toBeVisible();
   const details = page.getByRole("tabpanel", { name: "Details" });
   await expect(details.locator('img[src^="/api/attachments/"]')).toHaveCount(1);
-  await expect(page.locator("#content header")).toContainText(
-    `Lives in ${names.room}, ${names.site}`,
-  );
+  await expect(page.getByRole("navigation", { name: "Path" })).toHaveText(names.room);
   await page.locator("#content header").getByRole("button", { name: "Photo options" }).click();
   await expect(page.getByRole("menuitem", { name: "Replace photo" })).toBeVisible();
 });

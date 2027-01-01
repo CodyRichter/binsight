@@ -24,7 +24,7 @@ interface PageHeaderProps {
   code?: string;
   /** The photo of the page's thing, across from its name. */
   photo?: ReactNode;
-  /** Where the page's thing is, and its code, on a line under its name. */
+  /** Where the page's thing is, on a line under its name. */
   where?: ReactNode;
   status?: { status: Status; outWith?: string; count?: number };
   counts?: string[];

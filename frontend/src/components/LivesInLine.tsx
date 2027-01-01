@@ -1,36 +1,20 @@
-import { Link } from "react-router";
-import { LocationCode } from "./LocationCode";
+import type { ReactNode } from "react";
 import classes from "./LivesInLine.module.css";
-
-interface Place {
-  /** "Lives in", or "Lived in" once it was deleted. */
-  title: string;
-  name: string;
-  to: string;
-  /** The names of the locations around it, the nearest first. */
-  above: string[];
-}
+import { Path, type PathSegment } from "./Path";
 
 interface LivesInLineProps {
-  /** Left out for a site, which is inside nothing. */
-  place?: Place;
-  code: string;
+  /** The locations around it, the outermost first. */
+  segments: PathSegment[];
+  /** The outermost location's icon, 16px. */
+  icon: ReactNode;
 }
 
-/** Where a location is, then its code, as one line under its name. */
-export function LivesInLine({ place, code }: LivesInLineProps) {
+/** Where a location is, as one line under its name. */
+export function LivesInLine({ segments, icon }: LivesInLineProps) {
   return (
     <div className={classes.line}>
-      {place && (
-        <p className={classes.words}>
-          {place.title}{" "}
-          <Link className={classes.place} to={place.to}>
-            {place.name}
-          </Link>
-          {place.above.map((each) => `, ${each}`).join("")}
-        </p>
-      )}
-      <LocationCode code={code} marked />
+      {icon}
+      <Path segments={segments} linked />
     </div>
   );
 }
