@@ -88,8 +88,9 @@ pinned to the bottom.
 - It starts collapsed to five icons: Home, Inbox, Views, Settings and the
   button that expands it
   ([decision 0053](../decisions/0053-the-collapsed-navigation-keeps-five-icons.md)).
-  Each has a hover label to its right. The Inbox keeps its count over its
-  icon. Each device remembers the choice.
+  Each is 24px, `space-sm` from the next, with a hover label to its right.
+  The space between Views and Settings stays empty. The Inbox keeps its count
+  over its icon. Each device remembers the choice.
 - On `/views/{view}` only that view is lit, or Views while collapsed. The
   Inbox is not repeated among the views.
 - The bin mark (`BrandMark`) keeps its shape against the dark ground by

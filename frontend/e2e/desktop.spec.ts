@@ -177,6 +177,24 @@ test("the collapsed navigation names its icons beside them, and lists the views 
   await expect(views).toHaveAttribute("aria-current", "page");
 });
 
+test("the collapsed navigation's icons are 24px, space-sm apart", async ({ page }) => {
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Main" });
+  const entry = (name: string) => navigation.getByRole("link", { name });
+  const expand = navigation.getByRole("button", { name: "Expand navigation" });
+  await expect(entry("Views")).toBeVisible();
+  for (const [above, below] of [
+    [entry("Home"), entry("Inbox")],
+    [entry("Inbox"), entry("Views")],
+    [entry("Settings"), expand],
+  ] as const) {
+    expect((await below.boundingBox())?.y).toBe(bottom(await above.boundingBox()) + 8);
+    for (const each of [above, below]) {
+      expect(await each.locator("svg").boundingBox()).toMatchObject({ width: 24, height: 24 });
+    }
+  }
+});
+
 test("an item's page lights it in the pane beside the other items in its bin", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   const first = uniqueName("Drill");
