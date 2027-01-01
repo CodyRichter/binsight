@@ -182,6 +182,7 @@ the authority; this table says where to look.
 | The container builds and starts from an empty data directory and a copy of a used one | `scripts/check_container.sh` |
 | The browser tests pass against the built container image | `npm run e2e:container` in `frontend/` |
 | Everything above, on every pull request     | `.github/workflows/ci.yml` |
+| A pull request Claude Code opens merges once CI passes | `scripts/hooks/merge-when-green.sh` |
 
 Frontend type checking, the production build and the staleness of the
 generated API types run in `scripts/check.sh`, and the migration test runs
