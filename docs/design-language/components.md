@@ -209,7 +209,8 @@ does a row in a sheet. Hovering Take out, the stepper or
 the select box fills only that control, so the two targets never read as
 one. The select box sits over the thumbnail and never takes a column of its
 own; with a mouse it shows while the row is hovered, holds focus or is
-selected, or while anything in the list is. An item added by photo and not
+selected, or while anything in the list is. A list can say why it has the item:
+across from the name from 48em, and under the path below that. An item added by photo and not
 named yet reads "Unnamed" in `muted`; it is a fact, not a prompt. Its own page
 invites "Add a name".
 
@@ -222,8 +223,8 @@ row fills as one. No summary in the tree.
 lists the items kept directly in it, after the locations inside it. A
 location with items but no locations inside can be expanded, to show them.
 
-**Pane header** (`PaneHeader`). The location pane's name, and Reorder for
-whoever may change the home while there is anything to put in order. Reorder is
+**Pane header** (`PaneHeader`). What the rows under it in a pane are: Locations,
+Views or Categories. Locations has Reorder for whoever may change the home while there is anything to put in order. Reorder is
 one icon in line with the counts, and turns into Done in the same place.
 
 While reordering, the pane lists locations alone, with a handle in place of
@@ -241,8 +242,8 @@ is in sight the label is the verb alone: "Take out". Once one icon in the
 navigation is named, the next is at once. None shows on a touch screen, over an
 open menu, or for a stepper's minus and plus, which sit beside their number.
 
-**View row** (`ViewRow`). A view on `/views`. One with nothing in it has its
-name in `muted`.
+**View row** (`ViewRow`). A view or a category in the Views pane, the height of
+the location pane's rows. One with nothing in it has its name in `muted`.
 
 **Name row** (`NameRow`). A category, tag or location to pick; the whole row
 picks it. Under a search field (`NamePicker`) Up and Down mark a row, filled as
@@ -256,7 +257,8 @@ what is out, each with since when and from where. "Put back" makes the row
 go at once.
 
 **List section** (`ListSection`). Rows on a page under a noun and its count.
-A row's text starts at the gutter and its fill reaches past it. An empty
+A row's text starts at the gutter and its fill reaches past it. A view's rows
+stand in two columns where they fit, read across. An empty
 section is left out, except on a print page. The one list of a List page
 has no header, since the page title names it. In a sheet, the location pane
 and on a print page the rows are bare and keep the place's own edges.
@@ -356,8 +358,14 @@ is, and what is inside it. Side by side from 800px of page, which the
 location pane's width changes too, and otherwise by tabs. The tabs are for
 this page only.
 
-**Page lead** (`PageLead`). The top of a List page: the page header, then the
-filter chips.
+**Page lead** (`PageLead`). The top of a List page: the page header, the chips,
+then what acts on everything listed.
+
+**View chips** (`ViewChips`). The views where there is no room for the Views
+pane, each with its count, and a last chip that picks a category. Those with
+something in them come first. A view emptied while it shows keeps its place.
+Unlike a filter chip a view's is a link, and going from one to another adds
+nothing to Back.
 
 **Section** (`Section`). A named part of a page that holds something other
 than rows, with its count and any controls for the whole section beside the
@@ -389,7 +397,7 @@ chip pressed. Left out when there is only one person to pick.
 button; a day that holds nothing is plain and can't be picked.
 
 **Selection bar.** Floats over the foot of the page while rows are selected
-or being picked, at every width, and never over the location pane
+or being picked, at every width, and never over the pane
 ([decision 0023](../decisions/0023-the-frame.md)). It holds the
 count, up to three verbs, and Close. The page gains bottom padding so its
 last row can scroll clear of it.

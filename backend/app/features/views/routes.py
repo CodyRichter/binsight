@@ -6,9 +6,8 @@ from app.core.database import ReadSession
 from app.core.errors import refusals
 from app.core.pagination import DEFAULT_LIMIT, Limit, Page
 from app.features.items import service as items
-from app.features.items.service import Item
 from app.features.views import service
-from app.features.views.schemas import ViewName, ViewSummary
+from app.features.views.schemas import ViewItem, ViewName, ViewSummary
 
 router = APIRouter(prefix="/views")
 
@@ -27,6 +26,6 @@ def list_view_rows(
     sees_private_details: SeesPrivateDetails,
     limit: Limit = DEFAULT_LIMIT,
     cursor: str | None = None,
-) -> Page[Item]:
+) -> Page[ViewItem]:
     rows = service.list_view_rows(session, view, clock.now(), limit, cursor)
     return items.page_for(rows, sees_private_details)

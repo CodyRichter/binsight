@@ -30,7 +30,8 @@ test("a search result is taken in one tap, shows on the home page, and is put ba
     page.getByRole("region", { name: "Out", exact: true }).getByRole("listitem"),
   ).toHaveCount(3);
   await page.getByRole("link", { name: /^Show all \d+ out$/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Out" })).toBeVisible();
+  const chips = page.getByRole("navigation", { name: "Views" });
+  await expect(chips.getByRole("link", { name: /^Out/ })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: `Put back ${name}` }).click();
   await expect(page.getByRole("status")).toContainText(`Put ${name} back`);
   await expect(page.getByRole("link", { name })).toHaveCount(0);

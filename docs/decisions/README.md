@@ -58,7 +58,7 @@ that nothing in it is out of date. Git has what it said before.
 
 - [0011](0011-design-language.md): The interface follows one design language
 - [0032](0032-one-surface-and-photos-lead.md): The page is one surface, and photos lead
-- [0023](0023-the-frame.md): The frame stays from page to page, and wide screens add a location pane
+- [0023](0023-the-frame.md): The frame stays from page to page, and wide screens add a pane
 - [0040](0040-a-location-is-two-areas.md): A location's page is two areas: what it is, and what is inside it
 - [0036](0036-next-step-is-a-button.md): The next step is the page's own button, not a tour
 

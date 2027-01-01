@@ -19,7 +19,7 @@ import {
   TreeBranches,
   useKnownLocation,
 } from "@/features/locations";
-import { useViewsSection } from "@/features/views";
+import { ViewsPane } from "@/features/views";
 import { page } from "@/lib/api/lazyPage";
 
 function PageError() {
@@ -57,9 +57,9 @@ const frameAdditions: FrameAdditions = {
   AddSheet,
   MoveQuestion,
   LocationPane,
+  ViewsPane,
   useInboxCount,
   useKnownLocation,
-  useViewsSection,
 };
 
 function AppPages() {
@@ -89,6 +89,9 @@ const framedRoutes: RouteObject[] = [
   page("/items/:id", async () => ({ Component: (await import("@/pages/ItemPage")).ItemPage })),
   page("/views", async () => ({ Component: (await import("@/pages/ViewsPage")).ViewsPage })),
   page("/views/:view", async () => ({ Component: (await import("@/pages/ViewPage")).ViewPage })),
+  page("/views/category/:category", async () => ({
+    Component: (await import("@/pages/CategoryPage")).CategoryPage,
+  })),
   page("/inbox", async () => ({ Component: (await import("@/pages/InboxPage")).InboxPage })),
   page("/search", async () => ({ Component: (await import("@/pages/SearchPage")).SearchPage })),
   page("/settings", async () => ({

@@ -9,9 +9,12 @@ from app.core.settings import Settings
 from app.features.history import service as history
 from app.features.items import service as items
 from app.features.items.bulk_schemas import ItemsStatus
-from app.features.items.schemas import ItemChanges, ItemMove
+from app.features.items.schemas import ItemChanges, ItemMove, NewItem
+from app.features.locations import service as locations
+from app.features.locations.schemas import NewLocation
 from app.features.views import service
 from app.features.views.schemas import ViewName
+from app.models import LocationType
 from tests import builders
 from tests.builders import APP_ACTOR, AcceptanceHome
 
@@ -104,6 +107,47 @@ def test_recently_moved_leaves_out_a_move_that_was_undone(
         history.undo(session, settings, undone.history_entry_id, APP_ACTOR, NOW)
     assert _names(migrated_engine, "recently-moved") == ["HDMI cable"]
     assert _counts(migrated_engine)["recently-moved"] == 1
+
+
+def test_recently_moved_says_when_and_from_where(
+    migrated_engine: Engine, home: AcceptanceHome
+) -> None:
+    with open_write_session(migrated_engine) as session:
+        loose = items.create_item(session, NewItem(name="Tape"), APP_ACTOR, builders.NOW).id
+        moved = ItemMove(location_id=home.tools)
+        items.move_item(session, home.hdmi_cable, moved, APP_ACTOR, NOW)
+        items.move_item(session, loose, moved, APP_ACTOR, NOW - timedelta(days=1))
+    with open_read_session(migrated_engine) as session:
+        rows = service.list_view_rows(session, "recently-moved", NOW, 50, None).items
+    assert [(row.name, row.since, row.moved_from) for row in rows] == [
+        ("HDMI cable", NOW, "Cables"),
+        ("Tape", NOW - timedelta(days=1), "Inbox"),
+    ]
+
+
+def test_recently_moved_still_lists_an_item_moved_out_of_a_location_since_undone(
+    migrated_engine: Engine, settings: Settings, home: AcceptanceHome
+) -> None:
+    with open_write_session(migrated_engine) as session:
+        new = NewLocation(name="Mistake", type=LocationType.bin, parent_id=home.garage)
+        made = locations.create_location(session, new, APP_ACTOR, NOW)
+        there = ItemMove(location_id=made.id)
+        items.move_item(session, home.hdmi_cable, there, APP_ACTOR, NOW)
+        back = ItemMove(location_id=home.tools)
+        later = NOW + timedelta(minutes=1)
+        items.move_item(session, home.hdmi_cable, back, APP_ACTOR, later)
+        history.undo(session, settings, made.history_entry_id, APP_ACTOR, later)
+    with open_read_session(migrated_engine) as session:
+        rows = service.list_view_rows(session, "recently-moved", later, 50, None).items
+    assert [(row.name, row.moved_from) for row in rows] == [("HDMI cable", None)]
+
+
+def test_missing_says_since_when(migrated_engine: Engine, home: AcceptanceHome) -> None:
+    _status(migrated_engine, home.hdmi_cable, "out", NOW - timedelta(days=5))
+    _status(migrated_engine, home.hdmi_cable, "missing", NOW - timedelta(days=2))
+    with open_read_session(migrated_engine) as session:
+        rows = service.list_view_rows(session, "missing", NOW, 50, None).items
+    assert [(row.name, row.since) for row in rows] == [("HDMI cable", NOW - timedelta(days=2))]
 
 
 def test_the_archive_holds_only_retired_items_and_no_other_view_does(

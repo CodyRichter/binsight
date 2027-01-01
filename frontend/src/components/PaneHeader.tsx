@@ -4,13 +4,13 @@ import classes from "./PaneHeader.module.css";
 
 interface PaneHeaderProps {
   title: string;
-  reordering: boolean;
+  reordering?: boolean;
   /** Left out when there is nothing to put in order, or no right to. */
   onReorderingChange?: (reordering: boolean) => void;
 }
 
-/** The location pane's name, and the one way into and out of putting its rows in order. */
-export function PaneHeader({ title, reordering, onReorderingChange }: PaneHeaderProps) {
+/** What the rows under it in a pane are, and the one way into and out of putting its rows in order. */
+export function PaneHeader({ title, reordering = false, onReorderingChange }: PaneHeaderProps) {
   const label = reordering ? "Done" : "Reorder";
   const Glyph = reordering ? IconCheck : IconArrowsSort;
   return (

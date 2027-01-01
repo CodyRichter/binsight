@@ -13,7 +13,6 @@ afterEach(() => {
 const noAdditions: FrameAdditions = {
   useInboxCount: () => undefined,
   useKnownLocation: () => undefined,
-  useViewsSection: () => undefined,
 };
 
 /** Answers every call, returning what each one asked for. */

@@ -1,6 +1,5 @@
 import { createContext, type ComponentType, type ReactElement } from "react";
 import type { components } from "@/types/api.generated";
-import type { NavSection } from "./navigation";
 
 type Location = components["schemas"]["Location"];
 
@@ -33,16 +32,15 @@ export interface FrameAdditions {
   MoveQuestion?: ComponentType<MoveQuestionProps>;
   /** The location tree beside a page on a wide screen, with the location given lit, or none. */
   LocationPane?: ComponentType<{ current: string | null; currentItem?: string }>;
+  /** The views and categories beside one of their pages on a wide screen, with the address given lit. */
+  ViewsPane?: ComponentType<{ current?: string }>;
   useInboxCount: () => number | undefined;
   /** The location with this identifier, once the home's locations are read. */
   useKnownLocation: (id: string | null) => Location | undefined;
-  /** The navigation's Views section, given the view showing and whether /views is. */
-  useViewsSection: (currentView: string | undefined, onViews: boolean) => NavSection | undefined;
 }
 
 // The frame lives in components, which cannot reach features, so routes.tsx provides these.
 export const FrameAdditionsContext = createContext<FrameAdditions>({
   useInboxCount: () => undefined,
   useKnownLocation: () => undefined,
-  useViewsSection: () => undefined,
 });

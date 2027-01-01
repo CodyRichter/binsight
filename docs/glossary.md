@@ -91,6 +91,7 @@ before naming it in code.
 | **Typo tolerance** | Search still matching a word typed with a letter wrong, missing, extra or swapped. |
 | **Filter**       | A condition a search keeps items to: location (and everything inside it), category, tag, status or warranty. |
 | **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
+| **Views pane**   | Every view and category with its count, shown beside a view's or a category's list on a wide screen. |
 | **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. An import's preview also counts those sharing a brand and model. |
 | **Location pane** | The location tree shown beside the home page and a location's or item's page on a wide screen, with the current location lit. |
 | **Reordering**   | Changing the order of the locations inside one location, in the location pane. Moving is putting one inside another. |

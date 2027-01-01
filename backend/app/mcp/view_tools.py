@@ -30,7 +30,8 @@ Use this for questions such as "what's out?", "who has the ladder?", "what's mis
 and "what did I sell?". view is one of the names list_views gives. Every view but archive leaves out
 archived items. out lists what has been gone longest first, with out_at, since when (left
 out when that is not known), and out_with, the person who has it, if anyone; warranty-ending
-lists the soonest date first. limit is 1 to 200 (50 if left out);
+lists the soonest date first; missing and recently-moved say since when, and recently-moved
+also moved_from, the location it was moved out of. limit is 1 to 200 (50 if left out);
 when next_cursor is not null, pass it as cursor for the next page.
 
 Returns {"items": [...], "next_cursor": ...}, each a short row as in list_items, with

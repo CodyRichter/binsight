@@ -19,8 +19,10 @@ type ItemRowProps = {
   status?: Status;
   /** Who has it, while it is out. */
   outWith?: string;
-  /** Since when it has had its status, read after the badge: "Out 2 days ago". */
-  since?: string;
+  /** Why this list has it, at the row's end: since when it is out, or when its warranty ends. */
+  reason?: string;
+  /** The status the list's title has said already, so the row leaves it out. */
+  saidStatus?: Status;
   quantity?: number;
   onQuantityChange?: (quantity: number) => void;
   /** Given while it is in its place; the row's one button. */
@@ -60,15 +62,29 @@ function rowName(props: ItemRowProps): ReactNode {
   );
 }
 
+function statusWord({ status = "in_place", outWith, saidStatus }: ItemRowProps): ReactNode {
+  if (status === saidStatus && !outWith) return null;
+  return <StatusBadge status={status} outWith={outWith} />;
+}
+
 function metaLine(props: ItemRowProps): ReactNode {
-  const { path, status = "in_place", outWith, since } = props;
+  const { path, status = "in_place", reason } = props;
   if (!path && status === "in_place") return null;
   return (
     <div className={classes.meta}>
       {path && path.length > 0 && <Path segments={path} />}
-      {path?.length === 0 && <span className={classes.since}>No location</span>}
-      <StatusBadge status={status} outWith={outWith} />
-      {since && <span className={classes.since}>{since}</span>}
+      {path?.length === 0 && <span className={classes.words}>No location</span>}
+      {!reason && statusWord(props)}
+    </div>
+  );
+}
+
+function reasonWords(props: ItemRowProps): ReactNode {
+  if (!props.reason) return null;
+  return (
+    <div className={classes.reason}>
+      {statusWord(props)}
+      <span className={classes.words}>{props.reason}</span>
     </div>
   );
 }
@@ -137,6 +153,7 @@ export function ItemRow(props: ItemRowProps) {
       <div className={classes.main}>
         {rowName(props)}
         {metaLine(props)}
+        {reasonWords(props)}
       </div>
       {rowControls(props)}
     </li>

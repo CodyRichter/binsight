@@ -51,14 +51,14 @@ def shaped(session: Session, item: models.Item) -> Item:
     )
 
 
-def item_for(item: Item, sees_private_details: bool) -> Item:
+def item_for[T: Item](item: T, sees_private_details: bool) -> T:
     """The item as someone sees it, with its private details or without."""
     if sees_private_details:
         return item
     return item.model_copy(update={"serial_number": None, "price_cents": None, "order_link": None})
 
 
-def page_for(page: Page[Item], sees_private_details: bool) -> Page[Item]:
+def page_for[T: Item](page: Page[T], sees_private_details: bool) -> Page[T]:
     """A page of items as someone sees them, with their private details or without."""
     return Page(
         items=[item_for(item, sees_private_details) for item in page.items],

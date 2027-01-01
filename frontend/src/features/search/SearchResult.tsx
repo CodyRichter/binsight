@@ -11,9 +11,7 @@ interface SearchResultProps {
 export function SearchResult({ result, selection }: SearchResultProps) {
   if (result.kind === "item") {
     const { item } = result;
-    return (
-      <ItemListRow item={item} showPath marks={result.marks} select={selection.select?.(item)} />
-    );
+    return <ItemListRow item={item} marks={result.marks} select={selection.select?.(item)} />;
   }
   const { location } = result;
   return (

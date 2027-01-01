@@ -21,6 +21,7 @@ async function home(page: Page) {
   await page.request.post("/api/items/bulk/status", {
     data: { item_ids: [takenId], status: "out", out_with: "Dana" },
   });
+  await page.request.patch(`/api/items/${itemId}`, { data: { category: "Camping" } });
   return { ids, word, itemId };
 }
 
@@ -34,6 +35,7 @@ async function pages(page: Page): Promise<string[]> {
     "/search",
     "/views",
     "/views/out",
+    "/views/category/Camping",
     "/inbox",
     "/scan",
     "/settings",
@@ -53,6 +55,16 @@ async function auditPages(page: Page) {
     if (broken.length > 0) found[path] = broken;
   }
   expect(found).toEqual({});
+}
+
+async function auditViewsPane(page: Page) {
+  await home(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/views/out");
+  const pane = page.getByRole("complementary", { name: "Views" });
+  await expect(pane.getByRole("link", { name: "Camping", exact: true })).toBeVisible();
+  await expect(page.locator("#content").getByText("Lent to Dana").first()).toBeVisible();
+  expect(await violations(page)).toEqual([]);
 }
 
 async function auditAccountSheets(page: Page) {
@@ -137,6 +149,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme, reducedMotion: "reduce" });
 
     test("every page meets WCAG 2.1 AA", async ({ page }) => auditPages(page));
+
+    test("the Views pane meets WCAG 2.1 AA", async ({ page }) => auditViewsPane(page));
 
     test("the side navigation at desktop width meets WCAG 2.1 AA", async ({ page }) => {
       const { ids } = await home(page);

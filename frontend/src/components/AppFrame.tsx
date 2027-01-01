@@ -7,6 +7,7 @@ import { Frame } from "./Frame";
 import { FrameAdditionsContext } from "./frameAdditions";
 import { FramePageContext, type FramePage } from "./framePage";
 import { searchPage } from "./navigation";
+import type { Pane } from "./PaneAside";
 
 function useSearch() {
   const { pathname } = useLocation();
@@ -42,20 +43,16 @@ function useAdding(): [boolean, (open: boolean) => void] {
   return [openOn === pathname || asked, change];
 }
 
-function useNavigation({ current = null, currentView }: FramePage) {
-  const { useInboxCount, useViewsSection } = useContext(FrameAdditionsContext);
-  const inboxCount = useInboxCount();
-  const viewsSection = useViewsSection(currentView, current === "views");
-  return {
-    navigation: { current, inboxCount },
-    sections: viewsSection && [viewsSection],
-  };
-}
-
-function usePane({ paneLocation, paneItem }: FramePage): ReactNode {
-  const { LocationPane } = useContext(FrameAdditionsContext);
+function usePane({ current, currentView, paneLocation, paneItem }: FramePage): Pane | undefined {
+  const { LocationPane, ViewsPane } = useContext(FrameAdditionsContext);
+  if (ViewsPane && current === "views") {
+    return { name: "Views", rows: <ViewsPane current={currentView} /> };
+  }
   if (!LocationPane || paneLocation === undefined) return undefined;
-  return <LocationPane current={paneLocation} currentItem={paneItem} />;
+  return {
+    name: "Locations",
+    rows: <LocationPane current={paneLocation} currentItem={paneItem} />,
+  };
 }
 
 /** The app's one frame, which stays while the pages inside it change. */
@@ -67,10 +64,11 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const AddSheet = useAccess().canEdit ? additions.AddSheet : undefined;
   const [adding, setAdding] = useAdding();
   useFreshFrame(pathname);
+  const navigation = { current: page.current ?? null, inboxCount: additions.useInboxCount() };
   return (
     <FramePageContext value={setPage}>
       <Frame
-        {...useNavigation(page)}
+        navigation={navigation}
         search={useSearch()}
         actions={{ onAdd: AddSheet && (() => setAdding(true)), onScan: () => navigate("/scan") }}
         destination={page.destination}

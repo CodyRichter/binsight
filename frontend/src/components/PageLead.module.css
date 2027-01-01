@@ -12,6 +12,11 @@
   padding: 0 var(--bs-gutter);
 }
 
+/* A control may show nothing, such as Put all back for someone who only views. */
+.controls:empty {
+  display: none;
+}
+
 .controls > * {
   max-width: 100%;
 }
@@ -23,6 +28,7 @@
   margin-block: calc(-1 * var(--bs-space-xs));
   padding: var(--bs-space-xs) var(--bs-gutter);
   overflow-x: auto;
+  scroll-padding-inline: var(--bs-gutter);
   scrollbar-width: none;
 }
 
