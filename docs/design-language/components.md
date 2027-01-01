@@ -357,9 +357,10 @@ Slim ones are for one part of a page.
 
 **Lives in** (`LivesIn`, `LivesInLine`). Where the page's subject is kept. On
 an item's page it is a thing of its own, with the place's picture, so it
-never reads as part of the item. On a location's page it is one line under
-the name, whose first place is a link. "Lived in" once an item is archived or
-a location deleted.
+never reads as part of the item. The place's name is under the path to it,
+which starts at the room, or at the site when there is no room. On a
+location's page it is one line under the name, whose first place is a link.
+"Lived in" once an item is archived or a location deleted.
 
 **Setting state** (`SettingState`). One part of Settings: a picture of it, how
 it is now, and what can be done to it.

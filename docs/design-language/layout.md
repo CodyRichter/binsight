@@ -192,9 +192,9 @@ Merging there stays on the list.
 2. The large photo, with the other attachments under it, photos first. With
    more than one photo they are all there, and tapping one shows it large. A
    file can be a receipt, a manual or anything else: its filename says which.
-3. Lives in: the item's home location, or the inbox. It reads "Goes back in"
-   while the item is away from its home, and "Lived in" once it is archived. A
-   location's own item says "Is the location" there.
+3. Lives in: the item's home location under the room it is in, or the inbox.
+   It reads "Goes back in" while the item is away from its home, and "Lived in"
+   once it is archived. A location's own item says "Is the location" there.
 4. Details: the notes, then only the facts that have a value, then the tags.
    Each is changed where it stands. A price is a plain number, since an
    install has one currency. "Add detail" offers what has no value yet; one

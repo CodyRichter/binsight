@@ -173,8 +173,9 @@ test("an item's page says where it lives, and a burst of taps is one history ent
   const itemId = await addItem(page.request, "HDMI cable", ids.bin);
   await openAtPhoneWidth(page, `/items/${itemId}`);
   await expect(page.getByRole("region", { name: "Lives in" })).toContainText(
-    `${names.bin}${names.room}, ${names.site}`,
+    `${names.room}${names.bin}`,
   );
+  await expect(page.getByRole("region", { name: "Lives in" })).not.toContainText(names.site);
   const more = page.getByRole("button", { name: "One more" });
   await more.click();
   await more.click();
