@@ -16,7 +16,7 @@ from app.features.locations.schemas import (
 from app.models import Actor
 
 # Deleting and merging move other features' records, and those features build on this one, so
-# this file is called directly rather than through service.py (decision 0018).
+# this file is called directly rather than through service.py (decision 0003).
 
 
 def _refused_destination(session: Session, location_id: str, destination_id: str) -> None:

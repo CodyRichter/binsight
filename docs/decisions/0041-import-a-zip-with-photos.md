@@ -1,8 +1,5 @@
 # 0041: An import can be a zip with a photo for each item
 
-Status: Accepted. Amends [0025](0025-mcp-uploads-by-link.md), whose uploads
-held one photo or file each.
-
 ## Context
 
 Claude adds a drawer's worth of things from a photo of it, each with its own

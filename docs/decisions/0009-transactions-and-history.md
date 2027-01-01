@@ -1,8 +1,5 @@
 # 0009: One transaction per action, with history recorded inside it
 
-Status: Accepted. Amended by
-[0051](0051-old-changes-by-claude-get-a-person.md).
-
 ## Context
 
 Every change must be recorded in history in the same transaction, features
@@ -28,8 +25,12 @@ History:
   record's changed fields before and after. A bulk move is one entry with
   many changes.
 - Features call `history` to record. `history` never calls another feature.
-- A write transaction that changes an item, location or label and commits
+- A write transaction that changes an item, photo or location and commits
   without a history entry raises an error.
+- History is append-only. One migration made an exception, once: changes by
+  Claude from before MCP credentials belonged to accounts were given the
+  username of the only account there was at the time. Where there were
+  several, or none, they still say "Claude".
 
 Undo:
 
@@ -48,6 +49,8 @@ Undo:
 - The dependency runs one way, so `history` and the features it serves do
   not import each other in a circle.
 - Refusing a stale undo is easier to trust than merging one.
+- Only an admin could make an MCP credential, so with one account it was
+  theirs. That is known, not guessed.
 
 ## Cost
 

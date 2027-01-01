@@ -7,9 +7,9 @@ from app.core.settings import Settings
 from app.main import build_app
 from app.models import Role
 
-# What each route needs (decision 0050); every route must be named in exactly one set.
+# What each route needs (decision 0022); every route must be named in exactly one set.
 # An upload's address and a password link are secrets, and so their own permission
-# (decisions 0025 and 0048). A label's image shows only what is printed on the label.
+# (decisions 0025 and 0022). A label's image shows only what is printed on the label.
 ANYONE = {
     "get_health",
     "get_auth_status",

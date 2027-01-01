@@ -24,7 +24,7 @@ obvious to the next reader.
    [docs/api-conventions.md](docs/api-conventions.md). They are decided, not
    suggestions.
 6. Treat [docs/decisions/](docs/decisions/README.md) as settled. To change
-   one, propose a new decision; do not work around it.
+   one, ask first, then edit its file; do not work around it.
 7. Search for existing code that already does the job. Extend it rather than
    writing a second version. `scripts/code_map.py [feature | components]`
    says where each function, route, export and component is. Find lines

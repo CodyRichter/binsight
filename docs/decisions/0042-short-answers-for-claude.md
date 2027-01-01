@@ -1,8 +1,5 @@
 # 0042: Claude's tools answer in short, and more of them act at once
 
-Status: Accepted. Amends [0029](0029-out-take-and-put-back.md), which let
-only taking, putting back and marking missing act without asking.
-
 ## Context
 
 The tools answered with the API's full records. Claude rereads everything in
@@ -26,8 +23,9 @@ measured, `update_item` was two fifths of all calls.
 - `search_home` gives 20 results unless asked for more, and counts them all.
 - `update_items` changes up to 100 items, each in its own way, as one change
   to undo.
-- Updating, tagging and recategorizing many items happen at once. Moving
-  many, deleting, merging, retiring and importing still ask first.
+- Taking things, putting them back, marking them missing, and updating,
+  tagging or recategorizing many items happen at once. Moving many, deleting,
+  merging, retiring and importing ask first.
 
 ## Why
 

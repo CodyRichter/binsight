@@ -1,7 +1,5 @@
 # 0007: Rules are enforced by tools, not prose
 
-Status: Accepted
-
 ## Context
 
 Most of this project's code will be written with coding agents. Written

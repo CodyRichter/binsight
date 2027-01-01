@@ -1,7 +1,5 @@
 # 0017: The in-app scanner reads QR codes with the BarcodeDetector ponyfill
 
-Status: Accepted
-
 ## Context
 
 Scan-to-move and `/scan` read a label's QR code from the camera inside the

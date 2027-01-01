@@ -192,7 +192,7 @@ Rules:
 | ----------- | ------------------------------------------------------------ |
 | `at`        | When.                                                        |
 | `actor`     | `app` or `mcp`.                                              |
-| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0051](decisions/0051-old-changes-by-claude-get-a-person.md)). |
+| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0009](decisions/0009-transactions-and-history.md)). |
 | `action`    | What happened, e.g. `item.moved`, `location.merged`.         |
 | `changes`   | One per record changed: the record, and its changed fields' values before and after. |
 | `undone_by` | The history entry that reversed this one, if any.            |
@@ -238,7 +238,7 @@ Rules:
 - A password link belongs to one account, which has one at most. It is a
   random secret stored as a hash, and expires 7 days after it is made. It is
   deleted when a password is set
-  ([decision 0048](decisions/0048-accounts-start-with-a-password-link.md)).
+  ([decision 0022](decisions/0022-accounts-and-roles.md)).
 - A login session belongs to one account. It is a random secret held in a
   cookie and stored as a hash.
   Nothing is signed, so an install has no session secret to configure.
@@ -246,7 +246,7 @@ Rules:
   and when it was last used, noted at most once an hour.
 - An MCP credential belongs to one account, and works only while that account
   is enabled and is an editor or admin
-  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)).
+  ([decision 0010](decisions/0010-mcp-access.md)).
   Deleting the account deletes it.
 - It has a required name, such as "Claude Desktop", so it
   can be told apart when revoking it, and when it was last used. Its secret is stored as a hash with a
@@ -258,7 +258,7 @@ One row of settings an admin keeps for the whole install.
 
 | Field           | Notes                                                    |
 | --------------- | -------------------------------------------------------- |
-| `print_address` | Optional. The `http` or `https` address, at most 500 characters, where labelqueue is ([decision 0038](decisions/0038-label-printers-through-labelqueue.md)). |
+| `print_address` | Optional. The `http` or `https` address, at most 500 characters, where labelqueue is ([decision 0026](decisions/0026-printing-labels.md)). |
 
 ## Confirmation
 

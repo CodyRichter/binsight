@@ -26,7 +26,7 @@ The rules every route and MCP tool follows. For one action, see:
 ## Who may call a route
 
 `ROUTERS_BY_ROLE` in `backend/app/main.py` puts each route in one group
-([decision 0050](decisions/0050-nothing-is-shown-without-signing-in.md)). Each
+([decision 0022](decisions/0022-accounts-and-roles.md)). Each
 role can do everything the ones before it can.
 
 - **Anyone:** signing in, choosing a password with a password link, sending a
@@ -159,10 +159,10 @@ refuse them.
   gets 401 `invalid_mcp_credential`. There is no OAuth, so a client that looks
   for it under `/.well-known/` gets 404.
 - A credential works only while its account can edit
-  ([decision 0049](decisions/0049-a-credential-acts-for-a-person.md)). A tool
+  ([decision 0010](decisions/0010-mcp-access.md)). A tool
   needs the role that the route of the same name does, so import, export and
   backups need an Admin account's credential
-  ([decision 0050](decisions/0050-nothing-is-shown-without-signing-in.md)).
+  ([decision 0022](decisions/0022-accounts-and-roles.md)).
 - Tools use the API's field names and error codes. A location can be given by
   its code, in any case and with or without the hyphen.
 - Items and locations are answered in short, in the shapes in
@@ -170,7 +170,7 @@ refuse them.
   field left out is empty. A photo is its address alone, as `photo_url`,
   without the preview the app gets with it
   ([decision 0042](decisions/0042-short-answers-for-claude.md),
-  [decision 0047](decisions/0047-photos-come-with-a-preview.md)).
+  [decision 0031](decisions/0031-photo-sizes-and-previews.md)).
 - To send a photo or file, Claude calls `create_upload`, sends the file to the
   address it gets, and passes the `upload_id` to the next tool
   ([decision 0025](decisions/0025-mcp-uploads-by-link.md)).

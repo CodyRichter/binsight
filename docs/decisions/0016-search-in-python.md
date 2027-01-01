@@ -1,7 +1,5 @@
 # 0016: Search scores names in Python, with no index
 
-Status: Accepted
-
 ## Context
 
 Search must be typo tolerant, match words in any order, find a label code

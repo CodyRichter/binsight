@@ -1,7 +1,5 @@
 # 0045: The browser keeps one page, for when Binsight can't be reached
 
-Status: Accepted
-
 ## Context
 
 Binsight answers only on the home network or over a VPN, and is often opened
