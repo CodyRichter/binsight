@@ -272,7 +272,7 @@ test("/items/{id} shows where the item lives, its quantity and its history", asy
   });
   renderRoutes(routes, "/items/hdmi");
   expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
-  expect(screen.getByRole("region", { name: "Lives in" })).toHaveTextContent("CablesHome");
+  expect(screen.getByRole("region", { name: "Lives in" })).toHaveTextContent("HomeCables");
   expect(screen.getByRole("button", { name: "Quantity 3, type a number" })).toBeVisible();
   expect(await screen.findByText("Added")).toBeVisible();
 });
