@@ -37,15 +37,15 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0029 | [An item that has left its place is out, and one tap says so](0029-out-take-and-put-back.md) | Accepted, amended by 0036, 0042 and 0052 |
 | 0030 | [No saved searches, links between items or return dates](0030-no-saved-searches-links-or-return-dates.md) | Accepted |
 | 0031 | [Photos are served in three smaller sizes, kept on disk](0031-photo-sizes.md) | Accepted |
-| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040, 0043 and 0046 |
+| 0032 | [The page is one surface, and photos lead](0032-one-surface-and-photos-lead.md) | Accepted, amended by 0040, 0043, 0046 and 0055 |
 | 0033 | [A change ships both sides together, and a page is shown only as itself](0033-both-sides-ship-together.md) | Accepted, amended by 0034 |
 | 0034 | [Components are seen on real pages, not on a page of their own](0034-no-design-page.md) | Accepted |
 | 0035 | [Claude can also import, export and take backups](0035-what-claude-may-do.md) | Accepted, amended by 0049 and 0050 |
-| 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted, amended by 0052 |
+| 0036 | [The next step is the page's own button, not a tour](0036-next-step-is-a-button.md) | Accepted, amended by 0052 and 0055 |
 | 0037 | [Labels show the name, and print ten to a sheet of paper](0037-labels-on-ordinary-paper.md) | Accepted, amended by 0038 |
 | 0038 | [Label printers are reached through labelqueue](0038-label-printers-through-labelqueue.md) | Accepted |
 | 0039 | [A location's photo and where it is sit with its name](0039-a-locations-photo-is-beside-its-name.md) | Replaced by 0040 |
-| 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted, amended by 0054 |
+| 0040 | [A location's page is two areas: what it is, and what is inside it](0040-a-location-is-two-areas.md) | Accepted, amended by 0054 and 0055 |
 | 0041 | [An import can be a zip with a photo for each item](0041-import-a-zip-with-photos.md) | Accepted |
 | 0042 | [Claude's tools answer in short, and more of them act at once](0042-short-answers-for-claude.md) | Accepted |
 | 0043 | [A tree row is one row, and reordering is a mode](0043-one-tree-row-and-a-reorder-mode.md) | Accepted |
@@ -60,3 +60,4 @@ it and mark the old one as replaced. Do not quietly work around one.
 | 0052 | [An item's actions say what they do](0052-an-items-actions-say-what-they-do.md) | Accepted |
 | 0053 | [The collapsed navigation keeps five icons](0053-the-collapsed-navigation-keeps-five-icons.md) | Accepted |
 | 0054 | [A location's header is its name, its path from the room and its controls](0054-a-locations-header-is-its-name-and-room.md) | Accepted |
+| 0055 | [One row above the tiles adds to a location](0055-one-row-adds-to-a-location.md) | Accepted |

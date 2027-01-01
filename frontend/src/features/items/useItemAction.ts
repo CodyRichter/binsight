@@ -4,6 +4,8 @@ import { showToast } from "@/lib/toast";
 import { refreshEverything } from "./refreshEverything";
 import { itemKey, type Item } from "./useItems";
 
+export const itemActionKey = ["items", "act"] as const;
+
 interface ItemAction<Input> {
   send: (item: Item, input: Input) => Promise<{ history_entry_id: string }>;
   /** The item as it will be, shown at once. */
@@ -27,6 +29,7 @@ export function useItemAction<Input>(action: ItemAction<Input>): ItemActing<Inpu
   const queryClient = useQueryClient();
   const undo = useUndo();
   const { mutate, isPending, variables } = useMutation({
+    mutationKey: itemActionKey,
     mutationFn: ({ item, input }: Call<Input>) => action.send(item, input),
     onMutate: ({ item, input }) =>
       queryClient.setQueryData(itemKey(item.id), action.shown(item, input)),

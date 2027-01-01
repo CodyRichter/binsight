@@ -49,7 +49,7 @@ before naming it in code.
 | **Restore**       | Bringing back an item that is deleted or in the archive, or a deleted location. |
 | **Inbox**         | Items missing a name or a home location.                   |
 | **Add several**   | Adding several items at once by name, one per line, as one change. |
-| **Add by photo**  | Adding an item with a photo and no name; it is named later. |
+| **Add by photo**  | Adding an item with a photo. It takes the name already typed, or is named later. |
 | **Likely duplicate** | An item already in the destination with the name being typed, ignoring case. |
 | **Add to existing** | Raising a likely duplicate's quantity by one instead of adding a second item. |
 | **Duplicate**     | Adding a copy of an item beside it, to record a similar thing: its name, category, tags and descriptive details, but not its serial number, attachments or status. |

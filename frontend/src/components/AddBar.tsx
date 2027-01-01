@@ -14,7 +14,8 @@ interface AddBarProps {
   onChangeDestination?: () => void;
   onAdd: (names: string[]) => void;
   onAddSeveral?: (names: string[]) => void;
-  onAddByPhoto?: (photo: File) => void;
+  /** The photo takes the name typed, if there is one. */
+  onAddByPhoto?: (photo: File, name: string | null) => void;
   onNameChange?: (name: string) => void;
   /** The name the field starts with, such as a search that found nothing. */
   defaultName?: string;
@@ -72,6 +73,12 @@ export function AddBar(props: AddBarProps) {
     if (!name) return;
     props.onAdd([name]);
     clearName();
+  }
+
+  function addPhoto(photo: File) {
+    const name = nameInput.current?.value.trim() || null;
+    props.onAddByPhoto?.(photo, name);
+    if (name) clearName();
   }
 
   function addOne(event: KeyboardEvent<HTMLInputElement>) {
@@ -132,7 +139,7 @@ export function AddBar(props: AddBarProps) {
           />
         )}
         {destinationButton(props)}
-        {props.onAddByPhoto && <AddByPhotoButton onAddByPhoto={props.onAddByPhoto} />}
+        {props.onAddByPhoto && <AddByPhotoButton onAddByPhoto={addPhoto} />}
         {inBar && actions}
       </div>
       {!several && props.suggestion?.(clearName)}

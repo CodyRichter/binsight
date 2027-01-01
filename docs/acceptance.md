@@ -52,7 +52,8 @@ Also:
 
 - Batch: pasting three lines into the add field creates three items.
 - Photo: taking a photo instead of typing creates an item with that photo
-  and no name, which appears in the inbox.
+  and no name, which appears in the inbox. The field then asks for its name.
+- Typing a name and then taking a photo creates one item with both.
 - Typing `HDMI cable` offers "add to existing" and, if taken, raises the
   existing item's quantity to 4 instead of creating a second item.
 

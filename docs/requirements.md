@@ -165,7 +165,8 @@ ADDING AND UPDATING QUICKLY
 - Batch add: after scanning a bin, type, dictate or paste several item names
   one per line.
 - Photo-only add: snap several photos in a row, each becomes an item in the
-  current bin, named later.
+  current bin, named later. A name typed before or after a photo is that
+  item's name.
 - A "needs details" inbox of items missing a location or name. Missing
   photos, categories and other optional fields never put an item in the
   inbox. Each is given what it lacks from its row.

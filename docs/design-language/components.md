@@ -177,10 +177,15 @@ For bulk edit a tile's checkbox shows while the tile is pointed at or holds
 focus; on a touch screen "Select" starts picking. While picking, a tap
 anywhere on a tile picks it, and the corner button goes.
 
-**Add tile** (`AddTile`). The first tile on a location's page, for someone
-who may change it: a camera that adds by photo, and a field that adds by
-name. Enter adds, clears and keeps focus. Pasting more than one line swaps
-in a field with one name to a line.
+**Add row** (`AddRow`). Above the tiles on a location's page, for someone who
+may change it: a field that adds items by name, with the camera at its end,
+then "Add location" where the page has it. Enter adds, clears and keeps
+focus. A photo takes the name typed; with none, it stands in for the plus
+while the field asks for its name, with "Skip" to leave it without one; on a
+phone "Add location" is hidden meanwhile. Pasting more than one line opens a
+field with one name to a line. That and a likely duplicate lie over the
+tiles, so nothing moves while typing
+([decision 0055](../decisions/0055-one-row-adds-to-a-location.md)).
 
 **Mark** (`Mark`). Stands for a person, by their photo or their first letter,
 or for a credential or a device, by an icon. Large leads a page; small
@@ -315,7 +320,7 @@ at that location and with it marked. Enter
 adds, clears and keeps focus. Pasting more than one line switches to "Add
 several".
 
-In the add tile and the add bar, a likely duplicate appears under the field
+In the add row and the add bar, a likely duplicate appears under the field
 (`DuplicateSuggestion`) and never blocks Enter.
 
 **In-place form** (`InPlaceForm`). A few fields opened under the button that

@@ -194,20 +194,36 @@ test("a refusal's toast stays compact at phone width", async ({ page }) => {
   expect((await box(toast)).height).toBeLessThanOrEqual(68);
 });
 
-test("tiles are one width and one height of photo, and start at the gutter", async ({ page }) => {
+test("the add row and the tiles start at the gutter, and tiles are one size", async ({ page }) => {
   const { ids } = await siteRoomBin(page.request);
   await addItem(page.request, "HDMI cable", ids.bin);
   await addItem(page.request, "A much longer name that takes several lines", ids.bin);
   await open(page, `/locations/${ids.bin}`);
-  const camera = await box(page.getByRole("button", { name: "Add by photo" }));
-  const field = await box(page.getByRole("textbox", { name: "Add an item" }));
-  expect(camera.left).toBe(gutter);
+  const field = await box(page.getByRole("textbox", { name: "Add an item" }).locator(".."));
   expect(field.left).toBe(gutter);
-  expect(field.height).toBe(48);
+  expect(field.right).toBe(390 - gutter);
   const tiles = page.locator("#content li").filter({ has: page.getByRole("link") });
-  for (const tile of await tiles.all()) {
-    const photo = await box(tile.locator("div").first());
-    expect(photo.height).toBe(camera.height);
-    expect(photo.right - photo.left).toBe(camera.right - camera.left);
-  }
+  await expect(tiles).toHaveCount(2);
+  const [first, second] = await Promise.all(
+    [0, 1].map((index) => box(tiles.nth(index).locator("div").first())),
+  );
+  expect(first.left).toBe(gutter);
+  expect(second.height).toBe(first.height);
+  expect(second.right - second.left).toBe(first.right - first.left);
+});
+
+test("Add location is as tall as the field beside it, and a likely duplicate moves no tile", async ({
+  page,
+}) => {
+  const { ids } = await siteRoomBin(page.request);
+  await addItem(page.request, "Ladder", ids.room);
+  await open(page, `/locations/${ids.room}`);
+  const field = page.getByRole("textbox", { name: "Add an item" });
+  const adds = page.locator("#content").getByRole("button", { name: "Add location" });
+  expect((await box(adds)).height).toBe((await box(field.locator(".."))).height);
+  const tile = page.locator("#content li").filter({ hasText: "Ladder" });
+  const before = await box(tile);
+  await field.fill("ladder");
+  await expect(page.getByRole("button", { name: "Add to existing" })).toBeVisible();
+  expect(await box(tile)).toEqual(before);
 });

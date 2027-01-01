@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { sampleLocation } from "@/lib/testing/sampleLocation";
 import { answer, signedInAs } from "@/lib/testing/routeTesting";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
-import { InsideControls } from "./InsideControls";
+import { InsideAdder } from "./InsideAdder";
 import type { Location } from "./useLocations";
 
 afterEach(() => {
@@ -13,15 +13,17 @@ afterEach(() => {
 function open(type: Location["type"]) {
   const fetched = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) =>
     Promise.resolve(
-      answer(200, path === "/api/auth/status" ? signedInAs("admin") : { locations: [] }),
+      answer(
+        200,
+        path === "/api/auth/status"
+          ? signedInAs("admin")
+          : { locations: [], items: [], next_cursor: null },
+      ),
     ),
   );
   vi.stubGlobal("fetch", fetched);
   const location = sampleLocation({ id: "K7Q-4MZ", name: "Garage", type });
-  const selection = { start: vi.fn(), bar: undefined };
-  const { user } = renderWithTheme(
-    <InsideControls location={location} hasItems={false} empty selection={selection} roomy />,
-  );
+  const { user } = renderWithTheme(<InsideAdder location={location} locations={[]} empty />);
   return { user, fetched };
 }
 

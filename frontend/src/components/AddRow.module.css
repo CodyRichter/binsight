@@ -1,0 +1,93 @@
+/* Over the tiles, whose buttons and checkboxes are raised too. */
+.row {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-sm);
+  margin-bottom: var(--bs-space-lg);
+}
+
+.adder {
+  position: relative;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
+  min-height: calc(var(--bs-touch-min) + 2 * var(--bs-space-xs));
+  padding: 0 var(--bs-space-xs) 0 var(--bs-space-md);
+  border: 1.5px solid var(--bs-control-border);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-surface);
+}
+
+.field > svg {
+  flex: none;
+}
+
+.field:has(.input:focus) {
+  border-color: var(--bs-focus);
+}
+
+.field:has(.input:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--bs-focus);
+  outline: 2px solid transparent;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--bs-touch-min);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--bs-ink);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--bs-muted);
+  opacity: 1;
+}
+
+/* Laid over the tiles, so nothing moves while a name is typed. */
+.floating {
+  position: absolute;
+  top: calc(100% + var(--bs-space-xs));
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-md);
+  padding: var(--bs-space-sm) var(--bs-space-md);
+  border: 1px solid var(--bs-hairline);
+  border-radius: var(--bs-radius-photo);
+  background: var(--bs-surface);
+  box-shadow: var(--bs-shadow-overlay);
+}
+
+.floating:empty {
+  display: none;
+}
+
+.beside {
+  display: flex;
+}
+
+/* As tall as the field; on the narrowest phones it goes under it. */
+.beside :global(.mantine-Button-root) {
+  height: auto;
+  min-height: var(--bs-touch-min);
+}
+
+/* A name for a photo needs the whole width of a phone. */
+@media (width < 48em) {
+  .row[data-naming] .beside {
+    display: none;
+  }
+}

@@ -3,7 +3,7 @@ export { ItemAdder } from "./ItemAdder";
 export { ItemListRow } from "./ItemListRow";
 export { MergeButton } from "./MergeButton";
 export { ItemRecord } from "./ItemRecord";
-export { ItemAddTile } from "./ItemAddTile";
+export { ItemAddRow } from "./ItemAddRow";
 export { OwnItemDetails } from "./OwnItemDetails";
 export { OtherAttachments } from "./OtherAttachments";
 export { ItemShownFacts } from "./ItemShownFacts";

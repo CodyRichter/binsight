@@ -9,7 +9,7 @@ from app.core import clock
 from app.core.database import open_write_session
 from app.core.settings import Settings
 from app.features.items import service
-from app.features.items.schemas import ItemCreated, ItemsCreated, NewItem, NewItems
+from app.features.items.schemas import ItemCreated, ItemsCreated, NewItem, NewItems, NewPhotoItem
 from app.features.locations import service as locations
 from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action, run_photo_action
@@ -49,14 +49,13 @@ Returns {"items": [...], "path", "home_location_id", "history_entry_id"}: each i
 name, and the one place they all went, left out for the inbox. For items with details or
 photos of their own, use import_items."""
 
-ADD_ITEM_BY_PHOTO = """Add an item from a photo, with no name.
+ADD_ITEM_BY_PHOTO = """Add an item from a photo.
 
-Use this when the owner gives you a picture of something to keep track of and no name
-for it, or asks for the photo itself to be kept. upload_id is an upload the photo was sent
-to, a JPEG, PNG or WebP of at most 20 MB: see create_upload. home_location_id works as in
-create_item. The
-item has no name, so it waits in the inbox until it is named with update_item; if you
-can tell what the photo shows, name it straight away.
+Use this when the owner gives you a picture of something to keep track of, or asks for the
+photo itself to be kept. upload_id is an upload the photo was sent to, a JPEG, PNG or WebP
+of at most 20 MB: see create_upload. home_location_id works as in create_item. Give name
+when the owner says what it is or you can tell from the photo. Left out, the item waits in
+the inbox until it is named with update_item.
 
 Returns the new item with its photo_url and the history_entry_id, or the error
 unsupported_photo, photo_too_large, upload_not_found, upload_not_sent or upload_expired."""
@@ -114,14 +113,18 @@ def _add_one_item_tools(server: MCPServer, app: FastAPI) -> None:
 
     @server.tool(description=ADD_ITEM_BY_PHOTO)
     async def add_item_by_photo(
-        upload_id: str, home_location_id: str | None = None
+        upload_id: str, name: str | None = None, home_location_id: str | None = None
     ) -> Annotated[CallToolResult, ItemChange]:
         return await run_photo_action(
             app,
             upload_id,
             lambda session, photo: _changed(
                 service.create_item_by_photo(
-                    session, photo, _home(home_location_id), mcp_actor(), clock.now()
+                    session,
+                    NewPhotoItem(name=name, home_location_id=_home(home_location_id)),
+                    photo,
+                    mcp_actor(),
+                    clock.now(),
                 )
             ),
         )

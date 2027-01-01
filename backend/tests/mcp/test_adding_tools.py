@@ -47,6 +47,17 @@ def test_claude_can_look_at_a_photo_and_name_the_item(claude: Claude, home: Acce
     assert claude.call("count_inbox") == {"count": 0}
 
 
+def test_an_uploaded_photo_can_be_added_with_its_name(claude: Claude, home: AcceptanceHome) -> None:
+    added = claude.call(
+        "add_item_by_photo",
+        upload_id=claude.upload(photo("PNG")),
+        name="Multimeter",
+        home_location_id=home.cables,
+    )
+    assert (added["name"], added["home_location_id"]) == ("Multimeter", home.cables)
+    assert claude.call("count_inbox") == {"count": 0}
+
+
 def test_photo_refusals_carry_the_api_s_codes(claude: Claude) -> None:
     not_a_photo = claude.upload(b"shopping list")
     assert claude.refusal("add_item_by_photo", upload_id=not_a_photo)["code"] == (

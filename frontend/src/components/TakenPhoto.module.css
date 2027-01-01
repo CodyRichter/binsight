@@ -1,0 +1,9 @@
+/* As wide as the plus it stands in for, and the room around that. */
+.photo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: calc(-1 * var(--bs-space-xs));
+  border-radius: var(--bs-radius-sm);
+  object-fit: cover;
+}
