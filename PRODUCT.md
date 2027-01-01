@@ -14,11 +14,10 @@ it?", and keeping the answer true by recording what went in, came out or
 moved, in the moment it happens.
 
 Claude, connected through MCP from Claude Code or Claude Desktop, is a second
-actor that can do everything an account with the Edit role can, and also
-import, export and take backups. Each person in the household has an account
-with the View, Edit or Admin role, and anyone who can reach the app can browse
-it signed out, read-only. Other self-hosters on GitHub are not a design
-audience.
+actor that can do what the Edit or Admin account it acts for can. Each person
+in the household has an account with the View, Edit or Admin role, and nothing
+in the home is shown without signing in. Other self-hosters on GitHub are not
+a design audience.
 
 ## Product Purpose
 

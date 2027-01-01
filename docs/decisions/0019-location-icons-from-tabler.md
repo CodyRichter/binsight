@@ -1,7 +1,5 @@
 # 0019: A location's icon is a Tabler icon name, loaded when shown
 
-Status: Accepted
-
 ## Context
 
 Seven type icons make every room a door and every piece of furniture an

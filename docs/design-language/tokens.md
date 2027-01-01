@@ -126,9 +126,9 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
   hover` and `pointer: fine`), `touch-min` is `touch-min-mouse`, and
   everything sized from it follows: buttons, fields, rows, thumbnails. A
   location row's add button shows only while the row is
-  hovered or holds focus; an item row's Move always shows. Touch screens, and every
+  hovered or holds focus; an item row's button always shows. Touch screens, and every
   width under 62em, keep `touch-min`. Print pages always use 48px.
-  ([decision 0023](../decisions/0023-desktop-panes-and-mouse-density.md))
+  ([decision 0023](../decisions/0023-the-frame.md))
 
 ## Vertical rhythm
 

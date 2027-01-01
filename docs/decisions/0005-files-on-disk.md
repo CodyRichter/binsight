@@ -1,7 +1,5 @@
 # 0005: Files live on disk, not in the database
 
-Status: Accepted
-
 ## Context
 
 Items and locations have photos, and items have receipts and manuals. A

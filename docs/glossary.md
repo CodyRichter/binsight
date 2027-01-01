@@ -77,7 +77,7 @@ before naming it in code.
 | **Undo**          | Reversing a history entry.                                 |
 | **Delete**        | Removing an item or location from view. Deleted things can be restored. Different from archive. |
 | **Restore**       | Bringing a deleted item or location back into view, where it was. A restored location comes back empty. |
-| **Merge**         | Folding one location into another: its items, the locations inside it and, if the other has none, its label move across, then it is deleted. Folding one item into another, when it was recorded twice: its quantity is added, its tags joined, its details fill only what the other lacks, its attachments move across, then it is deleted. |
+| **Merge**         | Folding one location into another: its items and the locations inside it move across, then it is deleted, keeping its own code. Folding one item into another, when it was recorded twice: its quantity is added, its tags joined, its details fill only what the other lacks, its attachments move across, then it is deleted. |
 | **Reorder**       | Changing where a location comes among the locations beside it. |
 | **Preview**       | What an MCP tool returns in place of acting, when the action deletes, merges, retires, imports or moves many. |
 | **Confirmation**  | The single-use token returned with a preview, sent back to make the action happen. |

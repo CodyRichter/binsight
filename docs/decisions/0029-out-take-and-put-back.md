@@ -1,47 +1,37 @@
 # 0029: An item that has left its place is out, and one tap says so
 
-Status: Accepted, amended by [0036](0036-next-step-is-a-button.md) and
-[0052](0052-an-items-actions-say-what-they-do.md)
-
 ## Context
 
-An item could leave its place in three ways the app kept apart: in use, lent
-out and missing. Each had its own way in and its own way back:
-
-- "In use" was in a sheet behind More, three taps from an item's page and
-  four from a search result. Requirements called it optional.
-- "Lent to" needed a name, so there was nothing to choose for a thing taken
-  on a trip.
-- "Mark returned", "Back in place" and "Mark found" were three words for "it
-  is home again", and moving an item that was in use or missing left it so.
-- A bin taken along could not be recorded at all, except item by item.
-- Claude had to ask before marking several things in use, so saying "I'm
-  packing these" took two turns.
-
-In a month of use nothing was marked in use, lent or missing. The app went on
-saying that everything was in its place, and a confident wrong answer is
-worse than none.
+An item could once leave its place in three ways the app kept apart: in use,
+lent out and missing. Each had its own way in and its own way back, and the
+quickest took three taps. In a month of use nothing was marked in any of
+them. The app went on saying that everything was in its place, and a
+confident wrong answer is worse than none.
 
 ## Decision
 
 - There is one status for an item away from its place and coming back:
-  `out`. It replaces `in_use` and `lent_out`. An item that is out may say
-  who has it (`out_with`), and says since when (`out_at`).
+  `out`. An item that is out may say who has it (`out_with`), and says since
+  when (`out_at`).
 - Three actions cover where an item is:
-  - **Take**: it is out, and keeps its home location.
+  - **Take out**: it is out, and keeps its home location.
   - **Put back**: it is home again, from out or missing.
   - **Move**: it lives here now. Moving an item that is out or missing also
     puts it in place, so this is also how a missing item found elsewhere is
     recorded.
-- An item's row ends in one button: Take, or Put back when the item is out
-  or missing. It replaces the row's Move button.
-- A bin's or a box's page has Take, for everything inside it and its own
+- An item's row ends in one button: Take out, or Put back when the item is
+  out or missing. A list of things to do is the exception
+  ([0036](0036-next-step-is-a-button.md)).
+- A bin's or a box's page has Take out, for everything inside it and its own
   item. Putting a location back leaves out whatever a person has.
 - The home page lists what is out and since when, while anything is.
+- "Lend to…" takes an item out for a person, and the item reads "Lent to
+  Sam". "No longer own it…" asks what happened: sold, given away or thrown
+  away. An archived item has "Restore" and More, with no Move.
+- The same words are used on pages, bins, rows, tiles and the selection bar.
+  The API, the MCP tools and stored data keep `out` and `out_with`.
 - One route and one tool, `change_items_status`, sets every status, for
-  items by identifier or for everything in a location. Over MCP, taking,
-  putting back and marking missing act at once, since Undo reverses them;
-  retiring items still asks first.
+  items by identifier or for everything in a location.
 
 ## Why
 
@@ -52,13 +42,16 @@ worse than none.
   is it?": it is not here, it belongs there, it has been gone since Friday.
 - Data that is old should look old. A date beside every item that is out
   lets a forgotten one show itself, with no reminders.
+- Words people already use need no explanation beside them, which the design
+  language does not allow anyway. "Take" alone, and menu rows that named a
+  state, such as "Sold", were only clear to someone who knew the app.
 
 ## Cost
 
-- Moving an item from a list takes three taps where it took two: open it,
-  Move, then the destination. Things leave and return far more often than
-  they get a new home. Selecting it and choosing Move still works.
+- Moving an item from a list means opening it or selecting it first. Things
+  leave and return far more often than they get a new home.
+- Archiving an item takes one more tap, to say what happened to it.
+- "No longer own it…" is the one menu row that does not start with a verb.
+  "Archive" names where the item goes, not when to use it.
 - Taking one of several (a quantity of 3) marks them all out.
-- What was in use before this has no date for when it was taken.
-- The names things were lent to before are no longer offered when typing one.
-- Someone can still forget to tap Take. The app cannot know that.
+- Someone can still forget to tap Take out. The app cannot know that.

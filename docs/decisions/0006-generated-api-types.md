@@ -1,7 +1,5 @@
 # 0006: Frontend types are generated from the backend
 
-Status: Accepted
-
 ## Context
 
 The frontend and backend are written in different languages and must agree

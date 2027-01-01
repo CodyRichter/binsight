@@ -1,7 +1,5 @@
 # 0001: SQLite is the only database
 
-Status: Accepted
-
 ## Context
 
 Binsight serves one household and one main user, holds a few thousand items,

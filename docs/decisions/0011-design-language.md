@@ -1,9 +1,5 @@
 # 0011: The interface follows one design language
 
-Status: Accepted, amended by [0027](0027-grouped-panels-and-quiet-controls.md),
-[0036](0036-next-step-is-a-button.md) and
-[0048](0048-accounts-start-with-a-password-link.md)
-
 ## Context
 
 The frontend uses Mantine. Left to its defaults, and to whoever writes each
@@ -22,6 +18,8 @@ over-explaining.
 - Every page is one of the document's templates, and every piece of
   interface is one of its components. Something new is added to the
   document before it is built.
+- 14px is the smallest text, and every text style is set in rem so it follows
+  the browser's text size.
 - Rules with no exceptions are enforced by lint
   ([decision 0007](0007-enforce-with-tools.md)).
 
@@ -34,6 +32,8 @@ over-explaining.
   taste.
 - Text rules keep the screen to the owner's data and its controls, which is
   what makes updating quick.
+- Text read at arm's length, often in a dim garage, should not go below 14px,
+  and the owner's own text size setting should be honored.
 
 ## Cost
 

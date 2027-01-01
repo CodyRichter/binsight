@@ -1,7 +1,5 @@
 # 0020: Location contents are not checked
 
-Status: Accepted
-
 ## Context
 
 1.0 shipped the requirements' KEEPING IT TRUE checks: a "Contents checked"
@@ -29,7 +27,6 @@ place from Move.
 
 - The requirements' own rule: a feature must make finding or updating
   faster, or it goes to NON-GOALS. A check does neither.
-- A location page's one primary action is now Move, the thing people do.
 - Less to keep in step: a feature folder on each side, a table, a route, a
   tool, and a field on every answer.
 

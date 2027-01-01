@@ -1,7 +1,5 @@
 # 0008: The frontend is a client-only app served by the backend
 
-Status: Accepted
-
 ## Context
 
 The requirements ask for one service. The app is used signed in, on a home

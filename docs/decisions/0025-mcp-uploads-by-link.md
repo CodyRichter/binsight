@@ -1,7 +1,5 @@
 # 0025: Claude sends photos and files through an upload link
 
-Status: Accepted
-
 ## Context
 
 MCP tools take their inputs as JSON, so a photo or file had to be sent as
@@ -21,9 +19,9 @@ client's computer either.
   field, for example `curl -F file=@photo.jpg <upload_url>`. That address
   needs no sign-in or bearer token: knowing it is the permission. It takes
   one file, once, of at most 50 MB.
-- Every MCP tool that took a photo or file as base64 (`add_item_photo`,
-  `add_item_by_photo`, `attach_file`, `set_location_photo`) takes an
-  `upload_id` instead. There is no base64 input left.
+- Every MCP tool that needs a photo or file, such as `add_item_photo` and
+  `attach_file`, takes an `upload_id`. `import_items` takes one for a CSV
+  or zip file ([0041](0041-import-a-zip-with-photos.md)). No tool takes base64.
 - An upload can be used by any number of tool calls until it expires, so one
   photo goes on several items with one upload. Each use stores its own copy
   as an attachment.

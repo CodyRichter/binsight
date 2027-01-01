@@ -1,7 +1,5 @@
 # 0030: No saved searches, links between items or return dates
 
-Status: Accepted
-
 ## Context
 
 A month after the first version, three features held nothing: no search had

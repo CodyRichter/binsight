@@ -1,7 +1,5 @@
 # 0002: One backend process, with MCP inside it
 
-Status: Accepted
-
 ## Context
 
 SQLite allows one writer at a time. Claude reaches Binsight through an MCP

@@ -36,7 +36,7 @@ Four widths. Design the narrow one first.
   floats, and only while rows are selected.
 - A wide screen shows the same content with more room. Its only additions
   are the location pane and a second column; it gets no cards or features of
-  its own ([decision 0023](../decisions/0023-desktop-panes-and-mouse-density.md)).
+  its own ([decision 0023](../decisions/0023-the-frame.md)).
 - Components own the gutter and the space between them. A page file sets no
   gap, padding or margin.
 - The first focusable thing is a skip link to the content. Each page sets
@@ -87,7 +87,7 @@ pinned to the bottom.
   the location pane's lit row.
 - It starts collapsed to five icons: Home, Inbox, Views, Settings and the
   button that expands it
-  ([decision 0053](../decisions/0053-the-collapsed-navigation-keeps-five-icons.md)).
+  ([decision 0023](../decisions/0023-the-frame.md)).
   Each is 24px, `space-sm` from the next, with a hover label to its right.
   The space between Views and Settings stays empty. The Inbox keeps its count
   over its icon. Each device remembers the choice.
@@ -276,9 +276,8 @@ and photos. No controls.
 
 **Gate** (`/login`, creating the first account on a new install, and
 `/password`, where a password link opens). One
-column in the gate frame. It is reached from "Sign in" in the navigation, and
-by opening a page that needs an account; it is never in the way of reading
-the home.
+column in the gate frame. Opening any page while signed out leads to it, then
+back to that page.
 
 | Path              | Template | Lit navigation item |
 | ----------------- | -------- | ------------------- |

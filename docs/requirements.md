@@ -271,9 +271,9 @@ Also:
   shows when it was last used.
 - The history records who made each change: the account that made it in the
   app, or Claude through MCP.
-- Claude can do what the Edit role can, and also import, export and take
-  backups. It can't manage accounts or MCP credentials, or set the print
-  address.
+- Claude can do what the account its credential belongs to can, so import,
+  export and backups need an Admin's. It can't manage accounts or MCP
+  credentials, or set the print address.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
   the garage bins?", "Put the new drill in K7Q-4MZ.", "How many AA
   batteries do we have?", "I'm packing the camera and both chargers.", "I'm home,

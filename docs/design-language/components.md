@@ -34,7 +34,7 @@ which is `surface` to read on any photo.
 **Menu** (`Menu`). Holds what did not make the header's buttons. Verb-first
 rows with an icon, grouped by kind with rules between. "No longer own it…" is
 the one row with no verb
-([decision 0052](../decisions/0052-an-items-actions-say-what-they-do.md)). A destructive row is
+([decision 0029](../decisions/0029-out-take-and-put-back.md)). A destructive row is
 `danger`, last, below a rule. No nesting, no toggles, eight rows at most.
 
 **Text field** (`TextInput`, `Textarea`). Its name sits above it, one to
@@ -136,13 +136,13 @@ the mark is an icon.
 **Thumbnail** (`Thumbnail`). The picture in a row; without a photo, an
 item's or the location's icon. Every photo is read at the size it is shown,
 and only as it nears the screen
-([decision 0031](../decisions/0031-photo-sizes.md)). Until then its preview
+([decision 0031](../decisions/0031-photo-sizes-and-previews.md)). Until then its preview
 shows in its place, softened, and the photo fades in over it; one the browser
 already has shows at once
-([decision 0047](../decisions/0047-photos-come-with-a-preview.md)).
+([decision 0031](../decisions/0031-photo-sizes-and-previews.md)).
 
 A photo on its own is shown whole, on `fill` where its shape leaves room
-([decision 0046](../decisions/0046-photos-are-shown-whole.md)). Only a tile's
+([decision 0032](../decisions/0032-one-surface-and-photos-lead.md)). Only a tile's
 two or three photos and the tree's 20px ones are cropped to fill.
 
 **Small photo** (`SmallPhoto`). A photo as a 72px square button. A location's
@@ -184,7 +184,7 @@ while the field asks for its name, with "Skip" to leave it without one; on a
 phone "Add location" is hidden meanwhile. Pasting more than one line opens a
 field with one name to a line. That and a likely duplicate lie over the
 tiles, so nothing moves while typing
-([decision 0055](../decisions/0055-one-row-adds-to-a-location.md)). Escape
+([decision 0040](../decisions/0040-a-location-is-two-areas.md)). Escape
 closes either, and so does a tap elsewhere, except on a pasted list, which it
 would lose.
 
@@ -273,7 +273,7 @@ up). One title, one choice. Picking a row acts and closes it. A sheet never
 opens another sheet and never holds more than one field. The exceptions are
 the sheets about who has access, in Settings: each holds one short form, or
 what can be done to one account
-([decision 0048](../decisions/0048-accounts-start-with-a-password-link.md)).
+([decision 0022](../decisions/0022-accounts-and-roles.md)).
 
 Category, Add tag, Lend to, No longer own it, Move and Web link are each one
 short question (`Question`): in an action popover on an item's or a location's
@@ -390,7 +390,7 @@ button; a day that holds nothing is plain and can't be picked.
 
 **Selection bar.** Floats over the foot of the page while rows are selected
 or being picked, at every width, and never over the location pane
-([decision 0024](../decisions/0024-floating-selection-bar.md)). It holds the
+([decision 0023](../decisions/0023-the-frame.md)). It holds the
 count, up to three verbs, and Close. The page gains bottom padding so its
 last row can scroll clear of it.
 

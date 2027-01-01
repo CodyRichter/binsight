@@ -54,8 +54,7 @@ Lint rules are in `../ruff.toml`. Dependencies are added with `uv add`, so
 - Anything returning an item includes its full location path.
 - Items are archived, never removed. Deleted items stay restorable.
 - Label codes and the `/l/{code}` address are permanent
-  ([decision 0004](../docs/decisions/0004-permanent-labels.md),
-  [decision 0021](../docs/decisions/0021-location-codes.md)).
+  ([decision 0004](../docs/decisions/0004-permanent-labels.md)).
 
 ## Python
 
@@ -84,4 +83,4 @@ Lint rules are in `../ruff.toml`. Dependencies are added with `uv add`, so
 - Run more than one backend process, or move the MCP server into its own.
 - Add background workers, queues or caches. One process and SQLite are fast
   enough at this scale. The one kept copy is a photo's smaller sizes
-  ([decision 0031](../docs/decisions/0031-photo-sizes.md)).
+  ([decision 0031](../docs/decisions/0031-photo-sizes-and-previews.md)).
