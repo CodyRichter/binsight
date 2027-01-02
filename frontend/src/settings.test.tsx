@@ -151,6 +151,8 @@ test("at the widest, an admin's pane says how each part is and lights the one sh
   });
   expect(await screen.findByRole("heading", { level: 1, name: "sam" })).toBeVisible();
   const pane = screen.getByRole("complementary", { name: "Settings" });
+  const headings = within(pane).getAllByRole("heading");
+  expect(headings.map((heading) => heading.textContent)).toEqual(["Settings", "Binsight"]);
   expect(await within(pane).findByText("Can't reach")).toBeVisible();
   const rows = within(pane).getAllByRole("listitem");
   expect(rows.map((row) => row.textContent)).toEqual([

@@ -84,7 +84,7 @@ then every category in use, each with its count. The one showing is lit. It has
 the location pane's place, width and edge, and nothing in it folds. Where there
 is no pane, View chips hold the same choices.
 
-**Settings pane** (`SettingsPane`). For an admin only. Under "You", their own
+**Settings pane** (`SettingsPane`). For an admin only. Under "Settings", their own
 account with their mark for an icon; under "Binsight", People, AI Agents,
 Backups, Label printer and Data. Beside each is how many it lists or how it is
 now: the day of the last backup, or "Can't reach" when labelqueue does not
