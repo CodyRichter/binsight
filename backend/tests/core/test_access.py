@@ -22,13 +22,11 @@ ANYONE = {
     "get_label_image",
 }
 VIEWER = {
-    "count_inbox",
     "get_attachment_file",
     "get_contents_sheet",
     "get_item",
     "get_location",
     "list_categories",
-    "list_inbox",
     "list_item_attachments",
     "list_items",
     "list_locations",

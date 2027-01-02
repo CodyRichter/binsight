@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addItem, siteRoomBin, uniqueName } from "./homeData";
+import { addItem, addPhotoItem, siteRoomBin, uniqueName } from "./homeData";
 import { openAtPhoneWidth } from "./owner";
 
 const standards = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -22,6 +22,8 @@ async function home(page: Page) {
     data: { item_ids: [takenId], status: "out", out_with: "Dana" },
   });
   await page.request.patch(`/api/items/${itemId}`, { data: { category: "Camping" } });
+  await addPhotoItem(page.request);
+  await addItem(page.request, `${word} stove`);
   return { ids, word, itemId };
 }
 
@@ -36,7 +38,7 @@ async function pages(page: Page): Promise<string[]> {
     "/views",
     "/views/out",
     "/views/category/Camping",
-    "/inbox",
+    "/views/needs-details",
     "/scan",
     "/settings",
     "/insurance",
@@ -44,6 +46,15 @@ async function pages(page: Page): Promise<string[]> {
     `/locations/${ids.room}/labels`,
     "/nowhere",
   ];
+}
+
+async function auditNeedsDetails(page: Page) {
+  await home(page);
+  await openAtPhoneWidth(page, "/views/needs-details");
+  await expect(page.getByRole("textbox", { name: "Name this item" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^No location/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Views: \d+ need details$/ })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
 }
 
 async function auditPages(page: Page) {
@@ -150,6 +161,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     test("every page meets WCAG 2.1 AA", async ({ page }) => auditPages(page));
 
+    test("Needs details, with items in it, meets WCAG 2.1 AA", async ({ page }) =>
+      auditNeedsDetails(page));
+
     test("the Views pane meets WCAG 2.1 AA", async ({ page }) => auditViewsPane(page));
 
     test("the side navigation at desktop width meets WCAG 2.1 AA", async ({ page }) => {
@@ -159,8 +173,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       for (const id of [ids.bin, ids.room]) {
         await page.goto(`/locations/${id}`);
         await expect(page.getByRole("region", { name: "Inside" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /^Views: \d+ need details$/ })).toBeVisible();
         expect(await violations(page)).toEqual([]);
       }
+      await page.getByRole("button", { name: "Expand navigation" }).click();
+      await expect(page.getByRole("button", { name: "Collapse navigation" })).toBeVisible();
+      expect(await violations(page), "Expanded").toEqual([]);
       await page.getByRole("button", { name: "Reorder" }).click();
       await expect(page.getByRole("tooltip", { name: "Done" })).toBeVisible();
       expect(await violations(page), "Reordering").toEqual([]);

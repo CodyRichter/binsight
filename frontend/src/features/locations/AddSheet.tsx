@@ -32,7 +32,7 @@ function AddSheetBody({ locationId, name }: { locationId?: string; name?: string
   );
 }
 
-/** Add from anywhere: the add bar, starting at the page's location or the inbox. */
+/** Add from anywhere: the add bar, starting at the page's location, or with none. */
 export function AddSheet({ opened, onClose, locationId, name }: AddSheetProps) {
   return (
     <Sheet opened={opened} title="Add" onClose={onClose}>

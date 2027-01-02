@@ -26,21 +26,25 @@ interface AddBarProps {
   narrow?: boolean;
 }
 
-function destination(code?: string, name?: string) {
-  if (code) return <LocationCode code={code} />;
-  return name ?? "Inbox";
+function destination(code?: string, name?: string): ReactNode {
+  if (!code) return name ? `to ${name}` : "No location";
+  return (
+    <>
+      to <LocationCode code={code} />
+    </>
+  );
 }
 
 function destinationButton(props: AddBarProps): ReactNode {
   if (!props.onChangeDestination) return null;
-  const where = props.destinationCode ?? props.destinationName ?? "Inbox";
+  const where = props.destinationCode ?? props.destinationName;
   return (
     <UnstyledButton
       className={classes.destination}
-      aria-label={`Add to ${where}, change destination`}
+      aria-label={`Add ${where ? `to ${where}` : "with no location"}, change destination`}
       onClick={props.onChangeDestination}
     >
-      to {destination(props.destinationCode, props.destinationName)}
+      {destination(props.destinationCode, props.destinationName)}
     </UnstyledButton>
   );
 }

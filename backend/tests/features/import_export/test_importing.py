@@ -61,8 +61,8 @@ def test_an_import_adds_items_with_their_details_into_existing_and_new_locations
     )
     assert batteries["quantity"] == 12
     assert "Spare HDMI" in [each["name"] for each in _items_in(signed_in, home.cables)]
-    inbox = signed_in.get("/api/items/inbox").json()["items"]
-    assert [each["name"] for each in inbox] == ["Mystery cable"]
+    waiting = signed_in.get("/api/views/needs-details").json()["items"]
+    assert [each["name"] for each in waiting] == ["Mystery cable"]
 
 
 def test_one_undo_takes_the_whole_import_back(signed_in: TestClient, home: AcceptanceHome) -> None:

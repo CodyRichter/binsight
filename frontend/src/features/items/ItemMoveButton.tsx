@@ -8,13 +8,13 @@ interface ItemMoveButtonProps {
   item: Item;
   /** For an item with no home, which a location is the first thing to give. */
   strong?: boolean;
-  /** The word alone, as on a list's rows. */
-  noIcon?: boolean;
+  /** On a list's rows, a word with no icon: "Elsewhere" beside a place already offered. */
+  word?: string;
   onMove: (place: Destination) => void;
 }
 
 /** Move, asking where to under the button. */
-export function ItemMoveButton({ item, strong, noIcon, onMove }: ItemMoveButtonProps) {
+export function ItemMoveButton({ item, strong, word, onMove }: ItemMoveButtonProps) {
   const { MoveQuestion } = useContext(FrameAdditionsContext);
   const [asking, setAsking] = useState(false);
   if (!MoveQuestion) return null;
@@ -23,10 +23,10 @@ export function ItemMoveButton({ item, strong, noIcon, onMove }: ItemMoveButtonP
       target={
         <Button
           variant={strong ? "strong" : "default"}
-          leftSection={!noIcon && <IconArrowsMove aria-hidden />}
+          leftSection={!word && <IconArrowsMove aria-hidden />}
           onClick={() => setAsking(true)}
         >
-          Move
+          {word ?? "Move"}
         </Button>
       }
       opened={asking}

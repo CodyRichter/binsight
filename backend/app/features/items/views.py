@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import models
@@ -11,6 +11,7 @@ from app.features.items.schemas import Item
 from app.features.items.shaping import shaped
 
 ItemView = Literal[
+    "needs-details",
     "out",
     "missing",
     "warranty-ending",
@@ -46,17 +47,23 @@ def _duplicated() -> ColumnElement[bool]:
     return _same_name().in_(shared)
 
 
+def _needs_details() -> ColumnElement[bool]:
+    return or_(models.Item.name.is_(None), models.Item.home_location_id.is_(None))
+
+
 def _view(view: ItemView, now: datetime) -> tuple[list[ColumnElement[bool]], Order]:
     item, today = models.Item, now.date()
     soon = (today, today + SOON)
-    newest = item.created_at.desc()
+    newest, oldest = item.created_at.desc(), item.created_at.asc()
     views: dict[ItemView, tuple[list[ColumnElement[bool]], Order]] = {
+        # Those with no name first, as the page shows them in two parts.
+        "needs-details": ([_needs_details()], [item.name.is_not(None).asc(), oldest]),
         # Longest out first, so one that was forgotten shows itself; no date is longest of all.
         "out": ([item.status == models.ItemStatus.out], [item.out_at.asc()]),
         "missing": ([item.status == models.ItemStatus.missing], [item.updated_at.desc()]),
         "warranty-ending": ([item.warranty_ends.between(*soon)], [item.warranty_ends.asc()]),
         "recently-added": ([item.created_at >= now - RECENT], [newest]),
-        "possible-duplicates": ([_duplicated()], [_same_name(), item.created_at.asc()]),
+        "possible-duplicates": ([_duplicated()], [_same_name(), oldest]),
         "archive": ([item.status.in_(models.ARCHIVED)], [item.retired_at.desc()]),
     }
     which, order = views[view]

@@ -1,4 +1,3 @@
-export { InboxList } from "./InboxList";
 export { ItemAdder } from "./ItemAdder";
 export { ItemListRow } from "./ItemListRow";
 export { MergeButton } from "./MergeButton";
@@ -9,8 +8,11 @@ export { OtherAttachments } from "./OtherAttachments";
 export { ItemShownFacts } from "./ItemShownFacts";
 export { OutItem } from "./OutItem";
 export { ItemTile } from "./ItemTile";
-export { useInboxCount } from "./useInbox";
-export { useItemSelection, type ItemSelection } from "./useItemSelection";
+export { ItemMoveButton } from "./ItemMoveButton";
+export { SelectButton } from "./SelectButton";
+export { useMoveItem } from "./useMoveItem";
+export { useRename } from "./useItemChange";
+export { useItemSelection, type ItemSelection, type RowSelect } from "./useItemSelection";
 export { useItem, useItemsIn, useLocationItems, type Item } from "./useItems";
 export { TakeButton } from "./TakeButton";
 export { putBack } from "./newStatus";

@@ -22,6 +22,11 @@ export function useViews(fromFrame = false) {
   });
 }
 
+/** How many items need details, for the navigation. */
+export function useNeedsDetailsCount(): number | undefined {
+  return useViews(true).data?.find((each) => each.view === "needs-details")?.count;
+}
+
 /** One page of what a view lists, from the start or a cursor. */
 export function viewPage(
   view: ViewName,

@@ -12,7 +12,6 @@ from app.features.attachments import service as attachments
 from app.features.items import service
 from app.features.items.schemas import (
     Category,
-    InboxCount,
     Item,
     ItemChanges,
     ItemCreated,
@@ -96,21 +95,6 @@ def list_items(
 ) -> Page[Item]:
     listed = service.list_items(session, kept.location_id, kept.everything_inside, limit, cursor)
     return service.page_for(listed, sees_private_details)
-
-
-@router.get("/inbox", operation_id="list_inbox", responses=refusals(400, 422))
-def list_inbox(
-    session: ReadSession,
-    sees_private_details: SeesPrivateDetails,
-    limit: Limit = DEFAULT_LIMIT,
-    cursor: str | None = None,
-) -> Page[Item]:
-    return service.page_for(service.list_inbox(session, limit, cursor), sees_private_details)
-
-
-@router.get("/inbox/count", operation_id="count_inbox")
-def count_inbox(session: ReadSession) -> InboxCount:
-    return service.count_inbox(session)
 
 
 @router.get("/{item_id}", operation_id="get_item", responses=refusals(404))

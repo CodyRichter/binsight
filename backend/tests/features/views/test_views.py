@@ -14,7 +14,7 @@ from app.features.locations import service as locations
 from app.features.locations.schemas import NewLocation
 from app.features.views import service
 from app.features.views.schemas import ViewName
-from app.models import LocationType
+from app.models import Item, LocationType
 from tests import builders
 from tests.builders import APP_ACTOR, AcceptanceHome
 
@@ -56,6 +56,7 @@ def test_every_view_is_listed_in_order_with_its_count(
 ) -> None:
     _status(migrated_engine, home.hdmi_cable, "out")
     assert _counts(migrated_engine) == {
+        "needs-details": 0,
         "out": 1,
         "missing": 0,
         "warranty-ending": 0,
@@ -64,6 +65,22 @@ def test_every_view_is_listed_in_order_with_its_count(
         "possible-duplicates": 0,
         "archive": 0,
     }
+
+
+def test_what_needs_details_is_unnamed_items_then_homeless_ones_each_oldest_first(
+    migrated_engine: Engine, home: AcceptanceHome
+) -> None:
+    with open_write_session(migrated_engine) as session:
+        builders.item(session, "Tape", None, NOW)
+        builders.item(session, "Glue", None, NOW + timedelta(hours=2))
+        for place, hour in [(home.cables, 0), (None, 1)]:
+            added = builders.item(session, "Photo", place, NOW + timedelta(hours=hour))
+            session.get_one(Item, added.id).name = None
+    with open_read_session(migrated_engine) as session:
+        first = service.list_view_rows(session, "needs-details", NOW, 3, None)
+        rest = service.list_view_rows(session, "needs-details", NOW, 3, first.next_cursor)
+    listed = [(row.name, row.home_location_id) for row in [*first.items, *rest.items]]
+    assert listed == [(None, home.cables), (None, None), ("Tape", None), ("Glue", None)]
 
 
 def test_what_has_been_out_longest_is_listed_first(
@@ -121,7 +138,7 @@ def test_recently_moved_says_when_and_from_where(
         rows = service.list_view_rows(session, "recently-moved", NOW, 50, None).items
     assert [(row.name, row.since, row.moved_from) for row in rows] == [
         ("HDMI cable", NOW, "Cables"),
-        ("Tape", NOW - timedelta(days=1), "Inbox"),
+        ("Tape", NOW - timedelta(days=1), None),
     ]
 
 
@@ -184,4 +201,4 @@ def test_a_view_is_read_a_page_at_a_time(migrated_engine: Engine, home: Acceptan
 
 def test_an_unknown_view_is_refused(signed_in: TestClient) -> None:
     assert signed_in.get("/api/views/everything").status_code == 422
-    assert signed_in.get("/api/views").json()["items"][0]["title"] == "Out"
+    assert signed_in.get("/api/views").json()["items"][0]["title"] == "Needs details"

@@ -8,7 +8,7 @@ schema; column types and indexes are decided when each table is built.
 
 ```
 Location ──parent──> Location          (a tree; sites have no parent)
-Item ──home location──> Location       (optional; none means inbox)
+Item ──home location──> Location       (optional; without one it needs details)
 Item ──own item of──> Location         (optional; at most one item per location)
 Item ──0..1──> Category
 Item <──many──> Tag
@@ -103,7 +103,7 @@ Rules:
 
 - An item needs a name, or at least one photo standing in for the name until
   it is given one. Nothing else is ever required.
-- An item is in the **inbox** when it has no name or no home location.
+- An item **needs details** when it has no name or no home location.
 - An item is in the **archive** when its status is `sold`, `given_away` or
   `thrown_away`. Archived items keep their last home location for the record
   but do not count toward that location's contents.
@@ -135,8 +135,8 @@ Rules:
   Archiving keeps it.
 - Merging a location takes its own item along, as the other location's own
   item when that one has none. Deleting a location moves its own item with
-  its contents, or, when nothing else moves, to the location around it (the
-  inbox for a site), and it is no longer an own item.
+  its contents, or, when nothing else moves, to the location around it (none
+  for a site), and it is no longer an own item.
 - Individually tracked things (a drill with a serial number) are items with
   quantity 1. There is no separate kind of item.
 - A duplicate is a new item with quantity 1 and the original's name, home,

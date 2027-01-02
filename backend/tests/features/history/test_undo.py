@@ -49,7 +49,7 @@ def test_undoing_several_added_at_once_removes_them_all(
         )
     _undo(migrated_engine, settings, added.history_entry_id)
     with open_read_session(migrated_engine) as session:
-        assert items.count_inbox(session).count == 0
+        assert items.count_view_items(session, "needs-details", builders.NOW) == 0
 
 
 def test_undoing_a_photo_add_removes_the_item_and_its_file(
@@ -141,7 +141,7 @@ def test_undoing_a_delete_restores_the_item(migrated_engine: Engine, settings: S
     _undo(migrated_engine, settings, deleted.history_entry_id)
     with open_read_session(migrated_engine) as session:
         assert items.get_item(session, added.id).deleted_at is None
-        assert items.count_inbox(session).count == 1
+        assert items.count_view_items(session, "needs-details", builders.NOW) == 1
 
 
 def test_undoing_a_restore_deletes_the_item_again(

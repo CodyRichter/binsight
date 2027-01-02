@@ -47,7 +47,7 @@ before naming it in code.
 | **Put back**      | Making items that are out or missing in place again, at their home location. |
 | **Archive**       | Items whose status is `sold`, `given_away` or `thrown_away`: the ones no longer owned. Still searchable. |
 | **Restore**       | Bringing back an item that is deleted or in the archive, or a deleted location. |
-| **Inbox**         | Items missing a name or a home location.                   |
+| **Needs details** | The view of items missing a name or a home location.      |
 | **Add several**   | Adding several items at once by name, one per line, as one change. |
 | **Add by photo**  | Adding an item with a photo. It takes the name already typed, or is named later. |
 | **Likely duplicate** | An item already in the destination with the name being typed, ignoring case. |

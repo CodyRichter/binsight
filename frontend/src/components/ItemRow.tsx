@@ -31,8 +31,8 @@ type ItemRowProps = {
   onPutBack?: () => void;
   /** In place of Take or Put back, where a list is about doing something else. */
   action?: ReactNode;
-  /** In place of the name while it is being typed. */
-  nameField?: ReactNode;
+  /** In place of action, for buttons that go under the name where they do not fit beside it. */
+  wideAction?: ReactNode;
   /** The parts of the name a search matched. */
   marks?: Mark[];
   selected?: boolean;
@@ -45,7 +45,6 @@ type ItemRowProps = {
 );
 
 function rowName(props: ItemRowProps): ReactNode {
-  if (props.nameField) return <div className={classes.nameField}>{props.nameField}</div>;
   const name = markedText(props.name ?? "Unnamed", props.marks, classes.match);
   const unnamed = props.name === null || undefined;
   if (props.to === undefined) {
@@ -142,6 +141,23 @@ function leading(props: ItemRowProps): ReactNode {
   );
 }
 
+function words(props: ItemRowProps): ReactNode {
+  const main = (
+    <div className={classes.main}>
+      {rowName(props)}
+      {metaLine(props)}
+      {reasonWords(props)}
+    </div>
+  );
+  if (!props.wideAction) return main;
+  return (
+    <div className={classes.wide}>
+      {main}
+      <div className={classes.action}>{props.wideAction}</div>
+    </div>
+  );
+}
+
 export function ItemRow(props: ItemRowProps) {
   return (
     <li
@@ -150,11 +166,7 @@ export function ItemRow(props: ItemRowProps) {
       data-action={props.onTake || props.onPutBack || props.action ? true : undefined}
     >
       {leading(props)}
-      <div className={classes.main}>
-        {rowName(props)}
-        {metaLine(props)}
-        {reasonWords(props)}
-      </div>
+      {words(props)}
       {rowControls(props)}
     </li>
   );

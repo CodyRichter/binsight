@@ -10,6 +10,7 @@ from app.features.locations import service as locations
 from app.features.views.schemas import ViewItem, ViewName, ViewSummary
 
 TITLES: dict[ViewName, str] = {
+    "needs-details": "Needs details",
     "out": "Out",
     "missing": "Missing",
     "warranty-ending": "Warranty expiring soon",
@@ -58,7 +59,7 @@ def _listed(
 def _moved_from(session: Session, before: dict[str, dict[str, Any]]) -> dict[str, str | None]:
     homes = {item_id: fields["home_location_id"] for item_id, fields in before.items()}
     names = locations.location_names(session, {home for home in homes.values() if home})
-    return {item_id: names.get(home) if home else "Inbox" for item_id, home in homes.items()}
+    return {item_id: names.get(home) for item_id, home in homes.items()}
 
 
 def list_view_rows(

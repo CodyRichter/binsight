@@ -14,8 +14,9 @@ Four widths. Design the narrow one first.
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
 | Pane            | None | None | None | The location pane on the home page and location and item pages, the Views pane on views and categories, between the navigation and the page |
 | Page            | Full width, `gutter` at each side | Full width, `gutter-wide` | The width beside the navigation, `gutter-wide` | The width beside the pane, `gutter-wide` |
-| Top bar         | Back, search field, Scan | The same | Search field, then Scan and Add at the right | The same, over the page only |
+| Top bar         | Back, search field | The same | Search field, then Scan and Add at the right | The same, over the page only |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
+| Scan            | In the bottom bar, after Add | The same | Button in the top bar, before Add | The same |
 | Toast           | Above the bottom bar, centered | The same | At the foot of the page, centered | The same |
 | Selection bar   | Floating above the bottom bar | The same | Floating at the foot of the page, centered | The same |
 
@@ -53,8 +54,8 @@ is the bin mark, kept inside the safe zone in the maskable one.
 Long-pressing it offers Scan (`/scan`), Add (`/?add`, which opens the add
 sheet over the home page) and Search (`/search`).
 
-**Top bar.** Back shows on every page except the four destinations (`/`,
-every view and category, `/inbox`, `/settings`). A destination's page says so to the frame;
+**Top bar.** Back shows on every page except the three destinations (`/`,
+every view and category, `/settings`). A destination's page says so to the frame;
 the frame does not guess from the address. Back goes to the previous page in
 the app. With none, as when a scan opened the page, it goes to the parent: a
 location's parent, or an item's home location. Wide screens have no Back.
@@ -63,7 +64,7 @@ Typing in search opens `/search` and updates the results as you type. The
 field always shows the current query. On `/search`, Back returns to where
 the search began.
 
-**Bottom bar.** Exactly five slots: Home, Views, Add, Inbox, Settings.
+**Bottom bar.** Exactly five slots: Home, Views, Add, Scan, Settings.
 Someone who may not change the home has no Add. Pages below a destination keep it lit.
 
 **Location pane** (`LocationPane`). Every location as a tree, scrolling apart
@@ -83,18 +84,17 @@ then every category in use, each with its count. The one showing is lit. It has
 the location pane's place, width and edge, and nothing in it folds. Where there
 is no pane, View chips hold the same choices.
 
-**Side navigation.** Home, Inbox with its count, Views, and Settings pinned to
-the bottom.
+**Side navigation.** Home, Views, and Settings pinned to the bottom. While
+anything needs details, Views has the count badge, here and in the bottom bar.
 
 - The current entry is `ink` and strong, with no fill or bar, which are for
   the location pane's lit row.
-- It starts collapsed to five icons: Home, Inbox, Views, Settings and the
+- It starts collapsed to four icons: Home, Views, Settings and the
   button that expands it
   ([decision 0023](../decisions/0023-the-frame.md)).
   Each is 24px, `space-sm` from the next, with a hover label to its right.
-  The space between Views and Settings stays empty. The Inbox keeps its count
+  The space between Views and Settings stays empty. The count badge is
   over its icon. Each device remembers the choice.
-- The Inbox is not repeated among the views.
 - The bin mark (`BrandMark`) keeps its shape against the dark ground by
   changing its body's color in dark mode. The favicon is the same bin,
   outlined so it reads on a dark tab bar.
@@ -169,7 +169,7 @@ A deleted location's page is its header, with when it was deleted, its code
 and the path to where it was, and "Restore" as the one button. It comes back
 empty.
 
-**List** (`/search`, `/views/{view}`, `/views/category/{category}`, `/inbox`)
+**List** (`/search`, `/views/{view}`, `/views/category/{category}`)
 
 1. Header: the title and the count. On `/search` the title is the query in
    quotes. Without the Views pane a view's is "Views", since its chip has its
@@ -193,9 +193,15 @@ nothing found, its button adds an item with the words typed. With no query,
 nothing is listed until a filter is set. Out lists the longest out first, and
 "Put all back" leaves out what a person has.
 
-The inbox and Possible duplicates are lists of things to do, so their rows end
-in what settles each one: Name or Move in the inbox, Merge among duplicates.
-Merging there stays on the list.
+Needs details and Possible duplicates are lists of things to do, so each thing
+in them has what settles it. Merging a duplicate stays on the list.
+
+Needs details has two sections, each left out when empty. "No name" is tiles,
+3:2, since only its photo tells what an unnamed item is: a field for the name
+under each, then where the item is. "No location" is rows, each with when it was
+added, "Move to" the last place used and "Elsewhere", or "Move" alone before
+anything was moved. An item goes from the first to the second once named, if it
+has no location.
 
 **Record** (`/items/{id}`)
 
@@ -208,7 +214,8 @@ Merging there stays on the list.
 2. The large photo, with the other attachments under it, photos first. With
    more than one photo they are all there, and tapping one shows it large. A
    file can be a receipt, a manual or anything else: its filename says which.
-3. Lives in: the item's home location under the room it is in, or the inbox.
+3. Lives in: the item's home location under the room it is in, or "No location",
+   which opens Needs details.
    It reads "Goes back in" while the item is away from its home, and "Lived in"
    once it is archived. A location's own item says "Is the location" there.
 4. Details: the notes, then only the facts that have a value, then the tags.
@@ -224,7 +231,7 @@ and no way to add one there is one column.
 
 Moving an item that was out or missing puts it in place where it went. A
 duplicate opens the copy's page, a merge the item picked, and a delete the
-item's location or `/inbox`.
+item's location or Needs details.
 
 An archived item's page has "Restore" and More, and a deleted one's "Restore"
 alone. Each says since when.
@@ -301,7 +308,6 @@ back to that page.
 | `/views`          | None, opens a view | Views |
 | `/views/{view}`   | List     | Views    |
 | `/views/category/{category}` | List | Views |
-| `/inbox`          | List     | Inbox    |
 | `/scan`           | Task     | None     |
 | `/settings`       | Settings | Settings |
 | `/insurance`      | Print    | None     |

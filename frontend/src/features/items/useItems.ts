@@ -13,21 +13,20 @@ export type Item = components["schemas"]["Item"];
 type ItemPage = components["schemas"]["Page_Item_"];
 
 export const itemListsKey = ["items", "in"] as const;
-export const inboxKey = ["items", "inbox"] as const;
 
-/** Where new items go: a location, or the inbox when it is null. */
+/** Where new items go: a location, or nowhere yet when it is null. */
 export interface Destination {
   id: string;
   name: string;
   path: Item["path"];
 }
 
-/** Reads every list of items again: the inbox and its count, and search results among them. */
+/** Reads every list of items again, the views with their counts and search results among them. */
 export async function refreshItemLists(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: itemListsKey }),
-    queryClient.invalidateQueries({ queryKey: inboxKey }),
-    // Search results list items too; the key is the search feature's, which cannot be imported here.
+    // These list items too; the keys are other features', which cannot be imported here.
+    queryClient.invalidateQueries({ queryKey: ["views"] }),
     queryClient.invalidateQueries({ queryKey: ["search"] }),
   ]);
 }

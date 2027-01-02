@@ -154,12 +154,14 @@ test("marking searched items sold moves them into the archive view", async ({ pa
   await expect(page.getByRole("link", { name: second })).toBeVisible();
 });
 
-test("giving inbox items a home at once takes them out of the inbox", async ({ page }) => {
+test("items with no location are given one at once, and no longer need details", async ({
+  page,
+}) => {
   const { names } = await siteRoomBin(page.request);
   const word = uniqueName("Unsorted");
   const loose = [`${word} tape`, `${word} glue`];
   for (const name of loose) await page.request.post("/api/items", { data: { name } });
-  await openAtPhoneWidth(page, "/inbox");
+  await openAtPhoneWidth(page, "/views/needs-details");
   await select(page, ...loose);
   await bar(page).getByRole("button", { name: "Move" }).click();
   const sheet = page.getByRole("dialog", { name: "Move 2 items to" });

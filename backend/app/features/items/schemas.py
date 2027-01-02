@@ -211,10 +211,6 @@ class MainPhotoSet(Attachment):
     history_entry_id: str
 
 
-class InboxCount(BaseModel):
-    count: int
-
-
 class Category(BaseModel):
     name: str
     item_count: int

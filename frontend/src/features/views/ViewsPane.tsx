@@ -23,6 +23,7 @@ export function ViewsPane({ current }: { current?: string }) {
             name={title}
             icon={viewIcons[view]}
             count={count}
+            waiting={view === "needs-details"}
           />
         ))}
       </ListSection>

@@ -17,14 +17,14 @@ garage, not like a dashboard.
    line is the last resort.
 2. **Photos lead.** A location and what is in it are shown by their photos,
    as tiles, and an item's page gives its photo the larger half. Rows are
-   for comparing words: search, views, the inbox and the tree.
+   for comparing words: search, views and the tree.
 3. **A control sits with what it acts on.** A page's name comes first, and
    the one row of controls under it acts on that thing. Everything else is
    beside or under its own words, never across the page from them.
 4. **Color means one thing.** Yellow is Add in the bars. Ink is the page's
-   main action and whatever is chosen. Blue is out, red is missing or a
-   deletion. Every other control is a soft fill, and only a field has an
-   outline.
+   main action and whatever is chosen. Blue is out, red is missing, a
+   deletion, or the count of what needs details. Every other control is a soft
+   fill, and only a field has an outline.
 
 [Decision 0032](../decisions/0032-one-surface-and-photos-lead.md) says why.
 

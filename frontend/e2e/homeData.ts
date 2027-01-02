@@ -20,7 +20,7 @@ export async function addLocation(
 }
 
 /** Adds an item through the API to a location. */
-export async function addItem(request: APIRequestContext, name: string, homeId: string) {
+export async function addItem(request: APIRequestContext, name: string, homeId?: string) {
   const response = await request.post("/api/items", {
     data: { name, home_location_id: homeId },
   });
@@ -39,7 +39,7 @@ export async function siteRoomBin(request: APIRequestContext) {
 /** The photo the tests add items by, as a phone camera would hand it over. */
 export const photoFile = new URL("./fixtures/photo.jpg", import.meta.url).pathname;
 
-/** Adds an item by photo through the API, with no name, to a location or the inbox. */
+/** Adds an item by photo through the API, with no name, to a location or to none. */
 export async function addPhotoItem(request: APIRequestContext, homeId?: string): Promise<string> {
   const response = await request.post("/api/items/add-by-photo", {
     multipart: {

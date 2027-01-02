@@ -158,7 +158,7 @@ test("the navigation starts collapsed, and expanding it moves the page and is ke
 test("the collapsed navigation names its icons beside them", async ({ page }) => {
   await page.goto("/settings");
   const navigation = page.getByRole("navigation", { name: "Main" });
-  await expect(navigation.getByRole("link")).toHaveCount(4);
+  await expect(navigation.getByRole("link")).toHaveCount(3);
   const views = navigation.getByRole("link", { name: "Views" });
   await views.hover();
   const label = page.getByRole("tooltip", { name: "Views" });
@@ -175,8 +175,7 @@ test("the collapsed navigation's icons are 24px, space-sm apart", async ({ page 
   const expand = navigation.getByRole("button", { name: "Expand navigation" });
   await expect(entry("Views")).toBeVisible();
   for (const [above, below] of [
-    [entry("Home"), entry("Inbox")],
-    [entry("Inbox"), entry("Views")],
+    [entry("Home"), entry("Views")],
     [entry("Settings"), expand],
   ] as const) {
     expect((await below.boundingBox())?.y).toBe(bottom(await above.boundingBox()) + 8);

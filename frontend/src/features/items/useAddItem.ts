@@ -1,6 +1,6 @@
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
-import { itemName, placeName } from "./placeName";
+import { addedTo, itemName } from "./placeName";
 import { noDetails } from "./noDetails";
 import { useOptimisticAdd } from "./useOptimisticAdd";
 import type { Destination, Item } from "./useItems";
@@ -27,7 +27,7 @@ export function adding(name: string | null, home: Destination | null, photoUrl?:
   };
 }
 
-/** Adds an item by name to a location or the inbox: it shows at once, with Undo once added. */
+/** Adds an item by name to a location, or to none yet: it shows at once, with Undo once added. */
 export function useAddItem(
   home: Destination | null,
   onSettled: () => void,
@@ -42,7 +42,7 @@ export function useAddItem(
       } satisfies NewItem),
     shown: (name) => [adding(name, home)],
     createdIds: (created) => [created.id],
-    told: (created) => `Added ${itemName(created.name)} to ${placeName(home)}`,
+    told: (created) => `Added ${itemName(created.name)}${addedTo(home)}`,
   });
 }
 
@@ -61,6 +61,6 @@ export function useAddItems(
       } satisfies NewItems),
     shown: (names) => names.map((name) => adding(name, home)),
     createdIds: (created) => created.items.map((item) => item.id),
-    told: (created) => `Added ${created.items.length} items to ${placeName(home)}`,
+    told: (created) => `Added ${created.items.length} items${addedTo(home)}`,
   });
 }

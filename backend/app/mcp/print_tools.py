@@ -16,7 +16,7 @@ and everything inside it.
 
 Use it for "what is my stuff worth?", "what would I claim if the garage flooded?", or to
 gather serial numbers and receipts. location_id is a location's code, such as
-K7Q-4MZ; leave it out for the whole home, inbox included. Sold, given away, thrown
+K7Q-4MZ; leave it out for the whole home, items with no location included. Sold, given away, thrown
 away and deleted items are left out.
 
 Returns the title, path, made_at, item_count, total_cents (each price times its quantity,

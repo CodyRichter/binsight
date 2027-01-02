@@ -62,7 +62,7 @@ for it; when editable, its remove button sits beside it, not inside.
 **Toast** (`Notifications`). One at a time. Every reversible action shows one
 with Undo for 6 seconds; this replaces "Are you sure?". A refusal puts the
 screen back, says what is now true, offers Retry, and stays until dismissed.
-No titles, ticks or stacking. A place is named by its name, or "Inbox", and
+No titles, ticks or stacking. A place is named by its name, and
 {n} counts only what changed.
 
 **Dialog** (`ConfirmDialog`, built on `Modal`). Only for what cannot be
@@ -172,6 +172,10 @@ its icon. It is square, or 3:2 on the home page. The whole tile opens the thing.
 place in the grid with its photo faded. One icon button sits over the
 photo's corner, Take out or Put back.
 
+An unnamed item in Needs details has a **name field** (`NameField`) in place of
+its name, and only its photo opens it. Enter goes on to the next field, leaving
+one saves what was typed, and Escape clears it. The tile goes at once.
+
 For bulk edit a tile's checkbox shows while the tile is pointed at or holds
 focus; on a touch screen "Select" starts picking. While picking, a tap
 anywhere on a tile picks it, and the corner button goes.
@@ -210,7 +214,9 @@ the select box fills only that control, so the two targets never read as
 one. The select box sits over the thumbnail and never takes a column of its
 own; with a mouse it shows while the row is hovered, holds focus or is
 selected, or while anything in the list is. A list can say why it has the item:
-across from the name from 48em, and under the path below that. An item added by photo and not
+across from the name from 48em, and under the path below that. Two buttons go
+under the name where they do not fit across from it, and there what the list
+says is always under the name. An item added by photo and not
 named yet reads "Unnamed" in `muted`; it is a fact, not a prompt. Its own page
 invites "Add a name".
 
@@ -243,7 +249,13 @@ navigation is named, the next is at once. None shows on a touch screen, over an
 open menu, or for a stepper's minus and plus, which sit beside their number.
 
 **View row** (`ViewRow`). A view or a category in the Views pane, the height of
-the location pane's rows. One with nothing in it has its name in `muted`.
+the location pane's rows. One with nothing in it has its name in `muted`. Needs
+details has the count badge while it lists anything.
+
+**Count badge** (`CountBadge`). How many items need details, in a red circle:
+over the Views icon and in the Views pane, and nowhere else. It shows at most
+"99+", and nothing at 0. Its words are read after Views, "3 need details", and
+are in the hover label of the collapsed icon.
 
 **Name row** (`NameRow`). A category, tag or location to pick; the whole row
 picks it. Under a search field (`NamePicker`) Up and Down mark a row, filled as
@@ -323,7 +335,7 @@ address counts as a code.
 
 **Add bar** (`AddBar`). The quick-add field in the add sheet. It always
 states its destination, which starts as the location whose page is showing,
-or the inbox; tapping that swaps the bar for the tree to pick another, open
+or "No location"; tapping that swaps the bar for the tree to pick another, open
 at that location and with it marked. Enter
 adds, clears and keeps focus. Pasting more than one line switches to "Add
 several".
@@ -371,6 +383,9 @@ nothing to Back.
 than rows, with its count and any controls for the whole section beside the
 name. A title that names a place opens its page.
 
+**Tile section** (`TileSection`). A section of tiles on a List page, in line with
+its list sections.
+
 **Button row** (`ButtonRow`). Buttons side by side under what they act on.
 Slim ones are for one part of a page.
 
@@ -402,7 +417,7 @@ or being picked, at every width, and never over the pane
 count, up to three verbs, and Close. The page gains bottom padding so its
 last row can scroll clear of it.
 
-Bulk edit selects items on a location's page, `/search`, views and `/inbox`;
+Bulk edit selects items on a location's page, `/search` and views;
 locations listed there have no box. Ticking any row starts the selection; it
 ends on Close or Escape, once an edit is stored, or on going to another list. The
 verbs are Take out, or Put back when nothing selected is in its place; Move; and

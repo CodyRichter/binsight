@@ -1,38 +1,42 @@
-import { UnstyledButton } from "@mantine/core";
+import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import {
   IconChevronsLeft,
   IconChevronsRight,
   IconHome,
-  IconInbox,
   IconListDetails,
   IconSettings,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { BrandMark } from "./BrandMark";
+import { CountBadge } from "./CountBadge";
 import { HoverLabel } from "./HoverLabel";
 import { HoverLabelGroup } from "./HoverLabelGroup";
-import type { Destination, NavItem } from "./navigation";
+import { entryLabel, type Destination, type NavItem } from "./navigation";
 import classes from "./SideNavigation.module.css";
 
 interface SideNavigationProps {
   current: Destination | null;
-  inboxCount?: number;
+  needsDetails?: number;
   /** Shows only the icons of the entries, each named by its hover label. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 function entry(item: NavItem, collapsed: boolean) {
-  const { name, to, icon: EntryIcon, count, badge, current } = item;
+  const { name, to, icon: EntryIcon, needsDetails = 0, current } = item;
+  const label = entryLabel(item);
   return (
     <li key={to}>
-      <HoverLabel label={name} position="right" disabled={!collapsed}>
+      <HoverLabel label={label} position="right" disabled={!collapsed}>
         <Link className={classes.entry} to={to} aria-current={current ? "page" : undefined}>
           <EntryIcon aria-hidden size={20} className={classes.icon} />
-          <span className={classes.name}>{name}</span>
-          {count !== undefined && (
-            <span className={classes.count} data-badge={(badge && count > 0) || undefined}>
-              {count}
+          <span className={classes.name} aria-hidden>
+            {name}
+          </span>
+          <VisuallyHidden component="span">{label}</VisuallyHidden>
+          {needsDetails > 0 && (
+            <span className={classes.waiting} aria-hidden>
+              <CountBadge count={needsDetails} />
             </span>
           )}
         </Link>
@@ -61,10 +65,9 @@ function collapseToggle({ collapsed = false, onCollapsedChange }: SideNavigation
 }
 
 export function SideNavigation(props: SideNavigationProps) {
-  const { current, inboxCount, collapsed = false } = props;
+  const { current, needsDetails, collapsed = false } = props;
   const home = { name: "Home", to: "/", icon: IconHome, current: current === "home" };
-  const inbox = { name: "Inbox", to: "/inbox", icon: IconInbox, count: inboxCount, badge: true };
-  const views = { name: "Views", to: "/views", icon: IconListDetails };
+  const views = { name: "Views", to: "/views", icon: IconListDetails, needsDetails };
   const settings = { name: "Settings", to: "/settings", icon: IconSettings };
   return (
     <HoverLabelGroup>
@@ -76,7 +79,6 @@ export function SideNavigation(props: SideNavigationProps) {
         <div className={classes.entries}>
           <ul className={classes.list}>
             {entry(home, collapsed)}
-            {entry({ ...inbox, current: current === "inbox" }, collapsed)}
             {entry({ ...views, current: current === "views" }, collapsed)}
           </ul>
         </div>

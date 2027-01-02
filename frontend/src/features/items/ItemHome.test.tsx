@@ -34,8 +34,8 @@ test("with no room the path starts at the site", () => {
   expect(renderHome([site, shelf]).textContent).toBe("HomeShelf 2");
 });
 
-test("an item with no home is in the inbox", () => {
+test("an item with no home leads to what still needs details", () => {
   const home = renderHome([]);
-  expect(home.textContent).toBe("Inbox");
-  expect(home).toHaveAttribute("href", "/inbox");
+  expect(home.textContent).toBe("No location");
+  expect(home).toHaveAttribute("href", "/views/needs-details");
 });

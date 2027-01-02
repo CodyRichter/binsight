@@ -15,7 +15,7 @@ interface OutRowProps {
   outWith?: string;
   /** Since when, in words: "3 days ago". */
   since?: string;
-  /** Where it lives, the nearest first; left out for an item in the inbox. */
+  /** Where it lives, the nearest first; left out for an item with no location. */
   from?: string;
   /** Left out for someone who may not change it. */
   onPutBack?: () => void;

@@ -315,40 +315,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/items/inbox": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Inbox */
-        get: operations["list_inbox"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/items/inbox/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Count Inbox */
-        get: operations["count_inbox"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/items/{item_id}": {
         parameters: {
             query?: never;
@@ -1514,11 +1480,6 @@ export interface components {
             locations_created: number;
             /** History Entry Id */
             history_entry_id: string;
-        };
-        /** InboxCount */
-        InboxCount: {
-            /** Count */
-            count: number;
         };
         /**
          * InsuranceList
@@ -2927,7 +2888,7 @@ export interface components {
         /** ViewSummary */
         ViewSummary: {
             /** View */
-            view: ("out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
+            view: ("needs-details" | "out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
             /** Title */
             title: string;
             /** Count */
@@ -3810,67 +3771,6 @@ export interface operations {
             };
         };
     };
-    list_inbox: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_Item_"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    count_inbox: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InboxCount"];
-                };
-            };
-        };
-    };
     get_item: {
         parameters: {
             query?: never;
@@ -4297,7 +4197,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                view: ("out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
+                view: ("needs-details" | "out" | "missing" | "warranty-ending" | "recently-added" | "possible-duplicates" | "archive") | "recently-moved";
             };
             cookie?: never;
         };

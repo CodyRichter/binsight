@@ -13,18 +13,18 @@ function renderFrame(
   {
     selectionBar,
     destination,
-    inboxCount = 0,
+    needsDetails = 0,
     actions = { onAdd: vi.fn(), onScan: vi.fn() },
   }: {
     selectionBar?: React.ReactNode;
     destination?: boolean;
-    inboxCount?: number;
+    needsDetails?: number;
     actions?: { onAdd?: () => void; onScan?: () => void };
   } = {},
 ) {
   return renderWithTheme(
     <Frame
-      navigation={{ current: "home", inboxCount }}
+      navigation={{ current: "home", needsDetails }}
       search={{ query: "", onChange: vi.fn() }}
       actions={actions}
       parent="/locations/1"
@@ -77,7 +77,8 @@ test("omitted actions are not rendered in the skeleton", () => {
   expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
 });
 
-test("bottom bar announces inbox count separately from the label", () => {
-  renderFrame(["/"], { inboxCount: 3, destination: true });
-  expect(screen.getByRole("link", { name: "Inbox 3" })).toBeInTheDocument();
+test("the bottom bar counts what needs details over Views, and has Scan", () => {
+  renderFrame(["/"], { needsDetails: 3, destination: true });
+  expect(screen.getByRole("link", { name: "Views: 3 need details" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Scan" })).toBeInTheDocument();
 });

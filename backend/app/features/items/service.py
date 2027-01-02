@@ -37,10 +37,8 @@ from app.features.items.duplicates import duplicate_item as duplicate_item
 from app.features.items.duplicates import merge_item as merge_item
 from app.features.items.duplicates import preview_merge_item as preview_merge_item
 from app.features.items.importing import make_item as make_item
-from app.features.items.listing import count_inbox as count_inbox
 from app.features.items.listing import get_items as get_items
 from app.features.items.listing import list_categories as list_categories
-from app.features.items.listing import list_inbox as list_inbox
 from app.features.items.listing import list_items as list_items
 from app.features.items.listing import list_items_in as list_items_in
 from app.features.items.listing import list_tags as list_tags
@@ -103,7 +101,7 @@ def _new(name: str | None, home_location_id: str | None, now: datetime) -> model
 
 
 def create_item(session: Session, new: NewItem, actor: Actor, now: datetime) -> ItemCreated:
-    """Add an item by name, in a location or in the inbox."""
+    """Add an item by name, in a location or in none yet."""
     refuse_deleted_home(session, new.home_location_id)
     item = _new(new.name, new.home_location_id, now)
     session.add(item)
@@ -135,7 +133,7 @@ def create_item_by_photo(
     actor: Actor,
     now: datetime,
 ) -> ItemCreated:
-    """Add an item by its photo; with no name, it waits in the inbox until it is given one."""
+    """Add an item by its photo; with no name, it needs details until it is given one."""
     refuse_deleted_home(session, new.home_location_id)
     item = _new(new.name, new.home_location_id, now)
     session.add(item)

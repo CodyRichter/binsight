@@ -45,7 +45,7 @@ def _photo_item(settings: Settings, engine: Engine, home: str | None = None) -> 
         ).id
 
 
-def test_an_item_added_by_photo_has_no_name_and_waits_in_the_inbox(
+def test_an_item_added_by_photo_has_no_name_and_needs_details(
     settings: Settings, migrated_engine: Engine
 ) -> None:
     with open_write_session(migrated_engine) as session:
@@ -53,14 +53,14 @@ def test_an_item_added_by_photo_has_no_name_and_waits_in_the_inbox(
     item_id = _photo_item(settings, migrated_engine, home)
     with open_read_session(migrated_engine) as session:
         item = service.get_item(session, item_id)
-        inbox = service.list_inbox(session, 50, None)
-        assert service.count_inbox(session).count == 1
+        waiting = service.list_view_items(session, "needs-details", builders.NOW, 50, None)
+        assert service.count_view_items(session, "needs-details", builders.NOW) == 1
     assert (item.name, item.home_location_id) == (None, home)
     assert item.photo is not None
-    assert [listed.id for listed in inbox.items] == [item_id]
+    assert [listed.id for listed in waiting.items] == [item_id]
 
 
-def test_naming_an_item_takes_it_out_of_the_inbox(
+def test_naming_an_item_ends_its_need_for_details(
     settings: Settings, migrated_engine: Engine
 ) -> None:
     with open_write_session(migrated_engine) as session:
@@ -77,30 +77,19 @@ def test_naming_an_item_takes_it_out_of_the_inbox(
             ({"name": None}, {"name": "Multimeter"})
         ]
     with open_read_session(migrated_engine) as session:
-        assert service.count_inbox(session).count == 0
+        assert service.count_view_items(session, "needs-details", builders.NOW) == 0
 
 
-def test_an_item_with_no_home_is_in_the_inbox_and_one_with_both_is_not(
+def test_an_item_with_no_home_needs_details_and_one_with_both_does_not(
     migrated_engine: Engine,
 ) -> None:
     with open_write_session(migrated_engine) as session:
         builders.item(session, "Drill", builders.location(session).id)
         homeless = builders.item(session, "Tape measure").id
     with open_read_session(migrated_engine) as session:
-        page = service.list_inbox(session, 50, None)
+        page = service.list_view_items(session, "needs-details", builders.NOW, 50, None)
         assert [item.id for item in page.items] == [homeless]
         assert page.next_cursor is None
-
-
-def test_the_inbox_is_listed_a_page_at_a_time(migrated_engine: Engine) -> None:
-    with open_write_session(migrated_engine) as session:
-        for name in ("Drill", "Tape", "Level"):
-            builders.item(session, name)
-    with open_read_session(migrated_engine) as session:
-        first = service.list_inbox(session, 2, None)
-        second = service.list_inbox(session, 2, first.next_cursor)
-    assert len(first.items) + len(second.items) == 3
-    assert second.next_cursor is None
 
 
 @pytest.mark.parametrize("changes", [{}, {"name": None}, {"name": " "}])

@@ -47,7 +47,6 @@ function home(moved = vi.fn(), answered = true) {
     if (init?.method === "POST" && !answered) return new Promise<Response>(() => undefined);
     const answers: Record<string, unknown> = {
       "/api/auth/status": signedIn,
-      "/api/items/inbox/count": { count: 0 },
       "/api/labels/print-address": { print_address: null },
       "/api/locations": { locations: [site, bin, tools, box] },
       "/api/items": { items: [cable, charger], next_cursor: null },

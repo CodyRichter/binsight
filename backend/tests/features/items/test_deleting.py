@@ -62,13 +62,13 @@ def test_a_deleted_item_is_not_found_by_search(
     assert found == []
 
 
-def test_a_deleted_item_leaves_the_inbox_and_its_count(migrated_engine: Engine) -> None:
+def test_a_deleted_item_no_longer_needs_details(migrated_engine: Engine) -> None:
     with open_write_session(migrated_engine) as session:
         waiting = builders.item(session, "Tape").id
     _delete(migrated_engine, waiting)
     with open_read_session(migrated_engine) as session:
-        assert service.list_inbox(session, 50, None).items == []
-        assert service.count_inbox(session).count == 0
+        assert service.list_view_items(session, "needs-details", builders.NOW, 50, None).items == []
+        assert service.count_view_items(session, "needs-details", builders.NOW) == 0
 
 
 def test_a_deleted_item_can_still_be_read_and_says_when_it_was_deleted(

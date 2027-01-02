@@ -19,5 +19,5 @@ class ViewItem(Item):
 
     # When it was moved or went missing.
     since: datetime | None
-    # The name of the location it was moved out of, or "Inbox".
+    # The name of the location it was moved out of; None if it had none, or that one is gone.
     moved_from: str | None

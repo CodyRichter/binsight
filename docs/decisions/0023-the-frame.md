@@ -49,9 +49,14 @@ The Views pane:
 
 The side navigation:
 
-- It starts collapsed to five icons: Home, Inbox, Views, Settings and the
-  button that expands it. Expanded, it names the same four pages. Each device
-  remembers the choice.
+- It starts collapsed to four icons: Home, Views, Settings and the button that
+  expands it. Expanded, it names the same three pages. Each device remembers
+  the choice.
+- Items missing a name or a location are the first view, Needs details, with
+  no page of their own in the navigation. While there are any, their count is
+  over Views in a red circle, and `/views` opens there. Nothing else is a
+  circle or has a red count.
+- On a phone Scan is in the bottom bar, after Add.
 - An icon that stands alone, and a bare count, get a hover label.
 
 Controls:
@@ -80,6 +85,9 @@ Controls:
   name and count, which the pane and the chips show.
 - A page that listed only the views held seven numbers and was in the way each
   time someone went from one view to another.
+- Most items are added with a name and a place, so a page for those without
+  was nearly always empty, and a slot in the navigation for it was a slot for
+  nothing. Red is for what waits to be done, and is gone once it is.
 - A floating, dark bar is what a toolbar for a selection looks like elsewhere.
   As a footer it read as page chrome, and owners missed that it acted on the
   ticked rows.

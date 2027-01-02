@@ -24,7 +24,7 @@ function insuredPrice({ price_cents, quantity }: InsuredItem): string | undefine
 /** The details an insurance list prints for an item, leaving out the ones not entered. */
 export function insuredDetails(item: InsuredItem): { name: string; value: string }[] {
   const details: [string, string | undefined][] = [
-    ["Where", item.path.map((step) => step.name).join(" > ") || "Inbox"],
+    ["Where", item.path.map((step) => step.name).join(" > ") || "No location"],
     ["Brand", item.brand ?? undefined],
     ["Model", item.model ?? undefined],
     ["Serial number", item.serial_number ?? undefined],

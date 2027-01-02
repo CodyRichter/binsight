@@ -34,7 +34,7 @@ const list: InsuranceList = {
 describe("printWords", () => {
   it("prints only the details that were entered, the price as typed", () => {
     expect(insuredDetails(item)).toEqual([
-      { name: "Where", value: "Inbox" },
+      { name: "Where", value: "No location" },
       { name: "Brand", value: "Makita" },
       { name: "Serial number", value: "SN-1" },
       { name: "Price", value: "129.50" },

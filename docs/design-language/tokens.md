@@ -25,11 +25,13 @@ theme in the same change, before it is used.
 | `accent-hover`   | `#f2c200` | `#ffdd55` | Hover and pressed fill of Add. |
 | `on-accent`      | `#14171a` | `#14171a` | Text and icons on `accent`. |
 | `focus`          | `#14171a` | `#ffd21f` | The 2px keyboard focus ring, offset 2px. |
-| `inverse`        | `#14171a` | `#eef0f1` | The strong button, a ticked box, a pressed chip, toasts, the selection bar, count badges. |
+| `inverse`        | `#14171a` | `#eef0f1` | The strong button, a ticked box, a pressed chip, toasts, the selection bar. |
 | `on-inverse`     | `#ffffff` | `#1b1e21` | Text and icons on `inverse`. |
 | `label`          | `#ffffff` | `#e9ebe6` | The label on the brand mark's bin. Stays paper-white in dark. |
 | `danger`         | `#b3261e` | `#ff8a80` | Missing status, field errors, destructive menu items and buttons. Also the fill of the destructive dialog button. |
 | `on-danger`      | `#ffffff` | `#14171a` | Text on a `danger` fill. |
+| `waiting`        | `#d32f2f` | `#d32f2f` | The count of what needs details, over Views and in the Views pane. |
+| `on-waiting`     | `#ffffff` | `#ffffff` | The number on `waiting`. |
 | `out`            | `#1f5fbf` | `#8ab4ff` | Out status. |
 | `scrim`          | `rgba(20,23,26,0.45)` | `rgba(0,0,0,0.6)` | Dimmed page behind a sheet or dialog. |
 
@@ -60,7 +62,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
 | `text-tree`        | 15 / 20     | 400    | Names in the location pane and the Views pane, and nowhere else. |
 | `text-small`       | 14 / 20     | 400    | Paths, counts, statuses (650), tags, field errors, detail names and invitations, side navigation section headers and setting row buttons (650). |
-| `text-nav`         | 14 / 16     | 500    | Bottom bar labels and its count badge. Nowhere else. |
+| `text-nav`         | 14 / 16     | 500    | Bottom bar labels, and the count badge (650). Nowhere else. |
 | `code`             | 14 / 20     | 500    | A location's code (mono). |
 
 - 14px is the smallest text anywhere.
@@ -70,7 +72,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 - Every style sets size, line height and weight together. Nothing sets a
   font size alone, and a component takes a style, never a size.
 - Weights in use: 400, 650 and 700, and 500 for `text-nav` and `code` only.
-- Every count is `text-small`, `muted`, tabular: in section headers, tree
+- Every count but the count badge is `text-small`, `muted`, tabular: in section headers, tree
   rows, page headers and the side navigation.
 - The last segment of a path keeps `text-small`'s size and takes
   `text-body-strong`'s weight in `ink`: it answers "where is it?".
@@ -96,6 +98,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `radius-sm`           | 2px   | Checkboxes. |
 | `radius-md`           | 6px   | Controls: buttons, fields, chips, tags, thumbnails; a row's fill. |
 | `radius-photo`        | 8px   | Photos in tiles and on a page; menus, popovers, toasts and the selection bar. |
+| `radius-badge`        | 10px  | The count badge, a circle while its number has one digit. |
 | `radius-lg`           | 12px  | Sheets and dialogs only. |
 | `touch-min`           | 48px  | Smallest height and width of anything tappable. |
 | `touch-min-mouse`     | 40px  | `touch-min` from 62em when the main pointer is a mouse. |
@@ -116,7 +119,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `shadow-overlay`      | `0 8px 24px` at 18% ink (50% black in dark) | Sheets, dialogs, menus, popovers, toasts, the selection bar. |
 
 - The page is flat. Only things that float cast a shadow.
-- No pills and no circles.
+- No pills and no circles, but for the count badge.
 - Tappable things keep at least `space-sm` between them. The most used
   actions sit in the lower half of a phone screen.
 - A control drawn smaller than `touch-min` (segmented control, filter chip,

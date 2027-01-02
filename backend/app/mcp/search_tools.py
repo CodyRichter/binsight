@@ -25,7 +25,7 @@ word in any order, finds a word from its first letters, and allows a typo or two
 longer words, so "hdmi cabel" and "cable hdmi" both find "HDMI cable". A location's code works
 too, in any case and with or without the hyphen: "k7q4mz" finds the location K7Q-4MZ.
 Location summaries are searched as well. An item added by photo and not yet named is not
-found; see list_inbox.
+found; the needs-details view of list_view_rows has those.
 
 filters keeps only the items that match every filter given: location_id (that location and
 everything inside it, by its code), category (its name), tag, status (in_place,

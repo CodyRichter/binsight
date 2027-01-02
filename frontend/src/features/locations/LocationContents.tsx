@@ -4,12 +4,11 @@ import { AppPage } from "@/components/AppPage";
 import { ContentsAreas } from "@/components/ContentsAreas";
 import { LoadingShapes } from "@/components/LoadingShapes";
 import { PageState } from "@/components/PageState";
-import { useItemSelection, type ItemSelection } from "@/features/items";
+import { SelectButton, useItemSelection, type ItemSelection } from "@/features/items";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useAccess } from "@/lib/api/useAccess";
 import { DeletedLocation } from "./DeletedLocation";
 import { InsideAdder } from "./InsideAdder";
-import { InsideControls } from "./InsideControls";
 import { InsideTiles } from "./InsideTiles";
 import { LocationDetails } from "./LocationDetails";
 import { LocationHeader } from "./LocationHeader";
@@ -54,7 +53,7 @@ function LocationBody({ location, locations, selection }: LocationBodyProps) {
         )
       }
       controls={
-        <InsideControls hasItems={Boolean(inside.items.data?.length)} selection={selection} />
+        <SelectButton hasItems={Boolean(inside.items.data?.length)} selection={selection} />
       }
     >
       <InsideAdder

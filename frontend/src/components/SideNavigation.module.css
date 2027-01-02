@@ -53,6 +53,7 @@
 
 /* Padding centers the first line in a touch-min row, so a wrapped name grows downward. */
 .entry {
+  position: relative;
   display: flex;
   flex: none;
   align-items: flex-start;
@@ -96,18 +97,14 @@
   overflow-wrap: anywhere;
 }
 
-.count {
+.waiting {
+  display: flex;
   flex: none;
-  margin-top: calc((var(--bs-text-body-line-height) - var(--bs-text-small-line-height)) / 2);
-  color: var(--bs-muted);
-  font-size: var(--bs-text-small-size);
-  line-height: var(--bs-text-small-line-height);
-  font-weight: var(--bs-text-small-weight);
-  font-variant-numeric: tabular-nums;
+  margin-top: calc((var(--bs-text-body-line-height) - 20px) / 2);
 }
 
 /* Names stay in the links, read aloud and shown in tooltips, while only icons are drawn. */
-.navigation[data-collapsed] :is(.name, .count:not([data-badge])) {
+.navigation[data-collapsed] .name {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -121,27 +118,12 @@
   padding-inline: 0;
 }
 
-.navigation[data-collapsed] .entry {
-  position: relative;
-}
-
-/* Over the icon's corner, as on the bottom bar's Inbox. */
-.navigation[data-collapsed] .count[data-badge] {
+/* Over the icon's corner, as in the bottom bar. */
+.navigation[data-collapsed] .waiting {
   position: absolute;
-  top: 0;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  top: -2px;
+  left: calc(50% + 4px);
   margin: 0;
-  padding: 0 var(--bs-space-xs);
-  border-radius: var(--bs-radius-sm);
-  background: var(--bs-inverse);
-  color: var(--bs-on-inverse);
-  font-size: var(--bs-text-nav-size);
-  line-height: var(--bs-text-nav-line-height);
 }
 
 .navigation[data-collapsed] :is(.list, .pinned) {

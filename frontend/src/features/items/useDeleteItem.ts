@@ -57,6 +57,7 @@ export function useDeleteItem(): (item: Item) => void {
   });
   return (item) => {
     mutate(item);
-    void navigate(item.home_location_id ? `/locations/${item.home_location_id}` : "/inbox");
+    const home = item.home_location_id;
+    void navigate(home ? `/locations/${home}` : "/views/needs-details");
   };
 }

@@ -1,4 +1,4 @@
-import { IconInbox } from "@tabler/icons-react";
+import { IconMapPinOff } from "@tabler/icons-react";
 import { useContext } from "react";
 import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { LivesIn } from "@/components/LivesIn";
@@ -13,7 +13,7 @@ function titleFor(item: Item): string {
   return item.status !== "in_place" && item.home_location_id ? "Goes back in" : "Lives in";
 }
 
-/** Where an item is kept: its home location, or the inbox until it has one. */
+/** Where an item is kept: its home location, or what still needs one. */
 export function ItemHome({ item }: { item: Item }) {
   const { useKnownLocation } = useContext(FrameAdditionsContext);
   const location = useKnownLocation(item.home_location_id);
@@ -26,10 +26,10 @@ export function ItemHome({ item }: { item: Item }) {
     return (
       <LivesIn
         title={titleFor(item)}
-        name="Inbox"
-        to="/inbox"
+        name="No location"
+        to="/views/needs-details"
         above={[]}
-        icon={<IconInbox aria-hidden size={32} />}
+        icon={<IconMapPinOff aria-hidden size={32} />}
       />
     );
   }

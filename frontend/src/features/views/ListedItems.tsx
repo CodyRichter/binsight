@@ -2,6 +2,7 @@ import { ListSection } from "@/components/ListSection";
 import { ItemListRow, MergeButton, pathFromRoom, type ItemSelection } from "@/features/items";
 import { addedDays } from "./addedDays";
 import { listedReason } from "./listedReason";
+import { NeedsDetails } from "./NeedsDetails";
 import type { ViewItem, ViewName } from "./useViews";
 
 interface ListedItemsProps {
@@ -19,6 +20,9 @@ const saidStatuses: Partial<Record<ViewName, ViewItem["status"]>> = {
 
 /** The items a view lists, each with why it is there; those just added are under their day. */
 export function ListedItems({ view, items, more, selection }: ListedItemsProps) {
+  if (view === "needs-details") {
+    return <NeedsDetails items={items} more={more} selection={selection} />;
+  }
   const row = (item: ViewItem) => (
     <ItemListRow
       key={item.id}

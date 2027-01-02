@@ -161,15 +161,17 @@ ITEMS
 ADDING AND UPDATING QUICKLY
 ---------------------------
 - Quick add from anywhere with just a name. It goes into the current bin, or
-  an inbox if there isn't one.
+  with no location yet if there isn't one.
 - Batch add: after scanning a bin, type, dictate or paste several item names
   one per line.
 - Photo-only add: snap several photos in a row, each becomes an item in the
   current bin, named later. A name typed before or after a photo is that
   item's name.
-- A "needs details" inbox of items missing a location or name. Missing
-  photos, categories and other optional fields never put an item in the
-  inbox. Each is given what it lacks from its row.
+- A "Needs details" view of items missing a name or location, with a count
+  over Views while there are any. An unnamed item is named under its photo, one
+  after another, and an unplaced one goes to the last place used in one tap.
+  Missing photos, categories and other optional fields never put an item in
+  it.
 - Inline editing on lists and item pages. No separate edit forms.
 - Bulk edit: select many items, then move, tag, change category or change
   status in one step.
@@ -214,10 +216,10 @@ VIEWS ACROSS THE WHOLE HOME
 - By category or tag regardless of location: all cables, all chargers, all
   tools, all documents.
 - Built-in views:
+    - Needs details
     - Out
     - Missing
     - Warranty expiring soon
-    - Inbox / no location
     - Recently added
     - Recently moved
     - Possible duplicates

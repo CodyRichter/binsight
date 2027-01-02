@@ -5,6 +5,7 @@ import { IconButton } from "./IconButton";
 import classes from "./TopBar.module.css";
 
 interface TopBarProps {
+  /** With room for Scan and Add, which are in the bottom bar otherwise. */
   wide: boolean;
   onBack?: () => void;
   search: { query: string; onChange: (query: string) => void };
@@ -60,25 +61,15 @@ export function TopBar({ wide, onBack, search, onScan, onAdd }: TopBarProps) {
           rightSectionPointerEvents="all"
         />
       </div>
-      {wide ? (
-        <>
-          {onScan && (
-            <Button variant="quiet" leftSection={<IconScan aria-hidden />} onClick={onScan}>
-              Scan
-            </Button>
-          )}
-          {onAdd && (
-            <Button variant="accent" leftSection={<IconPlus aria-hidden />} onClick={onAdd}>
-              Add
-            </Button>
-          )}
-        </>
-      ) : (
-        onScan && (
-          <IconButton className={classes.edge} label="Scan" onClick={onScan}>
-            <IconScan aria-hidden />
-          </IconButton>
-        )
+      {wide && onScan && (
+        <Button variant="quiet" leftSection={<IconScan aria-hidden />} onClick={onScan}>
+          Scan
+        </Button>
+      )}
+      {wide && onAdd && (
+        <Button variant="accent" leftSection={<IconPlus aria-hidden />} onClick={onAdd}>
+          Add
+        </Button>
       )}
     </div>
   );

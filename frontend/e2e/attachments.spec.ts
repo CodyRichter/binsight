@@ -154,7 +154,7 @@ test("a long list reads small photos, and only those near the screen", async ({ 
   const { ids } = await siteRoomBin(page.request);
   const count = 80;
   const name = uniqueName("Torch");
-  // Named, so they leave the inbox to the tests that read it.
+  // Named, so they leave Needs details to the tests that read it.
   for (let added = 0; added < count; added += 1) {
     const item = await addPhotoItem(page.request, ids.bin);
     await page.request.patch(`/api/items/${item}`, { data: { name } });

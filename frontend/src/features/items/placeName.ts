@@ -1,8 +1,13 @@
 import type { Destination } from "./useItems";
 
-/** What a toast calls a destination: "Cables", "Garage", or "Inbox". */
-export function placeName(home: Destination | null): string {
-  return home ? home.name : "Inbox";
+/** What a toast calls a destination: "Cables" or "Garage". */
+export function placeName(home: Destination): string {
+  return home.name;
+}
+
+/** Where a toast says a new item went; nothing when it has no location yet. */
+export function addedTo(home: Destination | null): string {
+  return home ? ` to ${placeName(home)}` : "";
 }
 
 /** What an item is called where its name would show; a photo stands in until it is named. */
