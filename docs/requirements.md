@@ -267,7 +267,11 @@ Also:
 - MCP access has its own credential that can be revoked without affecting
   the app login.
 - Claude connects from Claude Code or Claude Desktop on a device that can
-  already reach the app.
+  already reach the app. Codex, Antigravity and any other AI Agent that can
+  send a bearer token connect the same way.
+- Adding an AI Agent gives what connects Claude Code, Codex or Antigravity,
+  ready to paste, and the address and secret for any other. It shows when the
+  AI Agent has connected.
 - Each AI Agent, such as Claude Code, has its own MCP credential. It belongs
   to an account, so history says whose agent made a change. It stops working
   while the account is disabled, and shows when it was last used.
@@ -276,10 +280,10 @@ Also:
   everyone's.
 - The history records who made each change: the account that made it in the
   app, or an AI Agent through MCP.
-- An AI Agent sees and can do exactly what its account can, so a View
-  account's changes nothing and is not told private details, and import,
-  export and backups need an Admin's. It can't manage accounts or MCP
-  credentials, or set the print address.
+- An AI Agent sees and can do exactly what its account can, and Settings says
+  what that is. A View account's changes nothing and is not told private
+  details, and import, export and backups need an Admin's. It can't manage
+  accounts or MCP credentials, or set the print address.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
   the garage bins?", "Put the new drill in K7Q-4MZ.", "How many AA
   batteries do we have?", "I'm packing the camera and both chargers.", "I'm home,

@@ -19,6 +19,7 @@ from app.mcp.delete_tools import add_delete_tools
 from app.mcp.duplicate_tools import add_duplicate_tools
 from app.mcp.history_tools import add_history_tools
 from app.mcp.import_export_tools import add_import_export_tools
+from app.mcp.instructions import give_instructions
 from app.mcp.item_photo_tools import add_item_photo_tools
 from app.mcp.item_tools import add_item_tools
 from app.mcp.label_tools import add_label_tools
@@ -30,45 +31,12 @@ from app.mcp.search_tools import add_search_tools
 from app.mcp.view_tools import add_view_tools
 from app.models import Role
 
-INSTRUCTIONS = """Binsight is the owner's home inventory: locations nested in a tree (a
-site, its rooms, the furniture, shelves, bins, drawers and boxes in them) and the items
-kept in them. Use it to answer whether the owner has something and where it is, starting
-with search_home, and to record what they add or change. Items can carry a category, tags
-and details such as brand, serial number and warranty date, all set with update_item, or
-update_items for several. Lists and searches give short rows, in which a field left out is
-empty; get_item gives everything about one item or many. An
-item has a status: in place, out (it has left its place and is coming back: in use, on a
-trip or lent), missing, or sold, given away or thrown away, which is the archive.
-When the owner says they are taking, packing or lending something, or that things are back,
-record it straight away with change_items_status, which takes and puts back items, or a
-whole bin, without asking first. When something has a new place to live, use move_item.
-Built-in views answer questions across the whole home, such as what is out and since when,
-or missing: see list_views and list_view_rows. A
-location is known by its code, such as K7Q-4MZ, which is also printed on its label (see
-get_label_image); wherever a tool takes a location identifier, the code may be typed in any
-case and with or without the hyphen. Every change is recorded in history with the
-actor "mcp"; an item added or changed, moved or deleted by mistake can be put back with
-undo_history_entry and the history_entry_id the change returned. Deleting asks for the
-owner's confirmation first: see delete_item. Items carry photos, files such as receipts and
-manuals, and web links: see list_item_attachments and get_attachment_file. A photo or file
-is sent to an upload address before it is attached, never inside a call: see create_upload.
-A list of
-things, with their details and photos, can be brought in at once with import_items, which
-asks first. Locations are renamed
-with update_location, and deleting or merging one asks first: see delete_location and
-merge_location. Many items can be changed, tagged or recategorized at once without asking,
-since one undo reverses it, and moved or deleted at once after asking: see move_items.
-Retiring items to the archive asks first too.
-An item is copied with duplicate_item, and one recorded twice is merged into the other,
-after asking, with merge_item.
-Binsight backs itself up daily: see list_backups."""
-
 
 class RoleCheckedServer(MCPServer):
     """An MCP server whose tools each need the role that the web route of the same name does."""
 
     def __init__(self, needed_roles: dict[str, Role]) -> None:
-        super().__init__(name="Binsight", instructions=INSTRUCTIONS)
+        super().__init__(name="Binsight", middleware=[give_instructions])
         self.needed_roles = needed_roles
 
     def _may_use(self, tool: str) -> bool:

@@ -3,7 +3,7 @@
 | Tests | Where | What they cover |
 | --- | --- | --- |
 | Backend | `backend/tests/features/` | Each feature's rules, through its service, and its routes |
-| MCP | `backend/tests/mcp/` | Each tool, and that destructive ones ask first |
+| MCP | `backend/tests/mcp/` | Each tool, that destructive ones ask first, and what each role's AI Agent is given and told |
 | Skill | `backend/tests/skills/` | The `add-from-photos` script, up to importing what it packs and sending crops for items that exist |
 | Migrations | `backend/tests/test_migrations.py` | The migrations match the models and keep existing rows |
 | Frontend | `frontend/src/` | Components, hooks and pages with logic of their own |

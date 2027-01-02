@@ -2,6 +2,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { answer, renderRoutes, signedInAs, stubPaths } from "@/lib/testing/routeTesting";
+import {
+  alex,
+  everyonesAgents,
+  listed,
+  nothingElse,
+  stubSettings,
+} from "@/lib/testing/settingsTesting";
 import { matchingWidths } from "@/lib/testing/windowWidth";
 import { routes } from "./routes";
 
@@ -9,12 +16,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.mocked(window.matchMedia).mockImplementation(matchingWidths(0));
 });
-
-const nothingElse = {
-  "/api/auth/devices": { devices: [] },
-  "/api/auth/mcp-credentials": { items: [], next_cursor: null },
-  "/api/insurance-list": { item_count: 386 },
-};
 
 test.each([
   ["viewer", "View", false],
@@ -59,30 +60,13 @@ test("changing a password opens in a sheet, and closing it gives focus back to i
   await waitFor(() => expect(button).toHaveFocus());
 });
 
-const listed = (...items: object[]) => ({ items, next_cursor: null });
-const alex = {
-  id: "alex",
-  username: "alex",
-  name: null,
-  photo: null,
-  role: "editor",
-  state: "active",
-  created_at: "2026-12-20T12:00:00Z",
-};
 const link = {
   address: "http://binsight.test/password#made-up",
   expires_at: "2027-01-02T12:00:00Z",
 };
 
 function openSettings(page: string, bodies: Record<string, unknown> = {}) {
-  const fetched = stubPaths({
-    ...nothingElse,
-    "/api/auth/accounts": listed(alex),
-    "/api/auth/mcp-credentials": listed(),
-    "/api/backups": { backups: [] },
-    "/api/locations": { locations: [] },
-    ...bodies,
-  });
+  const fetched = stubSettings(bodies);
   return { ...renderRoutes(routes, page), fetched };
 }
 
@@ -153,71 +137,6 @@ test("a password link's secret is sent in the body, never in an address", async 
   expect(fetched.mock.calls.some(([path]) => path.includes("made-up"))).toBe(false);
   const opened = fetched.mock.calls.find(([path]) => path.endsWith("/open"));
   expect(opened?.[1]?.body).toBe(JSON.stringify({ secret: "made-up" }));
-});
-
-const sam = { ...alex, id: "sam", username: "sam", role: "admin" };
-const laptop = {
-  id: "laptop",
-  name: "Laptop",
-  account_id: "alex",
-  works: true,
-  created_at: "2026-12-20T12:00:00Z",
-  last_used_at: null,
-};
-const everyonesAgents = {
-  "/api/auth/accounts": listed(sam, alex),
-  "/api/auth/mcp-credentials": listed(
-    {
-      ...laptop,
-      id: "own",
-      name: "Own",
-      account_id: "sam",
-      last_used_at: new Date().toISOString(),
-    },
-    laptop,
-    { ...laptop, id: "old", name: "Old", works: false },
-  ),
-};
-
-function agentRows(): (string | null)[] {
-  const revokes = screen.getAllByRole("button", { name: /^Revoke / });
-  return revokes.map((revoke) => revoke.closest("li")?.textContent ?? null);
-}
-
-test("an admin sees everyone's agents, and can keep to one person's", async () => {
-  openSettings("/settings/agents", everyonesAgents);
-  const whose = await screen.findByRole("radiogroup", { name: "Whose agents" });
-  const all = ["OwnsamUsed todayRevoke", "LaptopalexNever usedRevoke", "OldalexStoppedRevoke"];
-  expect(agentRows()).toEqual(all);
-  await userEvent.click(within(whose).getByRole("radio", { name: /alex 2/ }));
-  expect(agentRows()).toEqual(["LaptopNever usedRevoke", "OldStoppedRevoke"]);
-  await userEvent.click(within(whose).getByRole("radio", { name: "Everyone" }));
-  expect(agentRows()).toEqual(all);
-});
-
-test("with only one person's agents there is nobody to choose between", async () => {
-  openSettings("/settings/agents", { "/api/auth/mcp-credentials": listed(laptop) });
-  expect(await screen.findByText("Never used")).toBeVisible();
-  expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
-});
-
-test("adding an agent asks for a name alone, then shows what connects it", async () => {
-  const { fetched } = openSettings("/settings/agents", {
-    "/api/auth/accounts": listed(sam, alex),
-  });
-  await userEvent.click(await screen.findByRole("button", { name: "Add your agent" }));
-  const sheet = await screen.findByRole("dialog", { name: "Add agent" });
-  expect(within(sheet).queryByRole("radio")).not.toBeInTheDocument();
-  await userEvent.type(within(sheet).getByLabelText("Name"), "Cursor");
-  fetched.mockImplementationOnce(() =>
-    Promise.resolve(answer(201, { ...laptop, secret: "made-up" })),
-  );
-  await userEvent.click(within(sheet).getByRole("button", { name: "Add agent" }));
-  expect(await within(sheet).findByText("made-up")).toBeVisible();
-  expect(within(sheet).getByText(`${window.location.origin}/mcp`)).toBeVisible();
-  expect(within(sheet).getByText(/^claude mcp add .*Bearer made-up"$/)).toBeVisible();
-  const sent = fetched.mock.calls.find(([, init]) => init?.method === "POST");
-  expect(sent?.[1]?.body).toBe(JSON.stringify({ name: "Cursor" }));
 });
 
 test("at the widest, an admin's pane says how each part is and lights the one showing", async () => {

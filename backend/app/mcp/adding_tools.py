@@ -46,8 +46,7 @@ Each new item has quantity 1. The whole batch is one change: undo_history_entry 
 history_entry_id removes every item in it.
 
 Returns {"items": [...], "path", "home_location_id", "history_entry_id"}: each item's id and
-name, and the one place they all went, left out when they have none. For items with details or
-photos of their own, use import_items."""
+name, and the one place they all went, left out when they have none."""
 
 ADD_ITEM_BY_PHOTO = """Add an item from a photo.
 

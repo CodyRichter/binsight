@@ -54,7 +54,9 @@ line under it saying what the picked role may do. It never navigates.
 Pressed, it shows the value, and tapping it clears it.
 
 **Type choice** (`TypeChoice`, built on `Chip`). A new location's type, one
-chip pressed. It follows the name being typed until one is picked.
+chip pressed. It follows the name being typed until one is picked. Which AI
+Agent is being added is picked the same way, and there the name follows the
+chip until one is typed.
 
 **Tag** (`TagList`). Never colored. Tapping one searches
 for it; when editable, its remove button sits beside it, not inside.
@@ -118,6 +120,9 @@ reads "×3".
 long value takes the line. The name is never heavier than its value. In a
 location's narrow column they are rows instead, one to a line with its name
 at the left, and a web address reads as its site.
+
+**Ability list** (`AbilityList`). What an AI Agent can and can't do, one to a
+line, with a check or a cross.
 
 **Value row** (`ValueRow`). A name and its value in a list of them, such as
 an import's problems.
@@ -288,7 +293,7 @@ and gives focus back. Anything longer is a sheet.
 up). One title, one choice. Picking a row acts and closes it. A sheet never
 opens another sheet and never holds more than one field. The exceptions are
 the sheets about who has access, in Settings: each holds one short form, or
-what can be done to one account
+what can be done to one account or AI Agent
 ([decision 0022](../decisions/0022-accounts-and-roles.md)).
 
 Category, Add tag, Lend to, No longer own it, Move and Web link are each one
@@ -357,8 +362,12 @@ Copy's label becomes "Copied" for two seconds: the one narration allowed, since 
 changes nothing on screen.
 
 **Copy value** (`CopyValue`). One of several values to paste elsewhere, under
-its name, with its own Copy, which does the same: a new AI Agent's address,
-secret and command.
+its name, with its own Copy, which does the same: a new AI Agent's address
+and secret. A command or a part of a file is in the code face on a `fill`,
+across the whole width, with its lines kept.
+
+**Fold** (`Fold`). What fewer people need, under its name until it is opened:
+the address and secret of an AI Agent that has a command.
 
 ### Page parts
 
@@ -412,8 +421,8 @@ not.
 Settings: its mark, its name and a detail, in a list section and as tall as an
 item row. How it is now is at the row's end, as an item's reason is, and after
 the detail on a phone. An account's role is at the end at every width. An
-account's row opens a sheet of what can be done to it. Any other row opens
-nothing, and has its one button at the end.
+account's or an AI Agent's row opens a sheet of what can be done to it. Any
+other row opens nothing, and has its one button at the end.
 
 **Person chip** (`PersonChip`). Keeps a list to one person's: their mark, their
 name and how many are theirs, after a chip for everyone. Left out when only

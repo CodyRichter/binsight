@@ -22,3 +22,24 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* Copy is beside the name, and the code has the full width under both. */
+.copy[data-code] {
+  row-gap: var(--bs-space-sm);
+}
+
+.copy[data-code] > .button {
+  grid-row: 1;
+}
+
+.copy[data-code] > .value {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  padding: var(--bs-space-md);
+  border-radius: var(--bs-radius-md);
+  background: var(--bs-fill);
+  font-family: var(--bs-font-mono);
+  font-size: var(--bs-code-size);
+  line-height: var(--bs-code-line-height);
+  white-space: pre-wrap;
+}

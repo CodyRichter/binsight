@@ -6,14 +6,16 @@ import classes from "./CopyValue.module.css";
 interface CopyValueProps {
   name: string;
   value: string;
+  /** A command or a part of a file, across the whole width with its lines kept. */
+  code?: boolean;
 }
 
 /** A value to paste somewhere else, under its name, with copying it, in a `dl`. */
-export function CopyValue({ name, value }: CopyValueProps) {
+export function CopyValue({ name, value, code }: CopyValueProps) {
   // It exists only on HTTPS or localhost; elsewhere the value is selected by hand.
   const canCopy = "clipboard" in navigator;
   return (
-    <div className={classes.copy}>
+    <div className={classes.copy} data-code={code || undefined}>
       <dt className={classes.name}>{name}</dt>
       <dd className={classes.value}>{value}</dd>
       {canCopy && (
