@@ -69,6 +69,10 @@
   color: var(--bs-muted);
 }
 
+.row[data-danger] :is(.name, .icon) {
+  color: var(--bs-danger);
+}
+
 .chosen {
   flex: none;
   margin-left: auto;

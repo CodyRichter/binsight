@@ -8,14 +8,19 @@ import { timeAgo } from "@/components/timeAgo";
 import { pageStatusOf } from "@/lib/api/pageStatus";
 import { useDevices, useSignOutDevice, type Device } from "./useDevices";
 
+interface DeviceListProps {
+  /** Signs out the one in hand; left out where the page does so itself. */
+  onSignOutHere?: () => void;
+}
+
 const handheld = /iPhone|iPad|Android/;
 
 function lastUsed({ this_device: current, last_used_at: at, signed_in_at: since }: Device): string {
   return current ? "This device" : `Used ${timeAgo(new Date(at ?? since))}`;
 }
 
-/** Every device this account is signed in on, with signing out the ones not in hand. */
-export function DeviceList() {
+/** Every device this account is signed in on, with signing each one out. */
+export function DeviceList({ onSignOutHere }: DeviceListProps) {
   const devices = useDevices();
   const signOut = useSignOutDevice();
   return (
@@ -35,7 +40,9 @@ export function DeviceList() {
               name={name}
               detail={lastUsed(device)}
             >
-              {!device.this_device && (
+              {device.this_device ? (
+                onSignOutHere && <Button onClick={onSignOutHere}>Sign out</Button>
+              ) : (
                 <Button aria-label={`Sign out ${name}`} onClick={() => signOut.mutate(device.id)}>
                   Sign out
                 </Button>

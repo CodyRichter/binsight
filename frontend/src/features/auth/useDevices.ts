@@ -6,7 +6,8 @@ import type { components } from "@/types/api.generated";
 export type Device = components["schemas"]["Device"];
 type Devices = components["schemas"]["Devices"];
 
-const devicesKey = ["devices"] as const;
+/** What the list of devices is kept under, read again when a new password signs the others out. */
+export const devicesKey = ["devices"] as const;
 const devices = "/api/auth/devices";
 
 /** Where the signed-in account is signed in, this device first. */

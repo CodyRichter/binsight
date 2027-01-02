@@ -127,14 +127,14 @@ test("a View account's settings are its own account", async ({ page, playwright,
   await admin.dispose();
   await openAtPhoneWidth(page, "/settings");
   await signIn(page, viewer, accountPassword);
-  await expect(page.getByRole("heading", { name: viewer })).toBeVisible();
+  await expect(page.getByText(viewer, { exact: true })).toBeVisible();
   await expect(page.getByText("View", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Data" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Settings" })).toHaveCount(0);
   await page.goto("/settings/people");
   await expect(page).toHaveURL("/settings");
-  await expect(page.getByRole("heading", { name: viewer })).toBeVisible();
+  await expect(page.getByText(viewer, { exact: true })).toBeVisible();
 });
 
 test("an invited person sets a password with the link, adds to a bin and is named in history", async ({
@@ -206,7 +206,7 @@ test("an invited person picks a name and a photo, which Settings and history the
   await admin.dispose();
 
   await openAtPhoneWidth(page, invited.password_link.address);
-  await page.getByLabel("Name", { exact: true }).fill("Robin Lee");
+  await page.getByLabel("Display name").fill("Robin Lee");
   await page.getByLabel("Photo", { exact: true }).setInputFiles(photoFile);
   await expect(page.getByRole("button", { name: "Replace photo" })).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill(accountPassword);
@@ -223,14 +223,15 @@ test("an invited person picks a name and a photo, which Settings and history the
 
   await page.goto("/settings");
   const you = page.locator("#content");
-  await expect(you.getByRole("heading", { name: "Robin Lee" })).toBeVisible();
-  await expect(you.getByText(`${username} · Edit`)).toBeVisible();
+  await expect(you.getByText("Robin Lee", { exact: true })).toBeVisible();
+  await expect(you.getByText(username, { exact: true })).toBeVisible();
   await expect(you.locator('img[src^="/api/auth/photos/"]')).toBeVisible();
-  await you.getByRole("button", { name: "Edit profile" }).click();
-  const sheet = page.getByRole("dialog", { name: "Edit profile" });
-  await sheet.getByRole("button", { name: "Remove photo" }).click();
-  await expect(sheet.getByRole("button", { name: "Add photo" })).toBeVisible();
-  await sheet.getByLabel("Name", { exact: true }).fill("Robin");
+  await you.getByRole("button", { name: "Change photo" }).click();
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(you.getByRole("button", { name: "Add photo" })).toBeVisible();
+  await you.getByRole("button", { name: "Display name" }).click();
+  const sheet = page.getByRole("dialog", { name: "Display name" });
+  await sheet.getByLabel("Display name").fill("Robin");
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(you.getByText("Robin", { exact: true })).toBeVisible();
 });

@@ -3,6 +3,7 @@ import { api } from "@/lib/api/client";
 import { useAccess } from "@/lib/api/useAccess";
 import type { components } from "@/types/api.generated";
 import { mcpCredentialsKey } from "./useMcpCredentials";
+import { devicesKey } from "./useDevices";
 
 export type Account = components["schemas"]["Account"];
 export type AccountChanges = components["schemas"]["AccountChanges"];
@@ -100,8 +101,10 @@ export function useDeleteAccount() {
 
 /** Sets a new password for the signed-in account, given its current one. */
 export function useChangeOwnPassword() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (passwords: { current_password: string; new_password: string }) =>
       api.post<undefined>("/api/auth/password", passwords),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: devicesKey }),
   });
 }

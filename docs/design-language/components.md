@@ -198,11 +198,11 @@ closes either, and so does a tap elsewhere, except on a pasted list, which it
 would lose.
 
 **Mark** (`Mark`). Stands for a person, by their photo or their first letter,
-or for a credential or a device, by an icon. Large leads a page; small
-stands in a history line.
+or for a credential or a device, by an icon. Portrait leads a page; large leads
+a form; small stands in a history line.
 
-**Photo picker** (`PhotoPicker`). A person's mark, with adding, replacing and
-removing their photo beside it.
+**Photo picker** (`PhotoPicker`). In a form, a person's mark, with adding,
+replacing and removing their photo beside it.
 
 ### Rows
 
@@ -412,10 +412,23 @@ once the item is archived. On a location's page it is the same path as one
 line under the name, with no words before it and each place a link. A room and
 a site have none.
 
-**Person lead** (`PersonLead`). Who an account page is about: their photo or
-letter, large, with their name, username and role beside it, and what can be
-done. The name is the page's title beside the pane, and under "Settings" it is
-not.
+**Person lead** (`PersonLead`). Who an account page is about: their photo,
+large, and a field row for each thing known of them, beside it from `md` and
+under it on a phone.
+
+**Person photo** (`PersonPhoto`). A person's mark at its largest, with "Change
+photo" or "Add photo" under it. On a phone it is larger still and is the button
+itself, with a pencil or a camera on its corner to say so.
+
+**Field row** (`FieldRow`). One thing known of a person, under a name that says
+what it is, with nothing explaining it. From `md` a word at the row's end
+changes it in the row: a value as editable text, with Edit turned into Done, a
+password by an in-place form. On a phone the whole row opens a sheet, which the
+keyboard can't cover. One that can't be changed has no button or chevron.
+Without a value it reads "Not set".
+
+**Page foot** (`PageFoot`). The one button a page ends on: signing out, on a
+phone.
 
 **Mark row** (`MarkRow`). A person, AI Agent, device, backup or other thing in
 Settings: its mark, its name and a detail, in a list section and as tall as an

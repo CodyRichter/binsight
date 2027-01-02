@@ -104,7 +104,8 @@ before naming it in code.
 | ------------------ | --------------------------------------------------------- |
 | **Owner**          | The household whose home it is; each person signs in with their own account. |
 | **Account**        | One person's way in: a username, a password and a role. It is invited until its owner chooses a password, and can be disabled. |
-| **Profile**        | An account's name and photo. Both are optional. |
+| **Profile**        | An account's display name and photo. Both are optional. |
+| **Display name**   | What a person is called wherever Binsight shows them, in place of their username. Stored as `name`. |
 | **Password link**  | A single-use address an admin sends to one person, who chooses their account's password with it. Shown as "Invite link" for a new account. |
 | **Role**           | What an account may do: `viewer` (shown as View), `editor` (Edit) or `admin` (Admin). Fixed; never user-defined. |
 | **Private details** | What a View account does not see: price, serial number, order link, files, history and the insurance list. |

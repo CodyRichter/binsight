@@ -309,7 +309,7 @@ ACCESS
 - An admin adds someone with a username and a role, and gets a password link
   to send them. They choose their own password with it. It works once, for up
   to 7 days. A forgotten password is reset with the same kind of link.
-- An account can have a name and a photo, which history and Settings show in
+- An account can have a display name and a photo, which history and Settings show in
   place of the username. Its owner sets them, and so can an admin. Neither is
   required.
 - Admins can disable an account, which signs it out and keeps it out until it

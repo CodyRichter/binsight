@@ -32,7 +32,7 @@ export function AddAccountForm({ onDone }: { onDone: () => void }) {
         error={create.error?.message}
       />
       <TextInput
-        label="Name"
+        label="Display name"
         placeholder="Optional"
         autoComplete="off"
         value={name}

@@ -1,0 +1,111 @@
+/* Its fill reaches space-md past its words, as a list section's rows do. */
+.row {
+  --chevron: 18px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
+  min-height: 56px;
+  margin: 0 calc(-1 * var(--bs-space-md));
+  padding: var(--bs-space-md);
+  border-radius: var(--bs-radius-md);
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--bs-space-md) auto;
+  height: 1px;
+  background: var(--bs-hairline);
+}
+
+.row[data-opens]:active {
+  background: var(--bs-fill);
+}
+
+@media (hover: hover) {
+  .row[data-opens]:hover {
+    background: var(--bs-fill);
+  }
+}
+
+.name {
+  flex: none;
+  color: var(--bs-muted);
+}
+
+/* The whole row is the target. */
+.opener::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--bs-radius-md);
+}
+
+.opener:focus-visible {
+  outline: none;
+}
+
+.opener:focus-visible::after {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -2px;
+}
+
+/* One that opens nothing ends where the others' values do, before their chevrons. */
+.value {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-right: calc(var(--chevron) + var(--bs-space-sm));
+  font-weight: var(--bs-text-body-strong-weight);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.row[data-opens] > .value {
+  padding-right: 0;
+}
+
+.value[data-unset] {
+  color: var(--bs-muted);
+  font-weight: var(--bs-text-body-weight);
+}
+
+.button,
+.chevron {
+  flex: none;
+  margin: 0;
+}
+
+.chevron {
+  display: flex;
+  color: var(--bs-muted);
+}
+
+@media (width >= 62em) {
+  .row {
+    gap: var(--bs-space-lg);
+  }
+
+  .name {
+    width: 128px;
+  }
+
+  .value {
+    padding-right: var(--bs-space-sm);
+    text-align: left;
+  }
+
+  .row[data-form] {
+    align-items: flex-start;
+  }
+
+  .row[data-form] > .value {
+    color: var(--bs-ink);
+    font-weight: var(--bs-text-body-weight);
+  }
+
+  .row[data-form] > .button {
+    display: none;
+  }
+}

@@ -14,6 +14,7 @@ export type SettingStates = Partial<Record<SettingName, number | string>>;
 
 /** One's own account, where Settings opens. */
 export const ownAccountAddress = "/settings";
+export const ownAccountTitle = "Account";
 
 export const settingAddress = (setting: SettingName) => `${ownAccountAddress}/${setting}`;
 
