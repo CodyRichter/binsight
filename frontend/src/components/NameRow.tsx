@@ -14,11 +14,14 @@ interface NameRowProps {
   icon?: ReactNode;
   /** The one now in use, marked with a check. */
   chosen?: boolean;
+  /** Takes something away. */
+  danger?: boolean;
   onPick: () => void;
 }
 
-/** A row that picks a category, tag or type by its name; in a `NamePicker`, one of its options. */
-export function NameRow({ name, itemCount, icon, detail, chosen, onPick }: NameRowProps) {
+/** A row that picks a category, tag, type or action by its name; in a `NamePicker`, one of its options. */
+export function NameRow(props: NameRowProps) {
+  const { name, itemCount, icon, detail, chosen, danger, onPick } = props;
   const option = useContext(NamePickerContext) !== null;
   const after = (
     <>
@@ -37,7 +40,7 @@ export function NameRow({ name, itemCount, icon, detail, chosen, onPick }: NameR
     );
   }
   return (
-    <li className={classes.row}>
+    <li className={classes.row} data-danger={danger || undefined}>
       {icon && <span className={classes.icon}>{icon}</span>}
       <UnstyledButton className={classes.name} aria-current={chosen || undefined} onClick={onPick}>
         {name}

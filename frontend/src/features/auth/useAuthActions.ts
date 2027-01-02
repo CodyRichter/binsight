@@ -1,6 +1,7 @@
 import { hashKey, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { authStatusKey, type AuthStatus } from "@/lib/api/useAuthStatus";
+import { showToast } from "@/lib/toast";
 
 export interface SignInWords {
   username: string;
@@ -32,14 +33,19 @@ export function useCreateFirstAdmin() {
 }
 
 /** Signs this device out and forgets everything read while signed in. */
-export function useSignOut() {
+export function useSignOut(): () => void {
   const queryClient = useQueryClient();
-  return useMutation({
+  const signOut = useMutation({
     mutationFn: () => api.post<undefined>("/api/auth/sign-out"),
     onSuccess: () => {
       const status = hashKey(authStatusKey);
       queryClient.removeQueries({ predicate: (query) => query.queryHash !== status });
       queryClient.setQueryData<AuthStatus>(authStatusKey, { setup_needed: false, account: null });
     },
+    onError: (error) =>
+      showToast({ message: error.message, onRetry: () => signOut.mutate(undefined) }),
   });
+  return () => {
+    if (!signOut.isPending) signOut.mutate(undefined);
+  };
 }

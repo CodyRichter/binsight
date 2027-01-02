@@ -1,0 +1,4 @@
+.foot {
+  max-width: calc(var(--bs-list-max) + 2 * var(--bs-gutter));
+  padding: var(--bs-space-2xl) var(--bs-gutter) 0;
+}

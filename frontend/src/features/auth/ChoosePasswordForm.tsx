@@ -51,7 +51,7 @@ export function ChoosePasswordForm({ secret, link, choose }: ChoosePasswordFormP
       <TextInput label="Username" autoComplete="username" readOnly value={link.username} />
       {link.invited && (
         <TextInput
-          label="Name"
+          label="Display name"
           placeholder="Optional"
           autoComplete="name"
           value={name}

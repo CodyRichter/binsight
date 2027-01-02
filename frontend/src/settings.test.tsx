@@ -26,7 +26,7 @@ test.each([
     stubPaths({ "/api/auth/status": signedInAs(role), ...nothingElse });
     renderRoutes(routes, "/settings");
     expect(await screen.findByText(word)).toBeVisible();
-    expect(screen.getByRole("heading", { name: "sam" })).toBeVisible();
+    expect(screen.getByText("Username")).toBeVisible();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
     expect(await screen.findByRole("button", { name: "Add agent" })).toBeVisible();
     const insurance = screen.queryByRole("link", { name: "Open insurance list" });
@@ -41,7 +41,7 @@ test.each(["people", "agents", "backups", "label-printer", "data"])(
   async (page) => {
     const fetched = stubPaths({ "/api/auth/status": signedInAs("editor"), ...nothingElse });
     const { router } = renderRoutes(routes, `/settings/${page}`);
-    expect(await screen.findByRole("heading", { name: "sam" })).toBeVisible();
+    expect(await screen.findByText("Username")).toBeVisible();
     expect(router.state.location.pathname).toBe("/settings");
     const asked = fetched.mock.calls.map(([path]) => path.split("?")[0]);
     expect(asked).not.toContain("/api/auth/accounts");
@@ -49,10 +49,10 @@ test.each(["people", "agents", "backups", "label-printer", "data"])(
   },
 );
 
-test("changing a password opens in a sheet, and closing it gives focus back to its button", async () => {
+test("changing a password opens in a sheet, and closing it gives focus back to its row", async () => {
   stubPaths({ "/api/auth/status": signedInAs("viewer"), ...nothingElse });
   renderRoutes(routes, "/settings");
-  const button = await screen.findByRole("button", { name: "Change password" });
+  const button = await screen.findByRole("button", { name: "Password" });
   await userEvent.click(button);
   await waitFor(() => expect(screen.getByLabelText("Current password")).toHaveFocus());
   await userEvent.keyboard("{Escape}");
@@ -149,7 +149,7 @@ test("at the widest, an admin's pane says how each part is and lights the one sh
     "/api/labels/print-address": { print_address: "http://192.168.1.20:8000" },
     "/api/labels/printer": { connected: false },
   });
-  expect(await screen.findByRole("heading", { level: 1, name: "sam" })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 1, name: "Account" })).toBeVisible();
   const pane = screen.getByRole("complementary", { name: "Settings" });
   const headings = within(pane).getAllByRole("heading");
   expect(headings.map((heading) => heading.textContent)).toEqual(["Settings", "Binsight"]);

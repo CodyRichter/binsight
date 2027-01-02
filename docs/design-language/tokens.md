@@ -57,7 +57,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-title`       | 28 / 36     | 700    | The page title, once per page: the thing's own name. |
 | `text-title-phone` | 26 / 32     | 700    | The same under 48em. |
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
-| `text-state`       | 20 / 28     | 650    | The person whose account it is, under the title Settings. |
+| `text-state`       | 20 / 28     | 650    | A person's letter in their mark. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
 | `text-tree`        | 15 / 20     | 400    | Names in the location pane and the Views pane, and nowhere else. |
@@ -163,7 +163,7 @@ them: a page arranges components and sets no spacing of its own.
   rows, 18px in a slim button, 16px beside `text-small`.
 - An icon repeats a word that is also on screen. The exceptions, which may
   stand alone with an `aria-label`: Back, Search, Scan, Add, Close, More,
-  Photo options, Camera, Take out and Put back (on an item row or tile), Reorder and its Done, a
+  Photo options, Camera, a person's photo on a phone, Take out and Put back (on an item row or tile), Reorder and its Done, a
   stepper's plus and minus, Collapse and Expand navigation, and the
   entries of the collapsed side navigation, each named by its hover label.
 - Icons are `ink`, `muted`, or the color of the status they sit in.

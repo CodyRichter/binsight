@@ -252,15 +252,15 @@ goes back, or home when `/scan` was the first page.
 only). One part to a page: its name and how it is now, one row of what can be
 done, and a list section of mark rows. Beside the pane the part's name is the
 title; under chips the title is "Settings" and how it is now stands under
-them, without a count the chip has already. Who has access is changed in
+them, without a count the chip has already. Who else has access is changed in
 sheets, and an import's problems open one.
 
-- **Account** (`/settings`): the person, led by their photo (Person lead), with
-  changing their profile, their password and signing out. A photo changes as
-  soon as one is picked. Under it, each device they are signed in on, and
-  signing one out at once. For View and Edit this is the whole of Settings, and
-  goes on with their own AI Agents and, for Edit, the insurance list. Opening
-  an admin's page leads them here.
+- **Account** (`/settings`): the person (Person lead), with their display name,
+  username, password and role. A photo changes as soon as one is picked. Under
+  it, each device they are signed in on, and signing one out at once. Signing out
+  this one is on its row, and on a phone is the button the page ends on. For View
+  and Edit this is the whole of Settings, and goes on with their own AI Agents
+  and, for Edit, the insurance list. Opening an admin's page leads them here.
 - **People**: everyone else's account, with its role and, when it can't sign
   in, why: invited, its invite expired, or disabled. Opening one changes its
   role or disables it at once, edits its profile, or makes a password link. Deleting it asks in

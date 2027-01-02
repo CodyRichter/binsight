@@ -1,0 +1,32 @@
+.beside {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--bs-space-sm);
+}
+
+.tapped {
+  position: relative;
+  flex: none;
+  border-radius: var(--bs-radius-photo);
+}
+
+.tapped:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+
+/* Cut out of the photo's corner by a border in the page's own color. */
+.badge {
+  position: absolute;
+  right: calc(-1 * var(--bs-space-md));
+  bottom: calc(-1 * var(--bs-space-md));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--bs-space-xs) solid var(--bs-surface);
+  border-radius: var(--bs-radius-lg);
+  background: var(--bs-inverse);
+  color: var(--bs-on-inverse);
+}

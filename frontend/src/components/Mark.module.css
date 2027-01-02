@@ -18,6 +18,21 @@
   font-size: 2.25rem;
 }
 
+/* Leads an account page: as large as a contact's on a phone, and beside its fields on a wide screen. */
+.mark[data-size="portrait"] {
+  width: 192px;
+  height: 192px;
+  font-size: 4.5rem;
+}
+
+@media (width >= 62em) {
+  .mark[data-size="portrait"] {
+    width: 128px;
+    height: 128px;
+    font-size: 3rem;
+  }
+}
+
 .mark[data-size="small"] {
   width: 24px;
   height: 24px;
