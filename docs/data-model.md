@@ -192,7 +192,7 @@ Rules:
 | ----------- | ------------------------------------------------------------ |
 | `at`        | When.                                                        |
 | `actor`     | `app` or `mcp`.                                              |
-| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0009](decisions/0009-transactions-and-history.md)). |
+| `username`  | The account that made the change or, for `mcp`, whose AI Agent did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0009](decisions/0009-transactions-and-history.md)). |
 | `action`    | What happened, e.g. `item.moved`, `location.merged`.         |
 | `changes`   | One per record changed: the record, and its changed fields' values before and after. |
 | `undone_by` | The history entry that reversed this one, if any.            |

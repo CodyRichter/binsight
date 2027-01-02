@@ -5,7 +5,7 @@ import { MakerMark } from "./MakerMark";
 
 const alex = { username: "alex", name: "Kim", photo_url: null };
 
-test("a person's photo or letter stands for them and their Claude, an icon for nobody known", () => {
+test("a person's photo or letter stands for them and their AI Agent, an icon for nobody known", () => {
   const { container, rerender } = renderWithTheme(<MakerMark maker={{ ...alex, actor: "mcp" }} />);
   expect(screen.getByText("K")).toBeVisible();
   const photo_url = "/api/auth/photos/p1";

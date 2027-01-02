@@ -73,7 +73,7 @@ before naming it in code.
 | Term              | Meaning                                                    |
 | ----------------- | ---------------------------------------------------------- |
 | **History entry** | A record of one change: what changed, when, and by which actor. |
-| **Actor**         | Who made a change: `app` (an account in the interface, kept by its username) or `mcp` (Claude). |
+| **Actor**         | Who made a change: `app` (an account in the interface, kept by its username) or `mcp` (an AI Agent). |
 | **Undo**          | Reversing a history entry.                                 |
 | **Delete**        | Removing an item or location from view. Deleted things can be restored. Different from archive. |
 | **Restore**       | Bringing a deleted item or location back into view, where it was. A restored location comes back empty. |

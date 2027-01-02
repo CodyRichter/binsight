@@ -126,9 +126,9 @@ an import's problems.
 one line: a small mark for who made it, what it was, when in words and who.
 The latest shows, and under it how the item was added. With others between,
 the latest is a button that shows them, newest first. Who is "You" for this
-account, another account's username, "Claude" for MCP, or "Someone" for a
-change from before accounts. A change by MCP names whose Claude it was: "You
-(Claude)", "Alex (Claude)", with that person's mark. Where nobody is known
+account, another account's username, "AI Agent" for MCP, or "Someone" for a
+change from before accounts. A change by MCP names whose AI Agent it was: "You
+(AI Agent)", "Alex (AI Agent)", with that person's mark. Where nobody is known
 the mark is an icon.
 
 ### Photos

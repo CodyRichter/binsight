@@ -275,7 +275,7 @@ Also:
   included, and sees and revokes its own. An admin also sees and revokes
   everyone's.
 - The history records who made each change: the account that made it in the
-  app, or Claude through MCP.
+  app, or an AI Agent through MCP.
 - An AI Agent sees and can do exactly what its account can, so a View
   account's changes nothing and is not told private details, and import,
   export and backups need an Admin's. It can't manage accounts or MCP

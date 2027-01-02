@@ -8,7 +8,7 @@ export interface HistoryLine {
   id: string;
   happened: string;
   at: Date;
-  /** Who made the change, as it reads after the time: "You", "Claude" or a username. */
+  /** Who made the change, as it reads after the time: "You", "AI Agent" or a username. */
   by: string;
   /** The small `Mark` that stands for them. */
   mark: ReactNode;

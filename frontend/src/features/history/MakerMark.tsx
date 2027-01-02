@@ -5,7 +5,7 @@ import type { HistoryEntry } from "./useItemHistory";
 
 type Maker = Pick<HistoryEntry, "actor" | "username" | "name" | "photo_url">;
 
-/** Stands for who made a change: the person, also when their Claude did, or an icon for nobody known. */
+/** Stands for who made a change: the person, also when their AI Agent did, or an icon for nobody known. */
 export function MakerMark({ maker }: { maker: Maker }) {
   const { actor, username, name, photo_url: url } = maker;
   if (username === null) {
