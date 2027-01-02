@@ -1,4 +1,4 @@
-import { UnstyledButton } from "@mantine/core";
+import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import {
   IconChevronsLeft,
   IconChevronsRight,
@@ -28,16 +28,14 @@ function entry(item: NavItem, collapsed: boolean) {
   return (
     <li key={to}>
       <HoverLabel label={label} position="right" disabled={!collapsed}>
-        <Link
-          className={classes.entry}
-          to={to}
-          aria-current={current ? "page" : undefined}
-          aria-label={label}
-        >
+        <Link className={classes.entry} to={to} aria-current={current ? "page" : undefined}>
           <EntryIcon aria-hidden size={20} className={classes.icon} />
-          <span className={classes.name}>{name}</span>
+          <span className={classes.name} aria-hidden>
+            {name}
+          </span>
+          <VisuallyHidden component="span">{label}</VisuallyHidden>
           {needsDetails > 0 && (
-            <span className={classes.waiting}>
+            <span className={classes.waiting} aria-hidden>
               <CountBadge count={needsDetails} />
             </span>
           )}

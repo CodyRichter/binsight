@@ -6,9 +6,9 @@ import { SideNavigation } from "./SideNavigation";
 
 test("Views is lit on a view's page, expanded or collapsed", () => {
   const { rerender } = renderWithTheme(<SideNavigation current="views" />);
-  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent(/^Views$/);
+  expect(screen.getByRole("link", { current: "page", name: "Views" })).toBeInTheDocument();
   rerender(<SideNavigation current="views" collapsed />);
-  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent(/^Views$/);
+  expect(screen.getByRole("link", { current: "page", name: "Views" })).toBeInTheDocument();
 });
 
 test("with no counts read yet the skeleton renders no placeholders", () => {
@@ -16,7 +16,7 @@ test("with no counts read yet the skeleton renders no placeholders", () => {
   expect(container.querySelector("svg[viewBox='0 0 32 32']")).toBeInTheDocument();
   expect(screen.getByText("Binsight")).toBeInTheDocument();
   expect(screen.getAllByRole("link")).toHaveLength(3);
-  expect(screen.getByRole("link", { name: "Views" })).toHaveTextContent(/^Views$/);
+  expect(screen.getByRole("link", { name: "Views" })).not.toHaveTextContent(/\d/);
 });
 
 function CollapsibleNavigation() {
@@ -64,6 +64,5 @@ test("expanding keeps focus on the button, and names nothing twice", async () =>
 
 test("with nothing needing details Views has no count", () => {
   renderWithTheme(<SideNavigation current="home" collapsed needsDetails={0} />);
-  expect(screen.getByRole("link", { name: "Views" })).toHaveTextContent(/^Views$/);
-  expect(screen.queryByText("0")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Views" })).not.toHaveTextContent(/\d/);
 });

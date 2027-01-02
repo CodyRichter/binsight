@@ -1,4 +1,4 @@
-import { UnstyledButton } from "@mantine/core";
+import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import {
   IconHome,
   IconListDetails,
@@ -24,21 +24,17 @@ interface BottomBarProps {
 function link(item: NavItem): ReactNode {
   const { name, to, icon: SlotIcon, needsDetails = 0, current } = item;
   return (
-    <Link
-      className={classes.slot}
-      to={to}
-      aria-label={entryLabel(item)}
-      aria-current={current ? "page" : undefined}
-    >
+    <Link className={classes.slot} to={to} aria-current={current ? "page" : undefined}>
       <span className={classes.icon}>
         <SlotIcon aria-hidden />
         {needsDetails > 0 && (
-          <span className={classes.waiting}>
+          <span className={classes.waiting} aria-hidden>
             <CountBadge count={needsDetails} />
           </span>
         )}
       </span>
-      {name}
+      <span aria-hidden>{name}</span>
+      <VisuallyHidden component="span">{entryLabel(item)}</VisuallyHidden>
     </Link>
   );
 }

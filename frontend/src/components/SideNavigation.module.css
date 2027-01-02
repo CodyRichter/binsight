@@ -53,6 +53,7 @@
 
 /* Padding centers the first line in a touch-min row, so a wrapped name grows downward. */
 .entry {
+  position: relative;
   display: flex;
   flex: none;
   align-items: flex-start;
@@ -115,10 +116,6 @@
 .navigation[data-collapsed] :is(.brand, .entry) {
   justify-content: center;
   padding-inline: 0;
-}
-
-.navigation[data-collapsed] .entry {
-  position: relative;
 }
 
 /* Over the icon's corner, as in the bottom bar. */

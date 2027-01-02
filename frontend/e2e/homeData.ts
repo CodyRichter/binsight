@@ -20,7 +20,7 @@ export async function addLocation(
 }
 
 /** Adds an item through the API to a location. */
-export async function addItem(request: APIRequestContext, name: string, homeId: string) {
+export async function addItem(request: APIRequestContext, name: string, homeId?: string) {
   const response = await request.post("/api/items", {
     data: { name, home_location_id: homeId },
   });
