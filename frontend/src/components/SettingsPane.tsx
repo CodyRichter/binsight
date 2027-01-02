@@ -14,7 +14,7 @@ export function SettingsPane({ current }: { current?: string }) {
   const states = useContext(FrameAdditionsContext).useSettingStates();
   return (
     <>
-      <PaneHeader title="You" />
+      <PaneHeader title="Settings" />
       <ListSection bare>
         {account && (
           <ViewRow
