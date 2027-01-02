@@ -93,10 +93,18 @@ async function auditSettingsPane(page: Page) {
   }
   await page.getByRole("button", { name: "Add your agent" }).click();
   const sheet = page.getByRole("dialog", { name: "Add agent" });
-  await sheet.getByLabel("Name").fill(uniqueName("Cursor"));
-  await sheet.getByRole("button", { name: "Add agent" }).click();
-  await expect(sheet.getByText("Secret", { exact: true })).toBeVisible();
+  const name = uniqueName("Codex");
+  await sheet.locator("label", { hasText: "Codex" }).click();
+  await sheet.getByLabel("Name").fill(name);
   expect(await violations(page), "Add agent").toEqual([]);
+  await sheet.getByRole("button", { name: "Add agent" }).click();
+  await page.getByRole("button", { name: "Address and secret" }).click();
+  await expect(page.getByText("Secret", { exact: true })).toBeVisible();
+  expect(await violations(page), "Connect agent").toEqual([]);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name }).click();
+  await expect(page.getByRole("button", { name: "Revoke" })).toBeVisible();
+  expect(await violations(page), "Agent").toEqual([]);
 }
 
 async function auditAccountSheets(page: Page) {

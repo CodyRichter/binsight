@@ -265,11 +265,15 @@ sheets, and an import's problems open one.
   in, why: invited, its invite expired, or disabled. Opening one changes its
   role or disables it at once, edits its profile, or makes a password link. Deleting it asks in
   a dialog first. Adding one ends on its invite link.
-- **AI Agents**: each with whose it is and when it was last used, or "Stopped"
-  while its account is disabled. The last used is first. An admin has
-  everyone's, with a chip for each person who has any, and adds only their
-  own. Adding one asks for a name, and ends on the address, the secret and
-  Claude Code's command, each to copy. Revoking one asks in a dialog first.
+- **AI Agents**: each with whose it is, their role, and when it was last used,
+  "Not connected yet" before that, or "Stopped" while its account is disabled.
+  The last used is first. An admin has everyone's, with a chip for each person
+  who has any, and adds only their own. Opening one says what it can and can't
+  do, and revokes it, which asks in a dialog first. Adding one picks which
+  agent it is, which names it, and says the role it will have. The same sheet
+  then holds what connects it, to copy, with the address and the secret folded
+  under it, or showing for an agent it has no setup for. At its foot "Not
+  connected yet" becomes "Connected" once the agent reaches Binsight.
 - **Backups**: a day grid, then the picked day's backups, each with its time
   and size. A new one shows as the newest with no toast, since there is nothing
   to undo. Restoring is done on the server, not in the app.

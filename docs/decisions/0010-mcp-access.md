@@ -11,9 +11,12 @@ asking.
 
 ## Decision
 
-- The supported clients are Claude Code and Claude Desktop, on a device
-  that can already reach the app. Another AI Agent that can send a bearer token
-  connects the same way.
+- The supported clients are Claude Code, Claude Desktop, Codex and
+  Antigravity, on a device that can already reach the app. Another AI Agent
+  that can send a bearer token connects the same way.
+- Settings gives Claude Code's and Antigravity's own command. Codex's takes a
+  secret only by the name of an environment variable, which its desktop app may
+  not see, so Codex gets a part of its settings file instead.
 - The MCP server speaks streamable HTTP at `/mcp`.
 - A client authenticates by sending an MCP credential as a bearer token.
   There is no OAuth. A request with a session cookie and no bearer token is
@@ -26,7 +29,8 @@ asking.
   Deleting the account deletes it.
 - A tool needs the role that the web route of the same name does, so import,
   export and backups need an Admin account's credential. An AI Agent is shown
-  only the tools its owner's role allows, and refused the rest.
+  only the tools its owner's role allows, and refused the rest. What it is told
+  when it connects names only those tools.
 - What a tool answers leaves out what its owner can't see: a View account's AI
   Agent is given no serial number, price, order link or file.
 - No tool manages accounts or MCP credentials, or sets the print address.

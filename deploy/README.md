@@ -62,9 +62,9 @@ Binsight's container calls that address itself, so `localhost` won't work.
 
 ## Connect an AI Agent
 
-Each person adds their own under AI Agents in Settings. It shows an address and a secret, and a
-command to paste into a terminal that connects Claude Code. The secret is shown once. The agent can
-see and do what that person can.
+Each person adds their own under AI Agents in Settings. It shows what to paste to connect Claude
+Code, Codex or Antigravity, and an address and a secret for any other. The secret is shown once. The
+agent can see and do what that person can.
 
 It has to run on a device that can reach the app, so claude.ai and the
 phone app can't connect.

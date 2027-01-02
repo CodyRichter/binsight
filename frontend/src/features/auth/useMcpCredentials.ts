@@ -4,7 +4,7 @@ import type { components } from "@/types/api.generated";
 
 export type McpCredential = components["schemas"]["McpCredential"];
 type NewMcpCredential = components["schemas"]["NewMcpCredential"];
-type McpCredentialCreated = components["schemas"]["McpCredentialCreated"];
+export type McpCredentialCreated = components["schemas"]["McpCredentialCreated"];
 type McpCredentialPage = components["schemas"]["Page_McpCredential_"];
 
 export const mcpCredentialsKey = ["mcp-credentials"] as const;
@@ -34,6 +34,27 @@ export function useMcpCredentials(fromFrame = false) {
     queryKey: mcpCredentialsKey,
     queryFn: ({ signal }) => everyCredential(signal),
   });
+}
+
+const askWhetherConnectedEvery = 2000;
+
+/** Whether a new agent has reached Binsight, asked again until it has. */
+export function useIsConnected(credentialId: string): boolean {
+  const queryClient = useQueryClient();
+  const hasConnected = (credentials: McpCredential[] | undefined) =>
+    credentials?.some(({ id, last_used_at }) => id === credentialId && last_used_at) ?? false;
+  const { data } = useQuery({
+    // Apart from the list's own query, whose failure would take the page and this secret away.
+    queryKey: [...mcpCredentialsKey, "connecting"],
+    queryFn: async ({ signal }) => {
+      const credentials = await everyCredential(signal);
+      queryClient.setQueryData(mcpCredentialsKey, credentials);
+      return credentials;
+    },
+    refetchInterval: ({ state }) => !hasConnected(state.data) && askWhetherConnectedEvery,
+    throwOnError: false,
+  });
+  return hasConnected(data);
 }
 
 function useRefreshMcpCredentials(): () => void {

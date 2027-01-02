@@ -1,30 +1,36 @@
-import { Button } from "@mantine/core";
 import { IconRobot } from "@tabler/icons-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Mark } from "@/components/Mark";
 import { MarkRow } from "@/components/MarkRow";
+import { Sheet } from "@/components/Sheet";
 import { timeAgo } from "@/components/timeAgo";
 import { showToast } from "@/lib/toast";
+import { AgentDetails } from "./AgentDetails";
+import type { Role } from "./roles";
 import { useRevokeMcpCredential, type McpCredential } from "./useMcpCredentials";
 
 interface AgentRowProps {
   agent: McpCredential;
-  /** Whose it is, where the list holds more than one person's. */
+  /** Its owner's, which is what it may do. */
+  role: Role;
   owner?: string;
+  /** What the list says of it beside when it was used. */
+  detail?: string;
 }
 
 function lastUse({ works, last_used_at: at }: McpCredential): string {
   if (!works) return "Stopped";
-  return at ? `Used ${timeAgo(new Date(at))}` : "Never used";
+  return at ? `Used ${timeAgo(new Date(at))}` : "Not connected yet";
 }
 
-/** An AI agent that can reach Binsight, and revoking it. */
-export function AgentRow({ agent, owner }: AgentRowProps) {
+/** An AI agent that can reach Binsight, which opens to say what it can do and to revoke it. */
+export function AgentRow({ agent, role, owner, detail }: AgentRowProps) {
   const revoke = useRevokeMcpCredential();
-  const [revoking, setRevoking] = useState(false);
+  const [open, setOpen] = useState<"details" | "revoking">();
+  const close = () => setOpen(undefined);
   const revokeNow = () => {
-    setRevoking(false);
+    close();
     revoke.mutate(agent.id, {
       onError: (error) => showToast({ message: error.message, onRetry: revokeNow }),
     });
@@ -38,24 +44,25 @@ export function AgentRow({ agent, owner }: AgentRowProps) {
           </Mark>
         }
         name={agent.name}
-        detail={owner ?? lastUse(agent)}
-        reason={owner && lastUse(agent)}
-      >
-        <Button
-          variant="risky"
-          aria-label={`Revoke ${agent.name}`}
-          onClick={() => setRevoking(true)}
-        >
-          Revoke
-        </Button>
-      </MarkRow>
+        detail={detail ?? lastUse(agent)}
+        reason={detail && lastUse(agent)}
+        onOpen={() => setOpen("details")}
+      />
+      <Sheet opened={open === "details"} title={agent.name} onClose={close}>
+        <AgentDetails
+          agent={agent}
+          role={role}
+          owner={owner}
+          onRevoke={() => setOpen("revoking")}
+        />
+      </Sheet>
       <ConfirmDialog
-        opened={revoking}
+        opened={open === "revoking"}
         title={`Revoke ${agent.name}?`}
         detail="It can't reach Binsight any more."
         cancelLabel="Keep it"
         confirmLabel="Revoke"
-        onCancel={() => setRevoking(false)}
+        onCancel={close}
         onConfirm={revokeNow}
       />
     </>

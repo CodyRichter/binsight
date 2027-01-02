@@ -1,0 +1,33 @@
+.fold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bs-space-sm);
+}
+
+.fold > :not(.name) {
+  width: 100%;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-xs);
+  min-height: var(--bs-slim);
+  padding-right: var(--bs-space-sm);
+  border-radius: var(--bs-radius-md);
+  color: var(--bs-ink);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-weight: var(--bs-text-body-strong-weight);
+}
+
+.name[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) {
+  .name:hover {
+    background: var(--bs-fill);
+  }
+}

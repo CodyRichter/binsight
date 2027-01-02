@@ -21,7 +21,8 @@ async function addAgent(page: Page, name: string): Promise<string> {
   const sheet = page.getByRole("dialog", { name: "Add agent" });
   await sheet.getByLabel("Name").fill(name);
   await sheet.getByRole("button", { name: "Add agent" }).click();
-  const command = await sheet.getByText(/^claude mcp add/).textContent();
+  const connecting = page.getByRole("dialog", { name: `Connect ${name}` });
+  const command = await connecting.getByText(/^claude mcp add/).textContent();
   const secret = /Bearer ([^"]+)"/.exec(command ?? "")?.[1];
   expect(command).toContain("/mcp ");
   expect(secret).toBeTruthy();
@@ -32,21 +33,20 @@ test("an agent reaches Binsight until it is revoked", async ({ page }) => {
   const name = uniqueName("Claude Code");
   await openAtPhoneWidth(page, "/settings/agents");
   const secret = await addAgent(page, name);
+  const connection = page.getByRole("dialog", { name: `Connect ${name}` }).getByRole("status");
+  await expect(connection).toHaveText("Not connected yet");
   expect((await listTools(page.request, secret)).status()).toBe(200);
+  await expect(connection).toHaveText("Connected");
 
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(agentRow(page, name)).toBeVisible();
-  // Use is noted after the answer is sent, so the first reload can come too early.
-  await expect(async () => {
-    await page.reload();
-    await expect(agentRow(page, name)).toContainText("Used today", { timeout: 1000 });
-  }).toPass();
+  await expect(agentRow(page, name)).toContainText("Used today");
+  await page.reload();
   await expect(page.getByText(secret)).toHaveCount(0);
 
-  await agentRow(page, name)
-    .getByRole("button", { name: `Revoke ${name}` })
-    .click();
-  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
+  await agentRow(page, name).getByRole("button", { name }).click();
+  await page.getByRole("dialog", { name }).getByRole("button", { name: "Revoke" }).click();
+  const asking = page.getByRole("dialog", { name: `Revoke ${name}?` });
+  await asking.getByRole("button", { name: "Revoke" }).click();
   await expect(agentRow(page, name)).toHaveCount(0);
   expect((await listTools(page.request, secret)).status()).toBe(401);
 });
@@ -55,6 +55,7 @@ test("an agent with no name keeps the sheet open with the field's error", async 
   await openAtPhoneWidth(page, "/settings/agents");
   await page.getByRole("button", { name: "Add your agent" }).click();
   const sheet = page.getByRole("dialog", { name: "Add agent" });
+  await sheet.locator("label", { hasText: "Other agent" }).click();
   await sheet.getByRole("button", { name: "Add agent" }).click();
   await expect(sheet.getByLabel("Name")).toHaveAccessibleDescription(/\S/);
   await expect(sheet.getByLabel("Name")).toBeVisible();

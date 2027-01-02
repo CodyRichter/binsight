@@ -7,6 +7,8 @@ interface RoleWords {
   word: string;
   /** What an account with it may do. */
   allows: string;
+  /** What its AI agent may do, where that is less. */
+  agentAllows?: string;
 }
 
 /** The roles from least to most allowed, each with the word it is shown as. */
@@ -22,6 +24,8 @@ export const roles: RoleWords[] = [
     word: "Admin",
     allows:
       "Does all that Edit can, manages people, backups, import and export, and can revoke anyone's agents.",
+    agentAllows:
+      "Does all that Edit can, and backups, import and export. It can't manage people or agents.",
   },
 ];
 
