@@ -44,3 +44,20 @@ export function takenText(takenAt: string, today: Date): string {
       : taken.toLocaleDateString(undefined, { dateStyle: "medium" });
   return `Backed up ${day}, ${timeText(takenAt)}`;
 }
+
+function dayName(day: Date, today: Date, otherwise: Intl.DateTimeFormatOptions): string {
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (day.toDateString() === today.toDateString()) return "Today";
+  if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return day.toLocaleDateString(undefined, { month: "short", day: "numeric", ...otherwise });
+}
+
+/** A day as a section names it: "Today", "Yesterday" or "Tuesday, Dec 29". */
+export function dayText(day: Date, today: Date): string {
+  return dayName(day, today, { weekday: "long" });
+}
+
+/** A day where there is little room: "Today", "Yesterday" or "Dec 29". */
+export function shortDayText(day: Date, today: Date): string {
+  return dayName(day, today, {});
+}

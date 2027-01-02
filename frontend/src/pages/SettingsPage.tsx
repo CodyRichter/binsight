@@ -1,34 +1,11 @@
-import { AdminOnly } from "@/components/AdminOnly";
-import { AppPage } from "@/components/AppPage";
-import { PageHeader } from "@/components/PageHeader";
-import { SettingsColumns } from "@/components/SettingsColumns";
-import { ClaudeSection, PeopleSection, YouSection } from "@/features/auth";
-import { BackupsSection } from "@/features/backups";
-import { DataSection } from "@/features/import-export";
-import { LabelPrinterSection } from "@/features/labels";
+import { OwnAccount, OwnAgents } from "@/features/auth";
+import { InsuranceSection } from "@/features/import-export";
 
 export function SettingsPage() {
   return (
-    <AppPage current="settings" destination>
-      <PageHeader title="Settings" />
-      <SettingsColumns
-        first={
-          <>
-            <YouSection />
-            <AdminOnly>
-              <PeopleSection />
-              <ClaudeSection />
-            </AdminOnly>
-            <DataSection />
-          </>
-        }
-        second={
-          <AdminOnly>
-            <BackupsSection />
-            <LabelPrinterSection />
-          </AdminOnly>
-        }
-      />
-    </AppPage>
+    <OwnAccount>
+      <OwnAgents />
+      <InsuranceSection />
+    </OwnAccount>
   );
 }

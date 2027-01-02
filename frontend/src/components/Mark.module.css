@@ -2,8 +2,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--bs-touch-min);
+  height: var(--bs-touch-min);
   border-radius: var(--bs-radius-photo);
   background: var(--bs-fill);
   color: var(--bs-ink);
@@ -22,6 +22,15 @@
   width: 24px;
   height: 24px;
   font-size: var(--bs-text-small-size);
+  line-height: 1;
+}
+
+.mark[data-size="icon"] {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--bs-space-xs);
+  background: var(--bs-surface);
+  font-size: 0.75rem;
   line-height: 1;
 }
 

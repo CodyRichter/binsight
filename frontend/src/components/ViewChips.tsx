@@ -4,29 +4,32 @@ import classes from "./ViewChips.module.css";
 
 export interface ViewChip {
   name: string;
-  count: number;
+  count?: number;
   to: string;
   /** The one whose list is showing. */
   current: boolean;
 }
 
 interface ViewChipsProps {
+  /** What they are, for a screen reader: "Views" or "Settings". */
+  label: string;
   views: ViewChip[];
-  /** After the views: the chip that picks a category. */
-  children: ReactNode;
+  /** After them: the chip that picks a category. */
+  children?: ReactNode;
 }
 
-/** The views as one row of chips, where there is no room for the Views pane. */
-export function ViewChips({ views, children }: ViewChipsProps) {
+/** A pane's pages as one row of chips, where there is no room for the pane. */
+export function ViewChips({ label, views, children }: ViewChipsProps) {
   const row = useRef<HTMLElement>(null);
   const shown = views.find((view) => view.current)?.to;
+  const counted = views.filter((view) => view.count !== undefined).length;
   useEffect(() => {
-    // The row scrolls sideways on a phone, and a category's chip is at its end.
+    // The row scrolls sideways on a phone, and grows as its counts come in.
     const chosen = row.current?.querySelector("[aria-current], [data-checked]");
     chosen?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [shown, views.length]);
+  }, [shown, counted, views.length]);
   return (
-    <nav ref={row} className={classes.chips} aria-label="Views">
+    <nav ref={row} className={classes.chips} aria-label={label}>
       {views.map(({ name, count, to, current }) => (
         <Link
           key={to}
@@ -37,7 +40,7 @@ export function ViewChips({ views, children }: ViewChipsProps) {
           aria-current={current ? "page" : undefined}
         >
           {name}
-          <span className={classes.count}>{count}</span>
+          {count !== undefined && <span className={classes.count}>{count}</span>}
         </Link>
       ))}
       {children}

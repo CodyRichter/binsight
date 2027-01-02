@@ -29,6 +29,7 @@ from app.features.auth.session_cookie import (
     read_session_cookie,
     set_session_cookie,
 )
+from app.models import Role
 
 router = APIRouter(prefix="/auth")
 # Each router below is included in main.py behind the role it needs.
@@ -151,21 +152,30 @@ def delete_account(account_id: str, session: WriteSession, settings: AppSettings
     return Response(status_code=204)
 
 
+def _credentials_of(request: Request) -> str | None:
+    """Whose MCP credentials a request may see and revoke: its own; None, for an admin, is all."""
+    account_id: str = request.state.account_id
+    return None if request.state.role == Role.admin else account_id
+
+
+# Everyone adds their own, an admin too, so a change by an agent is always its owner's doing.
 @mcp_credentials_router.post(
-    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(404, 409, 422)
+    "", operation_id="create_mcp_credential", status_code=201, responses=refusals(422)
 )
 def create_mcp_credential(
     body: NewMcpCredential, request: Request, session: WriteSession
 ) -> McpCredentialCreated:
-    account_id = body.account_id or request.state.account_id
-    return service.create_mcp_credential(session, body.name, account_id, clock.now())
+    return service.create_mcp_credential(session, body.name, request.state.account_id, clock.now())
 
 
 @mcp_credentials_router.get("", operation_id="list_mcp_credentials", responses=refusals(400, 422))
 def list_mcp_credentials(
-    session: ReadSession, limit: Limit = DEFAULT_LIMIT, cursor: str | None = None
+    request: Request,
+    session: ReadSession,
+    limit: Limit = DEFAULT_LIMIT,
+    cursor: str | None = None,
 ) -> Page[McpCredential]:
-    return service.list_mcp_credentials(session, limit, cursor)
+    return service.list_mcp_credentials(session, _credentials_of(request), limit, cursor)
 
 
 @mcp_credentials_router.post(
@@ -175,6 +185,6 @@ def list_mcp_credentials(
     response_class=Response,
     responses=refusals(404),
 )
-def revoke_mcp_credential(credential_id: str, session: WriteSession) -> Response:
-    service.revoke_mcp_credential(session, credential_id, clock.now())
+def revoke_mcp_credential(credential_id: str, request: Request, session: WriteSession) -> Response:
+    service.revoke_mcp_credential(session, credential_id, _credentials_of(request), clock.now())
     return Response(status_code=204)

@@ -44,7 +44,7 @@ test("every page starts at one left edge and Add ends at one right edge, with or
   const item = await addItem(page.request, uniqueName("Drill"), ids.bin);
   for (const [path, pageLeft] of [
     ["/views", 64 + 288],
-    ["/settings", 64],
+    ["/settings/people", 64 + 288],
     [`/items/${item}`, 64 + 288],
     [`/locations/${ids.bin}`, 64 + 288],
   ] as const) {

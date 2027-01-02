@@ -1,8 +1,7 @@
 import { Button } from "@mantine/core";
 import { IconDeviceLaptop, IconDeviceMobile } from "@tabler/icons-react";
-import { ButtonRow } from "@/components/ButtonRow";
+import { ListSection } from "@/components/ListSection";
 import { Mark } from "@/components/Mark";
-import { MarkList } from "@/components/MarkList";
 import { MarkRow } from "@/components/MarkRow";
 import { PageState } from "@/components/PageState";
 import { timeAgo } from "@/components/timeAgo";
@@ -21,7 +20,7 @@ export function DeviceList() {
   const signOut = useSignOutDevice();
   return (
     <PageState part status={pageStatusOf(devices)} onRetry={() => void devices.refetch()}>
-      <MarkList>
+      <ListSection title="Devices" count={devices.data?.length}>
         {devices.data?.map((device) => {
           const name = device.name ?? "Unknown device";
           const Icon = handheld.test(name) ? IconDeviceMobile : IconDeviceLaptop;
@@ -30,23 +29,21 @@ export function DeviceList() {
               key={device.id}
               mark={
                 <Mark>
-                  <Icon size={22} />
+                  <Icon size={20} />
                 </Mark>
               }
               name={name}
               detail={lastUsed(device)}
             >
               {!device.this_device && (
-                <ButtonRow slim>
-                  <Button aria-label={`Sign out ${name}`} onClick={() => signOut.mutate(device.id)}>
-                    Sign out
-                  </Button>
-                </ButtonRow>
+                <Button aria-label={`Sign out ${name}`} onClick={() => signOut.mutate(device.id)}>
+                  Sign out
+                </Button>
               )}
             </MarkRow>
           );
         })}
-      </MarkList>
+      </ListSection>
     </PageState>
   );
 }

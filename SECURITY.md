@@ -22,9 +22,11 @@ of the other protection a public site needs. Its own sign-in is a second layer.
 - Seeing anything in the home without signing in, apart from a label's image
 - Seeing prices, serial numbers, order links, files, history or the insurance
   list with a View account
-- Claude doing something its owner's role doesn't allow
+- An AI Agent seeing or doing something its owner's role doesn't allow
+- Anyone but an admin seeing or revoking someone else's AI Agents, or anyone
+  adding one for someone else
 - Using an MCP credential after it was revoked, or while its account is
-  disabled or can only view
+  disabled
 - Using a password link twice or after it expired, or signing in to a disabled
   account
 - Reading or writing files outside the data directory

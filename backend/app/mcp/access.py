@@ -7,6 +7,7 @@ from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.core import clock
+from app.core.access import role_sees_private_details
 from app.core.database import open_read_session, open_write_session
 from app.core.errors import AppError, error_response
 from app.features.auth import service as auth
@@ -28,13 +29,18 @@ _current_caller: ContextVar[_Caller] = ContextVar("mcp_caller")
 
 
 def mcp_actor() -> Actor:
-    """Claude, acting for the account whose credential the current request carries."""
+    """An AI agent, acting for the account whose credential the current request carries."""
     return Actor(ActorKind.mcp, _current_caller.get().username)
 
 
 def mcp_caller_may(needed: Role) -> bool:
-    """Whether the account whose Claude is asking has the role a tool's route needs."""
+    """Whether the account whose AI agent is asking has the role a tool's route needs."""
     return auth.allows(_current_caller.get().role, needed)
+
+
+def mcp_sees_private_details() -> bool:
+    """Whether the account whose AI agent is asking sees items' private details."""
+    return role_sees_private_details(_current_caller.get().role)
 
 
 def _bearer_secret(request: Request) -> str | None:

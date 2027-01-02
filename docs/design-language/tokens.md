@@ -57,7 +57,7 @@ rem (px ÷ 16), so they follow the owner's own text size setting.
 | `text-title`       | 28 / 36     | 700    | The page title, once per page: the thing's own name. |
 | `text-title-phone` | 26 / 32     | 700    | The same under 48em. |
 | `text-heading`     | 18 / 24     | 700    | Section headers, sheet and dialog titles, the task name, Binsight in the side navigation. |
-| `text-state`       | 20 / 28     | 650    | What a part of Settings is now: who is signed in, the last backup. |
+| `text-state`       | 20 / 28     | 650    | The person whose account it is, under the title Settings. |
 | `text-body-strong` | 16 / 24     | 650    | Item names in rows, button labels, the current navigation entry. |
 | `text-body`        | 16 / 24     | 400    | Everything else, and everything typed. |
 | `text-tree`        | 15 / 20     | 400    | Names in the location pane and the Views pane, and nowhere else. |

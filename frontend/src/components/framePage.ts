@@ -6,7 +6,7 @@ export interface FramePage {
   current?: Destination | null;
   destination?: boolean;
   parent?: string;
-  /** The address of the view or category showing, lit in the Views pane. */
+  /** The address of the view, category or part of Settings showing, lit in its pane. */
   currentView?: string;
   /** The location whose page this is, so Add starts there. */
   addTo?: string;

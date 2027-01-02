@@ -54,7 +54,7 @@ export function ViewFrame(props: ViewFrameProps) {
         <PageLead
           header={<PageHeader title="Views" />}
           filters={
-            <ViewChips views={chips}>
+            <ViewChips label="Views" views={chips}>
               <CategoryChip category={category} />
             </ViewChips>
           }

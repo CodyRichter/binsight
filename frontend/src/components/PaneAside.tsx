@@ -11,7 +11,7 @@ import classes from "./Frame.module.css";
 const keyStep = 16;
 
 export interface Pane {
-  /** What its rows are, "Locations" or "Views". */
+  /** What its rows are: "Locations", "Views" or "Settings". */
   name: string;
   rows: ReactNode;
 }

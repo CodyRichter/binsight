@@ -11,21 +11,34 @@ type PrinterCheck = components["schemas"]["PrinterCheck"];
 const printAddressKey = ["labels", "print-address"] as const;
 const printerCheckKey = ["labels", "printer"] as const;
 
+const printAddressQuery = {
+  queryKey: printAddressKey,
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    api.get<PrintAddress>("/api/labels/print-address", signal),
+};
+
+const printerCheckQuery = {
+  queryKey: printerCheckKey,
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    api.get<PrinterCheck>("/api/labels/printer", signal),
+};
+
 /** Where labelqueue is, which prints labels; null until an admin sets it up. Asked only when `needed`. */
 export function usePrintAddress(needed = true) {
-  return useQuery({
-    queryKey: printAddressKey,
-    enabled: needed,
-    queryFn: ({ signal }) => api.get<PrintAddress>("/api/labels/print-address", signal),
-  });
+  return useQuery({ ...printAddressQuery, enabled: needed });
 }
 
-/** Whether labelqueue answers now, asked again each time it is shown. */
-export function useCheckPrinter() {
-  return useQuery({
-    queryKey: printerCheckKey,
-    queryFn: ({ signal }) => api.get<PrinterCheck>("/api/labels/printer", signal),
-  });
+/** Whether labelqueue answers now, asked again each time it is shown, and only when `needed`. */
+export function useCheckPrinter(needed: boolean) {
+  return useQuery({ ...printerCheckQuery, enabled: needed });
+}
+
+/** What is wrong with the label printer, for the Settings pane; nothing when it is fine or not set up. */
+export function usePrinterTrouble(): string | undefined {
+  const fromFrame = { throwOnError: false };
+  const saved = useQuery({ ...printAddressQuery, ...fromFrame }).data?.print_address;
+  const check = useQuery({ ...printerCheckQuery, ...fromFrame, enabled: Boolean(saved) });
+  return saved && check.data?.connected === false ? "Can't reach" : undefined;
 }
 
 function sendPrintAddress(address: string | null): Promise<PrintAddress> {

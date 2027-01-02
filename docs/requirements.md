@@ -268,12 +268,16 @@ Also:
   the app login.
 - Claude connects from Claude Code or Claude Desktop on a device that can
   already reach the app.
-- An MCP credential belongs to an account, so history says whose Claude made a
-  change. It stops working while the account is disabled or can only view, and
-  shows when it was last used.
+- Each AI Agent, such as Claude Code, has its own MCP credential. It belongs
+  to an account, so history says whose agent made a change. It stops working
+  while the account is disabled, and shows when it was last used.
+- Every account adds AI Agents for itself and no one else, an admin's
+  included, and sees and revokes its own. An admin also sees and revokes
+  everyone's.
 - The history records who made each change: the account that made it in the
   app, or Claude through MCP.
-- Claude can do what the account its credential belongs to can, so import,
+- An AI Agent sees and can do exactly what its account can, so a View
+  account's changes nothing and is not told private details, and import,
   export and backups need an Admin's. It can't manage accounts or MCP
   credentials, or set the print address.
 - Natural questions should work: "Do I already own a multimeter?", "What's in
@@ -314,8 +318,8 @@ ACCESS
       serial numbers, order links, files, history and the insurance list are
       left out.
     - Edit: also sees those, and adds, changes, moves and deletes things in the home.
-    - Admin: also manages accounts, MCP credentials, backups, import and
-      export.
+    - Admin: also manages accounts, backups, import and export, and can revoke
+      anyone's AI Agents.
 - Nothing in the home is shown without signing in. Scanning a label signed
   out asks for an account, then opens the bin.
 - After several wrong passwords in a row, a username gets one try a minute.

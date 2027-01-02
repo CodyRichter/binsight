@@ -12,7 +12,7 @@ Four widths. Design the narrow one first.
 | Region          | Under 48em | 48em to 62em | 62em to 75em | 75em and up |
 | --------------- | ---------- | ------------ | ------------ | ----------- |
 | Navigation      | Bottom bar | Bottom bar | Side navigation, full height | The same |
-| Pane            | None | None | None | The location pane on the home page and location and item pages, the Views pane on views and categories, between the navigation and the page |
+| Pane            | None | None | None | The location pane on the home page and location and item pages, the Views pane on views and categories, the Settings pane on an admin's pages of Settings, between the navigation and the page |
 | Page            | Full width, `gutter` at each side | Full width, `gutter-wide` | The width beside the navigation, `gutter-wide` | The width beside the pane, `gutter-wide` |
 | Top bar         | Back, search field | The same | Search field, then Scan and Add at the right | The same, over the page only |
 | Add             | Center of the bottom bar, opens the add sheet | The same | Button in the top bar, opens the same content as a modal | The same |
@@ -55,7 +55,7 @@ Long-pressing it offers Scan (`/scan`), Add (`/?add`, which opens the add
 sheet over the home page) and Search (`/search`).
 
 **Top bar.** Back shows on every page except the three destinations (`/`,
-every view and category, `/settings`). A destination's page says so to the frame;
+every view and category, every page of Settings). A destination's page says so to the frame;
 the frame does not guess from the address. Back goes to the previous page in
 the app. With none, as when a scan opened the page, it goes to the parent: a
 location's parent, or an item's home location. Wide screens have no Back.
@@ -83,6 +83,13 @@ page comes first.
 then every category in use, each with its count. The one showing is lit. It has
 the location pane's place, width and edge, and nothing in it folds. Where there
 is no pane, View chips hold the same choices.
+
+**Settings pane** (`SettingsPane`). For an admin only. Under "You", their own
+account with their mark for an icon; under "Binsight", People, AI Agents,
+Backups, Label printer and Data. Beside each is how many it lists or how it is
+now: the day of the last backup, or "Can't reach" when labelqueue does not
+answer. What is fine says nothing. It has the location pane's place, width and
+edge. Where there is no pane, View chips hold the same pages.
 
 **Side navigation.** Home, Views, and Settings pinned to the bottom. While
 anything needs details, Views has the count badge, here and in the bottom bar.
@@ -241,33 +248,39 @@ mistake. A scanned label opens `/l/{code}` as the phone's own camera does,
 and the primary button swaps the scanner for a field to type the code. Close
 goes back, or home when `/scan` was the first page.
 
-**Settings** (`/settings`, signed in only). You and Data, for every role, and
-People, Claude, Backups and Label printer, for admins. Each part shows a
-picture of the thing, how it is now, and what can be done to it, all touching
-(Setting state). Who has access is changed in sheets, and an import's
-problems open one. The label printer's form opens in place under its button,
-and the same button or Cancel closes it.
+**Settings** (`/settings` and, for an admin, `/settings/{part}`; signed in
+only). One part to a page: its name and how it is now, one row of what can be
+done, and a list section of mark rows. Beside the pane the part's name is the
+title; under chips the title is "Settings" and how it is now stands under
+them, without a count the chip has already. Who has access is changed in
+sheets, and an import's problems open one.
 
-- **You**: this account, with changing its profile, its password and signing
-  out. A photo changes as soon as one is picked. Devices lists where else it is
-  signed in, and signs one out at once.
+- **Account** (`/settings`): the person, led by their photo (Person lead), with
+  changing their profile, their password and signing out. A photo changes as
+  soon as one is picked. Under it, each device they are signed in on, and
+  signing one out at once. For View and Edit this is the whole of Settings, and
+  goes on with their own AI Agents and, for Edit, the insurance list. Opening
+  an admin's page leads them here.
 - **People**: everyone else's account, with its role and, when it can't sign
   in, why: invited, its invite expired, or disabled. Opening one changes its
   role or disables it at once, edits its profile, or makes a password link. Deleting it asks in
   a dialog first. Adding one ends on its invite link.
-- **Claude**: the MCP credentials, each with whose it is and when it was last
-  used, or "Stopped" while its account can't edit. Adding one ends on the
-  command that uses it. Revoking one asks in a dialog first.
-- **Data**: the insurance list, for every role; export and import, for an
-  admin. An import runs at once, with Undo. A file with rows that can't be
-  imported imports nothing and lists each problem by its row.
-- **Backups**: a day grid beside the newest backup. A new one shows as the
-  newest with no toast, since there is nothing to undo. Restoring is done on
-  the server, not in the app.
-- **Label printer**: a label from the home as it prints, beside whether
-  labelqueue answers and its address, with "Print a test label", "Change" and
-  "Remove", which offers Undo. Before that it is "Not set up", with "Set up"
-  and a link to labelqueue.
+- **AI Agents**: each with whose it is and when it was last used, or "Stopped"
+  while its account is disabled. The last used is first. An admin has
+  everyone's, with a chip for each person who has any, and adds only their
+  own. Adding one asks for a name, and ends on the address, the secret and
+  Claude Code's command, each to copy. Revoking one asks in a dialog first.
+- **Backups**: a day grid, then the picked day's backups, each with its time
+  and size. A new one shows as the newest with no toast, since there is nothing
+  to undo. Restoring is done on the server, not in the app.
+- **Label printer**: whether labelqueue answers, a label from the home as it
+  prints, and its address, with "Print a test label", "Change" and "Remove",
+  which offers Undo. Before that it is "Not set up", with "Set up" and a link
+  to labelqueue. The form opens in place under the buttons, and the same button
+  or Cancel closes it.
+- **Data**: the insurance list, export and import. An import runs at once, with
+  Undo. A file with rows that can't be imported imports nothing and lists each
+  problem by its row.
 
 **Print** (`/insurance`, `/locations/{id}/insurance`,
 `/locations/{id}/sheet`, `/locations/{id}/labels`). A page made to be printed, outside the frame, with
@@ -309,7 +322,7 @@ back to that page.
 | `/views/{view}`   | List     | Views    |
 | `/views/category/{category}` | List | Views |
 | `/scan`           | Task     | None     |
-| `/settings`       | Settings | Settings |
+| `/settings`, `/settings/{people, agents, backups, label-printer, data}` | Settings | Settings |
 | `/insurance`      | Print    | None     |
 | `/locations/{id}/insurance` | Print | None |
 | `/locations/{id}/sheet` | Print | None |

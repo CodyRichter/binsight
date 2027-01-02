@@ -10,7 +10,7 @@ async function locationNames(request: APIRequestContext): Promise<string[]> {
 }
 
 test("everything downloads as one zip from settings", async ({ page }) => {
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/data");
   const downloading = page.waitForEvent("download");
   await page.getByRole("link", { name: "Export everything" }).click();
   const download = await downloading;
@@ -23,7 +23,7 @@ test("everything downloads as one zip from settings", async ({ page }) => {
 test("a CSV file is imported into new locations and taken back with Undo", async ({ page }) => {
   const site = uniqueName("Storage unit");
   const csv = `name,quantity,location\nTent,1,${site} > Bin 1\nTarp,2,${site} > Bin 1\n`;
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/data");
   await page.getByLabel("CSV file or zip").setInputFiles({
     name: "items.csv",
     mimeType: "text/csv",
@@ -37,7 +37,7 @@ test("a CSV file is imported into new locations and taken back with Undo", async
 });
 
 test("a zip brings each item's photo with it, and Undo takes both back", async ({ page }) => {
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/data");
   await page
     .getByLabel("CSV file or zip")
     .setInputFiles(new URL("./fixtures/items-with-photo.zip", import.meta.url).pathname);
@@ -52,7 +52,7 @@ test("a zip brings each item's photo with it, and Undo takes both back", async (
 });
 
 test("a file with a bad row says which row and imports nothing", async ({ page }) => {
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/data");
   await page.getByLabel("CSV file or zip").setInputFiles({
     name: "items.csv",
     mimeType: "text/csv",

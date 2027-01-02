@@ -42,6 +42,7 @@ ROUTERS_BY_ROLE: dict[Role | None, list[APIRouter]] = {
     ],
     Role.viewer: [
         auth.own_account_router,
+        auth.mcp_credentials_router,
         profiles.own_profile_router,
         locations.router,
         items.router,
@@ -66,7 +67,6 @@ ROUTERS_BY_ROLE: dict[Role | None, list[APIRouter]] = {
     Role.admin: [
         auth.accounts_router,
         profiles.photos_router,
-        auth.mcp_credentials_router,
         import_export.everything_router,
         backups.router,
         labels.print_address_router,

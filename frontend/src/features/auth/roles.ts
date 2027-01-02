@@ -21,7 +21,7 @@ export const roles: RoleWords[] = [
     role: "admin",
     word: "Admin",
     allows:
-      "Does all that Edit can, and manages people, MCP credentials, backups, import and export.",
+      "Does all that Edit can, manages people, backups, import and export, and can revoke anyone's agents.",
   },
 ];
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
+import { useAccess } from "@/lib/api/useAccess";
 import type { components } from "@/types/api.generated";
 import { mcpCredentialsKey } from "./useMcpCredentials";
 
@@ -27,9 +28,25 @@ async function everyAccount(signal: AbortSignal) {
   return found;
 }
 
+const accountsQuery = {
+  queryKey: accountsKey,
+  queryFn: ({ signal }: { signal: AbortSignal }) => everyAccount(signal),
+};
+
 /** Every account, oldest first. */
 export function useAccounts() {
-  return useQuery({ queryKey: accountsKey, queryFn: ({ signal }) => everyAccount(signal) });
+  return useQuery(accountsQuery);
+}
+
+/** Every account but the one signed in, which has its own page. */
+export function useOtherAccounts(fromFrame = false) {
+  const { account: own } = useAccess();
+  return useQuery({
+    ...accountsQuery,
+    // A failure in the frame must not take the page beside it away.
+    ...(fromFrame && { throwOnError: false }),
+    select: (every) => every.filter(({ id }) => id !== own?.id),
+  });
 }
 
 function useRefreshAccounts() {

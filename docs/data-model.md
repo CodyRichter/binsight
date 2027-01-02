@@ -245,7 +245,7 @@ Rules:
 - A login session keeps the name of its device, such as "Safari on iPhone",
   and when it was last used, noted at most once an hour.
 - An MCP credential belongs to one account, and works only while that account
-  is enabled and is an editor or admin
+  is enabled
   ([decision 0010](decisions/0010-mcp-access.md)).
   Deleting the account deletes it.
 - It has a required name, such as "Claude Desktop", so it

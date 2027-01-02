@@ -33,12 +33,12 @@ role can do everything the ones before it can.
   file to an upload address, and a label's image. The link and the address are
   secrets in themselves
 - **Viewer:** reading the home without its private details, accounts' photos,
-  and their own password, name, photo and devices
+  and their own password, name, photo, devices and MCP credentials
 - **Editor:** private details, files, history, the insurance list, every
   change to the home, undo, and printing a label or
   checking the label printer
-- **Admin:** accounts, MCP credentials, backups, import, export and setting
-  the print address
+- **Admin:** accounts, everyone's MCP credentials, backups, import, export and
+  setting the print address
 
 For someone not signed in, an item's `serial_number`, `price_cents` and
 `order_link` are `null`, and its attachments are photos only.
@@ -158,7 +158,8 @@ refuse them.
   ([decision 0010](decisions/0010-mcp-access.md)). Without a current one, it
   gets 401 `invalid_mcp_credential`. There is no OAuth, so a client that looks
   for it under `/.well-known/` gets 404.
-- A credential works only while its account can edit
+- A credential works only while its account is enabled, and its answers leave
+  out what that account can't see
   ([decision 0010](decisions/0010-mcp-access.md)). A tool
   needs the role that the route of the same name does, so import, export and
   backups need an Admin account's credential

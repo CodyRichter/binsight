@@ -8,18 +8,12 @@ import {
 } from "react-router";
 import { AppFrame } from "@/components/AppFrame";
 import { AppPage } from "@/components/AppPage";
-import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAdditions";
+import { FrameAdditionsContext } from "@/components/frameAdditions";
 import { RootError } from "@/components/RootError";
 import { RouteError } from "@/components/RouteError";
-import {
-  AddSheet,
-  LocationPane,
-  MoveQuestion,
-  TreeBranches,
-  useKnownLocation,
-} from "@/features/locations";
-import { useNeedsDetailsCount, ViewsPane } from "@/features/views";
+import { TreeBranches } from "@/features/locations";
 import { page } from "@/lib/api/lazyPage";
+import { featureAdditions } from "./featureAdditions";
 
 function PageError() {
   const error = useRouteError();
@@ -52,18 +46,9 @@ function AppNotFound() {
   );
 }
 
-const frameAdditions: FrameAdditions = {
-  AddSheet,
-  MoveQuestion,
-  LocationPane,
-  ViewsPane,
-  useNeedsDetailsCount,
-  useKnownLocation,
-};
-
 function AppPages() {
   return (
-    <FrameAdditionsContext.Provider value={frameAdditions}>
+    <FrameAdditionsContext.Provider value={featureAdditions}>
       <TreeBranches>
         <Outlet />
       </TreeBranches>
@@ -94,6 +79,21 @@ const framedRoutes: RouteObject[] = [
   page("/search", async () => ({ Component: (await import("@/pages/SearchPage")).SearchPage })),
   page("/settings", async () => ({
     Component: (await import("@/pages/SettingsPage")).SettingsPage,
+  })),
+  page("/settings/people", async () => ({
+    Component: (await import("@/pages/PeoplePage")).PeoplePage,
+  })),
+  page("/settings/agents", async () => ({
+    Component: (await import("@/pages/AgentsPage")).AgentsPage,
+  })),
+  page("/settings/backups", async () => ({
+    Component: (await import("@/pages/BackupsPage")).BackupsPage,
+  })),
+  page("/settings/label-printer", async () => ({
+    Component: (await import("@/pages/LabelPrinterPage")).LabelPrinterPage,
+  })),
+  page("/settings/data", async () => ({
+    Component: (await import("@/pages/DataPage")).DataPage,
   })),
   { path: "*", Component: AppNotFound },
 ];

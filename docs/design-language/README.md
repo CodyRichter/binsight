@@ -62,7 +62,7 @@ owner's data and the controls to change it, and almost nothing else.
 Write the way you would label a bin: short, literal, no decoration.
 
 - Use the [glossary](../glossary.md)'s words and only those.
-- Sentence case everywhere. No full stop on buttons, headings or
+- Sentence case everywhere, but for the name AI Agents. No full stop on buttons, headings or
   one-sentence toasts.
 - A button is a verb that names what happens: "Move", "Take out", "Put back". Never "OK", "Submit" or "Yes".
 - A toast is the past tense of the button and names the thing: "Moved to

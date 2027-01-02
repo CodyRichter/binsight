@@ -26,9 +26,11 @@ async function everyCredential(signal: AbortSignal) {
   return credentials;
 }
 
-/** The MCP credentials that still work, newest first. */
-export function useMcpCredentials() {
+/** The MCP credentials not revoked, the last used first: one's own, or everyone's for an admin. */
+export function useMcpCredentials(fromFrame = false) {
   return useQuery({
+    // A failure in the frame must not take the page beside it away.
+    ...(fromFrame && { throwOnError: false }),
     queryKey: mcpCredentialsKey,
     queryFn: ({ signal }) => everyCredential(signal),
   });
@@ -39,7 +41,7 @@ function useRefreshMcpCredentials(): () => void {
   return () => void queryClient.invalidateQueries({ queryKey: mcpCredentialsKey });
 }
 
-/** Makes an MCP credential for someone; its secret is in the answer and nowhere else. */
+/** Makes an MCP credential of one's own; its secret is in the answer and nowhere else. */
 export function useCreateMcpCredential() {
   const refresh = useRefreshMcpCredentials();
   return useMutation({
@@ -49,7 +51,7 @@ export function useCreateMcpCredential() {
   });
 }
 
-/** Revokes an MCP credential, so Claude can no longer reach Binsight with it. */
+/** Revokes an MCP credential, so its agent can no longer reach Binsight. */
 export function useRevokeMcpCredential() {
   const refresh = useRefreshMcpCredentials();
   return useMutation({

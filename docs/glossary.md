@@ -93,6 +93,7 @@ before naming it in code.
 | **View**         | A built-in list across the whole home: Out, Missing, Warranty expiring soon, Recently added, Recently moved, Possible duplicates, Archive. |
 | **Views pane**   | Every view and category with its count, shown beside a view's or a category's list on a wide screen. |
 | **Possible duplicates** | Items sharing a name, ignoring case, anywhere in the home. An import's preview also counts those sharing a brand and model. |
+| **Settings pane** | An admin's own account and everything they manage, shown beside each of those pages on a wide screen. |
 | **Location pane** | The location tree shown beside the home page and a location's or item's page on a wide screen, with the current location lit. |
 | **Reordering**   | Changing the order of the locations inside one location, in the location pane. Moving is putting one inside another. |
 | **Tile**         | A location or item shown by its photos, with its name under them. |
@@ -109,7 +110,8 @@ before naming it in code.
 | **Private details** | What a View account does not see: price, serial number, order link, files, history and the insurance list. |
 | **Login session**  | What keeps one device signed in: a secret in a cookie, ended by signing out. |
 | **Device**         | One browser an account is signed in on, which has a login session. |
-| **MCP credential** | The revocable secret one account's Claude uses to reach the MCP server. |
+| **AI Agent**       | A program, such as Claude Code, that reaches the MCP server for one account and can do what that account can. Each has its own MCP credential. |
+| **MCP credential** | The revocable secret one AI Agent uses to reach the MCP server. |
 | **App address**    | The permanent web address of an install.                  |
 | **Unreachable page** | The one page a browser keeps, shown when Binsight does not answer. It holds nothing from the home. |
 | **Data directory** | The one folder holding the database, attachments and backups. |

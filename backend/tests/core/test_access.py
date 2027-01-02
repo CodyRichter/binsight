@@ -41,6 +41,9 @@ VIEWER = {
     "set_own_photo",
     "update_own_account",
     "change_own_password",
+    "create_mcp_credential",
+    "list_mcp_credentials",
+    "revoke_mcp_credential",
 }
 EDITOR = {
     "get_insurance_list",
@@ -85,17 +88,14 @@ EDITOR = {
 ADMIN = {
     "back_up_now",
     "create_account",
-    "create_mcp_credential",
     "create_password_link",
     "delete_account",
     "export_everything",
     "import_items",
     "list_accounts",
     "list_backups",
-    "list_mcp_credentials",
     "remove_account_photo",
     "set_account_photo",
-    "revoke_mcp_credential",
     "set_print_address",
     "update_account",
 }

@@ -12,6 +12,7 @@ afterEach(() => {
 
 const noAdditions: FrameAdditions = {
   useNeedsDetailsCount: () => undefined,
+  useSettingStates: () => ({}),
   useKnownLocation: () => undefined,
 };
 

@@ -10,12 +10,18 @@ type ListSectionProps = {
   /** Rows in two columns where each has room. */
   columns?: boolean;
 } & (
-  | { title: string; count?: number; action?: ReactNode }
-  | { title?: never; count?: never; action?: never }
+  | {
+      title: string;
+      count?: number;
+      action?: ReactNode;
+      /** What adds one more to it, under its rows. */
+      adding?: ReactNode;
+    }
+  | { title?: never; count?: never; action?: never; adding?: never }
 );
 
 export function ListSection(props: ListSectionProps) {
-  const { title, count, action, bare, inset, columns, children } = props;
+  const { title, count, action, adding, bare, inset, columns, children } = props;
   const edges = inset ? classes.inset : classes.open;
   const rows = bare ? classes.rows : `${classes.rows} ${edges}`;
   if (title === undefined) {
@@ -38,6 +44,7 @@ export function ListSection(props: ListSectionProps) {
       <ul className={rows} data-columns={columns || undefined}>
         {children}
       </ul>
+      {adding && <div className={classes.adding}>{adding}</div>}
     </section>
   );
 }
