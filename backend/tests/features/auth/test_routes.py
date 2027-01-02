@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from http.cookies import SimpleCookie
 
+import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
@@ -9,6 +10,7 @@ from app.core.settings import Settings
 from app.main import build_app
 from app.models import Role
 from tests.conftest import FIRST_ADMIN, add_account, secret_in
+from tests.mcp.conftest import mcp_request
 
 STATUS = "/api/auth/status"
 ACCOUNTS = "/api/auth/accounts"
@@ -227,3 +229,52 @@ def test_revoking_an_unknown_mcp_credential_is_not_found(signed_in: TestClient) 
     response = signed_in.post(f"{CREDENTIALS}/made-up/revoke")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "mcp_credential_not_found"
+
+
+def _add_credential(client: TestClient, name: str) -> str:
+    created: dict[str, str] = client.post(CREDENTIALS, json={"name": name}).json()
+    return created["id"]
+
+
+def _credentials(client: TestClient) -> list[str]:
+    return [each["name"] for each in client.get(CREDENTIALS).json()["items"]]
+
+
+@pytest.mark.parametrize("role", [Role.viewer, Role.editor])
+def test_anyone_but_an_admin_sees_and_revokes_only_their_own_credentials(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient], role: Role
+) -> None:
+    other = sign_in_as(role)
+    admins = _add_credential(signed_in, "Admin's")
+    own = _add_credential(other, "Own")
+    assert _credentials(other) == ["Own"]
+    refused = other.post(f"{CREDENTIALS}/{admins}/revoke")
+    assert refused.json()["error"]["code"] == "mcp_credential_not_found"
+    assert other.post(f"{CREDENTIALS}/{own}/revoke").status_code == 204
+    assert _credentials(signed_in) == ["Admin's"]
+
+
+def test_an_admin_sees_and_revokes_anyone_s_credentials(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
+) -> None:
+    editor = sign_in_as(Role.editor)
+    theirs = _add_credential(editor, "Theirs")
+    _add_credential(signed_in, "Own")
+    assert _credentials(signed_in) == ["Own", "Theirs"]
+    assert signed_in.post(f"{CREDENTIALS}/{theirs}/revoke").status_code == 204
+    assert _credentials(editor) == []
+
+
+def test_an_admin_s_new_credential_is_their_own_whoever_they_name(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
+) -> None:
+    sign_in_as(Role.editor)
+    sam, editor = signed_in.get("/api/auth/accounts").json()["items"]
+    new = {"name": "Laptop", "account_id": editor["id"]}
+    assert signed_in.post(CREDENTIALS, json=new).json()["account_id"] == sam["id"]
+
+
+def test_the_credential_last_used_is_listed_first(signed_in: TestClient) -> None:
+    created = [signed_in.post(CREDENTIALS, json={"name": name}).json() for name in ("Old", "New")]
+    mcp_request(signed_in, created[0]["secret"], "tools/list")
+    assert _credentials(signed_in) == ["Old", "New"]

@@ -126,9 +126,9 @@ an import's problems.
 one line: a small mark for who made it, what it was, when in words and who.
 The latest shows, and under it how the item was added. With others between,
 the latest is a button that shows them, newest first. Who is "You" for this
-account, another account's username, "Claude" for MCP, or "Someone" for a
-change from before accounts. A change by MCP names whose Claude it was: "You
-(Claude)", "Alex (Claude)", with that person's mark. Where nobody is known
+account, another account's username, "AI Agent" for MCP, or "Someone" for a
+change from before accounts. A change by MCP names whose AI Agent it was: "You
+(AI Agent)", "Alex (AI Agent)", with that person's mark. Where nobody is known
 the mark is an icon.
 
 ### Photos
@@ -230,7 +230,7 @@ lists the items kept directly in it, after the locations inside it. A
 location with items but no locations inside can be expanded, to show them.
 
 **Pane header** (`PaneHeader`). What the rows under it in a pane are: Locations,
-Views or Categories. Locations has Reorder for whoever may change the home while there is anything to put in order. Reorder is
+Views, Categories, or the two halves of Settings. Locations has Reorder for whoever may change the home while there is anything to put in order. Reorder is
 one icon in line with the counts, and turns into Done in the same place.
 
 While reordering, the pane lists locations alone, with a handle in place of
@@ -248,8 +248,9 @@ is in sight the label is the verb alone: "Take out". Once one icon in the
 navigation is named, the next is at once. None shows on a touch screen, over an
 open menu, or for a stepper's minus and plus, which sit beside their number.
 
-**View row** (`ViewRow`). A view or a category in the Views pane, the height of
-the location pane's rows. One with nothing in it has its name in `muted`. Needs
+**View row** (`ViewRow`). A view or a category in the Views pane, or a page in
+the Settings pane, the height of the location pane's rows. It ends in a count,
+or in how it is now. A view with nothing in it has its name in `muted`. Needs
 details has the count badge while it lists anything.
 
 **Count badge** (`CountBadge`). How many items need details, in a red circle:
@@ -271,7 +272,8 @@ go at once.
 **List section** (`ListSection`). Rows on a page under a noun and its count.
 A row's text starts at the gutter and its fill reaches past it. A view's rows
 stand in two columns where they fit, read across. An empty
-section is left out, except on a print page. The one list of a List page
+section is left out, except on a print page or where something can be added
+to it, with the button for that under its rows. The one list of a List page
 has no header, since the page title names it. In a sheet, the location pane
 and on a print page the rows are bare and keep the place's own edges.
 
@@ -348,12 +350,15 @@ asks for them. Its first field is focused, and closing it gives focus back
 to the button.
 
 **Shown once** (`ShownOnce`). A value that can't be read again, such as a
-password link or an MCP credential's secret: a read-only field holding what
-the owner will paste, with "Copy", left out where the browser has no
+password link: a read-only field holding what the owner will paste, with "Copy", left out where the browser has no
 clipboard, and the one line saying it is not shown again. A link also has
 "Share" where the browser can.
 Copy's label becomes "Copied" for two seconds: the one narration allowed, since a copy
 changes nothing on screen.
+
+**Copy value** (`CopyValue`). One of several values to paste elsewhere, under
+its name, with its own Copy, which does the same: a new AI Agent's address,
+secret and command.
 
 ### Page parts
 
@@ -373,9 +378,10 @@ this page only.
 **Page lead** (`PageLead`). The top of a List page: the page header, the chips,
 then what acts on everything listed.
 
-**View chips** (`ViewChips`). The views where there is no room for the Views
-pane, each with its count, and a last chip that picks a category. Those with
-something in them come first. A view emptied while it shows keeps its place.
+**View chips** (`ViewChips`). A pane's pages where there is no room for it, the
+one showing scrolled into view. An admin's pages of Settings keep the pane's
+order, with counts only for People and AI Agents. The views each have a count,
+and a last chip picks a category. Those with something in them come first. A view emptied while it shows keeps its place.
 Unlike a filter chip a view's is a link, and going from one to another adds
 nothing to Back.
 
@@ -397,16 +403,21 @@ once the item is archived. On a location's page it is the same path as one
 line under the name, with no words before it and each place a link. A room and
 a site have none.
 
-**Setting state** (`SettingState`). One part of Settings: a picture of it, how
-it is now, and what can be done to it.
+**Person lead** (`PersonLead`). Who an account page is about: their photo or
+letter, large, with their name, username and role beside it, and what can be
+done. The name is the page's title beside the pane, and under "Settings" it is
+not.
 
-**Mark row** (`MarkRow`). Someone or something with access: its mark, its
-name and how it is now. An account's opens a sheet of what can be done to it.
-A credential's or a device's is not a button, and has its one control after
-its words.
+**Mark row** (`MarkRow`). A person, AI Agent, device, backup or other thing in
+Settings: its mark, its name and a detail, in a list section and as tall as an
+item row. How it is now is at the row's end, as an item's reason is, and after
+the detail on a phone. An account's role is at the end at every width. An
+account's row opens a sheet of what can be done to it. Any other row opens
+nothing, and has its one button at the end.
 
-**Person choice** (`PersonChoice`, built on `Chip`). Whose something is, one
-chip pressed. Left out when there is only one person to pick.
+**Person chip** (`PersonChip`). Keeps a list to one person's: their mark, their
+name and how many are theirs, after a chip for everyone. Left out when only
+one person has any.
 
 **Day grid** (`DayGrid`). The last two weeks. A day that holds something is a
 button; a day that holds nothing is plain and can't be picked.

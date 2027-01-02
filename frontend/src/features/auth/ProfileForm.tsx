@@ -1,9 +1,9 @@
 import { TextInput } from "@mantine/core";
 import { useState } from "react";
+import { PersonMark } from "@/components/PersonMark";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { SheetForm } from "@/components/SheetForm";
 import type { PhotoSource } from "@/lib/api/photoAddress";
-import { PersonMark } from "./PersonMark";
 import { useProfile } from "./useProfile";
 
 interface ProfileFormProps {

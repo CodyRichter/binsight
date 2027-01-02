@@ -1,8 +1,8 @@
 import { Button, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { PasswordField } from "@/components/PasswordField";
+import { PersonMark } from "@/components/PersonMark";
 import { PhotoPicker } from "@/components/PhotoPicker";
-import { PersonMark } from "./PersonMark";
 import type { PasswordLinkAccount, useUsePasswordLink } from "./usePasswordLink";
 import { ownProfile, useProfile } from "./useProfile";
 

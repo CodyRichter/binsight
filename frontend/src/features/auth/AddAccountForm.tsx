@@ -1,7 +1,7 @@
 import { TextInput } from "@mantine/core";
 import { useState } from "react";
 import { SheetForm } from "@/components/SheetForm";
-import { personName } from "./accountWords";
+import { personName } from "@/components/personName";
 import { PasswordLinkShown } from "./PasswordLinkShown";
 import { RoleChoice } from "./RoleChoice";
 import type { Role } from "./roles";

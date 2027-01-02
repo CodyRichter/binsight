@@ -35,7 +35,7 @@ that nothing in it is out of date. Git has what it said before.
 ## Accounts and Claude
 
 - [0022](0022-accounts-and-roles.md): Everyone signs in, with one of three fixed roles
-- [0010](0010-mcp-access.md): Claude connects from local clients, and acts for a person
+- [0010](0010-mcp-access.md): AI Agents connect from local clients, and act for a person
 - [0025](0025-mcp-uploads-by-link.md): Claude sends photos and files through an upload link
 - [0041](0041-import-a-zip-with-photos.md): An import can be a zip with a photo for each item
 - [0042](0042-short-answers-for-claude.md): Claude's tools answer in short, and more of them act at once

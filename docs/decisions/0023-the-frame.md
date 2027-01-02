@@ -47,6 +47,16 @@ The Views pane:
 - There is no page that only lists the views. `/views` opens the first one with
   something in it, or Out.
 
+The Settings pane:
+
+- From 75em, an admin's pages of Settings show it where the location pane is on
+  other pages: their own account, then People, AI Agents, Backups, Label
+  printer and Data, each with how many it lists or how it is now.
+- Narrower, the same pages are one row of chips. `/settings` is one's own
+  account.
+- Someone with View or Edit has one page with no pane or chips: their account,
+  devices and AI Agents, and with Edit the insurance list.
+
 The side navigation:
 
 - It starts collapsed to four icons: Home, Views, Settings and the button that
@@ -85,6 +95,10 @@ Controls:
   name and count, which the pane and the chips show.
 - A page that listed only the views held seven numbers and was in the way each
   time someone went from one view to another.
+- Settings as one long page gave a printer as much room as the people, and
+  looked like nothing else in the app. One part to a page reads as Views does,
+  and the pane says at a glance whether anything there needs looking at.
+- A pane for the two or three things View and Edit have would be mostly empty.
 - Most items are added with a name and a place, so a page for those without
   was nearly always empty, and a slot in the navigation for it was a slot for
   nothing. Red is for what waits to be done, and is gone once it is.

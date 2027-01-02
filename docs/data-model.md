@@ -192,7 +192,7 @@ Rules:
 | ----------- | ------------------------------------------------------------ |
 | `at`        | When.                                                        |
 | `actor`     | `app` or `mcp`.                                              |
-| `username`  | The account that made the change or, for `mcp`, whose Claude did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0009](decisions/0009-transactions-and-history.md)). |
+| `username`  | The account that made the change or, for `mcp`, whose AI Agent did, kept as text so it outlives the account. Null for `mcp` from before credentials belonged to accounts, where there was more than one account to choose from ([decision 0009](decisions/0009-transactions-and-history.md)). |
 | `action`    | What happened, e.g. `item.moved`, `location.merged`.         |
 | `changes`   | One per record changed: the record, and its changed fields' values before and after. |
 | `undone_by` | The history entry that reversed this one, if any.            |
@@ -245,7 +245,7 @@ Rules:
 - A login session keeps the name of its device, such as "Safari on iPhone",
   and when it was last used, noted at most once an hour.
 - An MCP credential belongs to one account, and works only while that account
-  is enabled and is an editor or admin
+  is enabled
   ([decision 0010](decisions/0010-mcp-access.md)).
   Deleting the account deletes it.
 - It has a required name, such as "Claude Desktop", so it

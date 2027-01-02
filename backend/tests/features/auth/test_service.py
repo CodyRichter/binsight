@@ -236,7 +236,9 @@ def _create_credential(engine: Engine, name: str = "Claude Code", now: datetime 
 
 def _credential_names(engine: Engine, limit: int = 50, cursor: str | None = None) -> list[str]:
     with open_read_session(engine) as session:
-        return [row.name for row in service.list_mcp_credentials(session, limit, cursor).items]
+        return [
+            row.name for row in service.list_mcp_credentials(session, None, limit, cursor).items
+        ]
 
 
 def _is_mcp_credential(engine: Engine, secret: str) -> bool:
@@ -246,7 +248,7 @@ def _is_mcp_credential(engine: Engine, secret: str) -> bool:
 
 def _revoke(engine: Engine, credential_id: str) -> None:
     with open_write_session(engine) as session:
-        service.revoke_mcp_credential(session, credential_id, NOW)
+        service.revoke_mcp_credential(session, credential_id, None, NOW)
 
 
 def _credential_id(engine: Engine, name: str) -> str:
@@ -260,13 +262,13 @@ def test_a_new_mcp_credential_works_as_a_bearer_secret(migrated_engine: Engine) 
     assert not _is_mcp_credential(migrated_engine, "made-up")
 
 
-def test_mcp_credentials_are_listed_newest_first_a_page_at_a_time(
+def test_unused_mcp_credentials_are_listed_newest_first_a_page_at_a_time(
     migrated_engine: Engine,
 ) -> None:
     for minutes, name in enumerate(["Laptop", "Desktop", "Phone"]):
         _create_credential(migrated_engine, name, NOW + timedelta(minutes=minutes))
     with open_read_session(migrated_engine) as session:
-        first = service.list_mcp_credentials(session, 2, None)
+        first = service.list_mcp_credentials(session, None, 2, None)
     assert [row.name for row in first.items] == ["Phone", "Desktop"]
     assert first.next_cursor is not None
     assert _credential_names(migrated_engine, 2, first.next_cursor) == ["Laptop"]

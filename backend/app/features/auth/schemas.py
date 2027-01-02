@@ -112,15 +112,13 @@ class ChosenPassword(PasswordLinkSecret):
 
 class NewMcpCredential(BaseModel):
     name: CredentialName
-    # Whose Claude it is for; the admin's own when left out.
-    account_id: str | None = None
 
 
 class McpCredential(BaseModel):
     id: str
     name: str
     account_id: str
-    # Not while its account is disabled or can only view.
+    # Not while its account is disabled.
     works: bool
     created_at: datetime
     last_used_at: datetime | None

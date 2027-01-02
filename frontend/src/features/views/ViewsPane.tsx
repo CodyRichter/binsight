@@ -16,16 +16,19 @@ export function ViewsPane({ current }: { current?: string }) {
     <>
       <PaneHeader title="Views" />
       <ListSection bare>
-        {views.map(({ view, title, count }) => (
-          <ViewRow
-            key={view}
-            {...row(viewAddress(view))}
-            name={title}
-            icon={viewIcons[view]}
-            count={count}
-            waiting={view === "needs-details"}
-          />
-        ))}
+        {views.map(({ view, title, count }) => {
+          const ViewIcon = viewIcons[view];
+          return (
+            <ViewRow
+              key={view}
+              {...row(viewAddress(view))}
+              name={title}
+              mark={<ViewIcon size={20} />}
+              state={count}
+              waiting={view === "needs-details"}
+            />
+          );
+        })}
       </ListSection>
       {categories.length > 0 && <PaneHeader title="Categories" />}
       <ListSection bare>
@@ -34,8 +37,8 @@ export function ViewsPane({ current }: { current?: string }) {
             key={name}
             {...row(categoryAddress(name))}
             name={name}
-            icon={IconCategory}
-            count={item_count}
+            mark={<IconCategory size={20} />}
+            state={item_count}
           />
         ))}
       </ListSection>

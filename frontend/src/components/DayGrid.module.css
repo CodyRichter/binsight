@@ -41,6 +41,7 @@ button.day[aria-pressed="true"] {
 @media (width < 48em) {
   .grid {
     grid-template-columns: repeat(7, 1fr);
+    width: 100%;
   }
 
   .day {

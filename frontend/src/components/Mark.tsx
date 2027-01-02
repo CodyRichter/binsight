@@ -8,8 +8,8 @@ interface MarkProps {
   children: ReactNode;
   /** Shown in place of the letter. */
   photo?: PhotoSource;
-  /** Large leads a page; small stands in a line of small text. */
-  size?: "small" | "large";
+  /** Large leads a page; small stands in a line of small text; icon stands where an icon would. */
+  size?: "icon" | "small" | "large";
 }
 
 /** Stands for a person, a credential or a device, beside its name. */

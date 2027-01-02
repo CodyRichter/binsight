@@ -1,12 +1,14 @@
-import type { Icon } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { CountBadge } from "./CountBadge";
 import classes from "./ViewRow.module.css";
 
 interface ViewRowProps {
   name: string;
-  icon: Icon;
-  count: number;
+  /** Its icon, or the picture of a person. */
+  mark: ReactNode;
+  /** How many items it lists, or how it is now in a word or two. */
+  state?: number | string;
   to: string;
   /** Its items wait for something to be done, so their count is the red one. */
   waiting?: boolean;
@@ -14,24 +16,26 @@ interface ViewRowProps {
   current: boolean;
 }
 
-/** A view or a category in the Views pane, with how many items it lists. */
+/** A page beside which its pane stands: a view, a category or a part of Settings. */
 export function ViewRow(props: ViewRowProps) {
-  const { name, icon: RowIcon, count, waiting, to, current } = props;
+  const { name, mark, state, waiting, to, current } = props;
   return (
     <li className={classes.row} data-current={current || undefined}>
-      <RowIcon aria-hidden size={20} className={classes.icon} />
+      <span aria-hidden className={classes.mark}>
+        {mark}
+      </span>
       <Link
         className={classes.name}
         to={to}
-        data-empty={count === 0 || undefined}
+        data-empty={state === 0 || undefined}
         aria-current={current ? "page" : undefined}
       >
         {name}
       </Link>
-      {waiting && count > 0 ? (
-        <CountBadge count={count} />
+      {waiting && typeof state === "number" && state > 0 ? (
+        <CountBadge count={state} />
       ) : (
-        <span className={classes.count}>{count}</span>
+        <span className={classes.state}>{state}</span>
       )}
     </li>
   );

@@ -8,6 +8,7 @@ import { FrameAdditionsContext } from "./frameAdditions";
 import { FramePageContext, type FramePage } from "./framePage";
 import { searchPage } from "./navigation";
 import type { Pane } from "./PaneAside";
+import { SettingsPane } from "./SettingsPane";
 
 function useSearch() {
   const { pathname } = useLocation();
@@ -45,6 +46,10 @@ function useAdding(): [boolean, (open: boolean) => void] {
 
 function usePane({ current, currentView, paneLocation, paneItem }: FramePage): Pane | undefined {
   const { LocationPane, ViewsPane } = useContext(FrameAdditionsContext);
+  const { isAdmin } = useAccess();
+  if (isAdmin && current === "settings") {
+    return { name: "Settings", rows: <SettingsPane current={currentView} /> };
+  }
   if (ViewsPane && current === "views") {
     return { name: "Views", rows: <ViewsPane current={currentView} /> };
   }

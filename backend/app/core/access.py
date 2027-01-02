@@ -10,9 +10,13 @@ def app_actor(request: Request) -> Actor:
     return Actor(ActorKind.app, request.state.username)
 
 
-def sees_private_details(request: Request) -> bool:
-    role: Role = request.state.role
+def role_sees_private_details(role: Role) -> bool:
+    """Whether a role sees prices, serial numbers, order links and files; View does not."""
     return role != Role.viewer
+
+
+def sees_private_details(request: Request) -> bool:
+    return role_sees_private_details(request.state.role)
 
 
 AppActor = Annotated[Actor, Depends(app_actor)]

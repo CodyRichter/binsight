@@ -60,12 +60,13 @@ and give labelqueue's address, such as `http://192.168.1.20:8000`.
 
 Binsight's container calls that address itself, so `localhost` won't work.
 
-## Connect Claude
+## Connect an AI Agent
 
-In Settings, add an MCP credential for the person whose Claude it is. It shows a command to paste into a
-terminal that connects Claude Code. The secret is shown once.
+Each person adds their own under AI Agents in Settings. It shows an address and a secret, and a
+command to paste into a terminal that connects Claude Code. The secret is shown once. The agent can
+see and do what that person can.
 
-Claude has to run on a device that can reach the app, so claude.ai and the
+It has to run on a device that can reach the app, so claude.ai and the
 phone app can't connect.
 
 ## Upgrade

@@ -13,7 +13,7 @@ from app.features.items import service
 from app.features.items.bulk_schemas import ItemsUpdate
 from app.features.items.schemas import ItemChanges
 from app.features.locations import service as locations
-from app.mcp.access import mcp_actor
+from app.mcp.access import mcp_actor, mcp_sees_private_details
 from app.mcp.actions import run_action
 from app.mcp.answers import (
     ItemChange,
@@ -45,8 +45,9 @@ cents, purchase date, order link and photo_url. item_ids holds 1 to 50 identifie
 several in one call rather than one at a time. A deleted item has deleted_at.
 
 Returns {"items": [...]} in the order asked for. A field left out is empty, and an item with
-no path has no location yet. An unknown item refuses the call with item_not_found, naming it in
-details."""
+no path has no location yet. For an account that can only view, serial number, price and order
+link are always left out, so say they are not shown rather than not recorded. An unknown
+item refuses the call with item_not_found, naming it in details."""
 
 UPDATE_ITEM = """Change an item: its name, quantity, category, tags or other details.
 
@@ -118,7 +119,9 @@ def _all_updated(session: Session, items: list[dict[str, object]]) -> ItemsChang
 
 def _details(session: Session, item_ids: list[str]) -> ItemsDetails:
     wanted = ItemsWanted(item_ids=item_ids).item_ids
-    return ItemsDetails(items=[item_details(service.get_item(session, each)) for each in wanted])
+    sees = mcp_sees_private_details()
+    found = [service.item_for(service.get_item(session, each), sees) for each in wanted]
+    return ItemsDetails(items=[item_details(item) for item in found])
 
 
 def _add_changing_tools(server: MCPServer, app: FastAPI) -> None:

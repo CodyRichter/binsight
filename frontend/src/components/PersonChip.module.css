@@ -1,0 +1,14 @@
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-sm);
+}
+
+.count {
+  color: var(--bs-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-checked] .count {
+  color: inherit;
+}

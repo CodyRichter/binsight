@@ -41,6 +41,11 @@ async function pages(page: Page): Promise<string[]> {
     "/views/needs-details",
     "/scan",
     "/settings",
+    "/settings/people",
+    "/settings/agents",
+    "/settings/backups",
+    "/settings/label-printer",
+    "/settings/data",
     "/insurance",
     `/locations/${ids.bin}/sheet`,
     `/locations/${ids.room}/labels`,
@@ -78,9 +83,25 @@ async function auditViewsPane(page: Page) {
   expect(await violations(page)).toEqual([]);
 }
 
+async function auditSettingsPane(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/settings", "/settings/agents"]) {
+    await page.goto(path);
+    const pane = page.getByRole("complementary", { name: "Settings" });
+    await expect(pane.getByText("Today")).toBeVisible();
+    expect(await violations(page), path).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Add your agent" }).click();
+  const sheet = page.getByRole("dialog", { name: "Add agent" });
+  await sheet.getByLabel("Name").fill(uniqueName("Cursor"));
+  await sheet.getByRole("button", { name: "Add agent" }).click();
+  await expect(sheet.getByText("Secret", { exact: true })).toBeVisible();
+  expect(await violations(page), "Add agent").toEqual([]);
+}
+
 async function auditAccountSheets(page: Page) {
   const username = `audit-${Date.now()}`;
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/people");
   await page.getByRole("button", { name: "Add account" }).click();
   const adding = page.getByRole("dialog", { name: "Add account" });
   await adding.getByLabel("Username").fill(username);
@@ -165,6 +186,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       auditNeedsDetails(page));
 
     test("the Views pane meets WCAG 2.1 AA", async ({ page }) => auditViewsPane(page));
+
+    test("the Settings pane and adding an agent meet WCAG 2.1 AA", async ({ page }) =>
+      auditSettingsPane(page));
 
     test("the side navigation at desktop width meets WCAG 2.1 AA", async ({ page }) => {
       const { ids } = await home(page);

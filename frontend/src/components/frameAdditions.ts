@@ -1,5 +1,6 @@
 import { createContext, type ComponentType, type ReactElement } from "react";
 import type { components } from "@/types/api.generated";
+import type { SettingStates } from "./settingsPages";
 
 type Location = components["schemas"]["Location"];
 
@@ -36,12 +37,15 @@ export interface FrameAdditions {
   ViewsPane?: ComponentType<{ current?: string }>;
   /** How many items need details, counted over Views. */
   useNeedsDetailsCount: () => number | undefined;
+  /** What stands beside each page of Settings; asked only for an admin. */
+  useSettingStates: () => SettingStates;
   /** The location with this identifier, once the home's locations are read. */
   useKnownLocation: (id: string | null) => Location | undefined;
 }
 
-// The frame lives in components, which cannot reach features, so routes.tsx provides these.
+// The frame lives in components, which cannot reach features, so featureAdditions.ts provides these.
 export const FrameAdditionsContext = createContext<FrameAdditions>({
   useNeedsDetailsCount: () => undefined,
+  useSettingStates: () => ({}),
   useKnownLocation: () => undefined,
 });

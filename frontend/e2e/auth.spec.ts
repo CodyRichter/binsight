@@ -71,7 +71,7 @@ test("settings need an account: signing in returns there, and signing out gates 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL("/login?next=%2Fsettings");
   await page.goto("/settings");
   await expect(page).toHaveURL("/login?next=%2Fsettings");
@@ -127,12 +127,14 @@ test("a View account's settings are its own account", async ({ page, playwright,
   await admin.dispose();
   await openAtPhoneWidth(page, "/settings");
   await signIn(page, viewer, accountPassword);
-  const access = page.getByRole("region", { name: "You" });
-  await expect(access.getByText(viewer)).toBeVisible();
-  await expect(access.getByText("View", { exact: true })).toBeVisible();
-  await expect(access.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: viewer })).toBeVisible();
+  await expect(page.getByText("View", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Data" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Add account" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Settings" })).toHaveCount(0);
+  await page.goto("/settings/people");
+  await expect(page).toHaveURL("/settings");
+  await expect(page.getByRole("heading", { name: viewer })).toBeVisible();
 });
 
 test("an invited person sets a password with the link, adds to a bin and is named in history", async ({
@@ -148,10 +150,10 @@ test("an invited person sets a password with the link, adds to a bin and is name
 
   const adminContext = await browser.newContext({ storageState: signedInState });
   const admin = await adminContext.newPage();
-  await openAtPhoneWidth(admin, "/settings");
+  await openAtPhoneWidth(admin, "/settings/people");
   const link = await inviteEditor(admin, editor);
   const row = admin.getByRole("listitem").filter({ hasText: editor });
-  await expect(row).toContainText("Edit · Invited");
+  await expect(row).toContainText("EditInvited");
 
   await choosePassword(page, link, editor, accountPassword);
   await admin.reload();
@@ -184,7 +186,7 @@ async function settingsWithViewer(page: Page, request: APIRequest, baseURL?: str
   const username = await addAccount({ request, baseURL }, admin, "viewer");
   await page.context().addCookies((await admin.storageState()).cookies);
   await admin.dispose();
-  await openAtPhoneWidth(page, "/settings");
+  await openAtPhoneWidth(page, "/settings/people");
   return {
     username,
     row: page.getByRole("listitem").filter({ hasText: username }),
@@ -220,8 +222,8 @@ test("an invited person picks a name and a photo, which Settings and history the
   await expect(added.locator('img[src^="/api/auth/photos/"]')).toBeVisible();
 
   await page.goto("/settings");
-  const you = page.getByRole("region", { name: "You" });
-  await expect(you.getByText("Robin Lee")).toBeVisible();
+  const you = page.locator("#content");
+  await expect(you.getByRole("heading", { name: "Robin Lee" })).toBeVisible();
   await expect(you.getByText(`${username} · Edit`)).toBeVisible();
   await expect(you.locator('img[src^="/api/auth/photos/"]')).toBeVisible();
   await you.getByRole("button", { name: "Edit profile" }).click();
@@ -250,11 +252,9 @@ test("a lost phone is signed out from another device", async ({
     await expect(signingIn).toHaveURL("/");
   }
   await page.goto("/settings");
-  await page.getByRole("button", { name: "Devices" }).click();
-  const sheet = page.getByRole("dialog", { name: "Devices" });
-  await expect(sheet.getByText("This device")).toHaveCount(1);
-  await sheet.getByRole("button", { name: "Sign out Safari on iPhone" }).click();
-  await expect(sheet.getByText("Safari on iPhone")).toHaveCount(0);
+  await expect(page.getByText("This device")).toHaveCount(1);
+  await page.getByRole("button", { name: "Sign out Safari on iPhone" }).click();
+  await expect(page.getByText("Safari on iPhone")).toHaveCount(0);
   await phone.goto("/settings");
   await expect(phone).toHaveURL("/login?next=%2Fsettings");
   await theirs.close();

@@ -2,9 +2,9 @@ import { notifications } from "@mantine/notifications";
 import { act, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderWithTheme } from "@/lib/testing/renderWithTheme";
-import { answer } from "@/lib/testing/routeTesting";
+import { answer, signedIn } from "@/lib/testing/routeTesting";
 import { sampleLocation } from "@/lib/testing/sampleLocation";
-import { LabelPrinterSection } from "./LabelPrinterSection";
+import { LabelPrinterSettings } from "./LabelPrinterSettings";
 
 afterEach(() => {
   act(() => notifications.clean());
@@ -21,6 +21,7 @@ const notFound = {
 function stubBackend(saved: string | null, connected = true) {
   let printAddress = saved;
   const fetchMock = vi.fn((path: string, init?: RequestInit) => {
+    if (path === "/api/auth/status") return Promise.resolve(answer(200, signedIn));
     if (path === "/api/locations") return Promise.resolve(answer(200, { locations: [bin] }));
     if (path === "/api/labels/printer") return Promise.resolve(answer(200, { connected }));
     if (init?.method === "POST") return Promise.resolve(answer(200, { code: bin.id }));
@@ -43,7 +44,7 @@ async function connectAt(user: ReturnType<typeof renderWithTheme>["user"], typed
 
 test("with no label printer, Settings says so and links to labelqueue", async () => {
   stubBackend(null);
-  renderWithTheme(<LabelPrinterSection />);
+  renderWithTheme(<LabelPrinterSettings />);
   expect(await screen.findByText("Not set up")).toBeVisible();
   expect(screen.getByRole("link", { name: "Get labelqueue" })).toHaveAttribute(
     "href",
@@ -54,7 +55,7 @@ test("with no label printer, Settings says so and links to labelqueue", async ()
 
 test("connecting shows the label printer as connected at its address", async () => {
   stubBackend(null);
-  const { user } = renderWithTheme(<LabelPrinterSection />);
+  const { user } = renderWithTheme(<LabelPrinterSettings />);
   await connectAt(user, address);
   expect(await screen.findByText("Connected")).toBeVisible();
   expect(screen.getByText(address)).toBeVisible();
@@ -63,7 +64,7 @@ test("connecting shows the label printer as connected at its address", async () 
 
 test("an address where labelqueue does not answer keeps the form open and says why", async () => {
   stubBackend(null, false);
-  const { user } = renderWithTheme(<LabelPrinterSection />);
+  const { user } = renderWithTheme(<LabelPrinterSettings />);
   await connectAt(user, address);
   expect(await screen.findByText(notFound.error.message)).toBeVisible();
   expect(screen.getByRole("textbox", { name: "labelqueue address" })).toHaveValue(address);
@@ -72,13 +73,13 @@ test("an address where labelqueue does not answer keeps the form open and says w
 
 test("a label printer that stopped answering says so", async () => {
   stubBackend(address, false);
-  renderWithTheme(<LabelPrinterSection />);
+  renderWithTheme(<LabelPrinterSettings />);
   expect(await screen.findByText("Can't reach labelqueue")).toBeVisible();
 });
 
 test("a test label prints a bin's label", async () => {
   const fetchMock = stubBackend(address);
-  const { user } = renderWithTheme(<LabelPrinterSection />);
+  const { user } = renderWithTheme(<LabelPrinterSettings />);
   await user.click(await screen.findByRole("button", { name: "Print a test label" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Printed WQA-G5P");
   expect(fetchMock).toHaveBeenCalledWith(
@@ -89,7 +90,7 @@ test("a test label prints a bin's label", async () => {
 
 test("Remove takes the label printer away, and Undo connects it again", async () => {
   stubBackend(address);
-  const { user } = renderWithTheme(<LabelPrinterSection />);
+  const { user } = renderWithTheme(<LabelPrinterSettings />);
   await user.click(await screen.findByRole("button", { name: "Remove" }));
   expect(await screen.findByText("Not set up")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Undo" }));

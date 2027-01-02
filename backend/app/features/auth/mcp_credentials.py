@@ -1,21 +1,20 @@
 import secrets
 from datetime import datetime
 
-from sqlalchemy import and_, delete, or_, select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app import models
 from app.core.errors import AppError
 from app.core.identifiers import new_identifier
-from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.core.pagination import Page, counted_page, decode_offset
 from app.features.auth.account_photos import get_account
 from app.features.auth.schemas import McpCredential, McpCredentialCreated
 from app.features.auth.sessions import hash_secret
-from app.models import Role
 
 
-def _may_use_claude(account: models.Account) -> bool:
-    return account.disabled_at is None and account.role != Role.viewer
+def _works(row: models.McpCredential) -> bool:
+    return row.account.disabled_at is None
 
 
 def _credential(row: models.McpCredential) -> McpCredential:
@@ -23,7 +22,7 @@ def _credential(row: models.McpCredential) -> McpCredential:
         id=row.id,
         name=row.name,
         account_id=row.account_id,
-        works=_may_use_claude(row.account),
+        works=_works(row),
         created_at=row.created_at,
         last_used_at=row.last_used_at,
     )
@@ -32,18 +31,11 @@ def _credential(row: models.McpCredential) -> McpCredential:
 def create_mcp_credential(
     session: Session, name: str, account_id: str, now: datetime
 ) -> McpCredentialCreated:
-    """Make a credential for someone's Claude; its secret is shown only in this answer."""
-    account = get_account(session, account_id)
-    if not _may_use_claude(account):
-        raise AppError(
-            409,
-            "account_cannot_edit",
-            "Claude changes things, so it needs an account that can. Give this one Edit first.",
-        )
+    """Make a credential for an account's AI agent; its secret is shown only in this answer."""
     secret = secrets.token_urlsafe(32)
     row = models.McpCredential(
         id=new_identifier(),
-        account=account,
+        account=get_account(session, account_id),
         name=name,
         secret_hash=hash_secret(secret),
         created_at=now,
@@ -56,32 +48,34 @@ def create_mcp_credential(
     return McpCredentialCreated(**_credential(row).model_dump(), secret=secret)
 
 
-def list_mcp_credentials(session: Session, limit: int, cursor: str | None) -> Page[McpCredential]:
-    """The MCP credentials still in use, newest first."""
-    newest_first = (
-        select(models.McpCredential)
-        .options(joinedload(models.McpCredential.account))
-        .where(models.McpCredential.revoked_at.is_(None))
-        .order_by(models.McpCredential.created_at.desc(), models.McpCredential.id.desc())
-        .limit(limit + 1)
+def list_mcp_credentials(
+    session: Session, owner_id: str | None, limit: int, cursor: str | None
+) -> Page[McpCredential]:
+    """The MCP credentials still in use, the last used first: the owner's, or everyone's."""
+    credential = models.McpCredential
+    last_used_first = (
+        select(credential)
+        .options(joinedload(credential.account))
+        .where(credential.revoked_at.is_(None))
+        .order_by(
+            credential.last_used_at.desc().nulls_last(),
+            credential.created_at.desc(),
+            credential.id.desc(),
+        )
     )
-    if cursor is not None:
-        at, identifier = decode_cursor(cursor)
-        created_at, credential_id = models.McpCredential.created_at, models.McpCredential.id
-        older = or_(created_at < at, and_(created_at == at, credential_id < identifier))
-        newest_first = newest_first.where(older)
-    rows = list(session.scalars(newest_first))
-    last = rows[limit - 1] if len(rows) > limit else None
-    return Page(
-        items=[_credential(row) for row in rows[:limit]],
-        next_cursor=encode_cursor(last.created_at, last.id) if last else None,
-    )
+    if owner_id is not None:
+        last_used_first = last_used_first.where(credential.account_id == owner_id)
+    rows = [_credential(row) for row in session.scalars(last_used_first)]
+    return counted_page(rows, decode_offset(cursor) if cursor else 0, limit)
 
 
-def revoke_mcp_credential(session: Session, credential_id: str, now: datetime) -> None:
-    """Stop an MCP credential working, so the client holding it is refused from now on."""
+def revoke_mcp_credential(
+    session: Session, credential_id: str, owner_id: str | None, now: datetime
+) -> None:
+    """Stop an MCP credential working: one of the owner's, or anyone's when no owner is given."""
     row = session.get(models.McpCredential, credential_id)
-    if row is None or row.revoked_at is not None:
+    others = row is not None and owner_id is not None and row.account_id != owner_id
+    if row is None or others or row.revoked_at is not None:
         raise AppError(404, "mcp_credential_not_found", "That MCP credential does not exist.")
     row.revoked_at = now
     row.updated_at = now
@@ -95,7 +89,7 @@ def current_mcp_credential(session: Session, secret: str) -> models.McpCredentia
         .where(models.McpCredential.secret_hash == hash_secret(secret))
         .where(models.McpCredential.revoked_at.is_(None))
     ).first()
-    return row if row is not None and _may_use_claude(row.account) else None
+    return row if row is not None and _works(row) else None
 
 
 def note_mcp_credential_use(session: Session, credential_id: str, now: datetime) -> None:

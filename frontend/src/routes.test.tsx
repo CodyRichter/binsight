@@ -30,6 +30,7 @@ const settingsLists: Record<string, unknown> = {
   "/api/labels?": { items: [], next_cursor: null },
   "/api/locations": { locations: [] },
   "/api/backups": { backups: [] },
+  "/api/auth/devices": { devices: [] },
   "/api/labels/print-address": { print_address: null },
 };
 

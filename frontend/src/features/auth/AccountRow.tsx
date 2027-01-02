@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MarkRow } from "@/components/MarkRow";
+import { PersonMark } from "@/components/PersonMark";
+import { personName } from "@/components/personName";
 import { Sheet } from "@/components/Sheet";
 import { showToast } from "@/lib/toast";
-import { accountDetail, personName } from "./accountWords";
+import { hiddenUsername, stateWords } from "./accountWords";
 import { ManageAccount } from "./ManageAccount";
-import { PersonMark } from "./PersonMark";
+import { wordsOf } from "./roles";
 import { useDeleteAccount, type Account } from "./useAccounts";
 
 /** Someone else's account, which opens to manage it. */
@@ -24,7 +26,8 @@ export function AccountRow({ account }: { account: Account }) {
       <MarkRow
         mark={<PersonMark person={account} />}
         name={personName(account)}
-        detail={accountDetail(account)}
+        detail={hiddenUsername(account)}
+        value={{ word: wordsOf(account.role).word, state: stateWords[account.state] }}
         onOpen={() => setOpen("managing")}
       />
       <Sheet opened={open === "managing"} title={personName(account)} onClose={close}>

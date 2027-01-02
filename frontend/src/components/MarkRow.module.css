@@ -1,0 +1,108 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-md);
+  min-height: var(--bs-row-min);
+  padding: var(--bs-space-sm) var(--bs-row-inset);
+  list-style: none;
+}
+
+.row[data-opens]:active {
+  background: var(--bs-fill);
+}
+
+@media (hover: hover) {
+  .row[data-opens]:hover {
+    background: var(--bs-fill);
+  }
+
+  .row[data-opens]:hover > :first-child {
+    background: var(--bs-surface);
+  }
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.name {
+  flex: 0 0 100%;
+  color: var(--bs-ink);
+  font-size: var(--bs-text-body-strong-size);
+  line-height: var(--bs-text-body-strong-line-height);
+  font-weight: var(--bs-text-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+
+/* The whole row is the target. */
+button.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--bs-radius-md);
+}
+
+button.name:focus-visible {
+  outline: none;
+}
+
+button.name:focus-visible::after {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -2px;
+}
+
+.detail,
+.reason {
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.detail + .reason::before {
+  content: "·";
+  margin-inline: var(--bs-space-xs);
+}
+
+.value {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+}
+
+.chevron {
+  flex: none;
+  color: var(--bs-muted);
+}
+
+/* Across from the name and the detail, as an item's reason is. */
+@media (width >= 48em) {
+  .words:has(.reason) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    column-gap: var(--bs-space-md);
+    align-items: center;
+  }
+
+  .words > .detail {
+    grid-column: 1;
+  }
+
+  .words > .reason {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .detail + .reason::before {
+    content: none;
+  }
+}

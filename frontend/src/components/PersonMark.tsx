@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
-import { Mark } from "@/components/Mark";
 import type { PhotoSource } from "@/lib/api/photoAddress";
-import { personName } from "./accountWords";
+import { Mark } from "./Mark";
+import { personName } from "./personName";
 
 interface PersonMarkProps {
   person: { username: string; name: string | null; photo: PhotoSource | null };

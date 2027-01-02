@@ -1,6 +1,8 @@
+export { AgentSettings } from "./AgentSettings";
 export { ChoosePassword } from "./ChoosePassword";
-export { ClaudeSection } from "./ClaudeSection";
 export { Gate } from "./Gate";
-export { PeopleSection } from "./PeopleSection";
-export { PersonMark } from "./PersonMark";
-export { YouSection } from "./YouSection";
+export { OwnAccount } from "./OwnAccount";
+export { OwnAgents } from "./OwnAgents";
+export { PeopleSettings } from "./PeopleSettings";
+export { useOtherAccounts } from "./useAccounts";
+export { useMcpCredentials } from "./useMcpCredentials";

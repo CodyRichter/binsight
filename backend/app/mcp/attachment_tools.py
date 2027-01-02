@@ -15,7 +15,7 @@ from app.features.attachments.service import Attachment, StoredFile
 from app.features.items import service as items
 from app.features.items.schemas import AttachmentAdded, NewWebLink
 from app.features.locations import service as locations
-from app.mcp.access import mcp_actor
+from app.mcp.access import mcp_actor, mcp_sees_private_details
 from app.mcp.actions import run_action, run_file_action, run_file_reading_action, run_photo_action
 from app.mcp.answers import LocationChange, attachment_rows, location_change
 from app.mcp.removal_answers import (
@@ -33,7 +33,8 @@ photo_url or file_url, which end in /api/attachments/{attachment_id}/file. A web
 file: open its url instead.
 
 Returns a photo or image file as an image, a PDF as an embedded application/pdf resource,
-or the error attachment_not_found."""
+the error attachment_not_found, or not_allowed for anything but a photo when the account can
+only view."""
 
 LIST_ITEM_ATTACHMENTS = """List an item's photos, files and web links, photos first.
 
@@ -42,7 +43,8 @@ their filename. limit is 1 to 200 (50 if left out); when next_cursor is not null
 as cursor for the next page.
 
 Returns {"items": [...], "next_cursor": ...}. Each has its kind (photo, file or link),
-filename, url (links only), content_type, size in bytes, and file_url (photos and files)."""
+filename, url (links only), content_type, size in bytes, and file_url (photos and files).
+An account that can only view is given photos alone."""
 
 CREATE_UPLOAD = """Get an address to send a photo or file to, before attaching it.
 
@@ -128,7 +130,7 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
         return await run_file_reading_action(
             app,
             lambda session: attachments.attachment_file(
-                session, settings, attachment_id, sees_private_details=True
+                session, settings, attachment_id, sees_private_details=mcp_sees_private_details()
             ),
         )
 
@@ -145,7 +147,7 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
                     item_id,
                     PageLimit(limit=limit).limit,
                     cursor,
-                    sees_private_details=True,
+                    sees_private_details=mcp_sees_private_details(),
                 )
             ),
         )

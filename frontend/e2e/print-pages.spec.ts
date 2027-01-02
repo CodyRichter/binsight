@@ -21,8 +21,8 @@ test("the insurance list opens from settings with each item's details and the to
   const site = uniqueName("Loft");
   const csv = `name,quantity,price,location,serial_number\nCamera,2,450.00,${site} > Bin 1,SN-77\n`;
   await imported(page.request, site, csv);
-  await openAtPhoneWidth(page, "/settings");
-  await page.getByRole("link", { name: "Insurance list" }).click();
+  await openAtPhoneWidth(page, "/settings/data");
+  await page.getByRole("link", { name: "Open insurance list" }).click();
   await expect(page).toHaveURL(/\/insurance$/);
   const camera = page.getByRole("listitem").filter({ hasText: "Camera" });
   await expect(camera).toContainText("SN-77");
@@ -31,7 +31,7 @@ test("the insurance list opens from settings with each item's details and the to
   await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page).toHaveURL(/\/settings\/data$/);
 });
 
 test("a location's contents sheet lists its items grouped by the bin they are in", async ({

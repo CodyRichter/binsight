@@ -1,20 +1,17 @@
 import { Button } from "@mantine/core";
-import { IconPlugConnected } from "@tabler/icons-react";
+import { IconRobot } from "@tabler/icons-react";
 import { useState } from "react";
-import { ButtonRow } from "@/components/ButtonRow";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Mark } from "@/components/Mark";
 import { MarkRow } from "@/components/MarkRow";
 import { timeAgo } from "@/components/timeAgo";
 import { showToast } from "@/lib/toast";
-import { personName } from "./accountWords";
-import type { Account } from "./useAccounts";
 import { useRevokeMcpCredential, type McpCredential } from "./useMcpCredentials";
 
-interface McpCredentialRowProps {
-  credential: McpCredential;
-  /** Whose Claude uses it. */
-  person?: Account;
+interface AgentRowProps {
+  agent: McpCredential;
+  /** Whose it is, where the list holds more than one person's. */
+  owner?: string;
 }
 
 function lastUse({ works, last_used_at: at }: McpCredential): string {
@@ -22,13 +19,13 @@ function lastUse({ works, last_used_at: at }: McpCredential): string {
   return at ? `Used ${timeAgo(new Date(at))}` : "Never used";
 }
 
-/** A credential someone's Claude reaches Binsight with, and revoking it. */
-export function McpCredentialRow({ credential, person }: McpCredentialRowProps) {
+/** An AI agent that can reach Binsight, and revoking it. */
+export function AgentRow({ agent, owner }: AgentRowProps) {
   const revoke = useRevokeMcpCredential();
   const [revoking, setRevoking] = useState(false);
   const revokeNow = () => {
     setRevoking(false);
-    revoke.mutate(credential.id, {
+    revoke.mutate(agent.id, {
       onError: (error) => showToast({ message: error.message, onRetry: revokeNow }),
     });
   };
@@ -37,26 +34,25 @@ export function McpCredentialRow({ credential, person }: McpCredentialRowProps) 
       <MarkRow
         mark={
           <Mark>
-            <IconPlugConnected size={22} />
+            <IconRobot size={20} />
           </Mark>
         }
-        name={credential.name}
-        detail={[person && personName(person), lastUse(credential)].filter(Boolean).join(" · ")}
+        name={agent.name}
+        detail={owner ?? lastUse(agent)}
+        reason={owner && lastUse(agent)}
       >
-        <ButtonRow slim>
-          <Button
-            variant="risky"
-            aria-label={`Revoke ${credential.name}`}
-            onClick={() => setRevoking(true)}
-          >
-            Revoke
-          </Button>
-        </ButtonRow>
+        <Button
+          variant="risky"
+          aria-label={`Revoke ${agent.name}`}
+          onClick={() => setRevoking(true)}
+        >
+          Revoke
+        </Button>
       </MarkRow>
       <ConfirmDialog
         opened={revoking}
-        title={`Revoke ${credential.name}?`}
-        detail="Claude stops reaching Binsight with it."
+        title={`Revoke ${agent.name}?`}
+        detail="It can't reach Binsight any more."
         cancelLabel="Keep it"
         confirmLabel="Revoke"
         onCancel={() => setRevoking(false)}

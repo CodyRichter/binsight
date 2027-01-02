@@ -11,6 +11,10 @@
   padding: 0 var(--bs-gutter);
 }
 
+.adding {
+  padding: var(--bs-space-xs) var(--bs-gutter) 0;
+}
+
 /* On a printed page a rule closes the header. */
 .ruled {
   justify-content: space-between;

@@ -1,0 +1,78 @@
+.lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--bs-space-md) var(--bs-space-lg);
+}
+
+/* Under no other title it starts where a page header does. */
+.lead[data-titled] {
+  padding: var(--bs-space-lg) var(--bs-gutter) 0;
+}
+
+.words {
+  min-width: 0;
+}
+
+.title {
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--bs-text-state-size);
+  line-height: var(--bs-text-state-line-height);
+  font-weight: var(--bs-text-state-weight);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--bs-muted);
+  font-size: var(--bs-text-small-size);
+  line-height: var(--bs-text-small-line-height);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-sm);
+  grid-column: 1 / -1;
+}
+
+/* Three buttons fit one line on a phone. */
+@media (width < 48em) {
+  .actions {
+    --bs-button-padding: var(--bs-space-md);
+    --bs-button-label-size: var(--bs-text-small-size);
+    --bs-button-label-line-height: var(--bs-text-small-line-height);
+  }
+}
+
+/* Beside the picture there is room for the words on one line and the buttons under them. */
+@media (width >= 48em) {
+  .lead {
+    grid-template-rows: auto 1fr;
+    row-gap: var(--bs-space-sm);
+  }
+
+  .lead > :first-child,
+  .lead > title + * {
+    grid-row: 1 / 3;
+  }
+
+  .words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--bs-space-md);
+  }
+
+  .actions {
+    grid-column: 2;
+    align-self: end;
+  }
+}

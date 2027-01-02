@@ -11,17 +11,21 @@ CREDENTIALS = "/api/auth/mcp-credentials"
 
 
 @pytest.fixture
-def alex(signed_in: TestClient) -> dict[str, Any]:
-    """Alex, who may edit."""
-    add_account(signed_in, "alex", "editor", "alex horse")
-    account: dict[str, Any] = signed_in.get(ACCOUNTS).json()["items"][1]
+def as_alex(signed_in: TestClient) -> TestClient:
+    """A client signed in as Alex, who may edit."""
+    return add_account(signed_in, "alex", "editor", "alex horse")
+
+
+@pytest.fixture
+def alex(as_alex: TestClient) -> dict[str, Any]:
+    account: dict[str, Any] = as_alex.get("/api/auth/status").json()["account"]
     return account
 
 
 @pytest.fixture
-def alexs_claude(signed_in: TestClient, alex: dict[str, Any]) -> Claude:
-    new = {"name": "Laptop", "account_id": alex["id"]}
-    return Claude(signed_in, signed_in.post(CREDENTIALS, json=new).json()["secret"])
+def alexs_claude(signed_in: TestClient, as_alex: TestClient) -> Claude:
+    created = as_alex.post(CREDENTIALS, json={"name": "Laptop"}).json()
+    return Claude(signed_in, created["secret"])
 
 
 def _credential(client: TestClient) -> dict[str, Any]:
@@ -43,21 +47,17 @@ def test_history_says_whose_claude_made_each_change(
     assert made_by == [("mcp", "alex"), ("mcp", "sam")]
 
 
-def test_a_credential_works_only_while_its_account_can_edit(
+def test_a_credential_works_only_while_its_account_is_enabled(
     signed_in: TestClient, alex: dict[str, Any], alexs_claude: Claude
 ) -> None:
     address = f"{ACCOUNTS}/{alex['id']}"
     assert _answered(signed_in, alexs_claude)
-    for stopped, started in (
-        ({"disabled": True}, {"disabled": False}),
-        ({"role": "viewer"}, {"role": "editor"}),
-    ):
-        signed_in.patch(address, json=stopped)
-        assert not _answered(signed_in, alexs_claude)
-        assert _credential(signed_in)["works"] is False
-        signed_in.patch(address, json=started)
-        assert _answered(signed_in, alexs_claude)
-        assert _credential(signed_in)["works"] is True
+    signed_in.patch(address, json={"disabled": True})
+    assert not _answered(signed_in, alexs_claude)
+    assert _credential(signed_in)["works"] is False
+    signed_in.patch(address, json={"disabled": False})
+    assert _answered(signed_in, alexs_claude)
+    assert _credential(signed_in)["works"] is True
 
 
 def test_deleting_an_account_deletes_its_credentials(
@@ -66,15 +66,6 @@ def test_deleting_an_account_deletes_its_credentials(
     assert signed_in.delete(f"{ACCOUNTS}/{alex['id']}").status_code == 204
     assert not _answered(signed_in, alexs_claude)
     assert signed_in.get(CREDENTIALS).json()["items"] == []
-
-
-def test_an_account_that_can_only_view_gets_no_credential(
-    signed_in: TestClient, alex: dict[str, Any]
-) -> None:
-    signed_in.patch(f"{ACCOUNTS}/{alex['id']}", json={"role": "viewer"})
-    new = {"name": "Laptop", "account_id": alex["id"]}
-    refused = signed_in.post(CREDENTIALS, json=new)
-    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "account_cannot_edit")
 
 
 def test_using_a_credential_is_noted(signed_in: TestClient, alexs_claude: Claude) -> None:
@@ -97,3 +88,12 @@ def test_a_new_role_reaches_claude_at_once(
 ) -> None:
     signed_in.patch(f"{ACCOUNTS}/{alex['id']}", json={"role": "admin"})
     assert alexs_claude.call("list_backups")["backups"]
+
+
+def test_a_view_account_s_claude_reads_but_changes_nothing(
+    signed_in: TestClient, alex: dict[str, Any], alexs_claude: Claude
+) -> None:
+    signed_in.patch(f"{ACCOUNTS}/{alex['id']}", json={"role": "viewer"})
+    assert "search_home" in alexs_claude.tool_names()
+    assert "create_item" not in alexs_claude.tool_names()
+    assert alexs_claude.refusal("create_item", name="Drill")["code"] == "not_allowed"

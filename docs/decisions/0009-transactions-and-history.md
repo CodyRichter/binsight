@@ -28,9 +28,9 @@ History:
 - A write transaction that changes an item, photo or location and commits
   without a history entry raises an error.
 - History is append-only. One migration made an exception, once: changes by
-  Claude from before MCP credentials belonged to accounts were given the
+  AI Agents from before MCP credentials belonged to accounts were given the
   username of the only account there was at the time. Where there were
-  several, or none, they still say "Claude".
+  several, or none, they say only "AI Agent".
 
 Undo:
 

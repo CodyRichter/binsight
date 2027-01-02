@@ -23,7 +23,8 @@
   background: var(--bs-row-current);
 }
 
-.icon {
+.mark {
+  display: flex;
   flex: none;
   color: var(--bs-muted);
 }
@@ -63,7 +64,7 @@
   outline-offset: -2px;
 }
 
-.count {
+.state {
   flex: none;
   color: var(--bs-muted);
   font-size: var(--bs-text-small-size);

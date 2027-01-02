@@ -3,6 +3,7 @@ from collections.abc import Callable
 from fastapi.testclient import TestClient
 
 from app.models import Role
+from tests.mcp.conftest import Claude
 from tests.photos import PDF, photo
 
 PRIVATE = {"serial_number": "SN-1", "price_cents": 1999, "order_link": "https://shop.test/drill"}
@@ -70,3 +71,26 @@ def test_a_change_s_history_keeps_who_made_it(
         ("item.updated", "app", "sam"),
         ("item.created", "app", "editor-account"),
     ]
+
+
+def test_an_agent_sees_exactly_the_private_details_its_owner_sees(
+    signed_in: TestClient, sign_in_as: Callable[[Role], TestClient]
+) -> None:
+    _site, drill = _drill(signed_in)
+    every = signed_in.get(f"/api/items/{drill}/attachments").json()["items"]
+    receipt = next(each["id"] for each in every if each["kind"] == "file")
+    for role in (Role.viewer, Role.editor):
+        owner = sign_in_as(role)
+        secret = owner.post("/api/auth/mcp-credentials", json={"name": "Laptop"}).json()["secret"]
+        agent = Claude(owner, secret)
+        in_app = owner.get(f"/api/items/{drill}").json()
+        told = agent.item(drill)
+        assert {field: told.get(field) for field in PRIVATE} == {
+            field: in_app[field] for field in PRIVATE
+        }
+        files = owner.get(f"/api/items/{drill}/attachments").json()["items"]
+        listed = agent.call("list_item_attachments", item_id=drill)["items"]
+        assert [each["id"] for each in listed] == [each["id"] for each in files]
+        if role == Role.viewer:
+            refused = agent.refusal("get_attachment_file", attachment_id=receipt)
+            assert refused["code"] == "not_allowed"
