@@ -8,12 +8,12 @@ import { useOpenBranches } from "./useOpenBranches";
 
 interface LocationPickerProps {
   locations: Location[];
-  /** The location picked already, lit with the branches above it open; null for the inbox. */
+  /** The location picked already, lit with the branches above it open; null for none. */
   current: string | null;
   onPick: (id: string | null) => void;
 }
 
-/** Where to add to: any location in the tree, or the inbox. */
+/** Where to add to: any location in the tree, or none yet. */
 export function LocationPicker({ locations, current, onPick }: LocationPickerProps) {
   const branches = useOpenBranches(current ? ancestorIds(locations, current) : []);
   const tree = useCurrentRowInView(current);
@@ -22,7 +22,7 @@ export function LocationPicker({ locations, current, onPick }: LocationPickerPro
       title="Add to"
       controls={
         <Button variant="quiet" onClick={() => onPick(null)}>
-          Inbox
+          No location
         </Button>
       }
     >

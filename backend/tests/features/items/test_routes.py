@@ -126,7 +126,7 @@ def test_adding_several_to_an_unknown_location_is_refused(signed_in: TestClient)
     assert response.status_code == 404
 
 
-def test_a_photo_adds_a_nameless_item_listed_in_the_inbox(signed_in: TestClient) -> None:
+def test_a_photo_adds_a_nameless_item_that_needs_details(signed_in: TestClient) -> None:
     home = _home(signed_in)
     files = {"photo": ("IMG_0001.jpg", photo(), "image/jpeg")}
     response = signed_in.post(f"{ITEMS}/add-by-photo", files=files, data={"home_location_id": home})
@@ -134,18 +134,17 @@ def test_a_photo_adds_a_nameless_item_listed_in_the_inbox(signed_in: TestClient)
     body = response.json()
     assert (body["name"], body["home_location_id"]) == (None, home)
     assert body["photo"]["url"].startswith("/api/attachments/")
-    inbox = signed_in.get(f"{ITEMS}/inbox").json()
-    assert [item["id"] for item in inbox["items"]] == [body["id"]]
-    assert signed_in.get(f"{ITEMS}/inbox/count").json() == {"count": 1}
+    waiting = signed_in.get("/api/views/needs-details").json()
+    assert [item["id"] for item in waiting["items"]] == [body["id"]]
 
 
-def test_a_photo_with_a_name_adds_one_item_that_skips_the_inbox(signed_in: TestClient) -> None:
+def test_a_photo_with_a_name_adds_one_item_that_needs_no_details(signed_in: TestClient) -> None:
     files = {"photo": ("IMG_0001.jpg", photo(), "image/jpeg")}
     details = {"name": " Floor lamp ", "home_location_id": _home(signed_in)}
     body = signed_in.post(f"{ITEMS}/add-by-photo", files=files, data=details).json()
     assert body["name"] == "Floor lamp"
     assert body["photo"]["url"].startswith("/api/attachments/")
-    assert signed_in.get(f"{ITEMS}/inbox/count").json() == {"count": 0}
+    assert signed_in.get("/api/views/needs-details").json()["items"] == []
 
 
 def test_a_file_that_is_not_a_photo_is_refused(signed_in: TestClient) -> None:

@@ -238,7 +238,7 @@ test("a location deleted elsewhere while the pane reads it leaves the page stand
   expect(screen.queryByText(gone.message)).not.toBeInTheDocument();
 });
 
-test("an item in the inbox has no pane beside it", async () => {
+test("an item with no location has no pane beside it", async () => {
   openWindow(90, "/items/hdmi", { "/api/items/hdmi": { ...cable, home_location_id: null } });
   expect(await screen.findByRole("heading", { level: 1, name: "HDMI cable" })).toBeVisible();
   expect(screen.queryByRole("complementary", { name: "Locations" })).not.toBeInTheDocument();
@@ -253,12 +253,12 @@ test("the pane's row comes into view once its branch has been read", async () =>
   scrolled.mockRestore();
 });
 
-test("moving to another page reads the tree and the inbox count again", async () => {
+test("moving to another page reads the tree and the views' counts again", async () => {
   const { fetched } = openWindow(90, "/locations/cables");
   await userEvent.click(await screen.findByRole("link", { name: "HDMI cable", current: false }));
   await screen.findByRole("heading", { level: 1, name: "HDMI cable" });
   const asked = fetched.mock.calls.map(([path]) => path);
-  for (const path of ["/api/locations", "/api/items/inbox/count"]) {
+  for (const path of ["/api/locations", "/api/views"]) {
     expect(asked.filter((each) => each === path).length).toBeGreaterThan(1);
   }
 });

@@ -37,7 +37,7 @@ test("/search with nothing found offers to add it, with the name in the add shee
   expect(await screen.findByText('Nothing matches "multimeter"')).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: 'Add "multimeter"' }));
   expect(await screen.findByRole("textbox", { name: "Add an item" })).toHaveValue("multimeter");
-  expect(screen.getByRole("button", { name: /^Add to Inbox/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Add with no location/ })).toBeInTheDocument();
 });
 
 test("/search with no query yet is titled Search and lists nothing", async () => {

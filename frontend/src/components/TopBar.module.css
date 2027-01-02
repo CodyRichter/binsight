@@ -22,7 +22,7 @@
   display: flex;
 }
 
-/* On a phone the field takes the room, and Back's and Scan's glyphs sit at the gutters. */
+/* On a phone the field takes the room, and Back's glyph sits at the gutter. */
 @media (width < 48em) {
   .search {
     flex: 1;

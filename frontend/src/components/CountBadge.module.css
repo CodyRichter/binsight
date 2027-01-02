@@ -1,0 +1,14 @@
+.badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--bs-radius-badge);
+  background: var(--bs-waiting);
+  color: var(--bs-on-waiting);
+  text-align: center;
+  font-size: var(--bs-text-nav-size);
+  line-height: 20px;
+  font-weight: var(--bs-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}

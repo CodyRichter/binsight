@@ -7,7 +7,7 @@ type ListedPage = { items: Item[] } | SearchResults;
 type Listed = Item[] | InfiniteData<ListedPage> | object;
 
 // The last two are the views and search features' keys, which cannot be imported here.
-const listKeys = [["items", "in"], ["items", "inbox"], ["views"], ["search"]];
+const listKeys = [["items", "in"], ["views"], ["search"]];
 
 function itemsOnPage(page: ListedPage): Item[] {
   if ("items" in page) return page.items;

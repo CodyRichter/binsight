@@ -34,7 +34,7 @@ def item(
     home_location_id: str | None = None,
     now: datetime = NOW,
 ) -> ItemCreated:
-    """An item, in the inbox unless given a home location."""
+    """An item, with no location unless given one."""
     new = NewItem(name=name, home_location_id=home_location_id)
     return items.create_item(session, new, APP_ACTOR, now)
 

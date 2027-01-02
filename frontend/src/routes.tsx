@@ -11,7 +11,6 @@ import { AppPage } from "@/components/AppPage";
 import { FrameAdditionsContext, type FrameAdditions } from "@/components/frameAdditions";
 import { RootError } from "@/components/RootError";
 import { RouteError } from "@/components/RouteError";
-import { useInboxCount } from "@/features/items";
 import {
   AddSheet,
   LocationPane,
@@ -19,7 +18,7 @@ import {
   TreeBranches,
   useKnownLocation,
 } from "@/features/locations";
-import { ViewsPane } from "@/features/views";
+import { useNeedsDetailsCount, ViewsPane } from "@/features/views";
 import { page } from "@/lib/api/lazyPage";
 
 function PageError() {
@@ -58,7 +57,7 @@ const frameAdditions: FrameAdditions = {
   MoveQuestion,
   LocationPane,
   ViewsPane,
-  useInboxCount,
+  useNeedsDetailsCount,
   useKnownLocation,
 };
 
@@ -92,7 +91,6 @@ const framedRoutes: RouteObject[] = [
   page("/views/category/:category", async () => ({
     Component: (await import("@/pages/CategoryPage")).CategoryPage,
   })),
-  page("/inbox", async () => ({ Component: (await import("@/pages/InboxPage")).InboxPage })),
   page("/search", async () => ({ Component: (await import("@/pages/SearchPage")).SearchPage })),
   page("/settings", async () => ({
     Component: (await import("@/pages/SettingsPage")).SettingsPage,

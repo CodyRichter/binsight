@@ -32,7 +32,7 @@ names, with hyphens.
 - `backups`: the daily backup
 - `history`: what changed, undo, and restoring deleted things
 - `import_export`: CSV and zip import, full export, insurance list, contents sheets
-- `items`: adding, editing, taking, putting back, bulk edits and the inbox
+- `items`: adding, editing, taking, putting back and bulk edits
 - `labels`: label images and printing
 - `locations`: the tree of places and their codes
 - `scan`: the in-app QR scanner, in the frontend only

@@ -10,7 +10,7 @@ from app.features.locations.service import PathStep
 
 
 def path_of(session: Session, home_location_id: str | None) -> list[PathStep]:
-    """The path from the site down to an item's home; empty for an item in the inbox."""
+    """The path from the site down to an item's home; empty for an item with no location."""
     if home_location_id is None:
         return []
     return locations.location_path(session, home_location_id)

@@ -25,8 +25,9 @@ are how the owner recognizes things, were the size of a stamp.
   else.
 - **Photos lead.** Locations and their contents are tiles of photos, and so
   is the home page at every width. An item's page gives its photo the larger
-  half. Rows stay where words are compared: search, views, the inbox and the
-  tree.
+  half. Rows stay where words are compared: search, views and the tree.
+  Needs details shows unnamed items as tiles, since a photo is all there is to
+  tell them by.
 - **A photo is shown whole**, on `fill` where its shape leaves room. Tiles
   are square, the home page's 3:2. An item's page shows its photo in the
   photo's own shape, up to 3:4. Only a tile's two or three photos, and the

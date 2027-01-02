@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/types/api.generated";
-import { placeName } from "./placeName";
+import { addedTo } from "./placeName";
 import { adding } from "./useAddItem";
 import { addingKey, useOptimisticAdd } from "./useOptimisticAdd";
 import type { Destination, Item } from "./useItems";
@@ -43,7 +43,7 @@ export function useAddByPhoto(
     send: (sent: SentPhoto) => api.post<ItemCreated>("/api/items/add-by-photo", photoForm(sent)),
     shown: ({ shown }) => [shown],
     createdIds: (created) => [created.id],
-    told: (created) => `Added ${created.name ?? "a photo"} to ${placeName(home)}`,
+    told: (created) => `Added ${created.name ?? "a photo"}${addedTo(home)}`,
     onCreated: (created, sent) => sent.onCreated(created),
     // A preview is let go once the list shows the stored photo, after the last add in flight.
     afterwards: () => {

@@ -61,7 +61,7 @@ def test_adding_an_item_to_cables_is_visible_through_the_api_at_once(
     assert (through_api["name"], through_api["home_location_id"]) == ("Ethernet cable", home.cables)
 
 
-def test_an_item_added_without_a_location_goes_to_the_inbox(claude: Claude) -> None:
+def test_an_item_added_without_a_location_has_no_path(claude: Claude) -> None:
     created = claude.call("create_item", name="Multimeter")
     assert "path" not in created
     assert "home_location_id" not in created

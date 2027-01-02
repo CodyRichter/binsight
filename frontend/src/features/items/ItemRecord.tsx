@@ -42,13 +42,13 @@ export function ItemRecord() {
   const { id = "" } = useParams();
   const item = useItem(id);
   const home = item.data?.home_location_id;
-  const inInbox = item.data !== undefined && !home;
+  const homeless = item.data !== undefined && !home;
   return (
     <AppPage
       current="home"
       parent={home ? `/locations/${home}` : "/"}
       // Until its location is read the pane stays as it is, lighting the item if its row shows.
-      paneLocation={inInbox ? undefined : (home ?? null)}
+      paneLocation={homeless ? undefined : (home ?? null)}
       paneItem={id}
       loading={pageStatusOf(item) === "loading"}
       shapes={<LoadingShapes of="item" />}

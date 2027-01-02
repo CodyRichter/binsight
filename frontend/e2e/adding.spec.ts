@@ -62,7 +62,7 @@ test("pasting three lines into the add field adds three items, and one Undo take
   await expect(itemRows(page).filter({ has: page.getByRole("link") })).toHaveCount(2);
 });
 
-test("a photo adds an Unnamed item that waits in the inbox until it is named", async ({ page }) => {
+test("a photo adds an Unnamed item that needs details until it is named", async ({ page }) => {
   const { code, names } = await cablesBin(page);
   await openAtPhoneWidth(page, `/l/${code}`);
   await page.getByLabel("Photo of an item").setInputFiles(photoFile);
@@ -70,9 +70,8 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
   const unnamed = itemRows(page).filter({ hasText: "Unnamed" });
   await expect(unnamed.locator('img[src^="/api/attachments/"]')).toBeVisible();
 
-  await page.goto("/inbox");
+  await page.goto("/views/needs-details");
   const waiting = itemRows(page).filter({ hasText: names.bin });
-  await expect(waiting).toContainText("Unnamed");
   await waiting.getByRole("link", { name: "Unnamed" }).click();
   await expect(page).toHaveTitle("Unnamed – Binsight");
   const name = uniqueName("Multimeter");
@@ -82,8 +81,11 @@ test("a photo adds an Unnamed item that waits in the inbox until it is named", a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expect(page.getByRole("status").filter({ hasText: `Named ${name}` })).toBeVisible();
 
-  await page.goto("/inbox");
-  await expect(itemRows(page).filter({ hasText: name })).toHaveCount(0);
+  await page.goto("/views/needs-details");
+  await expect(
+    page.getByText("No name", { exact: true }).or(page.getByText("Nothing needs details")).first(),
+  ).toBeVisible();
+  await expect(itemRows(page).filter({ hasText: names.bin })).toHaveCount(0);
 });
 
 test("a photo and a name make one item, whichever comes first", async ({ page }) => {
@@ -109,27 +111,41 @@ test("a photo and a name make one item, whichever comes first", async ({ page })
   await expect(itemRows(page).filter({ has: page.getByRole("link") })).toHaveCount(4);
 });
 
-test("the inbox names an item and then gives it a home, in its own row", async ({ page }) => {
-  const { names } = await cablesBin(page);
-  const itemId = await addPhotoItem(page.request);
-  await openAtPhoneWidth(page, "/inbox");
-  const lacking = itemRows(page).filter({ has: page.locator(`a[href="/items/${itemId}"]`) });
-  await expect(lacking).toContainText("No location");
-  await lacking.getByRole("button", { name: "Name" }).click();
-  const name = uniqueName("Multimeter");
-  await page.getByRole("textbox", { name: "Name" }).fill(name);
-  await page.getByRole("textbox", { name: "Name" }).press("Enter");
-  await expect(page.getByText(`Named ${name}`)).toBeVisible();
-  const named = itemRows(page).filter({ hasText: name });
-  await named.getByRole("button", { name: "Move" }).click();
+test("an item is named under its photo, then given a home, and the next goes there in one tap", async ({
+  page,
+}) => {
+  const { names, ids } = await cablesBin(page);
+  const added = [await addPhotoItem(page.request), await addPhotoItem(page.request)];
+  const given = [uniqueName("Multimeter"), uniqueName("Soldering iron")];
+  await openAtPhoneWidth(page, "/views/needs-details");
+  const tile = (id: string) =>
+    itemRows(page).filter({ has: page.locator(`a[href="/items/${id}"]`) });
+  const field = (id: string) => tile(id).getByRole("textbox", { name: "Name this item" });
+  await field(added[0]).fill(given[0]);
+  await field(added[0]).press("Enter");
+  await expect(field(added[1])).toBeFocused();
+  await page.keyboard.type(given[1]);
+  await page.keyboard.press("Enter");
+
+  const row = (name: string) => itemRows(page).filter({ hasText: name });
+  await row(given[0]).getByRole("button", { name: "Move" }).click();
   const question = page.getByRole("dialog", { name: "Move to" });
   await question.getByRole("combobox", { name: "Search locations" }).fill(names.bin);
   await question.getByRole("option", { name: names.bin }).click();
-  await expect(named).toHaveCount(0);
+  await expect(row(given[0])).toHaveCount(0);
   // Not the toast for the name, still leaving, whose Undo would take the name back instead.
   const moved = page.getByRole("status").filter({ hasText: `Moved to ${names.bin}` });
   await moved.getByRole("button", { name: "Undo" }).click();
-  await expect(named).toContainText("No location");
+  await expect(row(given[0])).toContainText("Added today");
+
+  for (const name of given) {
+    await row(name)
+      .getByRole("button", { name: `Move to ${names.bin}` })
+      .click();
+    await expect(row(name)).toHaveCount(0);
+  }
+  await page.goto(`/locations/${ids.bin}`);
+  for (const name of given) await expect(page.getByRole("link", { name })).toBeVisible();
 });
 
 test("typing a name already in the bin offers Add to existing, which raises its quantity", async ({
@@ -146,7 +162,7 @@ test("typing a name already in the bin offers Add to existing, which raises its 
   await expect(hdmiRows.getByRole("button", { name: /^Quantity 4/ })).toBeVisible();
 });
 
-test("Add in the bottom bar adds to the inbox, or to a location picked in Add to", async ({
+test("Add in the bottom bar adds with no location, or to a location picked in Add to", async ({
   page,
 }) => {
   const { names } = await siteRoomBin(page.request);
@@ -154,21 +170,21 @@ test("Add in the bottom bar adds to the inbox, or to a location picked in Add to
   const nav = page.getByRole("navigation", { name: "Main" });
   await nav.getByRole("button", { name: "Add" }).click();
   const sheet = page.getByRole("dialog");
-  const inboxName = uniqueName("Tape measure");
-  await sheet.getByRole("textbox", { name: "Add an item" }).fill(inboxName);
+  const looseName = uniqueName("Tape measure");
+  await sheet.getByRole("textbox", { name: "Add an item" }).fill(looseName);
   await sheet.getByRole("textbox", { name: "Add an item" }).press("Enter");
-  await expect(page.getByText(`Added ${inboxName} to Inbox`)).toBeVisible();
-  await expect(nav.getByRole("link", { name: /^Inbox \d+$/ })).toBeVisible();
+  await expect(page.getByText(`Added ${looseName}`, { exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: /^Views: \d+ needs? details$/ })).toBeVisible();
 
-  await sheet.getByRole("button", { name: /^Add to Inbox/ }).click();
+  await sheet.getByRole("button", { name: /^Add with no location/ }).click();
   await sheet.getByRole("button", { name: names.site, exact: true }).click();
   const binName = uniqueName("Level");
   await sheet.getByRole("textbox", { name: "Add an item" }).fill(binName);
   await sheet.getByRole("textbox", { name: "Add an item" }).press("Enter");
   await expect(page.getByText(`Added ${binName} to ${names.site}`)).toBeVisible();
 
-  await page.goto("/inbox");
-  await expect(itemRows(page).filter({ hasText: inboxName })).toBeVisible();
+  await page.goto("/views/needs-details");
+  await expect(itemRows(page).filter({ hasText: looseName })).toBeVisible();
   await expect(itemRows(page).filter({ hasText: binName })).toHaveCount(0);
 });
 

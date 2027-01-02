@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 const noAdditions: FrameAdditions = {
-  useInboxCount: () => undefined,
+  useNeedsDetailsCount: () => undefined,
   useKnownLocation: () => undefined,
 };
 

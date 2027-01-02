@@ -20,8 +20,8 @@ CREATE_ITEM = """Add an item to the home by name.
 Use this when the owner says they have something, or asks to add or put a thing somewhere.
 home_location_id is where it lives: find it with list_locations, or give the code on the
 label of the bin it goes in, such as K7Q-4MZ. Leave it out and the item
-goes to the inbox, the items still waiting for a name or a home location. A new item has
-quantity 1; change it afterwards with update_item.
+needs details until it is moved somewhere: see the needs-details view of list_view_rows.
+A new item has quantity 1; change it afterwards with update_item.
 
 Returns the new item's short row, as list_items gives it, and the history_entry_id of the
 change."""
@@ -41,12 +41,12 @@ ADD_ITEMS = """Add several items by name at once, all to the same place.
 
 Use this when the owner lists several things that go in one bin or location, rather than
 calling create_item for each. names is 1 to 100 names, kept in the order given;
-home_location_id works as in create_item, and leaving it out puts them all in the inbox.
+home_location_id works as in create_item, and leaving it out adds them with no location yet.
 Each new item has quantity 1. The whole batch is one change: undo_history_entry with its
 history_entry_id removes every item in it.
 
 Returns {"items": [...], "path", "home_location_id", "history_entry_id"}: each item's id and
-name, and the one place they all went, left out for the inbox. For items with details or
+name, and the one place they all went, left out when they have none. For items with details or
 photos of their own, use import_items."""
 
 ADD_ITEM_BY_PHOTO = """Add an item from a photo.
@@ -54,8 +54,8 @@ ADD_ITEM_BY_PHOTO = """Add an item from a photo.
 Use this when the owner gives you a picture of something to keep track of, or asks for the
 photo itself to be kept. upload_id is an upload the photo was sent to, a JPEG, PNG or WebP
 of at most 20 MB: see create_upload. home_location_id works as in create_item. Give name
-when the owner says what it is or you can tell from the photo. Left out, the item waits in
-the inbox until it is named with update_item.
+when the owner says what it is or you can tell from the photo. Left out, the item
+needs details until it is named with update_item.
 
 Returns the new item with its photo_url and the history_entry_id, or the error
 unsupported_photo, photo_too_large, upload_not_found, upload_not_sent or upload_expired."""
@@ -67,7 +67,7 @@ class AddedItem(BaseModel):
 
 
 class ItemsAdded(BaseModel):
-    """The items just added, and the one place they all went; no place means the inbox."""
+    """The items just added, and the one place they all went, if they went anywhere."""
 
     items: list[AddedItem]
     path: str | None = None

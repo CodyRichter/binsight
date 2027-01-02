@@ -5,6 +5,11 @@ from tests.mcp.conftest import Claude, mcp_request
 from tests.photos import photo
 
 
+def _waiting(claude: Claude) -> list[str]:
+    rows = claude.call("list_view_rows", view="needs-details")
+    return [item["id"] for item in rows["items"]]
+
+
 def test_several_items_go_into_a_bin_by_its_code_as_one_change(
     claude: Claude, signed_in: TestClient, home: AcceptanceHome
 ) -> None:
@@ -21,16 +26,14 @@ def test_several_items_go_into_a_bin_by_its_code_as_one_change(
     ]
 
 
-def test_an_uploaded_photo_adds_a_nameless_item_to_the_inbox(
+def test_an_uploaded_photo_adds_a_nameless_item_that_needs_details(
     claude: Claude, home: AcceptanceHome
 ) -> None:
     added = claude.call(
         "add_item_by_photo", upload_id=claude.upload(photo("PNG")), home_location_id=home.cables
     )
     assert ("name" in added, added["home_location_id"]) == (False, home.cables)
-    inbox = claude.call("list_inbox")
-    assert [item["id"] for item in inbox["items"]] == [added["id"]]
-    assert claude.call("count_inbox") == {"count": 1}
+    assert _waiting(claude) == [added["id"]]
 
 
 def test_claude_can_look_at_a_photo_and_name_the_item(claude: Claude, home: AcceptanceHome) -> None:
@@ -44,7 +47,7 @@ def test_claude_can_look_at_a_photo_and_name_the_item(claude: Claude, home: Acce
     assert (content["type"], content["mimeType"]) == ("image", "image/jpeg")
     named = claude.call("update_item", item_id=added["id"], changes={"name": "Multimeter"})
     assert named["name"] == "Multimeter"
-    assert claude.call("count_inbox") == {"count": 0}
+    assert _waiting(claude) == []
 
 
 def test_an_uploaded_photo_can_be_added_with_its_name(claude: Claude, home: AcceptanceHome) -> None:
@@ -55,7 +58,7 @@ def test_an_uploaded_photo_can_be_added_with_its_name(claude: Claude, home: Acce
         home_location_id=home.cables,
     )
     assert (added["name"], added["home_location_id"]) == ("Multimeter", home.cables)
-    assert claude.call("count_inbox") == {"count": 0}
+    assert _waiting(claude) == []
 
 
 def test_photo_refusals_carry_the_api_s_codes(claude: Claude) -> None:

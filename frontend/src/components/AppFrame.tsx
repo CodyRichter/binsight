@@ -64,11 +64,11 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const AddSheet = useAccess().canEdit ? additions.AddSheet : undefined;
   const [adding, setAdding] = useAdding();
   useFreshFrame(pathname);
-  const navigation = { current: page.current ?? null, inboxCount: additions.useInboxCount() };
+  const needsDetails = additions.useNeedsDetailsCount();
   return (
     <FramePageContext value={setPage}>
       <Frame
-        navigation={navigation}
+        navigation={{ current: page.current ?? null, needsDetails }}
         search={useSearch()}
         actions={{ onAdd: AddSheet && (() => setAdding(true)), onScan: () => navigate("/scan") }}
         destination={page.destination}

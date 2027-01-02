@@ -21,8 +21,6 @@ interface ItemListRowProps {
   select?: RowSelect;
   /** In place of Take or Put back, where a list is about doing something else. */
   action?: ReactNode;
-  /** In place of the name while it is being typed. */
-  nameField?: ReactNode;
 }
 
 /** The row's one button: Take in its place, Put back while away, nothing once archived. */
@@ -34,7 +32,7 @@ function placeAction(status: Item["status"], change: (to: NewStatus) => void) {
 
 /** An item in a list, taken, put back or counted on screen at once wherever the list came from. */
 export function ItemListRow(props: ItemListRowProps) {
-  const { item, path = item.path, marks, reason, saidStatus, select, action, nameField } = props;
+  const { item, path = item.path, marks, reason, saidStatus, select, action } = props;
   const { canEdit } = useAccess();
   const { act, changing } = useStatusChange();
   const [quantity, changeQuantity] = useShownQuantity(item);
@@ -56,7 +54,6 @@ export function ItemListRow(props: ItemListRowProps) {
       quantity={quantity}
       marks={marks}
       select={select}
-      nameField={nameField}
       {...changes}
     />
   );

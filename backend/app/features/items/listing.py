@@ -13,7 +13,6 @@ from app.core.pagination import (
 )
 from app.features.items.schemas import (
     Category,
-    InboxCount,
     Item,
     ItemFilters,
     SearchableItem,
@@ -75,26 +74,6 @@ def _not_deleted() -> ColumnElement[bool]:
 def _not_archived() -> ColumnElement[bool]:
     # Archived items keep their home for the record but are no longer among its contents.
     return models.Item.status.not_in(models.ARCHIVED)
-
-
-def _in_inbox() -> ColumnElement[bool]:
-    return or_(models.Item.name.is_(None), models.Item.home_location_id.is_(None))
-
-
-def list_inbox(session: Session, limit: int, cursor: str | None) -> Page[Item]:
-    """The items still missing a name or a home location, oldest first, leaving out the archive."""
-    return _oldest_first(session, _in_inbox(), limit, cursor)
-
-
-def count_inbox(session: Session) -> InboxCount:
-    """How many items are missing a name or a home location."""
-    query = (
-        select(func.count())
-        .select_from(models.Item)
-        .where(_in_inbox(), _not_deleted(), _not_archived())
-    )
-    count = session.scalar(query)
-    return InboxCount(count=count or 0)
 
 
 def _details(item: models.Item) -> str:

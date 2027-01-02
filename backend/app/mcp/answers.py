@@ -112,7 +112,7 @@ def _shown_path(path: list[PathStep]) -> str:
 
 def _row_fields(item: Item) -> dict[str, Any]:
     fields = item.model_dump(include=set(ItemRow.model_fields))
-    # An item in the inbox has no path, and an unnamed one is known by its photo.
+    # An item with no location has no path, and an unnamed one is known by its photo.
     photo_url = _photo_url(item.photo) if item.name is None else None
     return {**fields, "path": _shown_path(item.path) or None, "photo_url": photo_url}
 

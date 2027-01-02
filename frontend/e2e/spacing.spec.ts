@@ -20,8 +20,8 @@ const gutter = 16;
 
 test("an item row with a path is row-min", async ({ page }) => {
   const shed = uniqueName("Shed");
-  await addPhotoItem(page.request, await addLocation(page.request, shed, "site"));
-  await open(page, "/inbox");
+  await addItem(page.request, "Rake", await addLocation(page.request, shed, "site"));
+  await open(page, "/views/recently-added");
   const row = page.locator("#content li").filter({ hasText: shed });
   expect(await heightWithoutHairline(row)).toBe(64);
 });
@@ -70,7 +70,7 @@ test("Add's tree of locations puts the top level's toggle glyph at the gutter", 
   const { names } = await siteRoomBin(page.request);
   await open(page, "/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Add" }).click();
-  await page.getByRole("button", { name: /^Add to Inbox/ }).click();
+  await page.getByRole("button", { name: /^Add with no location/ }).click();
   const toggle = page.getByRole("button", { name: `Expand ${names.site}` });
   await settled(page);
   expect((await box(toggle.locator("svg"))).left).toBe(gutter);

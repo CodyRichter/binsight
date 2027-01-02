@@ -2,6 +2,7 @@ import {
   IconArchive,
   IconArrowsMove,
   IconCopy,
+  IconInbox,
   IconPackageExport,
   IconShieldCheck,
   IconSquarePlus,
@@ -11,6 +12,7 @@ import {
 import type { ViewName } from "./useViews";
 
 export const viewIcons: Record<ViewName, Icon> = {
+  "needs-details": IconInbox,
   out: IconPackageExport,
   missing: IconZoomQuestion,
   "warranty-ending": IconShieldCheck,
@@ -20,7 +22,13 @@ export const viewIcons: Record<ViewName, Icon> = {
   archive: IconArchive,
 };
 
+/** What an empty view is for, where its title does not say. */
+export const viewEmptyFacts: Partial<Record<ViewName, string>> = {
+  "needs-details": "Items with no name or no location show here",
+};
+
 export const viewEmptyStatements: Record<ViewName, string> = {
+  "needs-details": "Nothing needs details",
   out: "Nothing is out",
   missing: "Nothing is missing",
   "warranty-ending": "No warranties end in the next 30 days",

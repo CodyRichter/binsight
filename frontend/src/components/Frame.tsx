@@ -11,7 +11,7 @@ import { useTitleFocusAfterNavigating } from "./useTitleFocusAfterNavigating";
 import classes from "./Frame.module.css";
 
 interface FrameProps {
-  navigation: { current: Destination | null; inboxCount?: number };
+  navigation: { current: Destination | null; needsDetails?: number };
   search: { query: string; onChange: (query: string) => void };
   actions?: { onAdd?: () => void; onScan?: () => void };
   parent?: string;
@@ -43,7 +43,7 @@ export function Frame(props: FrameProps) {
   const [navCollapsed, setNavCollapsed] = useNavCollapsed();
   const back = useBack(parent, props.destination);
   useTitleFocusAfterNavigating();
-  const footer = !wide && <BottomBar {...navigation} onAdd={actions.onAdd} />;
+  const footer = !wide && <BottomBar {...navigation} {...actions} />;
   return (
     <AppShell
       className={classes.frame}

@@ -278,34 +278,6 @@ test("/items/{id} shows where the item lives, its quantity and its history", asy
   expect(await screen.findByText("Added")).toBeVisible();
 });
 
-const photoItem = {
-  ...cable,
-  id: "photo",
-  name: null,
-  quantity: 1,
-  photo: { url: "/api/attachments/a1/file", preview: null },
-};
-
-test("/inbox lists an item with no name as Unnamed, with its photo and path", async () => {
-  stubPaths({
-    "/api/items/inbox": { items: [photoItem], next_cursor: null },
-    "/api/items/inbox/count": { count: 1 },
-  });
-  renderRoutes(routes, "/inbox");
-  expect(await screen.findByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
-  const row = await screen.findByRole("link", { name: "Unnamed" });
-  expect(row).toHaveAttribute("href", "/items/photo");
-  expect(screen.getByText("1 item")).toBeVisible();
-  expect(row.closest("li")).toHaveTextContent("UnnamedHomeCables");
-  expect(screen.getByRole("link", { name: "Inbox 1" })).toHaveAttribute("aria-current", "page");
-});
-
-test("/inbox with nothing in it says so", async () => {
-  stubPaths({ "/api/items/inbox": { items: [], next_cursor: null } });
-  renderRoutes(routes, "/inbox");
-  expect(await screen.findByText("The inbox is empty")).toBeVisible();
-});
-
 test("moving to another page closes the add sheet", async () => {
   stubPaths({ "/api/locations": { locations: [site, bin] } });
   const { router } = renderRoutes(routes, "/");
@@ -317,10 +289,10 @@ test("moving to another page closes the add sheet", async () => {
   );
 });
 
-test("Add in the bottom bar opens the add sheet, adding to the inbox", async () => {
+test("Add in the bottom bar opens the add sheet, with no location picked", async () => {
   stubPaths({ "/api/locations": { locations: [site, bin] } });
   renderRoutes(routes, "/");
   await userEvent.click(await screen.findByRole("button", { name: "Add" }));
-  expect(await screen.findByRole("button", { name: /^Add to Inbox/ })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /^Add with no location/ })).toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Add an item" })).toBeInTheDocument();
 });

@@ -57,13 +57,13 @@ def test_a_sold_item_leaves_its_location_but_is_still_found(
     assert found[0].item.status == ItemStatus.sold
 
 
-def test_an_archived_item_leaves_the_inbox(migrated_engine: Engine) -> None:
+def test_an_archived_item_no_longer_needs_details(migrated_engine: Engine) -> None:
     with open_write_session(migrated_engine) as session:
         loose = builders.item(session, "Old phone", None, LATER)
     _status(migrated_engine, loose.id, ItemStatus.thrown_away)
     with open_read_session(migrated_engine) as session:
-        assert service.list_inbox(session, 50, None).items == []
-        assert service.count_inbox(session).count == 0
+        assert service.list_view_items(session, "needs-details", builders.NOW, 50, None).items == []
+        assert service.count_view_items(session, "needs-details", builders.NOW) == 0
 
 
 def test_back_in_place_from_the_archive_clears_the_retired_date(

@@ -36,7 +36,7 @@ async function pages(page: Page): Promise<string[]> {
     "/views",
     "/views/out",
     "/views/category/Camping",
-    "/inbox",
+    "/views/needs-details",
     "/scan",
     "/settings",
     "/insurance",

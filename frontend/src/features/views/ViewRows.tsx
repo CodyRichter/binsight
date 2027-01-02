@@ -8,7 +8,7 @@ import { PutAllBackButton } from "./PutAllBackButton";
 import { useViewRows, useViews, type ViewName } from "./useViews";
 import { viewAddress } from "./viewAddress";
 import { ViewFrame } from "./ViewFrame";
-import { viewEmptyStatements } from "./viewWords";
+import { viewEmptyFacts, viewEmptyStatements } from "./viewWords";
 
 function shownStatus(status: PageStatus, listed: number): PageStatus {
   return status === "ready" && listed === 0 ? "empty" : status;
@@ -30,7 +30,7 @@ export function ViewRows({ view }: { view: ViewName }) {
     >
       <PageState
         status={shownStatus(pageStatusOf(rows), shown.length)}
-        empty={{ statement: viewEmptyStatements[view] }}
+        empty={{ statement: viewEmptyStatements[view], fact: viewEmptyFacts[view] }}
         shapes={<LoadingShapes of="rows" />}
         onRetry={() => void rows.refetch()}
       >

@@ -99,6 +99,21 @@
   outline-offset: 2px;
 }
 
+.nameField {
+  flex: 0 0 100%;
+  margin-bottom: var(--bs-space-xs);
+}
+
+/* Over the photo alone, so the field under it is not part of the link. */
+.cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: var(--tile-shape);
+  border-radius: var(--bs-radius-photo);
+}
+
 /* The stepper's minus glyph, not its button, starts at the name's edge. */
 .controls {
   position: relative;

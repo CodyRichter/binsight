@@ -39,7 +39,8 @@ as YYYY-MM-DD), status, out_with and photo. photo is the name of a JPEG, PNG or 
 zip, such as photos/07.jpg; rows may share one. location is a path such as
 "Garage > Shelf 3 > Bin 7": each step is matched by name under the one before, ignoring
 case, or by a location code such as K7Q-4MZ, and steps that don't exist are made (a new top
-level as a site, the rest as bins). An empty location puts the item in the inbox.
+level as a site, the rest as bins). An item with an empty
+location is added with none, and needs details.
 
 Call it first without a confirmation_token: nothing is added, and it returns {"preview":
 {"items_to_create", "photos_to_add", "locations_to_create", "first_item_names",

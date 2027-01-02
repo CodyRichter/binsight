@@ -11,7 +11,7 @@ from app.core.database import open_read_session, open_write_session
 from app.core.pagination import DEFAULT_LIMIT, Page, PageLimit
 from app.features.items import service
 from app.features.items.bulk_schemas import ItemsUpdate
-from app.features.items.schemas import InboxCount, ItemChanges
+from app.features.items.schemas import ItemChanges
 from app.features.locations import service as locations
 from app.mcp.access import mcp_actor
 from app.mcp.actions import run_action
@@ -45,7 +45,7 @@ cents, purchase date, order link and photo_url. item_ids holds 1 to 50 identifie
 several in one call rather than one at a time. A deleted item has deleted_at.
 
 Returns {"items": [...]} in the order asked for. A field left out is empty, and an item with
-no path is in the inbox. An unknown item refuses the call with item_not_found, naming it in
+no path has no location yet. An unknown item refuses the call with item_not_found, naming it in
 details."""
 
 UPDATE_ITEM = """Change an item: its name, quantity, category, tags or other details.
@@ -83,21 +83,6 @@ step. To give many items the same tag or category, use tag_items or change_items
 
 Returns {"count", "names", "history_entry_id"}, names being the first 50 changed. An
 unknown or deleted item refuses them all, with its item_id in details."""
-
-LIST_INBOX = """List the inbox, oldest first, a page at a time: items with no name or no home.
-
-Use this when the owner asks what is still waiting to be sorted, or to find items added
-by photo that need a name. limit is 1 to 200 (50 if left out); when next_cursor is not
-null, pass it as cursor for the next page.
-
-Returns {"items": [...], "next_cursor": ...}, each a short row as in list_items. An item with
-no home location has no path, and one with no name has its photo_url."""
-
-COUNT_INBOX = """Count the items in the inbox: those with no name or no home location.
-
-Use this to say how many items are waiting to be sorted, without listing them.
-
-Returns {"count": ...}."""
 
 
 class ItemsWanted(BaseModel):
@@ -184,26 +169,7 @@ def _add_reading_tools(server: MCPServer, app: FastAPI) -> None:
         return await run_action(app, open_read_session, lambda session: _details(session, item_ids))
 
 
-def _add_inbox_tools(server: MCPServer, app: FastAPI) -> None:
-    @server.tool(description=LIST_INBOX)
-    async def list_inbox(
-        limit: int = DEFAULT_LIMIT, cursor: str | None = None
-    ) -> Annotated[CallToolResult, Page[ItemRow]]:
-        return await run_action(
-            app,
-            open_read_session,
-            lambda session: item_rows(
-                service.list_inbox(session, PageLimit(limit=limit).limit, cursor)
-            ),
-        )
-
-    @server.tool(description=COUNT_INBOX)
-    async def count_inbox() -> Annotated[CallToolResult, InboxCount]:
-        return await run_action(app, open_read_session, service.count_inbox)
-
-
 def add_item_tools(server: MCPServer, app: FastAPI) -> None:
     """Give Claude the tools for reading and changing items."""
     _add_reading_tools(server, app)
-    _add_inbox_tools(server, app)
     _add_changing_tools(server, app)

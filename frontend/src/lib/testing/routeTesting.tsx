@@ -54,7 +54,6 @@ export function stubPaths(bodies: Record<string, unknown>) {
     const route = path in bodies ? path : path.split("?")[0];
     const known = {
       "/api/auth/status": signedIn,
-      "/api/items/inbox/count": { count: 0 },
       // Every frame's navigation counts the views.
       "/api/views": { items: [], next_cursor: null },
       "/api/views/out": { items: [], next_cursor: null },

@@ -91,7 +91,7 @@ def test_missing_and_unreadable_photos_are_refused_by_row(
         (4, "photo"),
         (5, "photo"),
     ]
-    assert signed_in.get("/api/items/inbox").json()["items"] == []
+    assert signed_in.get("/api/views/needs-details").json()["items"] == []
     assert _stored_files(settings) == []
 
 

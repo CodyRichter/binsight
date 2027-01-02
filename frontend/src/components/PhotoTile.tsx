@@ -14,6 +14,8 @@ interface PhotoTileProps {
   photos: PhotoSource[];
   /** What shows with no photo. */
   icon: ReactNode;
+  /** In place of the name, for an unnamed thing to be given one; the photo alone opens its page. */
+  nameField?: ReactNode;
   /** The words under the name: a count, a code, a status. */
   children?: ReactNode;
   /** A location's code after the words, from 48em. */
@@ -49,12 +51,27 @@ function pictures({ photos, icon }: PhotoTileProps): ReactNode {
   ));
 }
 
-function caption({ name, to, children, code }: PhotoTileProps): ReactNode {
+function tileName({ name, to, nameField }: PhotoTileProps): ReactNode {
+  if (nameField) {
+    return (
+      <>
+        <Link className={classes.cover} to={to} aria-label={name ?? "Unnamed"} />
+        <div className={classes.nameField}>{nameField}</div>
+      </>
+    );
+  }
+  return (
+    <Link className={classes.name} to={to} data-unnamed={name === null || undefined}>
+      {name ?? "Unnamed"}
+    </Link>
+  );
+}
+
+function caption(props: PhotoTileProps): ReactNode {
+  const { children, code } = props;
   return (
     <div className={classes.caption}>
-      <Link className={classes.name} to={to} data-unnamed={name === null || undefined}>
-        {name ?? "Unnamed"}
-      </Link>
+      {tileName(props)}
       {children}
       {code && (
         <span className={classes.code}>

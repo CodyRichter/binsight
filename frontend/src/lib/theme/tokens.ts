@@ -19,6 +19,8 @@ export const colorTokens = {
   label: { light: "#ffffff", dark: "#e9ebe6" },
   danger: { light: "#b3261e", dark: "#ff8a80" },
   "on-danger": { light: "#ffffff", dark: "#14171a" },
+  waiting: { light: "#d32f2f", dark: "#d32f2f" },
+  "on-waiting": { light: "#ffffff", dark: "#ffffff" },
   out: { light: "#1f5fbf", dark: "#8ab4ff" },
   scrim: { light: "rgba(20,23,26,0.45)", dark: "rgba(0,0,0,0.6)" },
 } as const;
@@ -71,7 +73,7 @@ export const space = {
   "2xl": "32px",
 } as const;
 
-export const radius = { sm: "2px", md: "6px", photo: "8px", lg: "12px" } as const;
+export const radius = { sm: "2px", md: "6px", photo: "8px", badge: "10px", lg: "12px" } as const;
 
 export const sizes = {
   "touch-min": "48px",

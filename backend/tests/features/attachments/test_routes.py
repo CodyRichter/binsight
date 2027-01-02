@@ -34,7 +34,7 @@ def test_an_unknown_photo_is_not_found(signed_in: TestClient) -> None:
 
 
 def test_other_api_answers_are_still_kept_out_of_the_cache(signed_in: TestClient) -> None:
-    assert signed_in.get("/api/items/inbox/count").headers["cache-control"] == "no-store"
+    assert signed_in.get("/api/views").headers["cache-control"] == "no-store"
 
 
 def _sized(signed_in: TestClient, photo_url: str, width: int) -> Image.Image:

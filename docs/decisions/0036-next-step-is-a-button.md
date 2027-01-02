@@ -3,7 +3,7 @@
 ## Context
 
 Someone new to Binsight saw "Home", "Add site" and "No locations". Adding a
-bin to a room was hidden in More. The inbox and Possible duplicates listed
+bin to a room was hidden in More. Needs details and Possible duplicates listed
 things to settle, but their rows only offered Take. The design language bans
 welcome text and tours, which keeps daily use clean.
 
@@ -26,6 +26,6 @@ welcome text and tours, which keeps daily use clean.
 
 ## Cost
 
-- Take out is one tap further away for an item in the inbox or among duplicates.
+- Take out is one tap further away for an item that needs details or is among duplicates.
 - An import that names its own top site leaves an empty Home to delete.
 - The common rooms are a list in the code, in English.

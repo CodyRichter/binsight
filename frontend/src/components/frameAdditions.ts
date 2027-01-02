@@ -6,7 +6,7 @@ type Location = components["schemas"]["Location"];
 export interface AddSheetProps {
   opened: boolean;
   onClose: () => void;
-  /** The location whose page is showing, where adding starts; the inbox when left out. */
+  /** The location whose page is showing, where adding starts; none when left out. */
   locationId?: string;
   /** The name the add bar starts with, such as a search that found nothing. */
   name?: string;
@@ -17,7 +17,7 @@ export interface MoveQuestionProps {
   target?: ReactElement;
   opened: boolean;
   onClose: () => void;
-  /** Where the thing is now, which is left out of the choices; null for the inbox. */
+  /** Where the thing is now, which is left out of the choices; null for nowhere yet. */
   currentId: string | null;
   /** A location being moved: it and everything inside it are left out too. */
   movingId?: string;
@@ -34,13 +34,14 @@ export interface FrameAdditions {
   LocationPane?: ComponentType<{ current: string | null; currentItem?: string }>;
   /** The views and categories beside one of their pages on a wide screen, with the address given lit. */
   ViewsPane?: ComponentType<{ current?: string }>;
-  useInboxCount: () => number | undefined;
+  /** How many items need details, counted over Views. */
+  useNeedsDetailsCount: () => number | undefined;
   /** The location with this identifier, once the home's locations are read. */
   useKnownLocation: (id: string | null) => Location | undefined;
 }
 
 // The frame lives in components, which cannot reach features, so routes.tsx provides these.
 export const FrameAdditionsContext = createContext<FrameAdditions>({
-  useInboxCount: () => undefined,
+  useNeedsDetailsCount: () => undefined,
   useKnownLocation: () => undefined,
 });

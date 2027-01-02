@@ -1,0 +1,8 @@
+.section {
+  padding: var(--bs-space-2xl) var(--bs-gutter) 0;
+}
+
+/* Each tile goes as soon as it is settled, and the section with the last of them. */
+.section:not(:has(li)) {
+  display: none;
+}
